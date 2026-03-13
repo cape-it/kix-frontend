@@ -80,16 +80,27 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     <if(state.minimized)>
                         <button
                             class="kix-icon-sort-down as-button"
-                            title=state.translations["Translatable#Expand widget"]
-                            aria-label=state.translations["Translatable#Expand widget"]
-                            on-click("minimizeWidgetForce")>
-                        </button>
+                            title=(
+                                state.translations["Translatable#Expand widget"]
+                            )
+                            aria-label=(
+                                state.translations["Translatable#Expand widget"]
+                            )
+                            on-click("minimizeWidgetForce")/>
                     </if>
                     <else>
                         <button
                             class="kix-icon-triangle-up as-button"
-                            title=state.translations["Translatable#Collapse widget"]
-                            aria-label=state.translations["Translatable#Collapse widget"]
+                            title=(
+                                state.translations[
+                                    "Translatable#Collapse widget"
+                                ]
+                            )
+                            aria-label=(
+                                state.translations[
+                                    "Translatable#Collapse widget"
+                                ]
+                            )
                             on-click("minimizeWidgetForce")>
                             <span class="path1"/>
                             <span class="path2"/>
@@ -101,24 +112,30 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 <span class="close-icon-wrapper">
                     <button
                         class="kix-icon-close as-button"
-                        title=state.translations["Translatable#Close widget"]
-                        aria-label=state.translations["Translatable#Close widget"]
-                        on-click("closeClicked")>
-                    </button>
+                        title=(state.translations["Translatable#Close widget"])
+                        aria-label=(
+                            state.translations["Translatable#Close widget"]
+                        )
+                        on-click("closeClicked")/>
                 </span>
             </if>
         </span>
     </div>
-    <if(!state.minimized)>
-        <div key="widget-content" class="widget-content">
+    <if(input.preserveContentOnMinimize)>
+        <div
+            key="widget-content"
+            class=[
+                "widget-content",
+                {
+                    "widget-content-hidden": state.minimized,
+                },
+            ]>
             <if(
                 Array.isArray(input.contentActions) &&
                 input.contentActions.length
             )>
                 <if(component.isContentWidget())>
-                    <div
-                        key="content-actions" + Math.random()
-                        class="content-actions">
+                    <div key="content-actions" class="content-actions">
                         <action-list
                             contextInstanceId=input.contextInstanceId
                             list=input.contentActions/>
@@ -134,4 +151,31 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             </if>
         </div>
     </if>
+    <else>
+        <if(!state.minimized)>
+            <div key="widget-content" class="widget-content">
+                <if(
+                    Array.isArray(input.contentActions) &&
+                    input.contentActions.length
+                )>
+                    <if(component.isContentWidget())>
+                        <div
+                            key="content-actions" + Math.random()
+                            class="content-actions">
+                            <action-list
+                                contextInstanceId=input.contextInstanceId
+                                list=input.contentActions/>
+                        </div>
+                    </if>
+                </if>
+                <if(input.content)>
+                    <${
+                        component.isSidebarWidget() ? "div" : null
+                    } class="scroll-container">
+                        <${input.content} key=state.instanceId/>
+                    </>
+                </if>
+            </div>
+        </if>
+    </else>
 </div>
