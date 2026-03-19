@@ -60,7 +60,7 @@
 │  ├─ url: https://babel.dev/team
 │  ├─ path: node_modules/@babel/helper-create-regexp-features-plugin
 │  └─ licenseFile: node_modules/@babel/helper-create-regexp-features-plugin/LICENSE
-├─ @babel/helper-define-polyfill-provider@0.6.7
+├─ @babel/helper-define-polyfill-provider@0.6.8
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/babel/babel-polyfills
 │  ├─ path: node_modules/@babel/helper-define-polyfill-provider
@@ -156,14 +156,14 @@
 │  ├─ url: https://babel.dev/team
 │  ├─ path: node_modules/@babel/helper-wrap-function
 │  └─ licenseFile: node_modules/@babel/helper-wrap-function/LICENSE
-├─ @babel/helpers@7.28.6
+├─ @babel/helpers@7.29.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/babel/babel
 │  ├─ publisher: The Babel Team
 │  ├─ url: https://babel.dev/team
 │  ├─ path: node_modules/@babel/helpers
 │  └─ licenseFile: node_modules/@babel/helpers/LICENSE
-├─ @babel/parser@7.29.0
+├─ @babel/parser@7.29.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/babel/babel
 │  ├─ publisher: The Babel Team
@@ -590,7 +590,7 @@
 │  ├─ url: https://babel.dev/team
 │  ├─ path: node_modules/@babel/plugin-transform-unicode-sets-regex
 │  └─ licenseFile: node_modules/@babel/plugin-transform-unicode-sets-regex/LICENSE
-├─ @babel/preset-env@7.29.0
+├─ @babel/preset-env@7.29.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/babel/babel
 │  ├─ publisher: The Babel Team
@@ -602,7 +602,7 @@
 │  ├─ repository: https://github.com/babel/preset-modules
 │  ├─ path: node_modules/@babel/preset-modules
 │  └─ licenseFile: node_modules/@babel/preset-modules/LICENSE
-├─ @babel/runtime@7.28.6
+├─ @babel/runtime@7.29.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/babel/babel
 │  ├─ publisher: The Babel Team
@@ -1624,17 +1624,17 @@
 │  ├─ repository: https://github.com/babel/babel/tree/master/packages/babel-plugin-check-es2015-constants
 │  ├─ path: node_modules/babel-plugin-check-es2015-constants
 │  └─ licenseFile: node_modules/babel-plugin-check-es2015-constants/README.md
-├─ babel-plugin-polyfill-corejs2@0.4.16
+├─ babel-plugin-polyfill-corejs2@0.4.17
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/babel/babel-polyfills
 │  ├─ path: node_modules/babel-plugin-polyfill-corejs2
 │  └─ licenseFile: node_modules/babel-plugin-polyfill-corejs2/LICENSE
-├─ babel-plugin-polyfill-corejs3@0.14.1
+├─ babel-plugin-polyfill-corejs3@0.14.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/babel/babel-polyfills
 │  ├─ path: node_modules/babel-plugin-polyfill-corejs3
 │  └─ licenseFile: node_modules/babel-plugin-polyfill-corejs3/LICENSE
-├─ babel-plugin-polyfill-regenerator@0.6.7
+├─ babel-plugin-polyfill-regenerator@0.6.8
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/babel/babel-polyfills
 │  ├─ path: node_modules/babel-plugin-polyfill-regenerator
@@ -1999,7 +1999,7 @@
 │  ├─ email: ljharb@gmail.com
 │  ├─ path: node_modules/call-bound
 │  └─ licenseFile: node_modules/call-bound/LICENSE
-├─ caniuse-lite@1.0.30001779
+├─ caniuse-lite@1.0.30001780
 │  ├─ licenses: CC-BY-4.0
 │  ├─ repository: https://github.com/browserslist/caniuse-lite
 │  ├─ publisher: Ben Briggs
@@ -2220,7 +2220,7 @@
 │  ├─ publisher: Luca Ban - Mesqueeb
 │  ├─ path: node_modules/copy-anything
 │  └─ licenseFile: node_modules/copy-anything/LICENSE
-├─ core-js-compat@3.48.0
+├─ core-js-compat@3.49.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/zloirock/core-js
 │  ├─ publisher: Denis Pushkarev
@@ -2703,7 +2703,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.313
+├─ electron-to-chromium@1.5.321
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -4504,7 +4504,7 @@
 │  ├─ repository: https://github.com/prosemirror/prosemirror-transform
 │  ├─ path: node_modules/prosemirror-transform
 │  └─ licenseFile: node_modules/prosemirror-transform/LICENSE
-├─ prosemirror-view@1.41.6
+├─ prosemirror-view@1.41.7
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/prosemirror/prosemirror-view
 │  ├─ path: node_modules/prosemirror-view
@@ -4921,7 +4921,7 @@
 │  ├─ url: https://github.com/ChALkeR
 │  ├─ path: node_modules/safer-buffer
 │  └─ licenseFile: node_modules/safer-buffer/LICENSE
-├─ sax@1.5.0
+├─ sax@1.6.0
 │  ├─ licenses: BlueOak-1.0.0
 │  ├─ repository: https://github.com/isaacs/sax-js
 │  ├─ publisher: Isaac Z. Schlueter
@@ -5239,7 +5239,7 @@
 │  ├─ email: joris@jorisvanderwel.com
 │  ├─ path: node_modules/symbol-tree
 │  └─ licenseFile: node_modules/symbol-tree/LICENSE
-├─ terser@5.46.0
+├─ terser@5.46.1
 │  ├─ licenses: BSD-2-Clause
 │  ├─ repository: https://github.com/terser/terser
 │  ├─ publisher: Mihai Bazon
