@@ -6,24 +6,24 @@ the enclosed file LICENSE for license information (GPL3). If you
 did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
-<button 
-    type="button" 
-    class="btn p-0" 
+<button
+    type="button"
+    class="btn p-0"
     title=state.text
-    aria-label=state.text 
-    on-click("doAction")>
-    <div
-        class=[
-            "action d-flex align-items-center overflow-hidden p-1",
-            {
-                disabled: !state.canRunAction || state.lockRunAction,
-            },
-        ]>
+    aria-label=state.text
+    on-click("doAction")
+>
+    <div class=[
+        "action d-flex align-items-center overflow-hidden p-1",
+        {
+            inactive: !state.canRunAction || state.lockRunAction,
+        },
+    ]>
         <if(state.action.hasLink)>
-            <icon icon=(state.action.icon)/>
+            <icon icon=state.action.icon/>
         </if>
         <else>
-            <icon icon=(state.action.icon)/>
+            <icon icon=state.action.icon/>
         </else>
         <if(state.displayText && state.action.hasLink)>
             <span class="text text-nowrap ms-2 text-truncate">
