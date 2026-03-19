@@ -96,16 +96,22 @@ export class ArticleViewUtil {
 
         const attachments = await TicketAPIService.getInstance().loadArticleAttachments(
             token, ticketId, article.ArticleID, attachmentIds, relevantOrganisationID
-        );
+        ).catch(() => []);
 
-        const contentAttachment = attachments.find((a) => a.ID === article.bodyAttachment.ID);
-        let content = this.getContent(contentAttachment);
+        let content;
+        const contentAttachment = attachments?.length ?
+            attachments.find((a) => a.ID === article.bodyAttachment.ID) : null;
+        if (contentAttachment) {
+            content = this.getContent(contentAttachment);
+        } else {
+            content = article.Body.replace(/(\r\n|\n\r|\n|\r)/g, '<br />\n');
+        }
 
         if (reduceContent) {
             content = await this.reduceContent(content, linesCount);
         }
 
-        if (prepareInline) {
+        if (prepareInline && attachments?.length) {
             let inlineContent = [];
             const inline = attachments?.filter((a) => a.ID !== article.bodyAttachment.ID);
             inlineContent = this.prepareInlineContent(inline);
