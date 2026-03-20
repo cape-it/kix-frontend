@@ -1868,7 +1868,7 @@
 │  ├─ email: t.jameson.little@gmail.com
 │  ├─ path: node_modules/base64-js
 │  └─ licenseFile: node_modules/base64-js/LICENSE
-├─ baseline-browser-mapping@2.10.8
+├─ baseline-browser-mapping@2.10.9
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/web-platform-dx/baseline-browser-mapping
 │  ├─ path: node_modules/baseline-browser-mapping
@@ -3365,7 +3365,7 @@
 │  ├─ email: zertosh@gmail.com
 │  ├─ path: node_modules/invariant
 │  └─ licenseFile: node_modules/invariant/LICENSE
-├─ ioredis@5.10.0
+├─ ioredis@5.10.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/luin/ioredis
 │  ├─ publisher: Zihua Li
