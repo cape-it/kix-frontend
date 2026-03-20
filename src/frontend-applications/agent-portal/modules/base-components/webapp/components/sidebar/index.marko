@@ -14,17 +14,19 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         data-contextinstanceid=context.instanceId
         class=[
             "sidebar",
-            `sidebar-${input.isLeft ? "left" : 'right'}`,
+            `sidebar-${input.isLeft ? "left" : "right"}`,
             {
                 "d-none": !component.isActiveContext(context.instanceId),
-                "sidebars-shown": state.showSidebarArea || state.isMobile,
+                "sidebars-shown": state.showSidebarArea,
             },
-        ]>
+        ]
+    >
         <if(state.reloadSidebarId !== context.instanceId)>
             <${component.getSidebarTemplate()}
                 isLeft=input.isLeft
                 contextInstanceId=context.instanceId
-                on-sidebarToggled('sidebarToggled')/>
+                on-sidebarToggled("sidebarToggled")
+            />
         </if>
     </div>
 </for>
