@@ -679,6 +679,12 @@
 │  ├─ publisher: Aras Abbasi
 │  ├─ path: node_modules/@fastify/accept-negotiator
 │  └─ licenseFile: node_modules/@fastify/accept-negotiator/LICENSE
+├─ @fastify/accepts@4.3.0
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/fastify/fastify-accepts
+│  ├─ publisher: allevo
+│  ├─ path: node_modules/@fastify/accepts
+│  └─ licenseFile: node_modules/@fastify/accepts/LICENSE
 ├─ @fastify/ajv-compiler@3.6.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/fastify/ajv-compiler
@@ -922,7 +928,7 @@
 │  ├─ publisher: Arnout Kazemier
 │  ├─ path: node_modules/@so-ric/colorspace
 │  └─ licenseFile: node_modules/@so-ric/colorspace/LICENSE.md
-├─ @tiptap/core@2.27.2
+├─ @tiptap/core@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/core
@@ -932,17 +938,17 @@
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-blockquote
 │  └─ licenseFile: node_modules/@tiptap/extension-blockquote/README.md
-├─ @tiptap/extension-bold@2.27.2
+├─ @tiptap/extension-bold@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-bold
 │  └─ licenseFile: node_modules/@tiptap/extension-bold/README.md
-├─ @tiptap/extension-bubble-menu@2.27.2
+├─ @tiptap/extension-bubble-menu@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-bubble-menu
 │  └─ licenseFile: node_modules/@tiptap/extension-bubble-menu/README.md
-├─ @tiptap/extension-bullet-list@2.27.2
+├─ @tiptap/extension-bullet-list@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-bullet-list
@@ -957,7 +963,7 @@
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-code
 │  └─ licenseFile: node_modules/@tiptap/extension-code/README.md
-├─ @tiptap/extension-color@2.27.2
+├─ @tiptap/extension-color@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-color
@@ -972,7 +978,7 @@
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-dropcursor
 │  └─ licenseFile: node_modules/@tiptap/extension-dropcursor/README.md
-├─ @tiptap/extension-floating-menu@2.27.2
+├─ @tiptap/extension-floating-menu@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-floating-menu
@@ -987,12 +993,12 @@
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-hard-break
 │  └─ licenseFile: node_modules/@tiptap/extension-hard-break/README.md
-├─ @tiptap/extension-heading@2.27.2
+├─ @tiptap/extension-heading@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-heading
 │  └─ licenseFile: node_modules/@tiptap/extension-heading/README.md
-├─ @tiptap/extension-highlight@2.27.2
+├─ @tiptap/extension-highlight@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-highlight
@@ -1007,12 +1013,12 @@
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-horizontal-rule
 │  └─ licenseFile: node_modules/@tiptap/extension-horizontal-rule/README.md
-├─ @tiptap/extension-italic@2.27.2
+├─ @tiptap/extension-italic@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-italic
 │  └─ licenseFile: node_modules/@tiptap/extension-italic/README.md
-├─ @tiptap/extension-link@2.27.2
+├─ @tiptap/extension-link@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-link
@@ -1022,12 +1028,12 @@
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-list-item
 │  └─ licenseFile: node_modules/@tiptap/extension-list-item/README.md
-├─ @tiptap/extension-mention@2.27.2
+├─ @tiptap/extension-mention@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-mention
 │  └─ licenseFile: node_modules/@tiptap/extension-mention/README.md
-├─ @tiptap/extension-ordered-list@2.27.2
+├─ @tiptap/extension-ordered-list@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-ordered-list
@@ -1037,7 +1043,7 @@
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-paragraph
 │  └─ licenseFile: node_modules/@tiptap/extension-paragraph/README.md
-├─ @tiptap/extension-placeholder@2.27.2
+├─ @tiptap/extension-placeholder@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-placeholder
@@ -1047,42 +1053,42 @@
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-strike
 │  └─ licenseFile: node_modules/@tiptap/extension-strike/README.md
-├─ @tiptap/extension-table-cell@2.27.2
+├─ @tiptap/extension-table-cell@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-table-cell
 │  └─ licenseFile: node_modules/@tiptap/extension-table-cell/README.md
-├─ @tiptap/extension-table-header@2.27.2
+├─ @tiptap/extension-table-header@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-table-header
 │  └─ licenseFile: node_modules/@tiptap/extension-table-header/README.md
-├─ @tiptap/extension-table-row@2.27.2
+├─ @tiptap/extension-table-row@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-table-row
 │  └─ licenseFile: node_modules/@tiptap/extension-table-row/README.md
-├─ @tiptap/extension-table@2.27.2
+├─ @tiptap/extension-table@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-table
 │  └─ licenseFile: node_modules/@tiptap/extension-table/README.md
-├─ @tiptap/extension-task-item@2.27.2
+├─ @tiptap/extension-task-item@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-task-item
 │  └─ licenseFile: node_modules/@tiptap/extension-task-item/README.md
-├─ @tiptap/extension-task-list@2.27.2
+├─ @tiptap/extension-task-list@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-task-list
 │  └─ licenseFile: node_modules/@tiptap/extension-task-list/README.md
-├─ @tiptap/extension-text-align@2.27.2
+├─ @tiptap/extension-text-align@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-text-align
 │  └─ licenseFile: node_modules/@tiptap/extension-text-align/README.md
-├─ @tiptap/extension-text-style@2.27.2
+├─ @tiptap/extension-text-style@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-text-style
@@ -1092,22 +1098,22 @@
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-text
 │  └─ licenseFile: node_modules/@tiptap/extension-text/README.md
-├─ @tiptap/extension-underline@2.27.2
+├─ @tiptap/extension-underline@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-underline
 │  └─ licenseFile: node_modules/@tiptap/extension-underline/README.md
-├─ @tiptap/extension-youtube@2.27.2
+├─ @tiptap/extension-youtube@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-youtube
 │  └─ licenseFile: node_modules/@tiptap/extension-youtube/README.md
-├─ @tiptap/pm@2.27.2
+├─ @tiptap/pm@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/pm
 │  └─ licenseFile: node_modules/@tiptap/pm/README.md
-├─ @tiptap/starter-kit@2.27.2
+├─ @tiptap/starter-kit@2.26.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/starter-kit
@@ -1321,6 +1327,11 @@
 │  ├─ email: james.sumners@gmail.com
 │  ├─ path: node_modules/abstract-logging
 │  └─ licenseFile: node_modules/abstract-logging/Readme.md
+├─ accepts@1.3.8
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/jshttp/accepts
+│  ├─ path: node_modules/accepts
+│  └─ licenseFile: node_modules/accepts/LICENSE
 ├─ acorn-jsx@5.3.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/acornjs/acorn-jsx
@@ -3981,7 +3992,7 @@
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/jshttp/mime-db
 │  ├─ path: node_modules/mime-db
-│  └─ licenseFile: node_modules/form-data/node_modules/mime-db/LICENSE
+│  └─ licenseFile: node_modules/accepts/node_modules/mime-db/LICENSE
 ├─ mime-db@1.54.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/jshttp/mime-db
@@ -3991,7 +4002,7 @@
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/jshttp/mime-types
 │  ├─ path: node_modules/mime-types
-│  └─ licenseFile: node_modules/form-data/node_modules/mime-types/LICENSE
+│  └─ licenseFile: node_modules/accepts/node_modules/mime-types/LICENSE
 ├─ mime-types@3.0.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/jshttp/mime-types
@@ -4121,11 +4132,16 @@
 │  ├─ email: tomas@forkhq.com
 │  ├─ path: node_modules/needle
 │  └─ licenseFile: node_modules/needle/license.txt
-├─ negotiator@0.6.4
+├─ negotiator@0.6.3
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/jshttp/negotiator
 │  ├─ path: node_modules/negotiator
 │  └─ licenseFile: node_modules/negotiator/LICENSE
+├─ negotiator@0.6.4
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/jshttp/negotiator
+│  ├─ path: node_modules/negotiator
+│  └─ licenseFile: node_modules/compression/node_modules/negotiator/LICENSE
 ├─ node-releases@2.0.36
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/chicoxyzzy/node-releases
