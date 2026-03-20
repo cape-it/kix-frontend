@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -24,7 +24,8 @@ export class APIUtil {
     public static readonly URL_PREFIX = '/api/v1';
 
     public static getRequestData(req: FastifyRequest): any {
-        const application = req.headers[APIHeader.KIX_APPLICATION]?.toString();
+        let application = req.headers[APIHeader.KIX_APPLICATION]?.toString();
+        application ??= this.getQueryValue(req, APIHeader.KIX_APPLICATION);
         const clientRequestId = APIUtil.getClientRequestId(req);
         const token = APIUtil.getToken(req, application);
         const requestId = req.headers[APIHeader.KIX_HEADER_REQUEST_ID];
@@ -39,6 +40,10 @@ export class APIUtil {
 
     public static getHeaderValue(req: FastifyRequest, header: string): string {
         return req.headers[header]?.toString();
+    }
+
+    public static getQueryValue(req: FastifyRequest, param: string): string {
+        return (req as any).query ? (req as any).query[param] : undefined;
     }
 
     public static getToken(req: FastifyRequest, application: string): string {
@@ -98,20 +103,21 @@ export class APIUtil {
 
     public static getRoutes(): any[] {
         return [
+            require('./admin/Admin'),
+            require('./config/Config'),
+            require('./config/Form'),
+            require('./context/Context'),
+            require('./file/File'),
+            require('./note/Note'),
+            require('./notifications/Notifications'),
+            require('./object/Object'),
+            require('./search/Search'),
             require('./session/Session'),
             require('./session/MFA'),
-            require('./context/Context'),
-            require('./object/Object'),
-            require('./admin/Admin'),
-            require('./config/Form'),
-            require('./config/Config'),
-            require('./note/Note'),
-            require('./user/User'),
+            require('./session/PasswordReset'),
             require('./ticket/Ticket'),
-            require('./search/Search'),
-            require('./webform/Webform'),
-            require('./notifications/Notifications'),
-            require('./file/File')
+            require('./user/User'),
+            require('./webform/Webform')
         ];
     }
 

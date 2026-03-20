@@ -11,6 +11,8 @@ import { RequestMethod } from '../../../../server/model/rest/RequestMethod';
 import { Attachment } from '../../model/kix/Attachment';
 import { KIXObjectType } from '../../model/kix/KIXObjectType';
 import { BrowserCacheService } from '../../modules/base-components/webapp/core/CacheService';
+import { ClientStorageService } from '../../modules/base-components/webapp/core/ClientStorageService';
+import { APIHeader } from '../../server/api/APIHeader';
 import { APIClient } from '../APIClient';
 
 export class TicketAPIClient extends APIClient {
@@ -28,17 +30,17 @@ export class TicketAPIClient extends APIClient {
         // FIXME: Caching
         // const cacheKey = `${ticketId}-${articleId}-${attachmentIds.join(',')}-${asDownload}`;
         const response = await this.executeRequest(
-            RequestMethod.GET, `/tickets/${ticketId}/articles/${articleId}`, undefined, undefined, attachmentIds
+            RequestMethod.GET, `/tickets/${ticketId}/articles/${articleId}`, undefined, { 'asDownload': asDownload }, attachmentIds
         );
         const result = await response.json();
         return result.attachments.map((a) => new Attachment(a));
     }
 
     public static async downloadArticleZipAttachment(ticketId: number, articleId: number): Promise<void> {
-        const url = this.getUrl(`/tickets/${ticketId}/articles/${articleId}/zip`);
+        const url = this.getUrl(`/tickets/${ticketId}/articles/${articleId}/zip?${APIHeader.KIX_APPLICATION}=${ClientStorageService.application}`);
         const a = document.createElement('a');
         a.style.display = 'none';
-        a.href = url;;
+        a.href = url;
         a.target = '_blank';
         document.body.appendChild(a);
         a.click();

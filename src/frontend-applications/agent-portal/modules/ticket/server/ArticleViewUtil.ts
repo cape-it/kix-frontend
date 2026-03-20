@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -49,35 +49,20 @@ export class ArticleViewUtil {
                 );
 
                 if (resolveInlineCSS) {
-                    let error = '';
-                    try {
-                        const juice = require('juice');
-                        content = juice(content);
-                    } catch (e) {
-                        LoggingService.getInstance().error('Error resolving inline css.', e);
-                        LoggingService.getInstance().error(e);
-                        error = 'Possible invalid HTML/CSS in source mail.';
-                    }
-
-                    const bodyMatch = content.match(/(<body[^>]*>)([\w|\W]*)(<\/body>)/);
-                    if (bodyMatch && bodyMatch.length >= 3) {
-                        content = bodyMatch[2];
-                    }
-
-                    if (error) {
-                        content = `<b style=\"color:red\">${error}</b>${content}`;
-                    }
+                    content = await this.replaceInlineStyle(content);
                 }
             } else {
                 content = article.Body.replace(/(\r\n|\n\r|\n|\r)/g, '<br />\n');
             }
         }
 
-        content = HTMLUtil.sanitizeContent(content);
+        const cleanHTML: any = HTMLUtil.sanitizeContent(content);
+        const additionalHeader = cleanHTML?.headers;
+        content = cleanHTML?.content;
 
         // ignore kix styling (not needed in placeholder context, where reduce is used)
         if (!reduceContent) {
-            content = HTMLUtil.buildHtmlStructur(content, [Article.MAIL_STYLE]);
+            content = HTMLUtil.buildHtmlStructur(content, additionalHeader);
         }
         return content;
     }
@@ -255,4 +240,26 @@ export class ArticleViewUtil {
         return body;
     }
 
+    public static async replaceInlineStyle(content: string, create: boolean = false): Promise<string> {
+        let error = '';
+        try {
+            const juice = require('juice');
+            content = juice(content);
+        } catch (e) {
+            LoggingService.getInstance().error('Error resolving inline css.', e);
+            LoggingService.getInstance().error(e);
+            error = 'Possible invalid HTML/CSS in source mail.';
+        }
+
+        const bodyMatch = content.match(/(<body[^>]*>)([\w|\W]*)(<\/body>)/);
+        if (bodyMatch && bodyMatch.length >= 3) {
+            content = bodyMatch[2];
+        }
+
+        if (error && !create) {
+            content = `<b style=\"color:red\">${error}</b>${content}`;
+        }
+
+        return content;
+    }
 }

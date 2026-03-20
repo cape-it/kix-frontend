@@ -92,6 +92,9 @@ msgstr "Accounted Time: {0}"
 msgid "Action"
 msgstr "Action"
 
+msgid "Action list"
+msgstr ""
+
 msgid "Actions"
 msgstr "Actions"
 
@@ -328,6 +331,9 @@ msgstr ""
 msgid "Article Text"
 msgstr ""
 
+msgid "Article content"
+msgstr ""
+
 msgid "Article has printed"
 msgstr "Article has been printed"
 
@@ -375,9 +381,6 @@ msgstr "Assigned Assets"
 
 msgid "Assigned Contacts"
 msgstr ""
-
-msgid "Assigned Organisation"
-msgstr "Assigned Organisation"
 
 msgid "Assigned Organisations"
 msgstr ""
@@ -431,6 +434,9 @@ msgid "Available Dashboard Widgets"
 msgstr ""
 
 msgid "Available Output Formats"
+msgstr ""
+
+msgid "Available in Edit"
 msgstr ""
 
 msgid "Avatar"
@@ -589,6 +595,9 @@ msgstr ""
 msgid "Clear"
 msgstr ""
 
+msgid "Clear Value"
+msgstr ""
+
 msgid "Clear in mask"
 msgstr ""
 
@@ -604,10 +613,13 @@ msgstr ""
 msgid "Close Overlay"
 msgstr "Close"
 
-msgid "Close Sidebars"
+msgid "Close Sidebar"
 msgstr ""
 
 msgid "Close all open tabs"
+msgstr ""
+
+msgid "Close widget"
 msgstr ""
 
 msgid "Closed"
@@ -623,6 +635,12 @@ msgid "Collapse All"
 msgstr ""
 
 msgid "Collapse all"
+msgstr ""
+
+msgid "Collapse node"
+msgstr ""
+
+msgid "Collapse widget"
 msgstr ""
 
 msgid "Column Icon"
@@ -751,6 +769,9 @@ msgstr ""
 msgid "Copy of {0}"
 msgstr ""
 
+msgid "Could not download/open attachment."
+msgstr ""
+
 msgid "Could not handle request."
 msgstr ""
 
@@ -865,6 +886,9 @@ msgstr ""
 msgid "DOUBLE_QUOTES"
 msgstr "\" (Double Quotes)"
 
+msgid "Danger"
+msgstr ""
+
 msgid "Dashboard Refresh Interval (Minutes)"
 msgstr ""
 
@@ -875,6 +899,9 @@ msgid "Data Type"
 msgstr ""
 
 msgid "Datasource"
+msgstr ""
+
+msgid "Date Input"
 msgstr ""
 
 msgid "Date Restriction"
@@ -1308,6 +1335,12 @@ msgstr ""
 msgid "Expand All"
 msgstr ""
 
+msgid "Expand node"
+msgstr ""
+
+msgid "Expand widget"
+msgstr ""
+
 msgid "Explorer"
 msgstr ""
 
@@ -1484,9 +1517,6 @@ msgid "Form title"
 msgstr ""
 
 msgid "Format"
-msgstr ""
-
-msgid "Forum"
 msgstr ""
 
 msgid "Forward"
@@ -1736,8 +1766,8 @@ msgstr ""
 
 msgid "Helptext_Admin_MailAccountCreate_UserName"
 msgstr ""
-"Login name of the mail account, from which you want to retrieve e-mails, e."
-"g. yourdemo@kix.cloud."
+"Login name of the mail account, from which you want to retrieve e-mails, "
+"e.g. yourdemo@kix.cloud."
 
 msgid "Helptext_Admin_MailAccountCreate_Validity"
 msgstr "The email account can only be used within the system if set “valid”."
@@ -2469,8 +2499,8 @@ msgstr ""
 msgid "Helptext_Customers_OrganisationCreate_Avatar."
 msgstr ""
 "Upload an avatar (picture or icon). Depending on the configuration of your "
-"KIX Agent Portal the avatar can be shown together with the organisation, e."
-"g. in a sidebar."
+"KIX Agent Portal the avatar can be shown together with the organisation, "
+"e.g. in a sidebar."
 
 msgid "Helptext_Customers_OrganisationCreate_City"
 msgstr ""
@@ -2486,6 +2516,9 @@ msgstr ""
 
 msgid "Helptext_Customers_OrganisationCreate_Number"
 msgstr "Insert an unique identifier (e.g. customer code) for the organisation."
+
+msgid "Helptext_Customers_OrganisationCreate_ParentOrganisation"
+msgstr ""
 
 msgid "Helptext_Customers_OrganisationCreate_Street"
 msgstr ""
@@ -2581,8 +2614,8 @@ msgstr ""
 
 msgid "Helptext_Import_TextSeparator."
 msgstr ""
-"Marks the beginning and the end of each attribute. If unknown, open your ."
-"csv-file with a text editor."
+"Marks the beginning and the end of each attribute. If unknown, open "
+"your .csv-file with a text editor."
 
 msgid "Helptext_Import_ValueSeparator."
 msgstr ""
@@ -2715,10 +2748,10 @@ msgstr "Name of the parameter, as used in the SQL statement."
 msgid "Helptext_Reporting_ReportCreate_ParameterPossibleValues"
 msgstr ""
 "Specifies the values selectable in the form when actually creating a report, "
-"based on the data source selected in \"references\". (e.g. if Organisation."
-"ID is choosen this can be restricted further). If nothin is specified all "
-"objects are available when creating a report. See admin manuall for further "
-"information."
+"based on the data source selected in \"references\". (e.g. if "
+"Organisation.ID is choosen this can be restricted further). If nothin is "
+"specified all objects are available when creating a report. See admin "
+"manuall for further information."
 
 msgid "Helptext_Reporting_ReportCreate_ParameterReadonly"
 msgstr ""
@@ -2727,9 +2760,9 @@ msgstr ""
 
 msgid "Helptext_Reporting_ReportCreate_ParameterReferences"
 msgstr ""
-"Specificataion of the data source the parameter refers to. Syntax: Object."
-"Attribute (e.g. the Organisation ID: \"Organisation.ID\"). See admin manuall "
-"for further information."
+"Specificataion of the data source the parameter refers to. Syntax: "
+"Object.Attribute (e.g. the Organisation ID: \"Organisation.ID\"). See admin "
+"manuall for further information."
 
 msgid "Helptext_Reporting_ReportCreate_ParameterRequired"
 msgstr ""
@@ -2928,9 +2961,6 @@ msgstr ""
 "interface."
 
 msgid "Hide"
-msgstr ""
-
-msgid "Hide Message"
 msgstr ""
 
 msgid "Hint"
@@ -3349,6 +3379,15 @@ msgstr ""
 msgid "My Teams (past)"
 msgstr ""
 
+msgid "My Teams Table"
+msgstr ""
+
+msgid "My Teams Table Widget"
+msgstr ""
+
+msgid "My Teams Widget"
+msgstr ""
+
 msgid "My Tickets"
 msgstr ""
 
@@ -3595,9 +3634,6 @@ msgstr ""
 msgid "Not more than 5 files possible."
 msgstr ""
 
-msgid "Not set"
-msgstr ""
-
 msgid "Note"
 msgstr ""
 
@@ -3721,7 +3757,7 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
-msgid "Open Sidebars"
+msgid "Open Sidebar"
 msgstr ""
 
 msgid "Open Tickets"
@@ -3772,7 +3808,13 @@ msgstr ""
 msgid "Organizations and Contacts Dashboard"
 msgstr ""
 
+msgid "Organsiation determines contact"
+msgstr ""
+
 msgid "Other"
+msgstr ""
+
+msgid "Other Information"
 msgstr ""
 
 msgid "Out Of Office"
@@ -3863,6 +3905,9 @@ msgid "Parameters"
 msgstr ""
 
 msgid "Parent Category"
+msgstr ""
+
+msgid "Parent Organisation"
 msgstr ""
 
 msgid "Parent Queue"
@@ -4174,9 +4219,6 @@ msgstr "Reload Frontend Configurations"
 msgid "Reload Application"
 msgstr ""
 
-msgid "Reload Calendar Data ..."
-msgstr ""
-
 msgid "Reload Frontend Configurations"
 msgstr ""
 
@@ -4241,6 +4283,9 @@ msgid "Remove dependency to organisation"
 msgstr ""
 
 msgid "Remove from Affected Assets"
+msgstr ""
+
+msgid "Remove node"
 msgstr ""
 
 msgid "Remove parameter"
@@ -4354,6 +4399,9 @@ msgstr ""
 msgid "Responsible Out Of Office Substitute"
 msgstr ""
 
+msgid "Restore Search Template"
+msgstr ""
+
 msgid "Result names"
 msgstr ""
 
@@ -4450,6 +4498,12 @@ msgstr ""
 msgid "Scope"
 msgstr ""
 
+msgid "Scroll tabs to the left"
+msgstr ""
+
+msgid "Scroll tabs to the right"
+msgstr ""
+
 msgid "Search"
 msgstr ""
 
@@ -4534,6 +4588,9 @@ msgstr ""
 msgid "Select all"
 msgstr ""
 
+msgid "Select entry"
+msgstr ""
+
 msgid "Select file"
 msgstr ""
 
@@ -4609,6 +4666,9 @@ msgstr ""
 msgid "Shared Searches"
 msgstr ""
 
+msgid "Show FAQ article preview"
+msgstr ""
+
 msgid "Show Filter"
 msgstr ""
 
@@ -4622,6 +4682,9 @@ msgid "Show Links"
 msgstr ""
 
 msgid "Show all"
+msgstr ""
+
+msgid "Show filter"
 msgstr ""
 
 msgid "Show in Customer Portal"
@@ -4840,6 +4903,9 @@ msgstr ""
 msgid "System: Sysconfig ({0})"
 msgstr ""
 
+msgid "Table"
+msgstr ""
+
 msgid "Table Columns"
 msgstr ""
 
@@ -4886,7 +4952,7 @@ msgid "Team Dashboard"
 msgstr ""
 
 msgid ""
-"Technical Customer Service mit KIX - work order documentation, checklists, "
+"Technical Customer Service with KIX - work order documentation, checklists, "
 "scheduling, offline information for maintenance and repairs."
 msgstr ""
 
@@ -5072,6 +5138,12 @@ msgid "To"
 msgstr ""
 
 msgid "Today"
+msgstr ""
+
+msgid "Toggle password visibility"
+msgstr ""
+
+msgid "Toggle row"
 msgstr ""
 
 msgid "Token URL"
@@ -5359,9 +5431,6 @@ msgstr ""
 msgid "Your rating"
 msgstr ""
 
-msgid "Youtube"
-msgstr ""
-
 msgid "ZIP"
 msgstr ""
 
@@ -5392,6 +5461,9 @@ msgstr "before/less than"
 msgid "between"
 msgstr ""
 
+msgid "checklist progress"
+msgstr ""
+
 msgid "contained in"
 msgstr ""
 
@@ -5405,6 +5477,9 @@ msgid "current"
 msgstr ""
 
 msgid "descending"
+msgstr ""
+
+msgid "download attachment"
 msgstr ""
 
 msgid "draft successfully saved"
@@ -5476,6 +5551,9 @@ msgstr ""
 msgid "recipient addresses (To, Cc, etc.)"
 msgstr ""
 
+msgid "remove label"
+msgstr ""
+
 msgid "responsibility by me"
 msgstr ""
 
@@ -5519,8 +5597,8 @@ msgstr ""
 
 msgid "setup_assistant_system_settings_text"
 msgstr ""
-"Please add basic system settings according to your system setup. For kix."
-"cloud users please check your notification email. For on-premise-"
+"Please add basic system settings according to your system setup. For "
+"kix.cloud users please check your notification email. For on-premise-"
 "installations: frontend refers to FQDN+port where the agent portal may be "
 "reached (e.g. \"your.docker.host:20001\"). Backend refers to FQDN+port where "
 "the KIX REST-API can be reached (e.g. \"your.docker.host:20000\"). Customer "
@@ -5537,6 +5615,9 @@ msgstr ""
 "Fill the form with your organisations data. This data is used in KIX as a "
 "reference at several occations, e.g. the standard signature contains this "
 "information."
+
+msgid "show dropdown"
+msgstr ""
 
 msgid "since"
 msgstr "since/equal or greater"
@@ -5606,6 +5687,9 @@ msgstr ""
 
 msgid "{0}: just white spaces as value is not allowed."
 msgstr ""
+
+#~ msgid "Assigned Organisation"
+#~ msgstr "Assigned Organisation"
 
 #~ msgid "CMDB View"
 #~ msgstr "Assets View"
@@ -6273,5 +6357,5 @@ msgstr ""
 #~ "You may attach images to this config item. Possible file types are *.png, "
 #~ "*.jpg, *.gif, *.bmp."
 #~ msgstr ""
-#~ "You may attach images to this asset. Possible file types are *.png, *."
-#~ "jpg, *.gif, *.bmp."
+#~ "You may attach images to this asset. Possible file types are *.png, "
+#~ "*.jpg, *.gif, *.bmp."

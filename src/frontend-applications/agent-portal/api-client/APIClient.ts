@@ -18,7 +18,7 @@ export class APIClient {
     public static async executeRequest(
         method: RequestMethod, relativeUrl: string,
         body?: any, query?: any, objectIds?: Array<string | number>,
-        controller?: AbortController
+        controller?: AbortController, handleError: boolean = true
     ): Promise<Response> {
 
         ClientStorageService.initClientRequestId();
@@ -43,17 +43,23 @@ export class APIClient {
             throw e;
         });
 
-        if (response.status > 400) {
+        if (handleError && response.status >= 400) {
             if (response.status === 401) {
                 window.location.replace('/auth');
                 return;
             }
 
-            const result = await response.json();
-            const errorDetails = result?.Code ? ` (${result.Code}: ${result.Message})` : '';
-            const errorMessage = `API Error - ${method} - ${relativeUrl}` + errorDetails;
-            console.error(errorMessage);
-            throw new Error(result?.Code || 'Error', errorMessage);
+            let errorCode = response.status.toString();
+            let errorMessage = response.statusText;
+            try {
+                const result = await response.json();
+                errorCode = result?.Code || response.status;
+                errorMessage = result?.Message || response.statusText;
+            } catch {
+                // nothing
+            }
+            console.error(`API Error - ${method} - ${relativeUrl} (${errorCode}: ${errorMessage})`);
+            throw new Error(errorCode, errorMessage, response.status);
         }
 
         return response;

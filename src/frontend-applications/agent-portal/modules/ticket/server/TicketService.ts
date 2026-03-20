@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -43,6 +43,10 @@ import { SysConfigOption } from '../../sysconfig/model/SysConfigOption';
 import { ObjectResponse } from '../../../server/services/ObjectResponse';
 import { Counter } from '../../user/model/Counter';
 import { FileService } from '../../file/server/FileService';
+import { ArticleViewUtil } from './ArticleViewUtil';
+import { HTMLUtil } from '../../../model/HTMLUtil';
+import { ConfigurationService } from '../../../../../server/services/ConfigurationService';
+
 
 export class TicketAPIService extends KIXObjectAPIService {
 
@@ -242,7 +246,10 @@ export class TicketAPIService extends KIXObjectAPIService {
             let from;
             let to = this.getParameterValue(parameter, ArticleProperty.TO);
             if (!to && contactId && senderType !== 3) {
-                if (!isNaN(contactId)) {
+                if (channelId === 1) {
+                    // do nothing - note article will be created with To = Team
+                }
+                else if (!isNaN(contactId)) {
                     const objectResponse = await super.load<Contact>(
                         token, KIXObjectType.CONTACT, 'contacts', null, [contactId], 'Contact',
                         'TicketService', Contact
@@ -439,13 +446,15 @@ export class TicketAPIService extends KIXObjectAPIService {
                 Contact
             );
             const contacts = objectResponse?.objects;
-            if (contacts && contacts.length) {
+            if (Number(article.ChannelID) === 1) {
+                // do nothing - note article will be created with To = Team
+            }
+            else if (contacts?.length) {
                 article.To = contacts[0].Email;
                 if (!article.To.match(/.+\s<.+>/)) {
                     article.To = `"${contacts[0].Firstname} ${contacts[0].Lastname}" <${article.To}>`;
                 }
             }
-
             // new/unkown contact
             else {
                 article.To = ticket.ContactID.toString();
@@ -464,13 +473,11 @@ export class TicketAPIService extends KIXObjectAPIService {
             }
         }
 
+        article.Body = await this.prepareArticleBody(token, article.Body);
+
         article.ContentType = 'text/html; charset=utf-8';
         article.MimeType = 'text/html';
         article.Charset = 'utf-8';
-
-        if (!article.Body?.includes('tiptap-table')) {
-            article.Body = Article.MAIL_STYLE + article.Body;
-        }
 
         await this.prepareArticleAttachments(article, token);
     }
@@ -484,7 +491,6 @@ export class TicketAPIService extends KIXObjectAPIService {
                     // probably an attachment from a referenced article
                     if (attachment.Disposition === 'attachment') {
                         content = FileService.getFileContent(attachment.downloadId, true);
-                        FileService.removeDownload(attachment.downloadId, user?.UserID);
                     }
                     // a new attachment
                     else {
@@ -492,7 +498,6 @@ export class TicketAPIService extends KIXObjectAPIService {
                         const md5 = crypto.createHash('md5').update(token).digest('hex');
                         const filename = `${md5}-${attachment.Filename}`;
                         content = FileService.getFileContent(filename, false);
-                        FileService.removeFile(filename, false);
                     }
                     attachment.Content = content;
                 }
@@ -754,6 +759,23 @@ export class TicketAPIService extends KIXObjectAPIService {
             objectClass = SenderType;
         }
         return objectClass;
+    }
+
+    private async prepareArticleBody(token: string, body: string): Promise<string> {
+        const beToken = ConfigurationService.getBackendAPIToken();
+        let config = await SysConfigService.getInstance().getSysConfigOptionValue(
+            beToken, 'agent-portal-configuration'
+        ).catch(() => null);
+        if (config) {
+            config = JSON.parse(config);
+            if (config?.editorType === 'ckeditor5' && body) {
+                body = Article.MAIL_STYLE + body;
+                body = await ArticleViewUtil.replaceInlineStyle(body, true);
+                const cleanHTML = HTMLUtil.sanitizeContent(body, false, true);
+                body = cleanHTML?.content || body;
+            }
+        }
+        return body;
     }
 
 }

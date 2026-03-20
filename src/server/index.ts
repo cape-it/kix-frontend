@@ -67,11 +67,10 @@ async function initializeServer(): Promise<void> {
 
     LoggingService.getInstance().info('[SERVER] start Applications');
 
-    await createClientRegistration();
-
     if (ConfigurationService.getEnvNumber('CLUSTER_ENABLED') === 1) {
-        initCluster(servers);
+        initCluster(servers, applicationNames);
     } else {
+        await createClientRegistration();
         await ServerUtil.buildApplications(applicationNames);
 
         for (const server of servers) {
@@ -83,11 +82,12 @@ async function initializeServer(): Promise<void> {
     }
 }
 
-async function initCluster(servers: any[]): Promise<void> {
+async function initCluster(servers: any[], applicationNames?: string[]): Promise<void> {
     if (cluster.isPrimary) {
-        LoggingService.getInstance().info('CLUSTER - Master start');
+        await createClientRegistration();
+        LoggingService.getInstance().info('[CLUSTER] - Master start');
 
-        await ServerUtil.buildApplications();
+        await ServerUtil.buildApplications(applicationNames);
 
         const numCPUs = ConfigurationService.getEnvNumber('CLUSTER_WORKER_COUNT') || cpus().length;
         for (let i = 0; i < numCPUs; i++) {
@@ -100,11 +100,16 @@ async function initCluster(servers: any[]): Promise<void> {
         });
 
     } else {
-        LoggingService.getInstance().info(`CLUSTER - Worker ${process.pid} started`);
+        LoggingService.getInstance().info(`[CLUSTER] - Worker ${process.pid} started`);
         MarkoService.getInstance();
+
+        LoggingService.getInstance().info(`[CLUSTER] - start servers: ${servers.map((s) => s.name).join(', ')}`);
 
         for (const server of servers) {
             await server.initialize();
+            LoggingService.getInstance().info(
+                `[SERVER] started - ${server.name} is running on http://FQDN:${server.getPort()}`
+            );
         }
     }
 }
