@@ -30,7 +30,12 @@ export class Label {
             this.icon = LabelService.getInstance().getObjectIcon(this.object) || this.icon;
             this.text = await LabelService.getInstance().getObjectText(this.object) || this.text;
             this.additionalText = LabelService.getInstance().getAdditionalText(this.object) || this.additionalText;
-            this.tooltip = this.text + ': ' + await LabelService.getInstance().getTooltip(this.object) || this.text;
+            const labelTooltip = await LabelService.getInstance().getTooltip(this.object);
+            if (labelTooltip && !this.text.includes(labelTooltip)) {
+                this.tooltip = this.text + ': ' + labelTooltip;
+            } else {
+                this.tooltip = this.text;
+            }
         }
     }
 
