@@ -1879,7 +1879,7 @@
 │  ├─ email: t.jameson.little@gmail.com
 │  ├─ path: node_modules/base64-js
 │  └─ licenseFile: node_modules/base64-js/LICENSE
-├─ baseline-browser-mapping@2.10.9
+├─ baseline-browser-mapping@2.10.10
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/web-platform-dx/baseline-browser-mapping
 │  ├─ path: node_modules/baseline-browser-mapping
@@ -2010,7 +2010,7 @@
 │  ├─ email: ljharb@gmail.com
 │  ├─ path: node_modules/call-bound
 │  └─ licenseFile: node_modules/call-bound/LICENSE
-├─ caniuse-lite@1.0.30001780
+├─ caniuse-lite@1.0.30001781
 │  ├─ licenses: CC-BY-4.0
 │  ├─ repository: https://github.com/browserslist/caniuse-lite
 │  ├─ publisher: Ben Briggs
@@ -4873,7 +4873,7 @@
 │  ├─ email: david.clements@nearform.com
 │  ├─ path: node_modules/rfdc
 │  └─ licenseFile: node_modules/rfdc/LICENSE
-├─ robust-predicates@3.0.2
+├─ robust-predicates@3.0.3
 │  ├─ licenses: Unlicense
 │  ├─ repository: https://github.com/mourner/robust-predicates
 │  ├─ publisher: Vladimir Agafonkin
@@ -5654,7 +5654,7 @@
 │  ├─ url: http://blog.izs.me/
 │  ├─ path: node_modules/wrappy
 │  └─ licenseFile: node_modules/wrappy/LICENSE
-├─ ws@8.19.0
+├─ ws@8.20.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/websockets/ws
 │  ├─ publisher: Einar Otto Stangvik
@@ -5692,7 +5692,7 @@
 │  ├─ url: http://blog.izs.me/
 │  ├─ path: node_modules/yallist
 │  └─ licenseFile: node_modules/yallist/LICENSE
-└─ yaml@2.8.2
+└─ yaml@2.8.3
    ├─ licenses: ISC
    ├─ repository: https://github.com/eemeli/yaml
    ├─ publisher: Eemeli Aro
