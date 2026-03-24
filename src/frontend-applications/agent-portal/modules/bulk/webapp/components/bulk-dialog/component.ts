@@ -41,7 +41,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             sidebarRightToggled: () => null,
         });
 
-        this.update();
+        await this.update();
+        this.state.bulkManager?.setDefaultValues();
+
     }
 
     public onDestroy(): void {
