@@ -152,7 +152,9 @@ export class TicketObjectCommitHandler extends ObjectCommitHandler<Ticket> {
         delete article.References;
         delete article.SenderType;
         delete article.SenderTypeID;
-        delete article.IncomingTime;
+        if (isNewArticleContext) {
+            delete article.IncomingTime;
+        }
         delete article.bccList;
         delete article.bodyAttachment;
         delete article.ccList;
