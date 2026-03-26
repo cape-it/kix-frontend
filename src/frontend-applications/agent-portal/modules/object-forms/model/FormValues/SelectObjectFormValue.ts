@@ -19,7 +19,6 @@ import { KIXObjectSpecificLoadingOptions } from '../../../../model/KIXObjectSpec
 import { SortUtil } from '../../../../model/SortUtil';
 import { ObjectReferenceUtil } from '../../../base-components/webapp/components/object-reference-input/ObjectReferenceUtil';
 import { AdditionalContextInformation } from '../../../base-components/webapp/core/AdditionalContextInformation';
-import { ContextService } from '../../../base-components/webapp/core/ContextService';
 import { IKIXObjectService } from '../../../base-components/webapp/core/IKIXObjectService';
 import { KIXObjectService } from '../../../base-components/webapp/core/KIXObjectService';
 import { LabelService } from '../../../base-components/webapp/core/LabelService';
