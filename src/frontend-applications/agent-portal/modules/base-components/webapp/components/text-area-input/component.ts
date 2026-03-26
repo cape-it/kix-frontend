@@ -128,7 +128,9 @@ class Component extends FormInputComponent<string, ComponentState> {
 
     public valueChanged(event: any): void {
         if (event) {
-            this.handleValueChanged(event.target && event.target.value !== '' ? event.target.value : null);
+            this.handleValueChanged(
+                event.target && event.target.value.trim() !== '' ? event.target.value.trim() : null
+            );
         }
     }
 
