@@ -15,14 +15,17 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             minimizable=state.minimizable
             contentActions=state.contentActions
             title=state.activeTabTitle
-            customGridTemplateColumnsStyle="grid-template-columns: 3rem auto 3rem; gap: 0"
+            customGridTemplateColumnsStyle="grid-template-columns: 3rem auto 3rem;"
+            customGridTemplateColumnsStyleMinimized="grid-template-columns: auto;"
             startAsMinimized=state.startAsMinimized
-            on-minimizedChanged("minimizedChanged")>
+            on-minimizedChanged("minimizedChanged")
+        >
             <@headercontent>
                 <if(state.showTabScrollers)>
                     <div
                         on-click("scrollTabs", true)
-                        class="px-3 d-grid align-content-center">
+                        class="px-3 d-grid align-content-center"
+                    >
                         <span class="fa fa-caret-left"/>
                     </div>
                 </if>
@@ -35,13 +38,15 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 active: component.isActiveTab(tab.instanceId),
                             }
                             tabindex="0"
-                            on-click("tabClicked", tab)>
+                            on-click("tabClicked", tab)
+                        >
                             ${" "}
                             // not yet clickable with keyboard
                             <if(component.getIcon(tab))>
                                 <icon
                                     icon=component.getIcon(tab)
-                                    showUnknown=false/>
+                                    showUnknown=false
+                                />
                             </if>
                             <span class={
                                 "no-icon": !component.getIcon(tab),
@@ -54,7 +59,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 <if(state.showTabScrollers)>
                     <div
                         on-click("scrollTabs", false)
-                        class="px-3 d-grid align-content-center">
+                        class="px-3 d-grid align-content-center"
+                    >
                         <span class="fa fa-caret-right"/>
                     </div>
                 </if>
@@ -68,7 +74,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             "has-sidebar": state.hasSidebars,
                             "show-sidebar": state.showSidebar,
                         },
-                    ]>
+                    ]
+                >
                     <div class="tab-content">
                         <if(state.activeTab)>
                             <${component.getWidgetTemplate()} ...{
