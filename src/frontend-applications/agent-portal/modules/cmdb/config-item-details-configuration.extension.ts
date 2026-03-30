@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -23,6 +23,7 @@ import { WidgetSize } from '../../model/configuration/WidgetSize';
 import { KIXObjectType } from '../../model/kix/KIXObjectType';
 import { UIComponentPermission } from '../../model/UIComponentPermission';
 import { IConfigurationExtension } from '../../server/extensions/IConfigurationExtension';
+import { ActionGroupConfiguration } from '../base-components/model/ActionGroupConfiguration';
 import { InformationConfiguration, InformationRowConfiguration, ObjectInformationCardConfiguration } from '../base-components/webapp/components/object-information-card-widget/ObjectInformationCardConfiguration';
 import { ConfigItemProperty } from './model/ConfigItemProperty';
 import { VersionProperty } from './model/VersionProperty';
@@ -194,8 +195,9 @@ class Extension extends KIXExtension implements IConfigurationExtension {
                     'config-item-create-action', 'config-item-create-graph-action', 'object-link-modal-action'
                 ],
                 [
-                    'config-item-edit-action', 'config-item-duplicate-action',
-                    'ticket-create-action', 'linked-objects-edit-action', 'config-item-print-action'
+                    'config-item-edit-action', 'config-item-duplicate-action', 'ticket-create-action',
+                    'cmdb-ticket-create-by-contact-action', 'cmdb-ticket-create-by-orga-action',
+                    'linked-objects-edit-action', 'config-item-print-action'
                 ],
                 [],
                 [
@@ -206,6 +208,17 @@ class Extension extends KIXExtension implements IConfigurationExtension {
                     ),
                     new ConfiguredWidget(
                         'config-item-details-history-widget', 'config-item-details-history-widget', null
+                    )
+                ],
+                null, null, null, null,
+                null, null, null,
+                [
+                    new ActionGroupConfiguration(
+                        'cmdb-new-ticket-action-group',
+                        [
+                            'ticket-create-action', 'cmdb-ticket-create-by-contact-action',
+                            'cmdb-ticket-create-by-orga-action'
+                        ], null, 'Translatable#New Ticket', 'kix-icon-new-ticket'
                     )
                 ]
             )

@@ -1,0 +1,60 @@
+<!--
+Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
+--
+This software comes with ABSOLUTELY NO WARRANTY. For details, see
+the enclosed file LICENSE for license information (GPL3). If you
+did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
+--
+-->
+
+<form>
+    <if(state.hint)>
+        <div class="row">
+            <div class="mb-3">
+                <span aria-label="hint" role="note">
+                    <translation-string pattern=state.hint/>
+                </span>
+            </div>
+        </div>
+    </if>
+    <div class="row">
+        <div class="mb-3">
+            <label
+                for="object-select"
+                class="form-label"
+                aria-label=state.label
+            >
+                <translation-string pattern=state.label/>
+            </label>
+            <form-list
+                placeholder=state.placeholder
+                loadNodes=state.loadNodes
+                on-nodesChanged("nodesChanged")
+            />
+        </div>
+    </div>
+    <div class="row p-0 m-0 mt-3">
+        <div class="col-6 text-end p-0 pe-2">
+            <button
+                type="button"
+                on-click("closeOverlay", false)
+                title=(state.translations["Translatable#Cancel"])
+                class="kix-button cancel-button"
+            >
+                <span class="kix-icon-close"/>
+                <translation-string pattern="Translatable#Cancel"/>
+            </button>
+        </div>
+        <div class="col-6 p-0 ">
+            <button
+                type="button"
+                on-click("closeOverlay", true)
+                title=(state.translations["Translatable#Submit"])
+                class="kix-button submit-button"
+            >
+                <span class="kix-icon-check"/>
+                <translation-string pattern="Translatable#Submit"/>
+            </button>
+        </div>
+    </div>
+</form>

@@ -49,6 +49,10 @@ class Extension extends KIXExtension implements IKIXModuleExtension {
         new UIComponent(
             'cmdb-admin-general-catalog', '/kix-module-cmdb$0/webapp/components/cmdb-admin-general-catalog', []
         ),
+        new UIComponent(
+            'cmdb-ticket-new-selection-overlay',
+            '/kix-module-cmdb$0/webapp/components/cmdb-ticket-new-selection-overlay', []
+        ),
         new UIComponent('cmdb-module', '/kix-module-cmdb$0/webapp/components/cmdb-module', []),
         new UIComponent('config-item-info', '/kix-module-cmdb$0/webapp/components/config-item-info', []),
         new UIComponent(
