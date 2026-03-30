@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -23,6 +23,8 @@ import { ConfigItemCreateGraphAction } from './actions/ConfigItemCreateGraphActi
 import { BulkService } from '../../../bulk/webapp/core';
 import { ConfigItemBulkManager } from './ConfigItemBulkManager';
 import { CMDBCreateTicketAction } from './actions/CMDBCreateTicketAction';
+import { CMDBCreateTicketByContactAction } from './actions/CMDBCreateTicketByContactAction';
+import { CMDBCreateTicketByOrgaAction } from './actions/CMDBCreateTicketByOrgaAction';
 
 export class UIModule implements IUIModule {
 
@@ -69,5 +71,7 @@ export class UIModule implements IUIModule {
         ActionFactory.getInstance().registerAction('config-item-duplicate-action', ConfigItemDuplicateAction);
         ActionFactory.getInstance().registerAction('config-item-create-graph-action', ConfigItemCreateGraphAction);
         ActionFactory.getInstance().registerAction('cmdb-ticket-create-action', CMDBCreateTicketAction);
+        ActionFactory.getInstance().registerAction('cmdb-ticket-create-by-contact-action', CMDBCreateTicketByContactAction);
+        ActionFactory.getInstance().registerAction('cmdb-ticket-create-by-orga-action', CMDBCreateTicketByOrgaAction);
     }
 }

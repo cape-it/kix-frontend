@@ -13,6 +13,7 @@ import { ConfiguredWidget } from './ConfiguredWidget';
 import { ConfiguredDialogWidget } from './ConfiguredDialogWidget';
 import { KIXObjectLoadingOptions } from '../KIXObjectLoadingOptions';
 import { KIXObjectType } from '../kix/KIXObjectType';
+import { ActionGroupConfiguration } from '../../modules/base-components/model/ActionGroupConfiguration';
 
 export class ContextConfiguration implements IConfiguration {
 
@@ -37,7 +38,8 @@ export class ContextConfiguration implements IConfiguration {
                 public loadingOptions: Array<[KIXObjectType | string, KIXObjectLoadingOptions]> = null,
                 public tableWidgetInstanceIds: Array<[string, string]> = [],
                 public roleIds: number[] = [],
-                public provideInvalidValues: boolean = true
+                public provideInvalidValues: boolean = true,
+                public actionGroups: ActionGroupConfiguration[] = [],
         ) { }
 
 }

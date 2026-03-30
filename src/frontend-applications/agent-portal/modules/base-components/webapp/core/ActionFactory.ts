@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -16,6 +16,7 @@ import { SortUtil } from '../../../../model/SortUtil';
 import { IdService } from '../../../../model/IdService';
 import { TranslationService } from '../../../translation/webapp/core/TranslationService';
 import { ActionGroup } from '../../model/ActionGroup';
+import { ActionGroupConfiguration } from '../../model/ActionGroupConfiguration';
 import { ContextService } from './ContextService';
 
 export class ActionFactory<T extends AbstractAction> {
@@ -86,7 +87,7 @@ export class ActionFactory<T extends AbstractAction> {
     }
 
     public async generateActions(
-        actionIds: string[] = [], data?: any, contextInstanceId?: string
+        actionIds: string[] = [], data?: any, contextInstanceId?: string, groups?: ActionGroupConfiguration[]
     ): Promise<AbstractAction[]> {
         if (!Array.isArray(actionIds)) {
             actionIds = [];
@@ -109,7 +110,9 @@ export class ActionFactory<T extends AbstractAction> {
                 actions.push(action);
             } else if (this.actions.has(actionId) && !this.blacklist.some((a) => a === actionId)) {
                 const actionPrototype = this.actions.get(actionId);
-                const action = await this.createActionInstance(actionPrototype, actionId, data, contextInstanceId);
+                const action = await this.createActionInstance(
+                    actionPrototype, actionId, data, contextInstanceId, groups
+                );
 
                 if (action) {
                     actions.push(action);
@@ -122,7 +125,7 @@ export class ActionFactory<T extends AbstractAction> {
 
     public async createActionInstance(
         actionPrototype: new () => T, actionId?: string, data?: any,
-        contextInstanceId?: string
+        contextInstanceId?: string, groups?: ActionGroupConfiguration[]
     ): Promise<IAction> {
         let action: IAction = new actionPrototype();
         action.id = actionId || IdService.generateDateBasedId();
@@ -136,6 +139,17 @@ export class ActionFactory<T extends AbstractAction> {
             await action.initAction();
             await action.setData(data);
             action.setContext(contextInstanceId);
+
+            if (
+                Array.isArray(groups)
+                && groups?.some((g) => g.actions.some((a) => a === actionId))
+            ) {
+                const group = groups?.find((g) => g.actions.some((a) => a === actionId));
+                action.groupIcon = group?.icon;
+                action.groupRank = group?.rank;
+                action.groupText = group?.text;
+            }
+
         } else {
             action = undefined;
         }

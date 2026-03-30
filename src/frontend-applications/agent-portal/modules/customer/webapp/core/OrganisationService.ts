@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -311,4 +311,31 @@ export class OrganisationService extends KIXObjectService<Organisation> {
         return hasValidDescendants;
     }
 
+    public async prepareParameters(
+        objectType: KIXObjectType | string, object: Organisation, properties: string[]
+    ): Promise<Array<[string, any]>> {
+        const addInfo: Array<[string, any]> = [];
+
+        for (const property of properties) {
+            switch (property) {
+                case KIXObjectType.ORGANISATION:
+                    addInfo.push(
+                        [property, object]
+                    );
+                    break;
+                case 'OrganisationID':
+                    addInfo.push(
+                        [property, object.ID]
+                    );
+                    break;
+                default:
+                    if (object[property]) {
+                        addInfo.push(
+                            [property, object[property]]
+                        );
+                    }
+            }
+        }
+        return addInfo;
+    }
 }
