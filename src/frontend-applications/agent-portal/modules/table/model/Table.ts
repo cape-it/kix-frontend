@@ -278,8 +278,10 @@ export class Table implements Table {
                     this.sortOrder = SortOrder.DOWN;
                     property = property.replace(/-(.+)/, '$1');
                 }
-                if (this.columns.some((c) => c.getColumnId() === property)) {
+                const column = this.columns.find((c) => c.getColumnId() === property);
+                if (column) {
                     this.sortColumnId = property;
+                    column.setSortOrder(this.sortOrder);
                 }
             }
         }

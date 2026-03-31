@@ -208,4 +208,12 @@ export class TicketContext extends Context {
         return super.getAdditionalInformation(key);
     }
 
+    public async getSortOrder(type: string): Promise<string> {
+        let sortOrder = await super.getSortOrder(type);
+        if (!sortOrder && type === KIXObjectType.TICKET) {
+            sortOrder = 'Ticket.-Age:numeric';
+        }
+        return sortOrder;
+    }
+
 }
