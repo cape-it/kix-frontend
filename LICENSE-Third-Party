@@ -1948,11 +1948,11 @@
 │  ├─ email: andrey@sitnik.ru
 │  ├─ path: node_modules/browserslist
 │  └─ licenseFile: node_modules/babel-preset-env/node_modules/browserslist/LICENSE
-├─ browserslist@4.28.1
+├─ browserslist@4.28.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/browserslist/browserslist
 │  ├─ publisher: Andrey Sitnik
-│  ├─ email: andrey@sitnik.ru
+│  ├─ email: andrey@sitnik.es
 │  ├─ path: node_modules/browserslist
 │  └─ licenseFile: node_modules/browserslist/LICENSE
 ├─ buffer-equal-constant-time@1.0.1
@@ -2714,7 +2714,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.328
+├─ electron-to-chromium@1.5.329
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -4515,7 +4515,7 @@
 │  ├─ repository: https://github.com/remirror/remirror
 │  ├─ path: node_modules/prosemirror-trailing-node
 │  └─ licenseFile: node_modules/prosemirror-trailing-node/LICENSE
-├─ prosemirror-transform@1.11.0
+├─ prosemirror-transform@1.12.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/prosemirror/prosemirror-transform
 │  ├─ path: node_modules/prosemirror-transform
