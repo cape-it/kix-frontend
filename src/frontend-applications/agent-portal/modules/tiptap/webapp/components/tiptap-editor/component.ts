@@ -32,6 +32,7 @@ import {
 } from '../../static/utils/linkHoverPopup';
 
 declare const Tiptap: any;
+
 function normalizeCkeditorTypography(html: string): string {
     if (!html) return html;
 
@@ -306,6 +307,126 @@ function findLinkRangeFromDomAnchor(
     }
 }
 
+function toMarkArray(marks: any): any[] {
+    return Array.isArray(marks) ? marks : Array.from(marks || []);
+}
+
+function findTextStyleMark(marks: any): any | null {
+    return toMarkArray(marks).find((m: any) => m?.type?.name === 'textStyle') || null;
+}
+
+function hasOwnAttr(obj: any, key: string): boolean {
+    return !!obj && Object.prototype.hasOwnProperty.call(obj, key);
+}
+
+function isEmptySelectionTextblock(state: any): boolean {
+    const $from = state?.selection?.$from;
+    return !!($from?.parent?.isTextblock && $from.parent.content.size === 0);
+}
+
+function isSelectionInsideQuotedContent(ed: any): boolean {
+    try {
+        const { view, state } = ed;
+        const from = state.selection.from;
+        const domAtPos = view.domAtPos(from);
+
+        let node = domAtPos?.node as Node | null;
+        if (!node) return false;
+
+        if (node.nodeType === Node.TEXT_NODE) {
+            node = node.parentNode;
+        }
+
+        const el =
+            node instanceof HTMLElement
+                ? node
+                : (node as any)?.parentElement || null;
+
+        if (!el) return false;
+
+        return !!el.closest(
+            'blockquote, .gmail_quote, .moz-cite-prefix, [data-kix-quoted="true"], [data-quoted="true"]',
+        );
+    } catch {
+        return false;
+    }
+}
+
+function hasQuotedContent(ed: any): boolean {
+    try {
+        const root = ed?.view?.dom as HTMLElement | null;
+        if (!root) return false;
+
+        return !!root.querySelector(
+            'blockquote, .gmail_quote, .moz-cite-prefix, [data-kix-quoted="true"], [data-quoted="true"]',
+        );
+    } catch {
+        return false;
+    }
+}
+
+function resolveSafeNextColor(ed: any, tsMark: any): string | null {
+    const { state } = ed;
+
+    const storedMarks = toMarkArray(state.storedMarks || []);
+    const storedTextStyle = findTextStyleMark(storedMarks);
+
+    const insideQuotedContent = isSelectionInsideQuotedContent(ed);
+    const emptyTextblock = isEmptySelectionTextblock(state);
+    const replyContext = hasQuotedContent(ed);
+    const userSetColor = !!ed.storage.__userSetColor;
+
+    const storedHasExplicitColor =
+        !!storedTextStyle && hasOwnAttr(storedTextStyle.attrs || {}, 'color');
+
+    if (storedHasExplicitColor) {
+        if (!replyContext || userSetColor) {
+            return storedTextStyle.attrs.color ?? null;
+        }
+        return null;
+    }
+
+    const selectionHasExplicitColor =
+        !!tsMark && hasOwnAttr(tsMark.attrs || {}, 'color');
+
+    if (!insideQuotedContent && !emptyTextblock && selectionHasExplicitColor) {
+        if (!replyContext || userSetColor) {
+            return tsMark.attrs.color ?? null;
+        }
+    }
+
+    if (replyContext && !userSetColor) {
+        return null;
+    }
+
+    return ed.storage.lastFontColor ?? null;
+}
+
+function shouldWriteColorIntoStoredMarks(ed: any, tsMark: any): boolean {
+    const { state } = ed;
+
+    const storedMarks = toMarkArray(state.storedMarks || []);
+    const storedTextStyle = findTextStyleMark(storedMarks);
+
+    const storedHasExplicitColor =
+        !!storedTextStyle && hasOwnAttr(storedTextStyle.attrs || {}, 'color');
+
+    if (storedHasExplicitColor) {
+        return true;
+    }
+
+    if (hasQuotedContent(ed) && !ed.storage.__userSetColor) {
+        return false;
+    }
+
+    const insideQuotedContent = isSelectionInsideQuotedContent(ed);
+    const emptyTextblock = isEmptySelectionTextblock(state);
+    const selectionHasExplicitColor =
+        !!tsMark && hasOwnAttr(tsMark.attrs || {}, 'color');
+
+    return !insideQuotedContent && !emptyTextblock && selectionHasExplicitColor;
+}
+
 export class Component extends AbstractMarkoComponent<ComponentState> {
     private editor: any;
     private readOnly: boolean;
@@ -354,6 +475,10 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         this.editor.commands.setContent(normalizeForTiptap(newValue), false, {
             preserveWhitespace: 'full',
         });
+
+        if (hasQuotedContent(this.editor) && !this.editor.storage.__userSetColor) {
+            this.editor.storage.lastFontColor = null;
+        }
 
         const size = this.editor.state.doc.content.size;
         const safeFrom = Math.min(from, size);
@@ -585,6 +710,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
                     handleKeyDown(view: any, event: KeyboardEvent): boolean {
                         const { state } = view;
+
                         if (event.key === 'Enter') {
                             const inside = !!state.selection.$from?.parent?.isTextblock;
                             if (!inside) {
@@ -598,9 +724,11 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                         if (event.key === 'Enter') {
                             const { selection } = state;
                             const marks = state.storedMarks || selection.$from.marks();
+
                             setTimeout((): void => {
                                 const newPos = comp.editor.state.selection.$from;
                                 const currentNode = newPos.parent;
+                                const replyContext = hasQuotedContent(comp.editor);
 
                                 if (currentNode.type.name === 'paragraph' || currentNode.type.name === 'customParagraph') {
                                     const chain = comp.editor.chain().focus();
@@ -609,7 +737,12 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                                     let appliedColor = false;
                                     let appliedHighlight = false;
 
-                                    const ms = Array.isArray(marks) ? marks : Array.from(marks ?? []);
+                                    const ms = toMarkArray(marks);
+                                    const explicitStoredTextStyle = findTextStyleMark(state.storedMarks || []);
+                                    const explicitStoredHasColor =
+                                        !!explicitStoredTextStyle &&
+                                        hasOwnAttr(explicitStoredTextStyle.attrs || {}, 'color');
+
                                     for (const mark of ms) {
                                         if (mark.type.name === 'bold') chain.setMark('bold');
                                         if (mark.type.name === 'italic') chain.setMark('italic');
@@ -617,11 +750,12 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                                         if (mark.type.name === 'strike') chain.setMark('strike');
 
                                         if (mark.type.name === 'textStyle') {
-                                            if (mark.attrs && Object.prototype.hasOwnProperty.call(mark.attrs, 'color')) {
-                                                if (mark.attrs.color) {
+                                            if (explicitStoredHasColor && mark.attrs && hasOwnAttr(mark.attrs, 'color')) {
+                                                if (mark.attrs.color &&
+                                                    (!replyContext || comp.editor.storage.__userSetColor)) {
                                                     chain.setColor(mark.attrs.color);
+                                                    appliedColor = true;
                                                 }
-                                                appliedColor = true;
                                             }
 
                                             if (mark.attrs?.fontSize) {
@@ -650,7 +784,12 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                                     if (!appliedSize && comp.editor.storage.lastFontSize) {
                                         chain.setFontSize(comp.editor.storage.lastFontSize);
                                     }
-                                    if (!appliedColor && comp.editor.storage.lastFontColor) {
+
+                                    if (
+                                        !appliedColor &&
+                                        comp.editor.storage.lastFontColor &&
+                                        (!replyContext || comp.editor.storage.__userSetColor)
+                                    ) {
                                         chain.setColor(comp.editor.storage.lastFontColor);
                                     }
 
@@ -664,6 +803,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
                             return false;
                         }
+
                         return false;
                     },
 
@@ -676,7 +816,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                             if (!isTB) return false;
 
                             const marks = state.storedMarks || $from.marks();
-                            const tsMark = marks?.find((m: any) => m.type?.name === 'textStyle');
+                            const tsMark = toMarkArray(marks).find((m: any) => m.type?.name === 'textStyle');
                             const hasExplicitTS =
                                 !!tsMark &&
                                 !!(tsMark.attrs?.fontFamily || tsMark.attrs?.fontSize || tsMark.attrs?.color);
@@ -689,6 +829,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                             applyLastUsedMarks(comp.editor);
                             return false;
                         },
+
                         mousemove: (view: any, ev: MouseEvent): boolean => {
                             if (!view?.dom || !ev?.target) return false;
 
@@ -821,6 +962,9 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             this.editor = createEditor(fixed, 'E2');
         }
 
+        this.editor.storage.lastFontColor = null;
+        this.editor.storage.__userSetColor = false;
+
         Tiptap.Editor.prototype.getValue = (): any => {
             return comp.editor.getHTML();
         };
@@ -841,6 +985,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             } else {
                 EventService.getInstance().publish(FormEvent.BLOCK, true);
             }
+
             this.changeTimeout = setTimeout(() => {
                 if (!(this as any).isDestroyed()) {
                     const value = this.editor.getValue();
@@ -852,6 +997,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                 }
                 this.changeTimeout = null;
             }, this.editorTimeout);
+
             return null;
         });
 
@@ -868,13 +1014,12 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
             const { state } = ed;
             const marks = state.storedMarks || state.selection.$from.marks();
-            const ms = Array.isArray(marks) ? marks : Array.from(marks || []);
+            const ms = toMarkArray(marks);
 
             const tsMark = ms.find((m: any) => m?.type?.name === 'textStyle') || null;
 
-            const hasFamily = !!(tsMark && Object.prototype.hasOwnProperty.call(tsMark.attrs || {}, 'fontFamily'));
-            const hasSize = !!(tsMark && Object.prototype.hasOwnProperty.call(tsMark.attrs || {}, 'fontSize'));
-            const hasColor = !!(tsMark && Object.prototype.hasOwnProperty.call(tsMark.attrs || {}, 'color'));
+            const hasFamily = !!(tsMark && hasOwnAttr(tsMark.attrs || {}, 'fontFamily'));
+            const hasSize = !!(tsMark && hasOwnAttr(tsMark.attrs || {}, 'fontSize'));
 
             const nextFamily = hasFamily
                 ? (tsMark.attrs.fontFamily || defaultFontFamily)
@@ -884,9 +1029,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                 ? (tsMark.attrs.fontSize || defaultFontSize)
                 : (ed.storage.lastFontSize || defaultFontSize);
 
-            const nextColor = hasColor
-                ? tsMark.attrs.color
-                : ed.storage.lastFontColor;
+            const nextColor = resolveSafeNextColor(ed, tsMark);
 
             ed.storage.lastFontFamily = nextFamily;
             ed.storage.lastFontSize = nextSize;
@@ -906,15 +1049,21 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                 const stored: any[] = [];
 
                 if (m.textStyle) {
-                    stored.push(
-                        m.textStyle.create({
-                            fontFamily: nextFamily,
-                            fontSize: nextSize,
-                            ...(typeof nextColor !== 'undefined' && nextColor !== null && nextColor !== ''
-                                ? { color: nextColor }
-                                : {}),
-                        }),
-                    );
+                    const textStyleAttrs: any = {
+                        fontFamily: nextFamily,
+                        fontSize: nextSize,
+                    };
+
+                    if (
+                        shouldWriteColorIntoStoredMarks(ed, tsMark) &&
+                        typeof nextColor !== 'undefined' &&
+                        nextColor !== null &&
+                        nextColor !== ''
+                    ) {
+                        textStyleAttrs.color = nextColor;
+                    }
+
+                    stored.push(m.textStyle.create(textStyleAttrs));
                 }
 
                 for (const mark of ms) {
@@ -948,10 +1097,15 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             const lastFont = ed.storage.lastFontFamily || null;
             const lastSize = ed.storage.lastFontSize || null;
             const lastColor = ed.storage.lastFontColor || null;
+            const replyContext = hasQuotedContent(ed);
 
             if (lastFont) chain = chain.setFontFamily(lastFont);
             if (lastSize) chain = chain.setFontSize(lastSize);
-            if (lastColor) chain = chain.setColor(lastColor);
+
+            if (lastColor && (!replyContext || ed.storage.__userSetColor)) {
+                chain = chain.setColor(lastColor);
+            }
+
             if (ed.storage.lastBold) chain = chain.setMark('bold');
             if (ed.storage.lastItalic) chain = chain.setMark('italic');
             if (ed.storage.lastUnderline) chain = chain.setMark('underline');
@@ -959,12 +1113,14 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             if (ed.storage.lastHighlightColor) {
                 chain = chain.setHighlight({ color: ed.storage.lastHighlightColor });
             }
+
             chain.run();
         };
 
         editor.on('transaction', ({ editor: ed, transaction }: any): void => {
             const { state } = ed;
             const $from = state.selection.$from;
+            const replyContext = hasQuotedContent(ed);
 
             let blockDepth = $from.depth;
             while (blockDepth > 0 && !$from.node(blockDepth).isBlock) {
@@ -1012,7 +1168,10 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                         ed.storage.lastHighlightColor = null;
                         ed.storage.lastFontFamily = null;
                         ed.storage.lastFontSize = null;
-                        ed.storage.lastFontColor = null;
+
+                        if (!ed.storage.__userSetColor) {
+                            ed.storage.lastFontColor = null;
+                        }
 
                         for (const mark of marks) {
                             switch (mark.type.name) {
@@ -1034,7 +1193,8 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                                 case 'textStyle':
                                     if (mark.attrs?.fontFamily) ed.storage.lastFontFamily = mark.attrs.fontFamily;
                                     if (mark.attrs?.fontSize) ed.storage.lastFontSize = mark.attrs.fontSize;
-                                    if (typeof mark.attrs?.color !== 'undefined') {
+
+                                    if ((!replyContext || ed.storage.__userSetColor) && typeof mark.attrs?.color !== 'undefined') {
                                         ed.storage.lastFontColor = mark.attrs.color ?? null;
                                     }
                                     break;
@@ -1066,8 +1226,16 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                 if (ts.fontFamily) ed.storage.lastFontFamily = ts.fontFamily;
                 if (ts.fontSize) ed.storage.lastFontSize = ts.fontSize;
 
-                if (Object.prototype.hasOwnProperty.call(ts, 'color')) {
-                    ed.storage.lastFontColor = ts.color;
+                const insideQuotedContent = isSelectionInsideQuotedContent(ed);
+                const emptyBlock = isEmptySelectionTextblock(ed.state);
+
+                if (
+                    (!replyContext || ed.storage.__userSetColor) &&
+                    !insideQuotedContent &&
+                    !emptyBlock &&
+                    hasOwnAttr(ts, 'color')
+                ) {
+                    ed.storage.lastFontColor = ts.color ?? null;
                 }
             }
 
@@ -1125,6 +1293,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             ed.storage.lastItalic = false;
             ed.storage.lastUnderline = false;
             ed.storage.lastStrike = false;
+            ed.storage.__userSetColor = false;
         }
 
         (function installEmptyDocDefaultReset(ed: any, toolbarEl: HTMLElement): void {
@@ -1178,9 +1347,11 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                 /* noop */
             }
         };
+
         const onVisChange = (): void => {
             if (document.visibilityState === 'hidden') saveRaw();
         };
+
         const onBeforeUnload = (): void => {
             saveRaw();
         };
@@ -1214,6 +1385,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             document.removeEventListener('visibilitychange', this._onVisChange);
             this._onVisChange = undefined;
         }
+
         if (this._onBeforeUnload) {
             window.removeEventListener('beforeunload', this._onBeforeUnload);
             this._onBeforeUnload = undefined;
