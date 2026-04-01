@@ -373,14 +373,19 @@ export class ContextService {
             contextMode = ContextMode.SEARCH;
         }
 
-        const descriptor = this.contextDescriptorList.find(
-            (cd) => cd.urlPaths?.some((p) => p === contextUrl) && cd.contextMode === contextMode
-        );
+        const descriptor = this.getContextDescriptorByUrl(contextUrl, contextMode);
         if (descriptor) {
             context = await this.setActiveContext(descriptor.contextId, objectId, urlParams, [], history);
         }
 
         return context;
+    }
+
+    public getContextDescriptorByUrl(contextUrl: string, contextMode: ContextMode): ContextDescriptor {
+        const descriptor = this.contextDescriptorList.find(
+            (cd) => cd.urlPaths?.some((p) => p === contextUrl) && cd.contextMode === contextMode
+        );
+        return descriptor;
     }
 
     // eslint-disable-next-line max-lines-per-function
