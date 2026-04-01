@@ -859,6 +859,7 @@ export function createToolbar(editor: any): HTMLDivElement {
 
         chain.setColor(color);
         editor.storage.lastFontColor = color;
+        editor.storage.__userSetColor = true;
 
         if (recordRecent) {
             if (!recentColors.includes(color)) {
@@ -1430,6 +1431,8 @@ export function createToolbar(editor: any): HTMLDivElement {
             editor.storage.lastUnderline = false;
             editor.storage.lastStrike = false;
             skipNextFormatReapply = true;
+            editor.storage.lastFontColor = null;
+            editor.storage.__userSetColor = false;
 
             recentColors = [wantColor, ...recentColors.filter((c) => c !== wantColor)].slice(0, 8);
 
