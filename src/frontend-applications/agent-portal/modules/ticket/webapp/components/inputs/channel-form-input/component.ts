@@ -71,7 +71,10 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         this.state.nodes = this.formValue?.getSelectableTreeNodeValues();
         const selectedNodes = await this.formValue?.getSelectedTreeNodes();
         this.state.selectedNode = selectedNodes?.length ? selectedNodes[0] : null;
+
         if (!this.state.selectedNode) {
+            // Do not use this in the “selectedNodes” binding,
+            // because it will cause an infinite loop.
             this.clearValue();
         }
     }
@@ -81,7 +84,6 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         this.state.translations = await TranslationService.createTranslationObject([
             'Translatable#No Article'
         ]);
-        this.state.loading = false;
 
         super.registerEventSubscriber(
             function (data: ObjectFormEventData, eventId: string): void {
@@ -95,6 +97,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             },
             [ObjectFormEvent.BLOCK_FORM]
         );
+
+        this.state.loading = false;
     }
 
     public onDestroy(): void {

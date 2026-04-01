@@ -30,6 +30,8 @@ import { FAQArticleVoteFormService } from '../FAQArticleVoteFormService';
 import { PlaceholderService } from '../../../../../modules/base-components/webapp/core/PlaceholderService';
 import { FAQArticlePlaceholderHandler } from '../FAQArticlePlaceholderHandler';
 import { SearchService } from '../../../../search/webapp/core/SearchService';
+import { RoutingService } from '../../../../base-components/webapp/core/RoutingService';
+import { FAQArticleRoutingHandler } from '../context/FAQArticleRoutingHandler';
 
 export class UIModule implements IUIModule {
 
@@ -52,6 +54,8 @@ export class UIModule implements IUIModule {
         ServiceRegistry.registerServiceInstance(FAQArticleVoteFormService.getInstance());
 
         SearchService.getInstance().registerSearchDefinition(new FAQArticleSearchDefinition());
+
+        RoutingService.getInstance().registerRoutingHandler(new FAQArticleRoutingHandler());
 
         await this.registerContexts();
         this.registerActions();

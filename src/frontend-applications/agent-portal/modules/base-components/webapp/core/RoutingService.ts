@@ -150,8 +150,8 @@ export class RoutingService {
         path.splice(0, baseRoute?.length);
 
         if (path.length) {
-            contextUrl = path[0];
-            objectId = path[1];
+            contextUrl = decodeURIComponent(path[0]);
+            objectId = decodeURIComponent(path[1]);
         }
 
         return { contextUrl, objectId, urlParams };

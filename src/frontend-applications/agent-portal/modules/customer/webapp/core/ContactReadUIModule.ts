@@ -35,6 +35,8 @@ import { JobTypes } from '../../../job/model/JobTypes';
 import { JobFormService } from '../../../job/webapp/core/JobFormService';
 import { SearchService } from '../../../search/webapp/core/SearchService';
 import { ContactFormService } from './form/ContactFormService';
+import { RoutingService } from '../../../base-components/webapp/core/RoutingService';
+import { ContactRoutingHandler } from './context/ContactRoutingHandler';
 
 export class UIModule implements IUIModule {
 
@@ -55,6 +57,8 @@ export class UIModule implements IUIModule {
         FormService.getInstance().addFormFieldValueHandler(new ContactFormFieldValueHandler());
 
         JobFormService.getInstance().registerJobFormManager(JobTypes.CONTACT, new ContactJobFormManager());
+
+        RoutingService.getInstance().registerRoutingHandler(new ContactRoutingHandler());
 
         await this.registerContexts();
         this.registerActions();

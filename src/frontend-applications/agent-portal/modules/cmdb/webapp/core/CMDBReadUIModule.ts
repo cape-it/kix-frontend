@@ -38,6 +38,7 @@ import { ActionFactory } from '../../../base-components/webapp/core/ActionFactor
 import { ContextService } from '../../../base-components/webapp/core/ContextService';
 import { LabelService } from '../../../base-components/webapp/core/LabelService';
 import { PlaceholderService } from '../../../base-components/webapp/core/PlaceholderService';
+import { RoutingService } from '../../../base-components/webapp/core/RoutingService';
 import { ServiceRegistry } from '../../../base-components/webapp/core/ServiceRegistry';
 import { GraphService } from '../../../graph/webapp/core/GraphService';
 import { SearchService } from '../../../search/webapp/core/SearchService';
@@ -48,6 +49,7 @@ import { ConfigItemPrintAction } from './actions/ConfigItemPrintAction';
 import { CMDBGraphInstance } from './CMDBGraphInstance';
 import { CMDBInitialSiteURLNodesService } from './CMDBInitialSiteURLNodesService';
 import { ConfigItemPlaceholderHandler } from './ConfigItemPlaceholderHandler';
+import { AssetRoutingHandler } from './context/AssetRoutingHandler';
 import { PostproductivCSSHandler } from './table/PostproductivCSSHandler';
 
 export class UIModule implements IUIModule {
@@ -83,6 +85,8 @@ export class UIModule implements IUIModule {
         PersonalSettingsService.getInstance().registerInitialURLSiteExtendedService(
             new CMDBInitialSiteURLNodesService()
         );
+
+        RoutingService.getInstance().registerRoutingHandler(new AssetRoutingHandler());
 
         await this.registerContexts();
         this.registerActions();
