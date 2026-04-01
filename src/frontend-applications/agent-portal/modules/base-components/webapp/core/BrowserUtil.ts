@@ -443,7 +443,7 @@ export class BrowserUtil {
         });
     }
 
-    public static isBooleanTrue(value?: string): boolean {
+    public static isBooleanTrue(value?: string | number | boolean): boolean {
         let result = false;
 
         if (typeof value === 'string') {

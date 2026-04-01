@@ -265,7 +265,7 @@ export class ObjectFormValue<T = any> {
         this.empty = false;
         await this.setDefaultValue(field);
 
-        this.enabled = field.valid !== false;
+        this.enabled = field.valid;
 
         this.visible = field.visible;
         this.setNewInitialState(FormValueProperty.VISIBLE, this.visible);
