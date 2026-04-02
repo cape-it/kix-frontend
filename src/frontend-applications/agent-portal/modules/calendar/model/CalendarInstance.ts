@@ -391,16 +391,19 @@ export class CalendarInstance {
 
     private async setScheduleDates(ticket: Ticket, schedule: any): Promise<boolean> {
         const startValue = this.getScheduleDateValue(this._calendarConfig.startDateProperty, ticket);
-        const endValue = this.getScheduleDateValue(this._calendarConfig.endDateProperty, ticket);
+        let endValue = this.getScheduleDateValue(this._calendarConfig.endDateProperty, ticket);
 
         if (!startValue && !endValue) {
             return false;
         }
 
         if (startValue && endValue) {
-            schedule.start = startValue;
-            schedule.end = endValue;
-            return true;
+            if (startValue < endValue) {
+                schedule.start = startValue;
+                schedule.end = endValue;
+                return true;
+            }
+            endValue = null;
         }
 
         schedule.isAllDay = true;
