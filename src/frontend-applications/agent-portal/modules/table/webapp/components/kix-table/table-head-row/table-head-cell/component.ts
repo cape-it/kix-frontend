@@ -74,8 +74,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         if (this.state.column) {
             const columnConfig = this.state.column.getColumnConfiguration();
             const table = this.state.column.getTable();
-            const objectType = table ? table.getObjectType() : null;
-            const objectId = [];
+            let objectType = table ? table.getObjectType() : null;
+            const objectIds = [];
 
             if (objectType && columnConfig?.showColumnIcon) {
                 this.state.icon = await LabelService.getInstance().getPropertyIcon(
@@ -92,12 +92,16 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                     objectType === KIXObjectType.CONFIG_ITEM
                     && !isNaN(Number(columnConfig['dep']))
                 ) {
-                    objectId.push(columnConfig['dep']);
+                    objectIds.push(columnConfig['dep']);
+                } else if (Boolean(objectType.match(new RegExp(`${KIXObjectType.CONFIG_ITEM}\\..+`)))) {
+                    const objectTypeParts = objectType.split('.');
+                    objectType = objectTypeParts[0];
+                    objectIds.push(objectTypeParts[1]);
                 }
                 this.state.title = await LabelService.getInstance().getPropertyText(
                     this.state.column.getColumnId(), objectType, true,
                     columnConfig.titleTranslatable, null,
-                    objectId
+                    objectIds
                 );
             }
         }

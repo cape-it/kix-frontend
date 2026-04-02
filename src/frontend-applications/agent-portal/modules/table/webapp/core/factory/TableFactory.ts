@@ -54,10 +54,7 @@ export abstract class TableFactory {
         this.prepareDepColumns(tableColumns);
 
         const context = contextInstanceId ? ContextService.getInstance().getContext(contextInstanceId) : null;
-        const ignoreDependencyCheck = BrowserUtil.isBooleanTrue(
-            context?.getAdditionalInformation('IGNORE_OBJECT_DEPENDENCY_CHECK')
-        );
-        const dependency = !ignoreDependencyCheck ? context?.getAdditionalInformation('OBJECT_DEPENDENCY') : null;
+        const dependency = context?.getAdditionalInformation('OBJECT_DEPENDENCY');
 
         const currentUser = await AgentService.getInstance().getCurrentUser();
         tableColumns = tableColumns.filter((tc) => {
@@ -72,12 +69,10 @@ export abstract class TableFactory {
                 return true;
             }
 
-            if (tc instanceof DefaultDepColumnConfiguration && !ignoreDependencyCheck) {
+            if (tc instanceof DefaultDepColumnConfiguration && dependency) {
                 return Array.isArray(dependency) ?
                     dependency.some((d) => d.toString() === tc.dep.toString()) :
-                    dependency ?
-                        tc.dep.toString() === dependency.toString() :
-                        false;
+                    tc.dep.toString() === dependency.toString();
             }
 
             if (tc.property.indexOf('.') === -1) {
