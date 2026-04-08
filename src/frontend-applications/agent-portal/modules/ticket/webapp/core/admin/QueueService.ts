@@ -124,8 +124,7 @@ export class QueueService extends KIXObjectService<Queue> {
         const icon = LabelService.getInstance().getObjectIcon(queue);
         const label = await LabelService.getInstance().getObjectText(queue, false, useTextAsId);
 
-        const queueId = queue.QueueID === -1 ? IdService.generateDateBasedId() : queue.QueueID;
-        const treeNode = new TreeNode(queueId, label, icon);
+        const treeNode = new TreeNode(queue.QueueID, label, icon);
         treeNode.selectable = invalidClickable ? true : queue.ValidID === 1;
         treeNode.showAsInvalid = queue.ValidID !== 1;
 
@@ -240,6 +239,7 @@ export class QueueService extends KIXObjectService<Queue> {
         loadingOptions.query.push(['TicketStats.StateType', 'Open']);
         loadingOptions.query.push(['TicketStats.NoEscalatedCount', '1']);
 
+        queueIds = queueIds?.filter((qid) => qid !== -1);
         const ticketStats = await KIXObjectService.loadObjects<TicketStats>(
             KIXObjectType.QUEUE_TICKET_STATS, queueIds, loadingOptions
         ).catch((): TicketStats[] => []);
