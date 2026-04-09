@@ -1879,7 +1879,7 @@
 │  ├─ email: t.jameson.little@gmail.com
 │  ├─ path: node_modules/base64-js
 │  └─ licenseFile: node_modules/base64-js/LICENSE
-├─ baseline-browser-mapping@2.10.16
+├─ baseline-browser-mapping@2.10.17
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/web-platform-dx/baseline-browser-mapping
 │  ├─ path: node_modules/baseline-browser-mapping
@@ -1996,7 +1996,7 @@
 │  ├─ email: ljharb@gmail.com
 │  ├─ path: node_modules/call-bind-apply-helpers
 │  └─ licenseFile: node_modules/call-bind-apply-helpers/LICENSE
-├─ call-bind@1.0.8
+├─ call-bind@1.0.9
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ljharb/call-bind
 │  ├─ publisher: Jordan Harband
