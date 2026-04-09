@@ -1534,7 +1534,7 @@
 │  ├─ email: hello@matteocollina.com
 │  ├─ path: node_modules/avvio
 │  └─ licenseFile: node_modules/avvio/LICENSE
-├─ axios@1.14.0
+├─ axios@1.15.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/axios/axios
 │  ├─ publisher: Matt Zabriskie
@@ -1866,7 +1866,7 @@
 │  ├─ publisher: Holepunch
 │  ├─ path: node_modules/bare-module-resolve
 │  └─ licenseFile: node_modules/bare-module-resolve/LICENSE
-├─ bare-semver@1.0.2
+├─ bare-semver@1.0.3
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/holepunchto/bare-semver
 │  ├─ publisher: Holepunch
@@ -4577,7 +4577,7 @@
 │  ├─ url: https://github.com/kriskowal
 │  ├─ path: node_modules/q
 │  └─ licenseFile: node_modules/q/LICENSE
-├─ qs@6.15.0
+├─ qs@6.15.1
 │  ├─ licenses: BSD-3-Clause
 │  ├─ repository: https://github.com/ljharb/qs
 │  ├─ path: node_modules/qs
@@ -5031,7 +5031,7 @@
 │  ├─ url: sindresorhus.com
 │  ├─ path: node_modules/shebang-regex
 │  └─ licenseFile: node_modules/shebang-regex/license
-├─ side-channel-list@1.0.0
+├─ side-channel-list@1.0.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ljharb/side-channel-list
 │  ├─ publisher: Jordan Harband
