@@ -52,6 +52,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     private async initQueues(): Promise<void> {
         this.state.prepared = false;
+
         const user = await AgentService.getInstance().getCurrentUser();
         const myQueues = user.Preferences.find((p) => p.ID === PersonalSettingsProperty.MY_QUEUES);
         const myQueueValue = Array.isArray(myQueues?.Value)
@@ -62,6 +63,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             const loadingOptions = new KIXObjectLoadingOptions();
             loadingOptions.includes = ['TicketStats'];
             loadingOptions.query.push(['TicketStats.StateType', 'Open']);
+            loadingOptions.cacheType = KIXObjectType.QUEUE_TICKET_STATS;
             const queues = await KIXObjectService.loadObjects<Queue>(
                 KIXObjectType.QUEUE, myQueueValue, loadingOptions
             ).catch((): Queue[] => []);
@@ -71,7 +73,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 const name = await LabelService.getInstance().getObjectText(queue);
                 const icon = LabelService.getInstance().getObjectIcon(queue);
 
-                const queueInfo = new QueueInformation(queue.QueueID, name, icon, queue.TicketStats?.TotalCount || 0);
+                const queueInfo = new QueueInformation(
+                    queue.QueueID, name, icon, queue.TicketStats?.TotalCount || 0
+                );
                 this.state.queues.push(queueInfo);
             }
             setTimeout(() => this.state.prepared = true, 50);

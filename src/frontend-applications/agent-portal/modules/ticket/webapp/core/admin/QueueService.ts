@@ -55,7 +55,8 @@ export class QueueService extends KIXObjectService<Queue> {
 
     public async loadObjects<O extends KIXObject>(
         objectType: KIXObjectType, objectIds: Array<string | number>,
-        loadingOptions?: KIXObjectLoadingOptions, objectLoadingOptions?: KIXObjectSpecificLoadingOptions
+        loadingOptions?: KIXObjectLoadingOptions, objectLoadingOptions?: KIXObjectSpecificLoadingOptions,
+        cache?: boolean
     ): Promise<O[]> {
         let objects: O[];
         let superLoad = false;
@@ -63,10 +64,12 @@ export class QueueService extends KIXObjectService<Queue> {
             objects = await super.loadObjects<O>(KIXObjectType.FOLLOW_UP_TYPE, null, loadingOptions);
         } else {
             if (!loadingOptions) {
-                objects = await super.loadObjects<O>(objectType, null);
+                objects = await super.loadObjects<O>(objectType, null, undefined, undefined, cache);
             } else {
                 superLoad = true;
-                objects = await super.loadObjects<O>(objectType, objectIds, loadingOptions, objectLoadingOptions);
+                objects = await super.loadObjects<O>(
+                    objectType, objectIds, loadingOptions, objectLoadingOptions, cache
+                );
             }
         }
 
