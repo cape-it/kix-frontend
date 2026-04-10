@@ -28,7 +28,8 @@ export class AgentPortalConfiguration implements IConfiguration {
                 public valid: boolean = true,
                 public minimizeSearchCriteriaWidget: boolean = true,
                 public footerInformation: string[] = [],
-                public editorType: string = 'ckeditor5'
+                public editorType: string = 'ckeditor5',
+                public useStrictSameSiteCookie: boolean = false
         ) { }
 
 }

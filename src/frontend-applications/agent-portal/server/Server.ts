@@ -75,8 +75,8 @@ export class Server extends AbstractServer {
         await Promise.allSettled(promises);
     }
 
-    protected registerAuthenticationModule(fastify: FastifyInstance): void {
-        registerAuthenticationModule(fastify);
+    protected async registerAuthenticationModule(fastify: FastifyInstance): Promise<void> {
+        return registerAuthenticationModule(fastify);
     }
 
     protected registerStatic(fastify: FastifyInstance): void {
