@@ -29,13 +29,13 @@ import { PersonalSettingsProperty } from '../../../user/model/PersonalSettingsPr
 import { ContextConfiguration } from '../../../../model/configuration/ContextConfiguration';
 import { AdditionalContextInformation } from './AdditionalContextInformation';
 import { ApplicationEvent } from './ApplicationEvent';
-import { KIXModulesService } from './KIXModulesService';
 import { ToolbarAction } from '../../../agent-portal/webapp/application/_base-template/personal-toolbar/ToolbarAction';
 import { TableFactoryService } from '../../../table/webapp/core/factory/TableFactoryService';
 import { ClientStorageService } from './ClientStorageService';
 import { ContextRefreshInterval } from './ContextRefreshInterval';
 import { RoutingService } from './RoutingService';
 import { TranslationService } from '../../../translation/webapp/core/TranslationService';
+import { MessureExecutionPerformance } from './Decorators';
 
 export class ContextService {
 
@@ -129,6 +129,7 @@ export class ContextService {
         return this.contextInstances.find((i) => i.instanceId === instanceId) as T;
     }
 
+    @MessureExecutionPerformance('ContextService')
     private async getContextInstance(
         contextId: string, objectId?: string | number, additionalInformation: Array<[string, any]> = [],
         urlParams?: URLSearchParams
@@ -194,12 +195,14 @@ export class ContextService {
         return this.activeContext as T;
     }
 
+    @MessureExecutionPerformance('ContextService')
     public hasContextInstance(contextId: string, objectId?: string | number): boolean {
         return this.contextInstances.some(
             (c) => c.contextId === contextId && c.getObjectId()?.toString() === objectId?.toString()
         );
     }
 
+    @MessureExecutionPerformance('ContextService')
     public async createContext(
         contextId: string, objectId: string | number, instanceId?: string,
         contextPreference?: ContextPreference
@@ -216,10 +219,12 @@ export class ContextService {
         return context;
     }
 
+    @MessureExecutionPerformance('ContextService')
     public async removeContext(
         instanceId: string, targetContextId?: string, targetObjectId?: string | number,
         switchToTarget: boolean = true, silent?: boolean, force?: boolean
     ): Promise<boolean> {
+        console.groupCollapsed(`Remove Context ${instanceId}`);
         let removed = false;
         if (force || this.canRemove(instanceId)) {
             const confirmed = await this.checkDialogConfirmation(instanceId, silent);
@@ -281,9 +286,11 @@ export class ContextService {
             }
         }
 
+        console.groupEnd();
         return removed;
     }
 
+    @MessureExecutionPerformance('ContextService')
     public async removeAllContexts(silent: boolean = false): Promise<void> {
         for (const c of [...this.contextInstances]) {
             await this.removeContext(c.instanceId, null, null, false, silent);
@@ -292,6 +299,7 @@ export class ContextService {
         await RoutingService.getInstance().routeToURL(true, url);
     }
 
+    @MessureExecutionPerformance('ContextService')
     public checkDialogConfirmation(contextInstanceId: string, silent?: boolean): Promise<boolean> {
         return new Promise<boolean>((resolve, reject) => {
             const context = this.contextInstances.find((ci) => ci.instanceId === contextInstanceId);
@@ -316,6 +324,7 @@ export class ContextService {
         });
     }
 
+    @MessureExecutionPerformance('ContextService')
     public canRemove(instanceId: string): boolean {
         let canRemove = true;
         if (this.contextInstances.length === 1) {
@@ -335,6 +344,7 @@ export class ContextService {
         }
     }
 
+    @MessureExecutionPerformance('ContextService')
     private async switchToTargetContext(
         sourceContext: any, targetContextId?: string, targetObjectId?: string | number, useSourceContext?: boolean
     ): Promise<void> {
@@ -357,12 +367,14 @@ export class ContextService {
         }
     }
 
+    @MessureExecutionPerformance('ContextService')
     public async toggleActiveContext(
         targetContextId?: string, targetObjectId?: string | number, silent?: boolean
     ): Promise<void> {
         await this.removeContext(this.activeContext?.instanceId, targetContextId, targetObjectId, true, silent, true);
     }
 
+    @MessureExecutionPerformance('ContextService')
     public async setContextByUrl(
         contextUrl: string, objectId?: string | number, urlParams?: URLSearchParams, history: boolean = true
     ): Promise<Context> {
@@ -389,6 +401,7 @@ export class ContextService {
     }
 
     // eslint-disable-next-line max-lines-per-function
+    @MessureExecutionPerformance('ContextService')
     public async setContextByInstanceId(
         instanceId: string, objectId?: string | number, history: boolean = true
     ): Promise<Context> {
@@ -446,6 +459,7 @@ export class ContextService {
         return context;
     }
 
+    @MessureExecutionPerformance('ContextService')
     public async setActiveContext(
         contextId: string, objectId?: string | number, urlParams?: URLSearchParams,
         additionalInformation: Array<[string, any]> = [], history: boolean = true, removeCurrent: boolean = false
@@ -529,7 +543,7 @@ export class ContextService {
         if (descriptor) {
             objectId = objectId ? `/${objectId}` : '';
             url = descriptor.urlPaths[0] + objectId;
-            const urlParams = await BrowserUtil.prepareUrlParameter(parameter);
+            const urlParams = await RoutingService.prepareUrlParameter(parameter);
 
             if (urlParams.length) {
                 url = `${url}?${urlParams.join('&')}`;
@@ -539,6 +553,7 @@ export class ContextService {
         return url;
     }
 
+    @MessureExecutionPerformance('ContextService')
     private async createContextInstance(
         contextId: string, objectId?: string | number, instanceId?: string, urlParams?: URLSearchParams,
         additionalInformation: Array<[string, any]> = [],
@@ -561,6 +576,7 @@ export class ContextService {
         return this.contextCreatePromises.get(promiseKey);
     }
 
+    @MessureExecutionPerformance('ContextService')
     private createPromise(
         promiseKey: string, descriptor: ContextDescriptor, objectId?: string | number, instanceId?: string,
         urlParams?: URLSearchParams,
@@ -645,6 +661,7 @@ export class ContextService {
         }
     }
 
+    @MessureExecutionPerformance('ContextService')
     public async isContextStored(instanceId: string): Promise<boolean> {
         let isStored = false;
         const contextList = await this.getStoredContextList() || [];
@@ -656,6 +673,7 @@ export class ContextService {
         return isStored;
     }
 
+    @MessureExecutionPerformance('ContextService')
     public async getStoredContextList(): Promise<ContextPreference[]> {
         if (!this.storedContexts) {
             this.storedContexts = await ContextAPIClient.loadStoredContexts().catch(() => []);
@@ -664,6 +682,7 @@ export class ContextService {
         return [...this.storedContexts];
     }
 
+    @MessureExecutionPerformance('ContextService')
     public async updateStorage(instanceId: string, remove?: boolean): Promise<boolean> {
         const execute = this.storageProcessQueue.length === 0;
         const promise = this.createStoragePromise(instanceId, remove);
@@ -676,6 +695,7 @@ export class ContextService {
         }
     }
 
+    @MessureExecutionPerformance('ContextService')
     private createStoragePromise(instanceId: string, remove?: boolean): Promise<boolean> {
         return new Promise<boolean>(async (resolve, reject) => {
             const context = this.getContext(instanceId);
@@ -726,6 +746,7 @@ export class ContextService {
         });
     }
 
+    @MessureExecutionPerformance('ContextService')
     public async reorderContext(instanceIdToMove: string, targetInstanceId: string): Promise<void> {
         const sourceIndex = this.contextInstances.findIndex((i) => i.instanceId === instanceIdToMove);
         const targetIndex = this.contextInstances.findIndex((i) => i.instanceId === targetInstanceId);
@@ -761,6 +782,7 @@ export class ContextService {
         this.serviceListener.delete(listenerId);
     }
 
+    @MessureExecutionPerformance('ContextService')
     public async saveUserWidgetList(
         context: Context, instanceIds: string[], modifiedWidgets: ConfiguredWidget[], contextWidgetList: string
     ): Promise<void> {
@@ -802,6 +824,7 @@ export class ContextService {
         await AgentService.getInstance().setPreferences(preferences);
     }
 
+    @MessureExecutionPerformance('ContextService')
     public async reloadContextConfigurations(): Promise<void> {
         for (const context of this.contextInstances) {
             const configuration = await ContextAPIClient.loadContextConfiguration(

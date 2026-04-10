@@ -16,6 +16,7 @@ import { KIXObjectProperty } from '../../../model/kix/KIXObjectProperty';
 import { KIXObjectType } from '../../../model/kix/KIXObjectType';
 import { BrowserCacheService } from '../../base-components/webapp/core/CacheService';
 import { ClientStorageService } from '../../base-components/webapp/core/ClientStorageService';
+import { MessureExecutionPerformance } from '../../base-components/webapp/core/Decorators';
 import { EventService } from '../../base-components/webapp/core/EventService';
 import { KIXObjectService } from '../../base-components/webapp/core/KIXObjectService';
 import { ValidationResult } from '../../base-components/webapp/core/ValidationResult';
@@ -89,66 +90,61 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
         }
     }
 
+    @MessureExecutionPerformance('Form')
     public async mapFormValues(object: T): Promise<void> {
 
-        console.groupCollapsed('Init ObjectFormValueMapper Extension');
-        for (const mapperExtension of this.extensions || []) {
-            console.time(`Init Mapper Extension (${mapperExtension?.constructor?.name})`);
-            await mapperExtension.init();
-            console.timeEnd(`Init Mapper Extension (${mapperExtension?.constructor?.name})`);
-        }
-        console.groupEnd();
+        console.timeEnd('Start Value Mapping');
+
+        await this.initMapperExtensions();
 
         this.object = object;
 
-        console.groupCollapsed('Map Object Values');
-        console.time('Map Object Form Values');
         await this.mapObjectValues(object);
-        console.groupEnd();
-        console.timeEnd('Map Object Form Values');
-
-        console.groupCollapsed('Map Form Configurations');
         await this.mapFormConfiguration();
-        console.groupEnd();
 
-        console.groupCollapsed('Init Form Values');
-        console.time('Init Form Values');
         await this.initFormValues();
         await this.initFormValues(undefined, true);
-        console.groupEnd();
-        console.timeEnd('Init Form Values');
 
-        console.groupCollapsed('Post Map Form Values - Extensions');
-        for (const mapperExtension of this.extensions || []) {
-            console.time(mapperExtension?.constructor?.name);
-            await mapperExtension.postMapFormValues(object);
-            console.timeEnd(mapperExtension?.constructor?.name);
-        }
-        console.groupEnd();
+        await this.postMapFormValues(object);
 
         this.setInitialFormValueState();
 
-        // move dynamic fields to the end
-        const index = this.formValues.findIndex((fv) => fv.property === KIXObjectProperty.DYNAMIC_FIELDS);
-        if (index !== -1) {
-            this.formValues.push(...this.formValues.splice(index, 1));
+        {// move dynamic fields to the end
+            const index = this.formValues.findIndex((fv) => fv.property === KIXObjectProperty.DYNAMIC_FIELDS);
+            if (index !== -1) {
+                this.formValues.push(...this.formValues.splice(index, 1));
+            }
         }
 
         this.initialized = true;
+
         EventService.getInstance().publish(
             ObjectFormEvent.OBJECT_FORM_VALUE_MAPPER_INITIALIZED,
             new ObjectFormEventData(this.objectFormHandler?.context?.instanceId, this.instanceId)
         );
 
-        console.groupCollapsed('Post Init ObjectFormValueMapper Extension');
-        for (const mapperExtension of this.extensions || []) {
-            console.time(mapperExtension?.constructor?.name);
-            await mapperExtension.postInit();
-            console.timeEnd(mapperExtension?.constructor?.name);
-        }
-        console.groupEnd();
+        await this.postInitExtendedValueMapper();
     }
 
+    @MessureExecutionPerformance('Form')
+    private async initMapperExtensions(): Promise<void> {
+        const extensionPromises = (this.extensions || []).map((e) => {
+            console.time(`Init Mapper Extension (${e?.constructor?.name})`);
+            return e.init().then(() => console.timeEnd(`Init Mapper Extension (${e?.constructor?.name})`));
+        });
+        await Promise.allSettled(extensionPromises);
+    }
+
+    @MessureExecutionPerformance('Form')
+    private async postMapFormValues(object: KIXObject): Promise<void> {
+        for (const mapperExtension of this.extensions || []) {
+            console.time(mapperExtension?.constructor?.name);
+            await mapperExtension.postMapFormValues(object);
+            console.timeEnd(mapperExtension?.constructor?.name);
+        }
+    }
+
+    @MessureExecutionPerformance('Form')
     protected async mapObjectValues(object: T): Promise<void> {
         const dfFormValue = new DynamicFieldObjectFormValue(KIXObjectProperty.DYNAMIC_FIELDS, object, this, null);
         this.formValues.push(dfFormValue);
@@ -160,6 +156,16 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
         }
     }
 
+    @MessureExecutionPerformance('Form')
+    private async postInitExtendedValueMapper(): Promise<void> {
+        for (const mapperExtension of this.extensions || []) {
+            console.time(mapperExtension?.constructor?.name);
+            await mapperExtension.postInit();
+            console.timeEnd(mapperExtension?.constructor?.name);
+        }
+    }
+
+    @MessureExecutionPerformance('Form')
     protected async initFormValues(formValues = this.formValues, postInit?: boolean): Promise<Promise<void>> {
         for (const fv of formValues.filter((fv) => fv?.enabled)) {
             console.time(`${postInit ? 'Post-' : ''}Init Formvalue (${fv.property} - ${(fv as any).dfName})`);
@@ -187,6 +193,7 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
         }
     }
 
+    @MessureExecutionPerformance('Form')
     protected async mapFormConfiguration(): Promise<void> {
         if (Array.isArray(this.form?.pages)) {
             const pages = this.form?.pages?.filter((p) => Array.isArray(p.groups)) || [];
@@ -199,6 +206,7 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
         }
     }
 
+    @MessureExecutionPerformance('Form')
     public async mapFormFieldsToValues(
         object: T, fields: FormFieldConfiguration[],
         parentField?: FormFieldConfiguration, parentFormValue?: ObjectFormValue
@@ -227,6 +235,7 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
         }
     }
 
+    @MessureExecutionPerformance('Form')
     public async mapFormField(
         field: FormFieldConfiguration, object: T, parentFormValue?: ObjectFormValue
     ): Promise<ObjectFormValue> {
@@ -260,10 +269,10 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
         return formValue;
     }
 
+    @MessureExecutionPerformance('Form')
     protected async createFormValueForField(
         field: FormFieldConfiguration, object: T, parentFormValue: ObjectFormValue
     ): Promise<ObjectFormValue> {
-        console.time(`createFormValue (${field.property}`);
         let formValue: ObjectFormValue;
         if (field.property.startsWith(KIXObjectProperty.DYNAMIC_FIELDS)) {
             const nameOption = field.options.find((o) => o.option === DynamicFormFieldOption.FIELD_NAME);
@@ -289,12 +298,10 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
             formValue.parent = parentFormValue;
             parentFormValue.formValues.push(formValue);
         }
-
-        console.timeEnd(`createFormValue (${field.property}`);
-
         return formValue;
     }
 
+    @MessureExecutionPerformance('Form')
     protected async createFormValue(
         property: string, field: FormFieldConfiguration, object: T, parentFormValue?: ObjectFormValue
     ): Promise<ObjectFormValue> {

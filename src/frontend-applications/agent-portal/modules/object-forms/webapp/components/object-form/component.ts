@@ -59,7 +59,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             'Translatable#Danger'
         ]);
 
-
+        console.timeEnd('Object Form mounted');
     }
 
     private registerEventHandler(): void {

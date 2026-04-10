@@ -76,6 +76,8 @@ export class ContextFormManager {
     public async setFormId(
         formId: string, kixObject?: KIXObject, useObjectForms?: boolean, createNewInstance: boolean = true
     ): Promise<void> {
+        console.time('Object Form mounted');
+
         this.useObjectForms = useObjectForms;
 
         if (this.formId !== formId || createNewInstance) {

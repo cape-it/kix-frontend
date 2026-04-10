@@ -17,8 +17,6 @@ import { ValidationSeverity } from './ValidationSeverity';
 import { EventService } from './EventService';
 import { ApplicationEvent } from './ApplicationEvent';
 import { LoadingShieldEventData } from './LoadingShieldEventData';
-import { ContextService } from './ContextService';
-import { PlaceholderService } from './PlaceholderService';
 import { InlineContent } from './InlineContent';
 import { AgentService } from '../../../user/webapp/core/AgentService';
 import { IDownloadableFile } from '../../../../model/IDownloadableFile';
@@ -30,8 +28,6 @@ import { SysConfigService } from '../../../sysconfig/webapp/core/SysConfigServic
 import { DefaultColorConfiguration } from '../../../../model/configuration/DefaultColorConfiguration';
 import { ModalSettings } from '../../../toast/model/ModalSettings';
 import { ClientStorageService } from './ClientStorageService';
-import { APIClient } from '../../../../api-client/APIClient';
-import { APIHeader } from '../../../../server/api/APIHeader';
 
 export class BrowserUtil {
 
@@ -314,28 +310,6 @@ export class BrowserUtil {
         }
 
         return this.userColors.get(userId);
-    }
-
-    public static async prepareUrlParameter(params: Array<[string, any]>): Promise<string[]> {
-        const urlParams = [];
-        if (Array.isArray(params)) {
-            for (const param of params) {
-                const paramValue = await this.prepareUrlParameterValue(param[1]);
-                urlParams.push(`${param[0]}=${paramValue}`);
-            }
-        }
-        return urlParams;
-    }
-
-    public static async prepareUrlParameterValue(value: any): Promise<string> {
-        const context = ContextService.getInstance().getActiveContext();
-        const contextObject = await context.getObject();
-
-        let paramValue = JSON.stringify(value);
-        paramValue = await PlaceholderService.getInstance().replacePlaceholders(paramValue, contextObject);
-        paramValue = encodeURI(paramValue);
-
-        return paramValue;
     }
 
     public static replaceInlineContent(value: string, inlineContent: InlineContent[]): string {
