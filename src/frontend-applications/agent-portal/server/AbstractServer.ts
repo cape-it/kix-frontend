@@ -101,7 +101,7 @@ export abstract class AbstractServer implements IServer {
             }
         });
 
-        this.registerAuthenticationModule(fastify);
+        await this.registerAuthenticationModule(fastify);
         this.registerStatic(fastify);
         this.registerRoutes(fastify);
 
@@ -109,7 +109,7 @@ export abstract class AbstractServer implements IServer {
         return fastify;
     }
 
-    protected abstract registerAuthenticationModule(fastify: FastifyInstance): void;
+    protected abstract registerAuthenticationModule(fastify: FastifyInstance): Promise<void>;
 
     protected abstract registerStatic(fastify: FastifyInstance): void;
 
