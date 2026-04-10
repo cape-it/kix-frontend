@@ -62,6 +62,8 @@ export class ObjectFormHandler {
     }
 
     public async loadForm(createNewInstance?: boolean): Promise<void> {
+        console.time('Start Value Mapping');
+
         this.form = this.context.getFormManager().getForm();
         FormFactory.initForm(this.form);
 

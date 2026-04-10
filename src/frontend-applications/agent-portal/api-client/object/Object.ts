@@ -18,6 +18,7 @@ import { ApplicationEvent } from '../../modules/base-components/webapp/core/Appl
 import { CollectionManager } from './CollectionManager';
 import { APIClient } from '../APIClient';
 import { RequestMethod } from '../../../../server/model/rest/RequestMethod';
+import { MessureExecutionPerformance } from '../../modules/base-components/webapp/core/Decorators';
 
 export class ObjectAPIClient extends APIClient {
 
@@ -51,6 +52,7 @@ export class ObjectAPIClient extends APIClient {
     }
 
     // eslint-disable-next-line max-lines-per-function
+    @MessureExecutionPerformance('APIClient')
     public static async loadObjects<T extends KIXObject>(
         objectType: KIXObjectType | string, objectConstructors: Array<new (object?: T) => T>,
         objectIds: Array<string | number> = null, loadingOptions: KIXObjectLoadingOptions = null,
@@ -104,6 +106,7 @@ export class ObjectAPIClient extends APIClient {
     }
 
     // eslint-disable-next-line max-lines-per-function
+    @MessureExecutionPerformance('APIClient')
     private static async createLoadRequestPromise<T extends KIXObject>(
         objectType: string, objectIds: Array<string | number> = null, params: any, limit: number,
         objectConstructors: Array<new (object?: T) => T>, timeout?: number, silent?: boolean, collectionId?: string,
@@ -175,6 +178,7 @@ export class ObjectAPIClient extends APIClient {
         return newObjects;
     }
 
+    @MessureExecutionPerformance('APIClient')
     public static async createObject(
         objectType: KIXObjectType | string, parameter: Array<[string, any]> = null,
         createOptions: KIXObjectSpecificCreateOptions = null, cacheKeyPrefix: string = objectType
@@ -191,6 +195,7 @@ export class ObjectAPIClient extends APIClient {
         return objectId;
     }
 
+    @MessureExecutionPerformance('APIClient')
     public static async updateObject(
         objectType: KIXObjectType | string, parameter: Array<[string, any]> = null,
         objectId: number | string, updateOptions: KIXObjectSpecificCreateOptions = null,
@@ -209,6 +214,7 @@ export class ObjectAPIClient extends APIClient {
         return objectId;
     }
 
+    @MessureExecutionPerformance('APIClient')
     public static async deleteObject(
         objectType: KIXObjectType | string, objectId: string | number, cacheKeyPrefix: string = objectType
     ): Promise<any> {
@@ -217,6 +223,7 @@ export class ObjectAPIClient extends APIClient {
         EventService.getInstance().publish(ApplicationEvent.OBJECT_DELETED, { objectType, objectId });
     }
 
+    @MessureExecutionPerformance('APIClient')
     public static async commitObject<T extends KIXObject = KIXObject>(object: T): Promise<number | string> {
         const response = await this.executeRequest(
             RequestMethod.POST, `/object/${object?.KIXObjectType}`, { object }, { commit: 1 }
