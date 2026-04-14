@@ -1879,7 +1879,7 @@
 │  ├─ email: t.jameson.little@gmail.com
 │  ├─ path: node_modules/base64-js
 │  └─ licenseFile: node_modules/base64-js/LICENSE
-├─ baseline-browser-mapping@2.10.17
+├─ baseline-browser-mapping@2.10.18
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/web-platform-dx/baseline-browser-mapping
 │  ├─ path: node_modules/baseline-browser-mapping
@@ -1918,7 +1918,7 @@
 │  ├─ url: http://dustindiaz.com
 │  ├─ path: node_modules/bowser
 │  └─ licenseFile: node_modules/bowser/LICENSE
-├─ brace-expansion@1.1.13
+├─ brace-expansion@1.1.14
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/juliangruber/brace-expansion
 │  ├─ publisher: Julian Gruber
@@ -1926,7 +1926,7 @@
 │  ├─ url: http://juliangruber.com
 │  ├─ path: node_modules/brace-expansion
 │  └─ licenseFile: node_modules/babel-core/node_modules/brace-expansion/LICENSE
-├─ brace-expansion@2.0.3
+├─ brace-expansion@2.1.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/juliangruber/brace-expansion
 │  ├─ publisher: Julian Gruber
@@ -2010,7 +2010,7 @@
 │  ├─ email: ljharb@gmail.com
 │  ├─ path: node_modules/call-bound
 │  └─ licenseFile: node_modules/call-bound/LICENSE
-├─ caniuse-lite@1.0.30001787
+├─ caniuse-lite@1.0.30001788
 │  ├─ licenses: CC-BY-4.0
 │  ├─ repository: https://github.com/browserslist/caniuse-lite
 │  ├─ publisher: Ben Briggs
@@ -2672,7 +2672,7 @@
 │  ├─ url: https://cure53.de/
 │  ├─ path: node_modules/dompurify
 │  └─ licenseFile: node_modules/tui-calendar/node_modules/dompurify/LICENSE
-├─ dompurify@3.3.3
+├─ dompurify@3.4.0
 │  ├─ licenses: (MPL-2.0 OR Apache-2.0)
 │  ├─ repository: https://github.com/cure53/DOMPurify
 │  ├─ publisher: Dr.-Ing. Mario Heiderich, Cure53
@@ -2714,7 +2714,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.334
+├─ electron-to-chromium@1.5.336
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -3083,7 +3083,7 @@
 │  ├─ publisher: Arnout Kazemier
 │  ├─ path: node_modules/fn.name
 │  └─ licenseFile: node_modules/fn.name/LICENSE
-├─ follow-redirects@1.15.11
+├─ follow-redirects@1.16.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/follow-redirects/follow-redirects
 │  ├─ publisher: Ruben Verborgh
@@ -4430,9 +4430,9 @@
 │  ├─ email: pnidem@gmail.com
 │  ├─ path: node_modules/property-handlers
 │  └─ licenseFile: node_modules/property-handlers/LICENSE
-├─ prosemirror-changeset@2.4.0
+├─ prosemirror-changeset@2.4.1
 │  ├─ licenses: MIT
-│  ├─ repository: https://github.com/prosemirror/prosemirror-changeset
+│  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-changeset
 │  ├─ path: node_modules/prosemirror-changeset
 │  └─ licenseFile: node_modules/prosemirror-changeset/LICENSE
 ├─ prosemirror-collab@1.3.1
@@ -4843,7 +4843,7 @@
 │  ├─ url: sindresorhus.com
 │  ├─ path: node_modules/resolve-from
 │  └─ licenseFile: node_modules/resolve-from/license
-├─ resolve@1.22.11
+├─ resolve@1.22.12
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/browserify/resolve
 │  ├─ publisher: James Halliday
@@ -5442,7 +5442,7 @@
 │  ├─ repository: https://github.com/nodejs/undici
 │  ├─ path: node_modules/undici-types
 │  └─ licenseFile: node_modules/undici-types/LICENSE
-├─ undici@6.24.1
+├─ undici@6.25.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/nodejs/undici
 │  ├─ path: node_modules/undici
