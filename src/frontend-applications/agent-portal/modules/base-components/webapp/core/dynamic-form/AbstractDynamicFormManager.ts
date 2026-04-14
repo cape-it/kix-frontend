@@ -404,8 +404,9 @@ export abstract class AbstractDynamicFormManager implements IDynamicFormManager 
                 for (const pv in field.Config.PossibleValues) {
                     if (field.Config.PossibleValues[pv]) {
                         const value = field.Config.PossibleValues[pv] &&
-                            BrowserUtil.isBooleanTrue(field.Config.TranslatableValues) ?
-                            await TranslationService.translate(field.Config.PossibleValues[pv]) : pv;
+                            BrowserUtil.isBooleanTrue(field.Config.TranslatableValues)
+                            ? await TranslationService.translate(field.Config.PossibleValues[pv])
+                            : field.Config.PossibleValues[pv];
                         const node = new TreeNode(pv, value);
                         nodes.push(node);
                     }
