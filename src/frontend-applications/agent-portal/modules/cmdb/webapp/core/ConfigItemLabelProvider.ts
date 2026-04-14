@@ -7,7 +7,6 @@
  * --
  */
 
-import { LabelProvider } from '../../../../modules/base-components/webapp/core/LabelProvider';
 import { ConfigItem } from '../../model/ConfigItem';
 import { KIXObjectType } from '../../../../model/kix/KIXObjectType';
 import { ConfigItemProperty } from '../../model/ConfigItemProperty';
@@ -28,8 +27,9 @@ import { SysConfigService } from '../../../sysconfig/webapp/core/SysConfigServic
 import { PlaceholderService } from '../../../base-components/webapp/core/PlaceholderService';
 import { ContactProperty } from '../../../customer/model/ContactProperty';
 import { ConfigItemClassAttributeUtil } from './ConfigItemClassAttributeUtil';
+import { LinkableObjectLabelProvider } from '../../../links/webapp/core/LinkableObjectLabelProvider';
 
-export class ConfigItemLabelProvider extends LabelProvider<ConfigItem> {
+export class ConfigItemLabelProvider extends LinkableObjectLabelProvider<ConfigItem> {
 
     public kixObjectType: KIXObjectType = KIXObjectType.CONFIG_ITEM;
     private classObjectType: RegExp = new RegExp(`${KIXObjectType.CONFIG_ITEM}\\..+`);
@@ -228,23 +228,28 @@ export class ConfigItemLabelProvider extends LabelProvider<ConfigItem> {
             }
 
             if (!displayValue) {
-
-                let configItemHook: string = '';
-
-                const hookConfig: SysConfigOption[] = await KIXObjectService.loadObjects<SysConfigOption>(
-                    KIXObjectType.SYS_CONFIG_OPTION, [SysConfigKey.CONFIG_ITEM_HOOK]
-                ).catch((error): SysConfigOption[] => []);
-
-                if (hookConfig && hookConfig.length) {
-                    configItemHook = hookConfig[0].Value;
-                }
-                if (id) displayValue += `${configItemHook}${configItem.Number}`;
+                if (id) displayValue += await this.getObjectIdText(configItem);
                 if (id && name && configItem.Name) displayValue += ' - ';
                 if (name && configItem.Name) displayValue += `${configItem.Name}`;
             }
         }
 
         return displayValue;
+    }
+
+    public async getObjectIdText(configItem: ConfigItem): Promise<string> {
+
+        let configItemHook: string = '';
+
+        const hookConfig: SysConfigOption[] = await KIXObjectService.loadObjects<SysConfigOption>(
+            KIXObjectType.SYS_CONFIG_OPTION, [SysConfigKey.CONFIG_ITEM_HOOK]
+        ).catch((error): SysConfigOption[] => []);
+
+        if (hookConfig && hookConfig.length) {
+            configItemHook = hookConfig[0].Value;
+        }
+
+        return `${configItemHook}${configItem.Number}`;
     }
 
     public getObjectTypeIcon(): string | ObjectIcon {
