@@ -20,7 +20,6 @@ import { LabelService } from '../../../../base-components/webapp/core/LabelServi
 import { LinkUtil } from '../LinkUtil';
 import { RowObject } from '../../../../table/model/RowObject';
 import { KIXObjectProperty } from '../../../../../model/kix/KIXObjectProperty';
-import { ObjectAPIClient } from '../../../../../api-client/object/Object';
 import { FilterCriteria } from '../../../../../model/FilterCriteria';
 import { SearchOperator } from '../../../../search/model/SearchOperator';
 import { FilterDataType } from '../../../../../model/FilterDataType';
@@ -28,6 +27,7 @@ import { FilterType } from '../../../../../model/FilterType';
 import { Link } from '../../../model/Link';
 import { EditLinkedObjectsDialogContext } from '../context';
 import { CollectionManager } from '../../../../../api-client/object/CollectionManager';
+import { LinkableObjectLabelProvider } from '../LinkableObjectLabelProvider';
 
 export class LinkObjectTableContentProvider extends TableContentProvider<LinkObject> {
 
@@ -143,7 +143,9 @@ export class LinkObjectTableContentProvider extends TableContentProvider<LinkObj
                 (lo) => lo.linkedObjectType === o.KIXObjectType && lo.linkedObjectKey === o.ObjectId.toString()
             );
             if (linkObject) {
-                linkObject.linkedObjectDisplayId = await LabelService.getInstance().getObjectText(o, true, false);
+                const labelProvider = LabelService.getInstance().getLabelProvider(o);
+                linkObject.linkedObjectDisplayId =
+                    await (labelProvider as LinkableObjectLabelProvider).getObjectIdText(o);
                 linkObject.title = await LabelService.getInstance().getObjectText(o, false, true);
             }
         }
