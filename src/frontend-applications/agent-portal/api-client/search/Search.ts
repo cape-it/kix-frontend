@@ -8,8 +8,10 @@
  */
 
 import { RequestMethod } from '../../../../server/model/rest/RequestMethod';
+import { ContextMode } from '../../model/ContextMode';
 import { KIXObjectType } from '../../model/kix/KIXObjectType';
 import { BrowserCacheService } from '../../modules/base-components/webapp/core/CacheService';
+import { ContextService } from '../../modules/base-components/webapp/core/ContextService';
 import { SearchCache } from '../../modules/search/model/SearchCache';
 import { APIClient } from '../APIClient';
 
@@ -24,13 +26,24 @@ export class SearchAPIClient extends APIClient {
     public static async loadSearches(): Promise<SearchCache[]> {
         const response = await this.executeRequest(RequestMethod.GET, '/search');
         const result = await response.json();
-        return result.search.map((s) => SearchCache.create(s));
+        const allowed = await this.filterSearchesByUserPermission(result.search);
+        return allowed.map((s) => SearchCache.create(s));
     }
 
     public static async loadSharedSearches(): Promise<SearchCache[]> {
         const response = await this.executeRequest(RequestMethod.GET, '/search/shared');
         const result = await response.json();
-        return result.search.map((s) => SearchCache.create(s));
+        const allowed = await this.filterSearchesByUserPermission(result.search);
+        return allowed.map((s) => SearchCache.create(s));
+    }
+
+    private static async filterSearchesByUserPermission(searchArr: Array<SearchCache>): Promise<Array<SearchCache>> {
+        const descriptors = ContextService.getInstance().getContextDescriptors(ContextMode.SEARCH);
+        const kixObjectTypes = descriptors.reduce((objects, descriptor) => {
+            objects = [...objects, ...descriptor.kixObjectTypes];
+            return objects;
+        }, []);
+        return searchArr.filter((search) => kixObjectTypes.includes(search.objectType));
     }
 
     public static async saveSearch(search: SearchCache, share?: boolean): Promise<void> {
