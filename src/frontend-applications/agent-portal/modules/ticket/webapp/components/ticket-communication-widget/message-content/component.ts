@@ -435,6 +435,11 @@ export class Component extends AbstractMarkoComponent<ComponentState, TicketDeta
         }, 100);
     }
 
+    public updateHeight(height: string): void {
+        const element = (this as any).getEl('message-body');
+        element.style.height = height;
+    }
+
     public toggleAttachments(e: any): void {
         e.stopPropagation();
         this.state.showAllAttachments = !this.state.showAllAttachments;
