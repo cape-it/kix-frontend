@@ -90,6 +90,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 }
 
                 BrowserUtil.setFrameHeight(this.state.frameId);
+                (this as any).emit('updateMessageBodyHeight', frame.style.height);
                 BrowserUtil.prepareFrameLinks(frameDocument);
             });
         }
