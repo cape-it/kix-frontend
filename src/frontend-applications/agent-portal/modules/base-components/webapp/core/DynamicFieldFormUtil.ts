@@ -177,7 +177,7 @@ export class DynamicFieldFormUtil implements IDynamicFieldFormUtil {
 
         if (dynamicField.Config.PossibleValues) {
             const translatable = Number(dynamicField.Config.TranslatableValues);
-            for (const pv in dynamicField.Config.PossibleValues) {
+            for (const pv of this.getSelectionFieldValueOrder(dynamicField.Config)) {
                 if (dynamicField.Config.PossibleValues[pv]) {
                     const value = dynamicField.Config.PossibleValues[pv];
                     const label = translatable
@@ -203,6 +203,16 @@ export class DynamicFieldFormUtil implements IDynamicFieldFormUtil {
         field.countDefault = 1;
         field.countMax = 1;
         field.countMin = 1;
+    }
+
+    public getSelectionFieldValueOrder(config: any): string[] {
+        let order = config?.PossibleValuesOrder ? config.PossibleValuesOrder : [];
+        // if no order given yet or because of possible unordered user appended values
+        const possibleValuesKeys = Object.keys(config?.PossibleValues || {});
+        if (order.length < possibleValuesKeys.length) {
+            order = Array.from(new Set([...order, ...possibleValuesKeys]));
+        }
+        return order;
     }
 
     private prepareChecklistField(field: FormFieldConfiguration, dynamicField: DynamicField): void {

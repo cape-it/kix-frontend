@@ -401,7 +401,7 @@ export abstract class AbstractDynamicFormManager implements IDynamicFormManager 
                 field.FieldType === DynamicFieldTypes.SELECTION
                 && field.Config && field.Config.PossibleValues && field.Config.TranslatableValues
             ) {
-                for (const pv in field.Config.PossibleValues) {
+                for (const pv of DynamicFieldFormUtil.getInstance().getSelectionFieldValueOrder(field.Config)) {
                     if (field.Config.PossibleValues[pv]) {
                         const value = field.Config.PossibleValues[pv] &&
                             BrowserUtil.isBooleanTrue(field.Config.TranslatableValues)
