@@ -574,12 +574,14 @@ export abstract class KIXObjectAPIService implements IKIXObjectService {
                         && Array.isArray(c.value)
                     ) {
                         result = c.value.some((v) => {
-                            return !v?.toString().match(/(<|&lt;)(TR_|NT_)?KIX_.+?(>|&gt;)/g)
+                            return !(v?.toString().match(/(<|&lt;)(TR_|NT_)?KIX_.+?(>|&gt;)/g))
+                                && v === 'CURRENT_USER'
                                 && (v === '' || isNaN(Number(v)));
                         });
                     } else {
                         result = c.type === FilterDataType.NUMERIC
                             && !c.value?.toString().match(/(<|&lt;)(TR_|NT_)?KIX_.+?(>|&gt;)/g)
+                            && c.value?.toString() === 'CURRENT_USER'
                             && (c.value === '' || isNaN(Number(c.value)));
                     }
                 }
