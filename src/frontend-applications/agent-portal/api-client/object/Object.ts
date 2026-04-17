@@ -19,6 +19,8 @@ import { CollectionManager } from './CollectionManager';
 import { APIClient } from '../APIClient';
 import { RequestMethod } from '../../../../server/model/rest/RequestMethod';
 import { MessureExecutionPerformance } from '../../modules/base-components/webapp/core/Decorators';
+import { LoadingOptionsValidator } from './LoadingOptionsValidator';
+import { ClientStorageService } from '../../modules/base-components/webapp/core/ClientStorageService';
 
 export class ObjectAPIClient extends APIClient {
 
@@ -65,6 +67,10 @@ export class ObjectAPIClient extends APIClient {
 
         if (!loadingOptions.query) {
             loadingOptions.query = [];
+        }
+
+        if (!this.validateLoadingOptions(objectType, objectIds, loadingOptions)) {
+            return [];
         }
 
         const params = {
@@ -240,6 +246,23 @@ export class ObjectAPIClient extends APIClient {
             ApplicationEvent.OBJECT_UPDATED, { objectType: object.KIXObjectType, objectId }
         );
         return objectId;
+    }
+
+    private static validateLoadingOptions(
+        objectType: KIXObjectType | string, objectIds: Array<string | number>, loadingOptions: KIXObjectLoadingOptions
+    ): boolean {
+        const validationErrors = LoadingOptionsValidator.validateLoadingOptions(loadingOptions);
+        const valid = validationErrors?.length === 0;
+        if (!valid) {
+            if (ClientStorageService.getOption('debug-api')) {
+                console.groupCollapsed('Invalid LoadingOptions');
+                console.log(`${objectType}: ${objectIds?.join(', ')}`);
+                console.log(validationErrors);
+                console.log(loadingOptions);
+                console.groupEnd();
+            }
+        }
+        return valid;
     }
 
 }

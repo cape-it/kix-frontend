@@ -125,12 +125,12 @@
                 "--no-timeouts",
                 "--reporter",
                 "spec",
-                "--require",
-                "ts-node/register",
-                "--require",
-                "source-map-support/register",
+                "configFile=mocha.json",
+                "--require source-map-support/register",
+                " --full-trace",
+                "--no-experimental-strip-types",
                 "--exit",
-                "src/frontend-applications/agent-portal/server/tests/api/**/*.test.ts"
+                "tests/api-client/object/LoadingOptionsValidator.test.ts"
             ],
             "env": {
                 "NODE_ENV": "test",
