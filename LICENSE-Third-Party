@@ -3638,7 +3638,7 @@
 │  ├─ email: aseem.kishore@gmail.com
 │  ├─ path: node_modules/json5
 │  └─ licenseFile: node_modules/json5/LICENSE.md
-├─ jsonfile@6.2.0
+├─ jsonfile@6.2.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/jprichardson/node-jsonfile
 │  ├─ publisher: JP Richardson
