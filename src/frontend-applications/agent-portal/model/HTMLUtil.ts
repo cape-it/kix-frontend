@@ -88,14 +88,16 @@ export class HTMLUtil {
         }
     }
 
-    public static buildHtmlStructur(content: string, additionalHeader: string[] = []): string {
+    public static buildHtmlStructur(
+        content: string, additionalHeader: string[] = [], overflow: string = 'auto'
+    ): string {
         const baseRoute = ConfigurationService.getEnvString('BASE_ROUTE') || '';
         return `
                     <html style="height: 100%;">
                         <head>
                             ${additionalHeader.join('\n')}
                         </head>
-                        <body style="height: 100%; overflow: auto">
+                        <body style="height: 100%; overflow: ${overflow}">
                             ${content}
                         </body>
                     </html>

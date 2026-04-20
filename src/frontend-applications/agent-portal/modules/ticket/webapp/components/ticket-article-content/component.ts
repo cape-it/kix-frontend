@@ -89,9 +89,11 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                     return;
                 }
 
+                frame.contentDocument.body.style.marginTop = '0';
                 BrowserUtil.setFrameHeight(this.state.frameId);
                 (this as any).emit('updateMessageBodyHeight', frame.style.height);
                 BrowserUtil.prepareFrameLinks(frameDocument);
+                frame.contentDocument.body.style.overflow = 'auto';
             });
         }
     }
