@@ -62,7 +62,7 @@ export class ArticleViewUtil {
 
         // ignore kix styling (not needed in placeholder context, where reduce is used)
         if (!reduceContent) {
-            content = HTMLUtil.buildHtmlStructur(content, additionalHeader);
+            content = HTMLUtil.buildHtmlStructur(content, additionalHeader, 'hidden');
         }
         return content;
     }
