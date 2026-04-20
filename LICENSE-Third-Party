@@ -893,7 +893,7 @@
 │  ├─ email: dpiercey@ebay.com
 │  ├─ path: node_modules/@marko/fastify
 │  └─ licenseFile: node_modules/@marko/fastify/LICENSE
-├─ @marko/runtime-tags@6.0.163
+├─ @marko/runtime-tags@6.0.164
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ path: node_modules/@marko/runtime-tags
@@ -1534,7 +1534,7 @@
 │  ├─ email: hello@matteocollina.com
 │  ├─ path: node_modules/avvio
 │  └─ licenseFile: node_modules/avvio/LICENSE
-├─ axios@1.15.0
+├─ axios@1.15.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/axios/axios
 │  ├─ publisher: Matt Zabriskie
@@ -1879,7 +1879,7 @@
 │  ├─ email: t.jameson.little@gmail.com
 │  ├─ path: node_modules/base64-js
 │  └─ licenseFile: node_modules/base64-js/LICENSE
-├─ baseline-browser-mapping@2.10.19
+├─ baseline-browser-mapping@2.10.20
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/web-platform-dx/baseline-browser-mapping
 │  ├─ path: node_modules/baseline-browser-mapping
@@ -2714,7 +2714,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.339
+├─ electron-to-chromium@1.5.340
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -3237,7 +3237,7 @@
 │  ├─ url: http://ljharb.codes
 │  ├─ path: node_modules/has-tostringtag
 │  └─ licenseFile: node_modules/has-tostringtag/LICENSE
-├─ hasown@2.0.2
+├─ hasown@2.0.3
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/inspect-js/hasOwn
 │  ├─ publisher: Jordan Harband
@@ -3941,7 +3941,7 @@
 │  ├─ email: pnidem@gmail.com
 │  ├─ path: node_modules/marko-loader
 │  └─ licenseFile: node_modules/marko-loader/LICENSE
-├─ marko@5.38.35
+├─ marko@5.38.36
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ publisher: Patrick Steele-Idem
@@ -4480,7 +4480,7 @@
 │  ├─ repository: https://github.com/prosemirror/prosemirror-markdown
 │  ├─ path: node_modules/prosemirror-markdown
 │  └─ licenseFile: node_modules/prosemirror-markdown/LICENSE
-├─ prosemirror-menu@1.3.1
+├─ prosemirror-menu@1.3.2
 │  ├─ licenses: MIT
 │  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-menu
 │  ├─ path: node_modules/prosemirror-menu
