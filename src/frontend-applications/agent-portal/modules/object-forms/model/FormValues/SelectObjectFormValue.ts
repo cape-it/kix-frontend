@@ -764,7 +764,7 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
         if (this.context?.descriptor?.contextMode.toLowerCase().includes('admin')) {
             const isRestoredContext = this.context?.getAdditionalInformation(AdditionalContextInformation.IS_RESTORED);
             if (!isRestoredContext) {
-                this.defaultValue = field?.defaultValue?.value || [];
+                this.defaultValue = field?.defaultValue?.value;
             }
         } else {
             await super.setDefaultValue(field);
