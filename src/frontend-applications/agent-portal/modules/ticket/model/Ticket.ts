@@ -163,7 +163,7 @@ export class Ticket extends KIXObject {
             if (isNaN(ticket.QueueID)) {
                 const object = ticket.QueueID as any;
                 this.Queue = new Queue(object);
-                this.QueueID = object?.ID;
+                this.QueueID = object?.QueueID;
             }
 
             if (isNaN(ticket.ResponsibleID)) {
