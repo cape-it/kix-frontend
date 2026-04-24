@@ -9,11 +9,18 @@
 
 import { CheckboxOption } from './CheckboxOption';
 import { FormInputComponentState } from '../../../../base-components/webapp/core/FormInputComponentState';
+import { PermissionProperty } from '../../../model/PermissionProperty';
 
 export class ComponentState extends FormInputComponentState {
 
     public constructor(
-        public checkboxOptions: CheckboxOption[] = [],
+        public checkboxOptions: CheckboxOption[] = [
+            new CheckboxOption(PermissionProperty.CREATE),
+            new CheckboxOption(PermissionProperty.READ),
+            new CheckboxOption(PermissionProperty.UPDATE),
+            new CheckboxOption(PermissionProperty.DELETE),
+            new CheckboxOption(PermissionProperty.DENY),
+        ],
         public titles: Map<string, string> = new Map(),
         public comment: string = '',
         public commentPlaceholder: string = 'Translatable#Comment'
