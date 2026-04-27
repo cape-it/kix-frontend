@@ -15,22 +15,21 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 ]>
     <if(
         component.canDraggable() &&
-        state.dynamicValues.length > 1 &&
-        state.dragStartIndex
+            state.dynamicValues.length > 1 &&
+            state.dragStartIndex,
     )>
         <div
             on-drop("handleDrop", 0)
             on-dragover("allowDrop")
             on-dragenter("handleDragEnter")
             on-dragleave("handleDragLeave")
-            class="dynamic-form-field-drop-zone"/>
+            class="dynamic-form-field-drop-zone"
+        />
     </if>
     <if(Array.isArray(state.options) && state.options.length)>
         <div class="dynamic-form-field-header">
             <for|option| of=state.options>
-                <span title=option.tooltip>
-                    ${option.label}
-                </span>
+                <span title=option.tooltip>${option.label}</span>
             </for>
         </div>
     </if>
@@ -47,7 +46,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             key=dynamicValue.id
             draggable=(state.draggableValueId === dynamicValue.id).toString()
             on-dragstart("handleDragStart", dynamicValue.id, index)
-            on-dragend("handleDragEnd", dynamicValue.id)>
+            on-dragend("handleDragEnd", dynamicValue.id)
+        >
             <if(Array.isArray(state.options) && state.options.length)>
                 <div>
                     <for|option| of=state.options>
@@ -56,15 +56,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 type="checkbox"
                                 on-click("optionClicked", option, dynamicValue)
                                 title=option.tooltip
-                                checked=dynamicValue.isOptionSet(option)>
+                                checked=dynamicValue.isOptionSet(option)
+                            >
                         </if>
                     </for>
                 </div>
             </if>
             <if(dynamicValue.required)>
-                <span class="label">
-                    ${dynamicValue.label}*
-                </span>
+                <span class="label">${dynamicValue.label}*</span>
             </if>
             <else>
                 <form-list
@@ -73,19 +72,21 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     canRemoveNode=false
                     readonly=dynamicValue.readonly
                     placeholder=dynamicValue.propertiesPlaceholder
-                    on-nodesChanged("propertyChanged", dynamicValue)/>
+                    on-nodesChanged("propertyChanged", dynamicValue)
+                />
             </else>
             <if(!dynamicValue.operationIsNone && dynamicValue.value.property)>
                 <if(dynamicValue.operationIsStringInput)>
                     <input
-                        value=(dynamicValue.value.operator)
+                        value=dynamicValue.value.operator
                         type="text"
                         disabled=dynamicValue.readonly
                         readonly=dynamicValue.readonly
                         placeholder=dynamicValue.operationsPlaceholder
                         on-input("operationStringChanged", dynamicValue)
                         key="operation-" + dynamicValue.id
-                        class="input-style">
+                        class="input-style"
+                    >
                 </if>
                 <else>
                     <form-list
@@ -94,13 +95,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         canRemoveNode=false
                         readonly=dynamicValue.readonly
                         placeholder=dynamicValue.operationsPlaceholder
-                        on-nodesChanged("operationChanged", dynamicValue)/>
+                        on-nodesChanged("operationChanged", dynamicValue)
+                    />
                 </else>
             </if>
             <div class="value">
                 <if(
                     component.showValueInput(dynamicValue) &&
-                    !component.isRefreshNeeded(dynamicValue.id)
+                        !component.isRefreshNeeded(dynamicValue.id),
                 )>
                     <if(dynamicValue.isDropdown)>
                         <form-list
@@ -117,10 +119,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             )
                             multiselect=dynamicValue.isMultiselect
                             freeText=dynamicValue.isFreeText
-                            invalid=(!dynamicValue.value.valid)
+                            invalid=!dynamicValue.value.valid
                             autoCompleteConfiguration=dynamicValue.autoCompleteConfiguration
                             searchCallback=dynamicValue.autoCompleteCallback
-                            on-nodesChanged("treeValueChanged", dynamicValue)/>
+                            on-nodesChanged("treeValueChanged", dynamicValue)
+                        />
                     </if>
                     <else-if(dynamicValue.isWithin)>
                         <span class="dynamic-form-within-input">
@@ -129,12 +132,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 key="withinStartType-" + dynamicValue.id
                                 canRemoveNode=false
                                 readonly=dynamicValue.readonly
-                                invalid=(!dynamicValue.value.valid)
+                                invalid=!dynamicValue.value.valid
                                 on-nodesChanged(
                                     "setWithinStartType",
                                     dynamicValue,
                                 )
-                                class="input-style"/>
+                                class="input-style"
+                            />
                             <input
                                 class=[
                                     "input-style",
@@ -142,6 +146,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                         invalid: !dynamicValue.value.valid,
                                     },
                                 ]
+                                aria-label=component.getAriaLabel(
+                                    dynamicValue.value.property,
+                                    true,
+                                    true,
+                                )
                                 value=dynamicValue.withinStartValue
                                 type="number"
                                 min=1
@@ -150,7 +159,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
                                 )
-                                on-input("setWithinStartValue", dynamicValue)>
+                                on-input("setWithinStartValue", dynamicValue)
+                            >
                             <form-list
                                 treeId="withinStartUnit-" + dynamicValue.id
                                 key="withinStartUnit-" + dynamicValue.id
@@ -162,12 +172,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
                                 )
-                                invalid=(!dynamicValue.value.valid)
+                                invalid=!dynamicValue.value.valid
                                 on-nodesChanged(
                                     "setWithinStartUnit",
                                     dynamicValue,
                                 )
-                                class="input-style"/>
+                                class="input-style"
+                            />
                             <div class="within-space">
                                 <translation-string pattern="Translatable#to"/>
                             </div>
@@ -182,12 +193,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
                                 )
-                                invalid=(!dynamicValue.value.valid)
+                                invalid=!dynamicValue.value.valid
                                 on-nodesChanged(
                                     "setWithinEndType",
                                     dynamicValue,
                                 )
-                                class="input-style"/>
+                                class="input-style"
+                            />
                             <input
                                 class=[
                                     "input-style",
@@ -195,6 +207,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                         invalid: !dynamicValue.value.valid,
                                     },
                                 ]
+                                aria-label=component.getAriaLabel(
+                                    dynamicValue.value.property,
+                                    true,
+                                )
                                 value=dynamicValue.withinEndValue
                                 type="number"
                                 min=1
@@ -203,7 +219,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
                                 )
-                                on-input("setWithinEndValue", dynamicValue)>
+                                on-input("setWithinEndValue", dynamicValue)
+                            >
                             <form-list
                                 treeId="withinEndUnit-" + dynamicValue.id
                                 key="withinEndUnit-" + dynamicValue.id
@@ -215,12 +232,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
                                 )
-                                invalid=(!dynamicValue.value.valid)
+                                invalid=!dynamicValue.value.valid
                                 on-nodesChanged(
                                     "setWithinEndUnit",
                                     dynamicValue,
                                 )
-                                class="input-style"/>
+                                class="input-style"
+                            />
                         </span>
                     </else-if>
                     <else-if(dynamicValue.isRelativeTime)>
@@ -232,13 +250,17 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                         invalid: !dynamicValue.value.valid,
                                     },
                                 ]
+                                aria-label=component.getAriaLabel(
+                                    dynamicValue.value.property,
+                                )
                                 value=dynamicValue.relativeTimeValue
                                 type="text"
                                 disabled=(
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
                                 )
-                                on-input("setRelativeTimeValue", dynamicValue)>
+                                on-input("setRelativeTimeValue", dynamicValue)
+                            >
                             <form-list
                                 treeId="relativeTimeUnit-" + dynamicValue.id
                                 key="relativeTimeUnit-" + dynamicValue.id
@@ -250,12 +272,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
                                 )
-                                invalid=(!dynamicValue.value.valid)
+                                invalid=!dynamicValue.value.valid
                                 on-nodesChanged(
                                     "setRelativeUnitValue",
                                     dynamicValue,
                                 )
-                                class="input-style"/>
+                                class="input-style"
+                            />
                         </span>
                     </else-if>
                     <else-if(dynamicValue.isDate)>
@@ -272,19 +295,32 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                         invalid: !dynamicValue.value.valid,
                                     },
                                 ]
+                                aria-label=component.getAriaLabel(
+                                    dynamicValue.value.property,
+                                    dynamicValue.isBetween,
+                                    true,
+                                    true,
+                                )
                                 type="date"
                                 value=dynamicValue.date
                                 disabled=(
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
                                 )
-                                on-change("dateValueChanged", dynamicValue)>
+                                on-change("dateValueChanged", dynamicValue)
+                            >
                             <if(dynamicValue.isBetween)>
                                 <div class="between-space">
                                     <translation-string pattern="Translatable#and"/>
                                 </div>
                                 <input
                                     type="date"
+                                    aria-label=component.getAriaLabel(
+                                        dynamicValue.value.property,
+                                        dynamicValue.isBetween,
+                                        false,
+                                        true,
+                                    )
                                     disabled=(
                                         dynamicValue.readonly &&
                                         !dynamicValue.changeable
@@ -294,7 +330,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                         dynamicValue,
                                     )
                                     value=dynamicValue.betweenEndDate
-                                    class="input-style">
+                                    class="input-style"
+                                >
                             </if>
                         </span>
                     </else-if>
@@ -312,13 +349,20 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                         invalid: !dynamicValue.value.valid,
                                     },
                                 ]
+                                aria-label=component.getAriaLabel(
+                                    dynamicValue.value.property,
+                                    dynamicValue.isBetween,
+                                    true,
+                                    true,
+                                )
                                 type="date"
                                 value=dynamicValue.date
                                 disabled=(
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
                                 )
-                                on-change("dateValueChanged", dynamicValue)>
+                                on-change("dateValueChanged", dynamicValue)
+                            >
                             <input
                                 class=[
                                     "input-style",
@@ -326,6 +370,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                         invalid: !dynamicValue.value.valid,
                                     },
                                 ]
+                                aria-label=component.getAriaLabel(
+                                    dynamicValue.value.property,
+                                    dynamicValue.isBetween,
+                                    true,
+                                    false,
+                                    true,
+                                )
                                 type="time"
                                 value=(
                                     dynamicValue.time
@@ -336,13 +387,20 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
                                 )
-                                on-change("setTimeValue", dynamicValue)>
+                                on-change("setTimeValue", dynamicValue)
+                            >
                             <if(dynamicValue.isBetween)>
                                 <div class="between-space">
                                     <translation-string pattern="Translatable#and"/>
                                 </div>
                                 <input
                                     type="date"
+                                    aria-label=component.getAriaLabel(
+                                        dynamicValue.value.property,
+                                        dynamicValue.isBetween,
+                                        false,
+                                        true,
+                                    )
                                     disabled=(
                                         dynamicValue.readonly &&
                                         !dynamicValue.changeable
@@ -352,9 +410,17 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                         dynamicValue,
                                     )
                                     value=dynamicValue.betweenEndDate
-                                    class="input-style">
+                                    class="input-style"
+                                >
                                 <input
                                     type="time"
+                                    aria-label=component.getAriaLabel(
+                                        dynamicValue.value.property,
+                                        dynamicValue.isBetween,
+                                        false,
+                                        false,
+                                        true,
+                                    )
                                     disabled=(
                                         dynamicValue.readonly &&
                                         !dynamicValue.changeable
@@ -364,7 +430,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                         dynamicValue,
                                     )
                                     value=dynamicValue.betweenEndTime
-                                    class="input-style">
+                                    class="input-style"
+                                >
                             </if>
                         </span>
                     </else-if>
@@ -376,9 +443,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     invalid: !dynamicValue.value.valid,
                                 },
                             ]
+                            aria-label=component.getAriaLabel(
+                                dynamicValue.value.property,
+                            )
                             rows=5
                             cols=25
-                            value=(dynamicValue.value.value)
+                            value=dynamicValue.value.value
                             maxlength=component.getInputOptionValue(
                                 dynamicValue,
                                 "maxLength",
@@ -388,31 +458,39 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 !dynamicValue.changeable
                             )
                             on-input("setValue", dynamicValue)
-                            on-keyup("autoGrow")>${dynamicValue.value
-                                .value}</textarea>
+                            on-keyup("autoGrow")
+                        >${dynamicValue.value.value}</textarea>
                     </else-if>
                     <else-if(dynamicValue.isCheckbox)>
                         <input
                             type="checkbox"
-                            checked=(dynamicValue.value.value)
+                            checked=dynamicValue.value.value
+                            aria-label=component.getAriaLabel(
+                                dynamicValue.value.property,
+                            )
                             disabled=(
                                 dynamicValue.readonly &&
                                 !dynamicValue.changeable
                             )
-                            on-click("setCheckboxValue", dynamicValue)>
+                            on-click("setCheckboxValue", dynamicValue)
+                        >
                     </else-if>
                     <else-if(dynamicValue.isSpecificInput)>
                         <${dynamicValue.specificInputType}
-                            propertyId=(dynamicValue.value.property)
-                            operationId=(dynamicValue.value.operator)
-                            value=(dynamicValue.value.value)
+                            propertyId=dynamicValue.value.property
+                            operationId=dynamicValue.value.operator
+                            aria-label=component.getAriaLabel(
+                                dynamicValue.value.property,
+                            )
+                            value=dynamicValue.value.value
                             disabled=(
                                 dynamicValue.readonly &&
                                 !dynamicValue.changeable
                             )
                             options=dynamicValue.inputOptions
                             on-change("setSpecificValue", dynamicValue)
-                            on-valueChanged("setSpecificValue", dynamicValue)/>
+                            on-valueChanged("setSpecificValue", dynamicValue)
+                        />
                     </else-if>
                     <else-if(dynamicValue.isNumber)>
                         <span class=[
@@ -430,24 +508,35 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 ]
                                 value=dynamicValue.numberValue
                                 type="number"
+                                aria-label=component.getAriaLabel(
+                                    dynamicValue.value.property,
+                                    dynamicValue.isBetween,
+                                    true,
+                                )
                                 disabled=(
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
                                 )
-                                on-input("setNumberValue", dynamicValue)>
+                                on-input("setNumberValue", dynamicValue)
+                            >
                             <if(dynamicValue.isBetween)>
                                 <div class="between-space">
                                     <translation-string pattern="Translatable#and"/>
                                 </div>
                                 <input
                                     type="number"
+                                    aria-label=component.getAriaLabel(
+                                        dynamicValue.value.property,
+                                        dynamicValue.isBetween,
+                                    )
                                     disabled=(
                                         dynamicValue.readonly &&
                                         !dynamicValue.changeable
                                     )
                                     on-change("setNumberEndValue", dynamicValue)
                                     value=dynamicValue.betweenEndNumberValue
-                                    class="input-style">
+                                    class="input-style"
+                                >
                             </if>
                         </span>
                     </else-if>
@@ -459,20 +548,24 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     invalid: !dynamicValue.value.valid,
                                 },
                             ]
-                            value=(dynamicValue.value.value)
+                            aria-label=component.getAriaLabel(
+                                dynamicValue.value.property,
+                            )
+                            value=dynamicValue.value.value
                             type="text"
                             disabled=(
                                 dynamicValue.readonly &&
                                 !dynamicValue.changeable
                             )
-                            on-input("setValue", dynamicValue)>
+                            on-input("setValue", dynamicValue)
+                        >
                     </else>
                 </if>
             </div>
             <if(
                 !dynamicValue.value.valid &&
-                Array.isArray(dynamicValue.value.validErrorMessages) &&
-                dynamicValue.value.validErrorMessages.length
+                    Array.isArray(dynamicValue.value.validErrorMessages) &&
+                    dynamicValue.value.validErrorMessages.length,
             )>
                 <div class=[
                     "errors error",
@@ -481,9 +574,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             component.showAdditionalOptions(dynamicValue),
                     },
                 ]>
-                    <for|errorMessage| of=(
-                        dynamicValue.value.validErrorMessages
-                    )>
+                    <for|errorMessage| of=dynamicValue.value.validErrorMessages>
                         <div>
                             <translation-string pattern=errorMessage/>
                         </div>
@@ -492,12 +583,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             </if>
             <if(
                 state.hasAdditionalOptions &&
-                component.showValueInput(dynamicValue)
+                    component.showValueInput(dynamicValue),
             )>
                 <if(component.showAdditionalOptions(dynamicValue))>
                     <span
                         on-click("toggleAdvancedOptions", dynamicValue)
-                        class="advanced-options">
+                        class="advanced-options"
+                    >
                         <icon icon="fa-solid fa-angles-left"/>
                         <translation-string pattern="Translatable#Advanced Options:"/>
                     </span>
@@ -508,21 +600,21 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             </div>
                             <textarea
                                 class="form-control"
-                                on-keydown(
-                                    "hintValueChanged",
-                                    dynamicValue,
-                                )>${dynamicValue.value.hint}</textarea>
+                                on-keydown("hintValueChanged", dynamicValue)
+                            >${dynamicValue.value.hint}</textarea>
                         </div>
                         <div
                             id="jsoneditor" + dynamicValue.instanceId
                             style="width: 100%; height: 40rem;"
-                            no-update/>
+                            no-update
+                        />
                     </div>
                 </if>
                 <else>
                     <span
                         on-click("toggleAdvancedOptions", dynamicValue)
-                        class="advanced-options">
+                        class="advanced-options"
+                    >
                         <icon icon="fa-solid fa-angles-right"/>
                         <translation-string pattern="Translatable#Advanced Options:"/>
                     </span>
@@ -530,28 +622,32 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             </if>
             <if(
                 !dynamicValue.required &&
-                !dynamicValue.readonly &&
-                state.dynamicValues.length > 1 &&
-                index !== state.dynamicValues.length - 1
+                    !dynamicValue.readonly &&
+                    state.dynamicValues.length > 1 &&
+                    index !== state.dynamicValues.length - 1,
             )>
                 <button
                     type="button"
                     title=(state.translations["Translatable#Remove parameter"])
-                    aria-label=(state.translations["Translatable#Remove parameter"])
+                    aria-label=(
+                        state.translations["Translatable#Remove parameter"]
+                    )
                     on-click("removeValue", dynamicValue)
-                    class="kix-button form-control-button button-without-text">
+                    class="kix-button form-control-button button-without-text"
+                >
                     <span class="kix-icon-minus"/>
                 </button>
             </if>
             <if(
                 component.canDraggable() &&
-                index < state.dynamicValues.length - 1
+                    index < state.dynamicValues.length - 1,
             )>
                 <div
                     title=(state.translations["Translatable#Sort"])
                     on-mouseenter("setDraggable", dynamicValue.id, true)
                     on-mouseleave("setDraggable", dynamicValue.id, false)
-                    class="form-control-button button-without-text drag-button">
+                    class="form-control-button button-without-text drag-button"
+                >
                     <span class="kix-icon-sort-up"/>
                     <span class="kix-icon-sort-down"/>
                 </div>
@@ -559,18 +655,19 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         </div>
         <if(
             component.canDraggable() &&
-            state.dynamicValues.length > 1 &&
-            (state.dragStartIndex || state.dragStartIndex === 0) &&
-            state.dragStartIndex !== index &&
-            state.dragStartIndex !== index + 1 &&
-            index !== state.dynamicValues.length - 1
+                state.dynamicValues.length > 1 &&
+                (state.dragStartIndex || state.dragStartIndex === 0) &&
+                state.dragStartIndex !== index &&
+                state.dragStartIndex !== index + 1 &&
+                index !== state.dynamicValues.length - 1,
         )>
             <div
                 on-drop("handleDrop", index + 1)
                 on-dragover("allowDrop")
                 on-dragenter("handleDragEnter")
                 on-dragleave("handleDragLeave")
-                class="dynamic-form-field-drop-zone"/>
+                class="dynamic-form-field-drop-zone"
+            />
         </if>
     </for>
 </div>

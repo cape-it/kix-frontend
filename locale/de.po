@@ -1246,6 +1246,9 @@ msgstr "E-Mail 4"
 msgid "Email5"
 msgstr "E-Mail 5"
 
+msgid "Empty"
+msgstr "Leer"
+
 msgid "Empty Result Hint"
 msgstr "Anzeigetext leeres Ergebnis"
 
@@ -3273,6 +3276,9 @@ msgstr "Standardansicht"
 
 msgid "Input"
 msgstr "Eingabe"
+
+msgid "Input for the value of:"
+msgstr "Eingabe für den Wert von:"
 
 msgid "Insert into article"
 msgstr "In Artikel einfügen"
@@ -5329,6 +5335,9 @@ msgstr "Zeitgesteuert"
 
 msgid "Time Based Execution"
 msgstr "Zeitgesteuerte Ausführung"
+
+msgid "Time Input"
+msgstr "Zeiteingabe"
 
 msgid ""
 "Tips for getting started quickly with KIX can be found on the KIX YouTube "

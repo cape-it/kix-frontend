@@ -1230,6 +1230,9 @@ msgstr ""
 msgid "Email5"
 msgstr ""
 
+msgid "Empty"
+msgstr ""
+
 msgid "Empty Result Hint"
 msgstr ""
 
@@ -3083,6 +3086,9 @@ msgid "Initial Content"
 msgstr ""
 
 msgid "Input"
+msgstr ""
+
+msgid "Input for the value of:"
 msgstr ""
 
 msgid "Insert into article"
@@ -5118,6 +5124,9 @@ msgid "Time Based"
 msgstr ""
 
 msgid "Time Based Execution"
+msgstr ""
+
+msgid "Time Input"
 msgstr ""
 
 msgid ""

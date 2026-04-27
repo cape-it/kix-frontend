@@ -28,7 +28,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
-        this.state.translations = await TranslationService.createTranslationObject(['Translatable#Submit']);
+        this.state.translations = await TranslationService.createTranslationObject(
+            ['Translatable#Submit', 'Translatable#Select all']
+        );
         if (this.treeHandler) {
             this.treeHandler.registerSelectionListener('dropdown-button-bar', () => this.setCheckState());
             this.setCheckState();

@@ -1225,6 +1225,9 @@ msgstr "Courriel4"
 msgid "Email5"
 msgstr "Courriel5"
 
+msgid "Empty"
+msgstr "Vide"
+
 msgid "Empty Result Hint"
 msgstr "Résultat vide Indice"
 
@@ -2705,6 +2708,9 @@ msgstr "Contenu initial"
 
 msgid "Input"
 msgstr "Entrée"
+
+msgid "Input for the value of:"
+msgstr "Saisissez la valeur de:"
 
 msgid "Insert into article"
 msgstr "Insérer dans l'article"
@@ -4743,6 +4749,9 @@ msgstr "Basé sur le temps"
 
 msgid "Time Based Execution"
 msgstr "Exécution en fonction du temps"
+
+msgid "Time Input"
+msgstr "Saisie du temps"
 
 msgid ""
 "Tips for getting started quickly with KIX can be found on the KIX YouTube "
