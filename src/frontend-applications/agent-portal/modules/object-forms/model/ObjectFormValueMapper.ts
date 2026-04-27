@@ -101,6 +101,7 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
 
         await this.mapObjectValues(object);
         await this.mapFormConfiguration();
+        console.groupEnd();
 
         await this.initFormValues();
         await this.initFormValues(undefined, true);
@@ -337,11 +338,6 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
     public findFormValue<T extends ObjectFormValue = ObjectFormValue>(property: string): T {
         let formValue: ObjectFormValue;
         for (const fv of this.formValues || []) {
-
-            const dfName = KIXObjectService.getDynamicFieldName(property);
-            if (!dfName && fv.property === KIXObjectProperty.DYNAMIC_FIELDS) {
-                continue;
-            }
 
             formValue = fv.findFormValue(property);
 

@@ -84,6 +84,7 @@ export class BrowserCacheService {
     }
 
     public deleteKeys(cacheKeyPrefix: string): void {
+        console.groupCollapsed(`Cache Delete Keys: ${cacheKeyPrefix}`);
         const prefixes = this.getCacheKeyPrefix(cacheKeyPrefix);
         if (prefixes?.length) {
             console.debug(`Cache Delete Keys: ${cacheKeyPrefix}`);
