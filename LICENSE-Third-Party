@@ -728,13 +728,6 @@
 │  ├─ url: https://github.com/Eomm
 │  ├─ path: node_modules/@fastify/fast-json-stringify-compiler
 │  └─ licenseFile: node_modules/@fastify/fast-json-stringify-compiler/LICENSE
-├─ @fastify/jwt@8.0.1
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/fastify/fastify-jwt
-│  ├─ publisher: Tomas Della Vedova - @delvedor
-│  ├─ url: http://delved.org
-│  ├─ path: node_modules/@fastify/jwt
-│  └─ licenseFile: node_modules/@fastify/jwt/LICENSE
 ├─ @fastify/merge-json-schemas@0.1.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/fastify/merge-json-schemas
@@ -893,7 +886,7 @@
 │  ├─ email: dpiercey@ebay.com
 │  ├─ path: node_modules/@marko/fastify
 │  └─ licenseFile: node_modules/@marko/fastify/LICENSE
-├─ @marko/runtime-tags@6.0.166
+├─ @marko/runtime-tags@6.0.167
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ path: node_modules/@marko/runtime-tags
@@ -1375,7 +1368,7 @@
 │  ├─ publisher: Evgeny Poberezkin
 │  ├─ path: node_modules/ajv-formats
 │  └─ licenseFile: node_modules/fast-json-stringify/node_modules/ajv-formats/LICENSE
-├─ ajv@8.18.0
+├─ ajv@8.20.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ajv-validator/ajv
 │  ├─ publisher: Evgeny Poberezkin
@@ -1469,12 +1462,6 @@
 │  ├─ repository: https://github.com/nodeca/argparse
 │  ├─ path: node_modules/argparse
 │  └─ licenseFile: node_modules/argparse/LICENSE
-├─ asn1.js@5.4.1
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/indutny/asn1.js
-│  ├─ publisher: Fedor Indutny
-│  ├─ path: node_modules/asn1.js
-│  └─ licenseFile: node_modules/asn1.js/LICENSE
 ├─ assert@2.1.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/browserify/commonjs-assert
@@ -1879,7 +1866,7 @@
 │  ├─ email: t.jameson.little@gmail.com
 │  ├─ path: node_modules/base64-js
 │  └─ licenseFile: node_modules/base64-js/LICENSE
-├─ baseline-browser-mapping@2.10.21
+├─ baseline-browser-mapping@2.10.23
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/web-platform-dx/baseline-browser-mapping
 │  ├─ path: node_modules/baseline-browser-mapping
@@ -1896,13 +1883,6 @@
 │  ├─ repository: https://github.com/rvagg/bl
 │  ├─ path: node_modules/bl
 │  └─ licenseFile: node_modules/bl/LICENSE.md
-├─ bn.js@4.12.3
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/indutny/bn.js
-│  ├─ publisher: Fedor Indutny
-│  ├─ email: fedor@indutny.com
-│  ├─ path: node_modules/bn.js
-│  └─ licenseFile: node_modules/asn1.js/node_modules/bn.js/LICENSE
 ├─ boolbase@1.0.0
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/fb55/boolbase
@@ -2010,7 +1990,7 @@
 │  ├─ email: ljharb@gmail.com
 │  ├─ path: node_modules/call-bound
 │  └─ licenseFile: node_modules/call-bound/LICENSE
-├─ caniuse-lite@1.0.30001790
+├─ caniuse-lite@1.0.30001791
 │  ├─ licenses: CC-BY-4.0
 │  ├─ repository: https://github.com/browserslist/caniuse-lite
 │  ├─ publisher: Ben Briggs
@@ -2948,12 +2928,6 @@
 │  ├─ email: hello@matteocollina.com
 │  ├─ path: node_modules/fast-json-stringify
 │  └─ licenseFile: node_modules/fast-json-stringify/LICENSE
-├─ fast-jwt@4.0.5
-│  ├─ licenses: Apache-2.0
-│  ├─ repository: https://github.com/nearform/fast-jwt
-│  ├─ publisher: NearForm Ltd
-│  ├─ path: node_modules/fast-jwt
-│  └─ licenseFile: node_modules/fast-jwt/LICENSE.md
 ├─ fast-querystring@1.1.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/anonrig/fast-querystring
@@ -2983,13 +2957,6 @@
 │  ├─ publisher: Kasper U. Weihe
 │  ├─ path: node_modules/fastest-levenshtein
 │  └─ licenseFile: node_modules/fastest-levenshtein/LICENSE.md
-├─ fastfall@1.5.1
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/mcollina/fastfall
-│  ├─ publisher: Matteo Collina
-│  ├─ email: hello@matteocollina.com
-│  ├─ path: node_modules/fastfall
-│  └─ licenseFile: node_modules/fastfall/LICENSE
 ├─ fastify-multer@2.0.3
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/fox1t/fastify-multer
@@ -3030,13 +2997,6 @@
 │  ├─ email: hello@matteocollina.com
 │  ├─ path: node_modules/fastify
 │  └─ licenseFile: node_modules/fastify/LICENSE
-├─ fastparallel@2.4.1
-│  ├─ licenses: ISC
-│  ├─ repository: https://github.com/mcollina/fastparallel
-│  ├─ publisher: Matteo Collina
-│  ├─ email: hello@matteocollina.com
-│  ├─ path: node_modules/fastparallel
-│  └─ licenseFile: node_modules/fastparallel/LICENSE
 ├─ fastq@1.20.1
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/mcollina/fastq
@@ -3044,13 +3004,6 @@
 │  ├─ email: hello@matteocollina.com
 │  ├─ path: node_modules/fastq
 │  └─ licenseFile: node_modules/fastq/LICENSE
-├─ fastseries@1.7.2
-│  ├─ licenses: ISC
-│  ├─ repository: https://github.com/mcollina/fastseries
-│  ├─ publisher: Matteo Collina
-│  ├─ email: hello@matteocollina.com
-│  ├─ path: node_modules/fastseries
-│  └─ licenseFile: node_modules/fastseries/LICENSE
 ├─ fecha@4.2.3
 │  ├─ licenses: MIT
 │  ├─ repository: git+https://taylorhakes@github.com/taylorhakes/fecha
@@ -3941,7 +3894,7 @@
 │  ├─ email: pnidem@gmail.com
 │  ├─ path: node_modules/marko-loader
 │  └─ licenseFile: node_modules/marko-loader/LICENSE
-├─ marko@5.38.36
+├─ marko@5.38.37
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ publisher: Patrick Steele-Idem
@@ -4032,11 +3985,6 @@
 │  ├─ url: http://github.com/broofa
 │  ├─ path: node_modules/mime
 │  └─ licenseFile: node_modules/mime/LICENSE
-├─ minimalistic-assert@1.0.1
-│  ├─ licenses: ISC
-│  ├─ repository: https://github.com/calvinmetcalf/minimalistic-assert
-│  ├─ path: node_modules/minimalistic-assert
-│  └─ licenseFile: node_modules/minimalistic-assert/LICENSE
 ├─ minimatch@3.1.5
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/isaacs/minimatch
@@ -4095,13 +4043,6 @@
 │  ├─ repository: https://github.com/isaacs/node-mkdirp
 │  ├─ path: node_modules/mkdirp
 │  └─ licenseFile: node_modules/raptor-cache/node_modules/mkdirp/LICENSE
-├─ mnemonist@0.39.8
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/yomguithereal/mnemonist
-│  ├─ publisher: Guillaume Plique
-│  ├─ url: http://github.com/Yomguithereal
-│  ├─ path: node_modules/mnemonist
-│  └─ licenseFile: node_modules/mnemonist/LICENSE.txt
 ├─ moment@2.30.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/moment/moment
@@ -4207,13 +4148,6 @@
 │  ├─ publisher: Jordan Harband
 │  ├─ path: node_modules/object.assign
 │  └─ licenseFile: node_modules/object.assign/LICENSE
-├─ obliterator@2.0.5
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/yomguithereal/obliterator
-│  ├─ publisher: Guillaume Plique
-│  ├─ url: http://github.com/Yomguithereal
-│  ├─ path: node_modules/obliterator
-│  └─ licenseFile: node_modules/obliterator/LICENSE.txt
 ├─ on-exit-leak-free@2.1.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/mcollina/on-exit-or-gc
@@ -5150,13 +5084,6 @@
 │  ├─ repository: https://github.com/jshttp/statuses
 │  ├─ path: node_modules/statuses
 │  └─ licenseFile: node_modules/statuses/LICENSE
-├─ steed@1.1.3
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/mcollina/steed
-│  ├─ publisher: Matteo Collina
-│  ├─ email: hello@matteocollina.com
-│  ├─ path: node_modules/steed
-│  └─ licenseFile: node_modules/steed/LICENSE
 ├─ stream-browserify@3.0.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/browserify/stream-browserify
