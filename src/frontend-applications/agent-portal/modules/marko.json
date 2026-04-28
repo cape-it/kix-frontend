@@ -1,0 +1,11 @@
+{
+    "taglibImports": [
+        "@lasso/marko-taglib/marko.json",
+        "./agent-portal/webapp/application/marko.json",
+        "./base-components/marko.json",
+        "./modal/webapp/marko.json"
+    ],
+    "tags-dir": [
+        "./modal/webapp/components/"
+    ]
+}

@@ -25,6 +25,7 @@ import { Label } from './Label';
 import { OverlayIcon } from './OverlayIcon';
 import { KIXObject } from '../../../../model/kix/KIXObject';
 import { ObjectLoader } from './ObjectLoader';
+import { ModalDescriptor } from '../../../modal/model/ModalDescriptor';
 
 export class LabelProvider<T = any> implements ILabelProvider<T> {
 
@@ -490,7 +491,7 @@ export class LabelProvider<T = any> implements ILabelProvider<T> {
         return values;
     }
 
-    public async createLabelsFromDFValue(fieldValue: DynamicFieldValue): Promise<Label[]> {
+    public async createLabelsFromDFValue(fieldValue: DynamicFieldValue, ignoreDF?: boolean): Promise<Label[]> {
         return null;
     }
 
@@ -499,6 +500,12 @@ export class LabelProvider<T = any> implements ILabelProvider<T> {
     }
 
     public async getOverlayIcon(objectType: KIXObjectType | string, objectId: number | string): Promise<OverlayIcon> {
+        return null;
+    }
+
+    public async getModalDescriptor(
+        objectType: KIXObjectType | string, objectId: number | string, property?: string
+    ): Promise<ModalDescriptor> {
         return null;
     }
 }

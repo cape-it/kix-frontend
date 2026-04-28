@@ -39,45 +39,49 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             title=component.getToolTip()
             class="node-value"
         >
-            <icon icon=(state.node.icon) showUnknown/>
+            <icon icon=state.node.icon showUnknown/>
             <span class=["node-title", state.node.expanded ? "expanded" : ""]>
                 ${state.node.label}
-                <if(Array.isArray(state.node.properties) && state.node.properties.length)>
+                <if(
+                    Array.isArray(state.node.properties) &&
+                        state.node.properties.length,
+                )>
                     (
-                    <for|prop, index| of=(state.node.properties)>
-                        <if(index != 0)>
-                            |
-                        </if>
+                    <for|prop, index| of=state.node.properties>
+                        <if(index != 0)>|</if>
                         <span
                             title=prop.title
-                            class=(prop.cssClass ? prop.cssClass : "")
+                            class=prop.cssClass ? prop.cssClass : ""
                         >
                             ${prop.value}
                         </span>
                     </for>
-                     )
+                    )
                 </if>
             </span>
             <if(state.node.secondaryIcon)>
-                <icon icon=(state.node.secondaryIcon)/>
+                <icon icon=state.node.secondaryIcon/>
             </if>
-            <if(state.node.overlay)>
+            <if(state.node.modalDescriptor)>
+                <info-modal-tray modalDescriptor=state.node.modalDescriptor/>
+            </if>
+            <else-if(state.node.overlay)>
                 <overlay-icon
-                    title=(state.node.overlay.Title)
-                    icon=(state.node.overlay.Icon)
-                    content=(state.node.overlay.Content)
-                    isHint=(state.node.overlay.IsHint)
-                    isCustom=(state.node.overlay.IsCustom)
+                    title=state.node.overlay.Title
+                    icon=state.node.overlay.Icon
+                    content=state.node.overlay.Content
+                    isHint=state.node.overlay.IsHint
+                    isCustom=state.node.overlay.IsCustom
                     data={
                         object: state.node.overlay.Data,
                         properties: state.node.overlay.Data.Properties,
                     }
                 />
-            </if>
+            </else-if>
         </div>
         <if(state.node.expanded)>
             <ul class="form-list-tree">
-                <for|node| of=(state.node.children)>
+                <for|node| of=state.node.children>
                     <form-list-tree-node node=node treeId=input.treeId/>
                 </for>
             </ul>

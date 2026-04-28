@@ -30,24 +30,30 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     </span>
                 </div>
                 <if(group.value && group.value.value)>
-                    <if(group.value.attachment)>
+                    <if(Array.isArray(group.value.labels))>
+                        <label-list
+                            labels=group.value.labels
+                            removeLabels=false
+                            on-labelClicked("labelClicked")
+                        />
+                    </if>
+                    <else-if(group.value.attachment)>
                         <file-entry
-                            attachment=(group.value.attachment)
+                            attachment=group.value.attachment
                             on-fileClicked(
                                 "fileClicked",
                                 group.value.attachment,
                             )
                         />
-                    </if>
+                    </else-if>
                     <else>
-                        <div title=(group.value.value) class="value">
+                        <div title=group.value.value class="value">
                             <if(group.value.multiline)>
                                 <pre>${group.value.value}</pre>
                             </if>
                             <else>
-                                <link-target routingConfiguration=(
-                                    group.value.routingConfiguration
-                                )>
+                                <link-target routingConfiguration=group.value
+                                    .routingConfiguration>
                                     <@content>${group.value.value}</@content>
                                 </link-target>
                             </else>
@@ -56,9 +62,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 </if>
                 <if(
                     group.sub &&
-                    Array.isArray(group.sub) &&
-                    !!group.sub.length &&
-                    state.toggleButtonVisible
+                        Array.isArray(group.sub) &&
+                        !!group.sub.length &&
+                        state.toggleButtonVisible,
                 )>
                     <div class="toggle">
                         <div class=[
@@ -72,8 +78,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         </if>
                         <else>
                             <span class="kix-icon-triangle-up as-button">
-                                <span class="path1"/>
-                                <span class="path2"/>
+                                <span class="path1"/><span class="path2"/>
                             </span>
                         </else>
                     </div>
@@ -81,9 +86,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             </div>
             <if(
                 group.sub &&
-                Array.isArray(group.sub) &&
-                !!group.sub.length &&
-                !component.groupIsMinimized(index)
+                    Array.isArray(group.sub) &&
+                    !!group.sub.length &&
+                    !component.groupIsMinimized(index),
             )>
                 <div class="sub">
                     <label-value-group

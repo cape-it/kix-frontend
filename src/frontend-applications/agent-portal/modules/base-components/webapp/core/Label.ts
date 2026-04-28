@@ -10,6 +10,7 @@
 import { LabelService } from './LabelService';
 import { KIXObject } from '../../../../model/kix/KIXObject';
 import { ObjectIcon } from '../../../icon/model/ObjectIcon';
+import { ModalDescriptor } from '../../../modal/model/ModalDescriptor';
 
 export class Label {
 
@@ -22,8 +23,9 @@ export class Label {
         public tooltip?: string,
         public showUnknownIcon: boolean = false,
         public additionalIcons: Array<ObjectIcon | string> = [],
-        public infoOverlay: any = null,
-        public classes: string[] = []
+        public infoOverlay: any | ModalDescriptor = null,
+        public classes: string[] = [],
+        public modalDescriptor?: ModalDescriptor
     ) { }
     public async init(): Promise<void> {
         if (this.object) {

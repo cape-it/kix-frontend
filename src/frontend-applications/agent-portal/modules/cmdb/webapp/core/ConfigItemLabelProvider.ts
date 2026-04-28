@@ -28,6 +28,8 @@ import { PlaceholderService } from '../../../base-components/webapp/core/Placeho
 import { ContactProperty } from '../../../customer/model/ContactProperty';
 import { ConfigItemClassAttributeUtil } from './ConfigItemClassAttributeUtil';
 import { LinkableObjectLabelProvider } from '../../../links/webapp/core/LinkableObjectLabelProvider';
+import { OverlayIcon } from '../../../base-components/webapp/core/OverlayIcon';
+import { ModalDescriptor } from '../../../modal/model/ModalDescriptor';
 
 export class ConfigItemLabelProvider extends LinkableObjectLabelProvider<ConfigItem> {
 
@@ -305,13 +307,13 @@ export class ConfigItemLabelProvider extends LinkableObjectLabelProvider<ConfigI
         return LabelService.getInstance().getObjectIcon(ciClass[0]) as ObjectIcon;
     }
 
-    public async createLabelsFromDFValue(dfValue: DynamicFieldValue): Promise<Label[]> {
+    public async createLabelsFromDFValue(dfValue: DynamicFieldValue, ignoreDF?: boolean): Promise<Label[]> {
         const dynamicField = dfValue && dfValue.ID ? await KIXObjectService.loadDynamicField(
             dfValue.Name ? dfValue.Name : null,
             dfValue.ID ? Number(dfValue.ID) : null
         ) : null;
 
-        if (dynamicField && dynamicField.FieldType === DynamicFieldTypes.CI_REFERENCE) {
+        if (ignoreDF || (dynamicField && dynamicField.FieldType === DynamicFieldTypes.CI_REFERENCE)) {
             if (Array.isArray(dfValue.Value)) {
                 const promises = dfValue.Value.map(
                     (v) => this.objectLoader.queue<ConfigItem>(KIXObjectType.CONFIG_ITEM, v)
@@ -328,24 +330,22 @@ export class ConfigItemLabelProvider extends LinkableObjectLabelProvider<ConfigI
         return null;
     }
 
-    public async getLabelByObject(ci: ConfigItem): Promise<Label> {
-        const ciIcon = new ObjectIcon(null, KIXObjectType.GENERAL_CATALOG_ITEM, ci.ClassID);
+    public async getLabelByObject(asset: ConfigItem): Promise<Label> {
+        const ciIcon = new ObjectIcon(null, KIXObjectType.GENERAL_CATALOG_ITEM, asset.ClassID);
         const incidentIcons = await LabelService.getInstance().getIcons(
-            ci, ConfigItemProperty.CUR_INCI_STATE_ID
+            asset, ConfigItemProperty.CUR_INCI_STATE_ID
         );
         const deploymentIcon = await LabelService.getInstance().getIcons(
-            ci, ConfigItemProperty.CUR_DEPL_STATE_ID
+            asset, ConfigItemProperty.CUR_DEPL_STATE_ID
         );
-        const label = new Label(ci, ci.ConfigItemID, ciIcon, ci.Name, null, ci.Name, true, [
-            ...incidentIcons, ...deploymentIcon
-        ],
-            {
-                title: 'Translatable#Asset',
-                content: 'config-item-info',
-                instanceId: 'config-item-info',
-                data: { configItem: ci },
-                large: true
-            }
+        const label = new Label(
+            asset, asset.ConfigItemID, ciIcon, asset.Name, null, asset.Name, true, [...incidentIcons, ...deploymentIcon]
+        );
+
+        const assetName = await LabelService.getInstance().getObjectText(asset);
+
+        label.modalDescriptor = new ModalDescriptor(
+            'config-item-info', { configItem: asset }, assetName
         );
         return label;
     }
@@ -373,5 +373,14 @@ export class ConfigItemLabelProvider extends LinkableObjectLabelProvider<ConfigI
             }
         }
         return displayValue;
+    }
+
+    public async getModalDescriptor(
+        objectType: KIXObjectType | string, objectId: number | string, property?: string
+    ): Promise<ModalDescriptor> {
+        const asset = await this.objectLoader.queue<ConfigItem>(KIXObjectType.CONFIG_ITEM, objectId);
+        const assetName = await LabelService.getInstance().getObjectText(asset);
+        const modalDescriptor = new ModalDescriptor('config-item-info', { configItem: asset }, assetName);
+        return modalDescriptor;
     }
 }
