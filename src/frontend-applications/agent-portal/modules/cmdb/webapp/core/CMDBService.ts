@@ -756,4 +756,19 @@ export class CMDBService extends KIXObjectService<ConfigItem | ConfigItemImage> 
         return LabelService.getInstance().getPropertyText(ConfigItemProperty.CLASS, objectType);
     }
 
+    public async prepareObjectTree(
+        objects: KIXObject[], showInvalid?: boolean, invalidClickable?: boolean, filterIds?: Array<string | number>,
+        translatable?: boolean, useTextAsId?: boolean
+    ): Promise<TreeNode[]> {
+        const nodes = await super.prepareObjectTree(
+            objects, showInvalid, invalidClickable, filterIds, translatable, useTextAsId
+        );
+
+        for (const n of nodes) {
+            n.modalDescriptor = await LabelService.getInstance().getModalDescriptor(KIXObjectType.CONFIG_ITEM, n.id);
+        }
+
+        return nodes;
+    }
+
 }

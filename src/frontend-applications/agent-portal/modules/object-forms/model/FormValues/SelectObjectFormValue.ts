@@ -23,6 +23,7 @@ import { IKIXObjectService } from '../../../base-components/webapp/core/IKIXObje
 import { KIXObjectService } from '../../../base-components/webapp/core/KIXObjectService';
 import { LabelService } from '../../../base-components/webapp/core/LabelService';
 import { ObjectReferenceOptions } from '../../../base-components/webapp/core/ObjectReferenceOptions';
+import { OverlayIcon } from '../../../base-components/webapp/core/OverlayIcon';
 import { ServiceRegistry } from '../../../base-components/webapp/core/ServiceRegistry';
 import { TreeHandler, TreeNode, TreeService, TreeUtil } from '../../../base-components/webapp/core/tree';
 import { SearchProperty } from '../../../search/model/SearchProperty';
@@ -467,7 +468,7 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
                 ? Array.isArray(this.value) ? this.value : [this.value]
                 : null;
 
-            nodes = await this.prepareOverlayIcon(nodes);
+            nodes = await this.prepareOverlayIcons(nodes);
             if (Array.isArray(value)) {
                 for (const v of value) {
                     const node = TreeUtil.findNode(nodes, v);
@@ -592,7 +593,7 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
             this.treeHandler?.selectNone(true);
         }
 
-        selectedNodes = await this.prepareOverlayIcon(selectedNodes);
+        selectedNodes = await this.prepareOverlayIcons(selectedNodes);
         this.selectedNodes = selectedNodes.sort((a, b) => a.id - b.id);
     }
 
@@ -692,7 +693,7 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
         await this.loadSelectedValues();
     }
 
-    private async prepareOverlayIcon(nodes: TreeNode[]): Promise<TreeNode[]> {
+    private async prepareOverlayIcons(nodes: TreeNode[]): Promise<TreeNode[]> {
         if (nodes && nodes.length) {
             const form = this.context?.getFormManager()?.getForm();
             if (form?.objectType === KIXObjectType.TICKET) {
@@ -701,7 +702,7 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
                         form.objectType, this.property, node.id
                     );
                     if (overlay) {
-                        node.overlay = overlay;
+                        node.overlay = overlay as OverlayIcon;
                     }
                 }
             }

@@ -1,6 +1,6 @@
 {
     "taglibImports": [
-        "../../base-components/marko.json",
+        "../../marko.json",
         "../../dynamic-fields/webapp/marko.json",
         "../../ck-editor/webapp/marko.json"
     ],

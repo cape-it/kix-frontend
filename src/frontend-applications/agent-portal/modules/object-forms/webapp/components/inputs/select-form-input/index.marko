@@ -15,7 +15,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
       aria-labelledby=input.labelId
       on-keydown("keydownOnSelectInput")
       on-click("inputClicked")
-      class="select-input-row">
+      class="select-input-row"
+   >
       <div class=[
          "form-control border-secondary-subtle min-w-0",
          {
@@ -32,7 +33,6 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
          <if(state.prepared)>
             <ul class="list-group list-group-horizontal flex-wrap">
                <for|node| of=state.selectedNodes>
-
                   <li
                      class=[
                         "list-group-item d-flex ps-2 pe-2 pt-0 pb-0 mb-1 me-1 border",
@@ -41,25 +41,28 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         },
                      ]
                      style="max-width: 100%;"
-                     title=node.label>
+                     title=node.label
+                  >
                      <if(node.icon !== null)>
                         <icon icon=node.icon withoutStyle class="me-2"/>
                      </if>
-                     <span class="text-truncate">
-                        ${node.label}
-                     </span>
-                     <if(node.overlay)>
+                     <span class="text-truncate">${node.label}</span>
+                     <if(node.modalDescriptor)>
+                        <info-modal-tray modalDescriptor=node.modalDescriptor/>
+                     </if>
+                     <else-if(node.overlay)>
                         <overlay-icon
-                           title=(node.overlay.Title)
-                           icon=(node.overlay.Icon)
-                           content=(node.overlay.Content)
-                           isHint=(node.overlay.IsHint)
-                           isCustom=(node.overlay.IsCustom)
+                           title=node.overlay.Title
+                           icon=node.overlay.Icon
+                           content=node.overlay.Content
+                           isHint=node.overlay.IsHint
+                           isCustom=node.overlay.IsCustom
                            data={
                               object: node.overlay.Data,
                               properties: node.overlay.Data.Properties,
-                           }/>
-                     </if>
+                           }
+                        />
+                     </else-if>
                      <if(!state.readonly)>
                         <i
                            on-mouseenter("setIsMouseOnNodeRemove", true)
@@ -67,7 +70,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                            on-click("removeValue", node)
                            class="ms-2 fas fa-times"
                            role="button"
-                           aria-label=state.translations["Translatable#Remove node"]/>
+                           aria-label=(
+                              state.translations["Translatable#Remove node"]
+                           )
+                        />
                      </if>
                   </li>
                </for>
@@ -80,7 +86,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                type="button"
                on-click("clearValue")
                class="btn btn-outline-light border-secondary-subtle rounded-0 border-start-0 border-end-0"
-               aria-label=state.translations["Translatable#Clear Value"]>
+               aria-label=(state.translations["Translatable#Clear Value"])
+            >
                <i class="far fa-times-circle"/>
             </button>
          </if>
@@ -88,17 +95,20 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             type="button"
             class="btn btn-outline-light dropdown-toggle border-secondary-subtle rounded-0 border-start-0 border-start-0 rounded-end"
             aria-hidden="true"
-            tabindex="-1"/>
+            tabindex="-1"
+         />
       </if>
    </div>
    <div
       on-click("selectInputClicked")
       aria-labelledby=`id_${state.searchValueKey}`
-      class="select-input-list dropdown-menu w-100 pt-0 pb-0">
+      class="select-input-list dropdown-menu w-100 pt-0 pb-0"
+   >
       <if(state.hasFilter)>
          <div
             key=state.searchValueKey + "-keylistener"
-            class="dropdown-item sticky-top bg-white">
+            class="dropdown-item sticky-top bg-white"
+         >
             <input
                type="text"
                placeholder=state.searchPlaceholder
@@ -106,12 +116,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                on-keyup("searchValueChanged")
                on-keydown("keydown")
                no-update
-               class="form-control">
+               class="form-control"
+            >
             <input
                type="text"
                key=state.searchValueKey + "-hidden"
                on-keydown("keydown")
-               class="d-none">
+               class="d-none"
+            >
             <if(state.autoComplete && state.noResult)>
                <div class="mt-2 ms-2 fst-italic text-secondary">
                   ${state.autoCompleteHint}
@@ -131,19 +143,22 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                <button
                   type="button"
                   on-click("apply")
-                  class="btn btn-outline-success me-3 my-2">
+                  class="btn btn-outline-success me-3 my-2"
+               >
                   <translation-string pattern="Translatable#Apply"/>
                </button>
                <button
                   type="button"
                   on-click("select")
-                  class="btn btn-outline-success me-3 my-2">
+                  class="btn btn-outline-success me-3 my-2"
+               >
                   <translation-string pattern="Translatable#Select"/>
                </button>
                <button
                   type="button"
                   on-click("selectAll")
-                  class="btn btn-outline-success">
+                  class="btn btn-outline-success"
+               >
                   <if(state.selectAll)>
                      <translation-string pattern="Translatable#Select All"/>
                   </if>

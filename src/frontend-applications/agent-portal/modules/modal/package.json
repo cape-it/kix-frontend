@@ -1,0 +1,10 @@
+{
+   "name": "kix-module-modal",
+   "extensions": {
+       "kix:modules": {
+           "kix-module-modal-module": {
+               "module": "kix-module.extension"
+           }
+       }
+   }
+}

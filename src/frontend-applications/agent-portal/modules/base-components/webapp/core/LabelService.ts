@@ -18,6 +18,7 @@ import { LabelProvider } from './LabelProvider';
 import { EventService } from './EventService';
 import { OverlayIcon } from './OverlayIcon';
 import { IdService } from '../../../../model/IdService';
+import { ModalDescriptor } from '../../../modal/model/ModalDescriptor';
 
 export class LabelService {
 
@@ -551,19 +552,19 @@ export class LabelService {
     }
 
     public async createLabelsFromDFValue(
-        objectType: KIXObjectType | string, fieldValue: DynamicFieldValue
+        objectType: KIXObjectType | string, fieldValue: DynamicFieldValue, ignoreDF?: boolean
     ): Promise<Label[]> {
         const labelProvider = await this.getLabelProviderForDFValue(fieldValue);
 
         if (labelProvider) {
             for (const extendedLabelProvider of (labelProvider as LabelProvider).getExtendedLabelProvider()) {
-                const result = await extendedLabelProvider.createLabelsFromDFValue(fieldValue);
+                const result = await extendedLabelProvider.createLabelsFromDFValue(fieldValue, ignoreDF);
                 if (result) {
                     return result;
                 }
             }
 
-            return labelProvider.createLabelsFromDFValue(fieldValue);
+            return labelProvider.createLabelsFromDFValue(fieldValue, ignoreDF);
         }
         return null;
     }
@@ -587,19 +588,36 @@ export class LabelService {
         return;
     }
 
-    public async getOverlayIcon<T extends KIXObject>(
-        objectType: KIXObjectType | string, objectId?: number | string
+    public async getOverlayIcon(
+        objectType: KIXObjectType | string, objectId?: number | string, property?: string
     ): Promise<OverlayIcon> {
         const labelProvider = this.getLabelProviderForType(objectType);
         if (labelProvider) {
             for (const extendedLabelProvider of (labelProvider as LabelProvider).getExtendedLabelProvider()) {
-                const result = await extendedLabelProvider.getOverlayIcon(objectType, objectId);
+                const result = await extendedLabelProvider.getOverlayIcon(objectType, objectId, property);
                 if (result) {
                     return result;
                 }
             }
 
-            return await labelProvider.getOverlayIcon(objectType, objectId);
+            return await labelProvider.getOverlayIcon(objectType, objectId, property);
+        }
+        return null;
+    }
+
+    public async getModalDescriptor(
+        objectType: KIXObjectType | string, objectId?: number | string, property?: string
+    ): Promise<ModalDescriptor> {
+        const labelProvider = this.getLabelProviderForType(objectType);
+        if (labelProvider) {
+            for (const extendedLabelProvider of (labelProvider as LabelProvider).getExtendedLabelProvider()) {
+                const result = await extendedLabelProvider.getModalDescriptor(objectType, objectId, property);
+                if (result) {
+                    return result;
+                }
+            }
+
+            return await labelProvider.getModalDescriptor(objectType, objectId, property);
         }
         return null;
     }
@@ -609,7 +627,7 @@ export class LabelService {
     ): Promise<OverlayIcon> {
         const propertyObjectType = await KIXObjectService.getObjectTypeForProperty(objectType, property, false);
         if (propertyObjectType) {
-            return this.getOverlayIcon(propertyObjectType, value);
+            return this.getOverlayIcon(propertyObjectType, value, property);
         }
         return null;
     }
