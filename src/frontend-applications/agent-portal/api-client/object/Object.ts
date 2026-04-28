@@ -78,11 +78,14 @@ export class ObjectAPIClient extends APIClient {
             objectLoadingOptions: JSON.stringify(objectLoadingOptions)
         };
 
+        const cacheType = loadingOptions?.cacheType || objectType;
+        const relevantOrganisationId = ClientStorageService.getOption('RelevantOrganisationID');
+        const cacheKey = JSON.stringify(
+            { cacheType, objectIds, loadingOptions, objectLoadingOptions, orgaId: relevantOrganisationId }
+        );
+
         let requestPromise: Promise<T[]>;
         if (cache) {
-            const cacheType = loadingOptions?.cacheType || objectType;
-            const cacheKey = JSON.stringify({ cacheType, objectIds, loadingOptions, objectLoadingOptions });
-
             requestPromise = BrowserCacheService.getInstance().get(cacheKey, cacheType);
             if (!requestPromise) {
                 requestPromise = this.createLoadRequestPromise<T>(
@@ -104,7 +107,7 @@ export class ObjectAPIClient extends APIClient {
         } else {
             requestPromise = this.createLoadRequestPromise<T>(
                 objectType, objectIds, params, loadingOptions?.limit, objectConstructors,
-                timeout, silent, collectionId
+                timeout, silent, collectionId, cacheKey
             );
         }
 
