@@ -152,7 +152,7 @@ export class RoutingService {
 
         if (path.length) {
             contextUrl = decodeURIComponent(path[0]);
-            objectId = decodeURIComponent(path[1]);
+            objectId = path[1] ? decodeURIComponent(path[1]) : undefined;
         }
 
         return { contextUrl, objectId, urlParams };
