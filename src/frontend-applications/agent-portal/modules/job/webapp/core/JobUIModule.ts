@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -41,6 +41,7 @@ import { JobTableFactory } from './table/JobTableFactory';
 import { JobMacroActionTableFactory } from './table/JobMacroActionTableFactory';
 import { DebugOptionFieldHandler } from './DebugOptionFieldHandler';
 import { MacroService } from '../../../macro/webapp/core/MacroService';
+import { JobRunCleanUpAction } from './actions/JobRunCleanUpAction';
 
 export class UIModule implements IUIModule {
 
@@ -104,6 +105,8 @@ export class UIModule implements IUIModule {
             undefined, false
         );
         ContextService.getInstance().registerContext(editJobDialogContext);
+
+        ActionFactory.getInstance().registerAction('job-run-cleanup-action', JobRunCleanUpAction);
 
         JobFormService.getInstance().registerJobFormManager(JobTypes.SYNCHRONISATION, new SyncJobFormManager());
     }

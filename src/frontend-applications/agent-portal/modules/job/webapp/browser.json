@@ -10,6 +10,7 @@
         "require ./components/job-input-filter",
         "require ./components/job-input-sortOrder",
         "require ./components/job-input-ticketCreateDynamicField",
+        "require ./components/job-run-cleanup-days-overlay",
         "require ./components/job-run-history-widget",
         "require ./components/job-run-log-download-cell",
         "require ./components/job-run-logs",
