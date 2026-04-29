@@ -11,6 +11,8 @@ export enum JobRunProperty {
 
     ID = 'ID',
 
+    JOB_ID = 'JobID',
+
     END_TIME = 'EndTime',
 
     LOGS = 'Logs',
