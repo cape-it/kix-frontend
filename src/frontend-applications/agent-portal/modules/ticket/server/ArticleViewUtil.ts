@@ -25,6 +25,7 @@ import { TicketAPIService } from './TicketService';
 
 export class ArticleViewUtil {
 
+    // eslint-disable-next-line max-lines-per-function
     public static async getArticleHTMLContent(
         token: string, articleId: number, ticketId: number, reduceContent: boolean, resolveInlineCSS: boolean,
         linesCount?: number, prepareInline: boolean = true, relevantOrganisationID?: number,
@@ -40,8 +41,10 @@ export class ArticleViewUtil {
         );
 
         let content = '';
+        let isPlainText = false;
         if (articleResponse?.objects?.length) {
             const article = new Article(articleResponse.objects[0]);
+            isPlainText = article.ContentType.startsWith('text/plain');
 
             if (article.bodyAttachment) {
                 content = await this.getHTMLContent(
@@ -51,18 +54,28 @@ export class ArticleViewUtil {
                 if (resolveInlineCSS) {
                     content = await this.replaceInlineStyle(content);
                 }
+            } else if (isPlainText) {
+                content = article.Body
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+                content = `<pre>${content}</pre>`;
             } else {
                 content = article.Body.replace(/(\r\n|\n\r|\n|\r)/g, '<br />\n');
             }
         }
 
-        const cleanHTML: any = HTMLUtil.sanitizeContent(content);
-        const additionalHeader = cleanHTML?.headers;
-        content = cleanHTML?.content;
+        if (!isPlainText) {
+            const cleanHTML: any = HTMLUtil.sanitizeContent(content);
+            const additionalHeader = cleanHTML?.headers;
+            content = cleanHTML?.content;
 
-        // ignore kix styling (not needed in placeholder context, where reduce is used)
-        if (!reduceContent) {
-            content = HTMLUtil.buildHtmlStructur(content, additionalHeader, 'hidden');
+            // ignore kix styling (not needed in placeholder context, where reduce is used)
+            if (!reduceContent) {
+                content = HTMLUtil.buildHtmlStructur(content, additionalHeader, 'hidden');
+            }
         }
         return content;
     }
