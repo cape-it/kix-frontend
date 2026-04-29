@@ -9,9 +9,7 @@
 
 import { ComponentState } from './ComponentState';
 import { FormInputComponent } from '../../../../../modules/base-components/webapp/core/FormInputComponent';
-import { SysConfigService } from '../../../../../modules/sysconfig/webapp/core';
-import { AgentPortalConfiguration } from '../../../../../model/configuration/AgentPortalConfiguration';
-import { KIXModulesService } from '../../../../../modules/base-components/webapp/core/KIXModulesService';
+import { AgentPortalService } from '../../../../agent-portal/webapp/core/AgentPortalService';
 
 class Component extends FormInputComponent<string, ComponentState> {
 
@@ -37,44 +35,7 @@ class Component extends FormInputComponent<string, ComponentState> {
 
     protected async prepareMount(): Promise<void> {
         await super.prepareMount();
-        await this.applyEditorConfiguration();
-    }
-
-    private async applyEditorConfiguration(): Promise<void> {
-        const validEditors = ['tiptap', 'ckeditor5'];
-
-        let editorType = 'ckeditor5';
-        try {
-            const apConfig = await SysConfigService.getInstance()
-                .getPortalConfiguration<AgentPortalConfiguration>();
-            const rawType = apConfig?.editorType;
-
-            editorType = rawType?.toLowerCase() || 'ckeditor5';
-
-            if (!validEditors.includes(editorType)) {
-                editorType = 'ckeditor5';
-            }
-        } catch (e) {
-            editorType = 'ckeditor5';
-        }
-
-        let selectedEditorId = `${editorType}-editor`;
-        if (editorType === 'ckeditor5') {
-            selectedEditorId = 'editor';
-        }
-
-        const template = KIXModulesService.getComponentTemplate(selectedEditorId);
-
-        if (!template) {
-            const fallback = KIXModulesService.getComponentTemplate('editor');
-            if (!fallback) {
-                return;
-            }
-            this.state.editorTemplate = fallback;
-        } else {
-            this.state.editorTemplate = template;
-        }
-
+        this.state.editorTemplate = await AgentPortalService.getPreferedEditorTemplate();
         this.state.prepared = true;
     }
 
