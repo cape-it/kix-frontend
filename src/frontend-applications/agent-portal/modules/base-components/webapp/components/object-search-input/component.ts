@@ -40,6 +40,7 @@ class Component extends FormInputComponent<any, ComponentState> {
                 ignoreProperties = ignoreOption.value;
             }
             this.state.manager = searchDefinition.createFormManager(ignoreProperties);
+            this.state.manager.fieldInstanceId = this.state.field?.instanceId;
             // do not mark viewable states as required
             this.state.manager['handleViewableStateType'] = false;
 

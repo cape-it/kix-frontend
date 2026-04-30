@@ -27,6 +27,7 @@ export abstract class ExtendedDynamicFormManager implements IDynamicFormManager 
     public uniqueProperties: boolean;
     public resetOperator?: boolean;
     public useOwnSearch: boolean = null;
+    public fieldInstanceId: string;
 
     public async getFieldOptions(): Promise<any[]> {
         return [];

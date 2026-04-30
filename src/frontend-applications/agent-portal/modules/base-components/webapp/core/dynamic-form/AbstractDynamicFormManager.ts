@@ -273,7 +273,11 @@ export abstract class AbstractDynamicFormManager implements IDynamicFormManager 
 
         await this.checkProperties(newValue.property);
 
-        await this.validate();
+        const validationResult = await this.validate();
+        const context = ContextService.getInstance().getActiveContext();
+        context?.setAdditionalInformation(
+            `DynamicFormValidationResults-${this.fieldInstanceId}`, validationResult
+        );
 
         if (!silent) {
             this.notifyListeners();

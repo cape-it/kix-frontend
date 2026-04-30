@@ -31,6 +31,8 @@ export interface IDynamicFormManager {
 
     useOwnSearch?: boolean;
 
+    fieldInstanceId: string;
+
     getFieldOptions(): Promise<any[]>;
 
     getUseOwnSearch(property: string): Promise<boolean>;
