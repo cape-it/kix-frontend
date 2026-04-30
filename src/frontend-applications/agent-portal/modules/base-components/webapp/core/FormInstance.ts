@@ -681,14 +681,20 @@ export class FormInstance {
 
             if (this.context) {
                 const key = 'DynamicFormValidationResults-' + field.instanceId;
-                const dynamicFormResults = this.context.getAdditionalInformation(key) || [];
-                dynamicFormResults.forEach((r) => {
-                    if (r.severity === ValidationSeverity.ERROR) {
-                        formFieldValue.valid = false;
-                        formFieldValue.errorMessages.push(r.message);
-                    }
-                });
-                result.push(...dynamicFormResults);
+                const validationResult = (this.context.getAdditionalInformation(key) as ValidationResult[]) || [];
+                validationResult
+                    .filter(
+                        (r, index) => validationResult.findIndex(
+                            (vr) => vr.severity === r.severity && vr.message === r.message
+                        ) === index
+                    )
+                    .forEach((r) => {
+                        if (r.severity === ValidationSeverity.ERROR) {
+                            formFieldValue.valid = false;
+                            formFieldValue.errorMessages.push(r.message);
+                        }
+                    });
+                result.push(...validationResult);
             }
 
             if ((!field.empty || field.asStructure) && field.children && !!field.children.length) {
