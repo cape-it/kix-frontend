@@ -11,7 +11,7 @@
 │  ├─ url: https://babel.dev/team
 │  ├─ path: node_modules/@babel/code-frame
 │  └─ licenseFile: node_modules/@babel/code-frame/LICENSE
-├─ @babel/compat-data@7.29.0
+├─ @babel/compat-data@7.29.3
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/babel/babel
 │  ├─ publisher: The Babel Team
@@ -46,7 +46,7 @@
 │  ├─ url: https://babel.dev/team
 │  ├─ path: node_modules/@babel/helper-compilation-targets
 │  └─ licenseFile: node_modules/@babel/helper-compilation-targets/LICENSE
-├─ @babel/helper-create-class-features-plugin@7.28.6
+├─ @babel/helper-create-class-features-plugin@7.29.3
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/babel/babel
 │  ├─ publisher: The Babel Team
@@ -163,7 +163,7 @@
 │  ├─ url: https://babel.dev/team
 │  ├─ path: node_modules/@babel/helpers
 │  └─ licenseFile: node_modules/@babel/helpers/LICENSE
-├─ @babel/parser@7.29.2
+├─ @babel/parser@7.29.3
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/babel/babel
 │  ├─ publisher: The Babel Team
@@ -191,6 +191,13 @@
 │  ├─ url: https://babel.dev/team
 │  ├─ path: node_modules/@babel/plugin-bugfix-safari-id-destructuring-collision-in-function-expression
 │  └─ licenseFile: node_modules/@babel/plugin-bugfix-safari-id-destructuring-collision-in-function-expression/LICENSE
+├─ @babel/plugin-bugfix-safari-rest-destructuring-rhs-array@7.29.3
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/babel/babel
+│  ├─ publisher: The Babel Team
+│  ├─ url: https://babel.dev/team
+│  ├─ path: node_modules/@babel/plugin-bugfix-safari-rest-destructuring-rhs-array
+│  └─ licenseFile: node_modules/@babel/plugin-bugfix-safari-rest-destructuring-rhs-array/LICENSE
 ├─ @babel/plugin-bugfix-v8-spread-parameters-in-optional-chaining@7.27.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/babel/babel
@@ -590,7 +597,7 @@
 │  ├─ url: https://babel.dev/team
 │  ├─ path: node_modules/@babel/plugin-transform-unicode-sets-regex
 │  └─ licenseFile: node_modules/@babel/plugin-transform-unicode-sets-regex/LICENSE
-├─ @babel/preset-env@7.29.2
+├─ @babel/preset-env@7.29.3
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/babel/babel
 │  ├─ publisher: The Babel Team
@@ -886,7 +893,7 @@
 │  ├─ email: dpiercey@ebay.com
 │  ├─ path: node_modules/@marko/fastify
 │  └─ licenseFile: node_modules/@marko/fastify/LICENSE
-├─ @marko/runtime-tags@6.0.168
+├─ @marko/runtime-tags@6.0.169
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ path: node_modules/@marko/runtime-tags
@@ -1521,7 +1528,7 @@
 │  ├─ email: hello@matteocollina.com
 │  ├─ path: node_modules/avvio
 │  └─ licenseFile: node_modules/avvio/LICENSE
-├─ axios@1.15.2
+├─ axios@1.16.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/axios/axios
 │  ├─ publisher: Matt Zabriskie
@@ -1847,7 +1854,7 @@
 │  ├─ publisher: Holepunch
 │  ├─ path: node_modules/bare-addon-resolve
 │  └─ licenseFile: node_modules/bare-addon-resolve/LICENSE
-├─ bare-module-resolve@1.12.1
+├─ bare-module-resolve@1.12.2
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/holepunchto/bare-module-resolve
 │  ├─ publisher: Holepunch
@@ -1866,7 +1873,7 @@
 │  ├─ email: t.jameson.little@gmail.com
 │  ├─ path: node_modules/base64-js
 │  └─ licenseFile: node_modules/base64-js/LICENSE
-├─ baseline-browser-mapping@2.10.24
+├─ baseline-browser-mapping@2.10.27
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/web-platform-dx/baseline-browser-mapping
 │  ├─ path: node_modules/baseline-browser-mapping
@@ -2652,7 +2659,7 @@
 │  ├─ url: https://cure53.de/
 │  ├─ path: node_modules/dompurify
 │  └─ licenseFile: node_modules/tui-calendar/node_modules/dompurify/LICENSE
-├─ dompurify@3.4.1
+├─ dompurify@3.4.2
 │  ├─ licenses: (MPL-2.0 OR Apache-2.0)
 │  ├─ repository: https://github.com/cure53/DOMPurify
 │  ├─ publisher: Dr.-Ing. Mario Heiderich, Cure53
@@ -2694,7 +2701,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.345
+├─ electron-to-chromium@1.5.349
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -3894,7 +3901,7 @@
 │  ├─ email: pnidem@gmail.com
 │  ├─ path: node_modules/marko-loader
 │  └─ licenseFile: node_modules/marko-loader/LICENSE
-├─ marko@5.38.37
+├─ marko@5.38.38
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ publisher: Patrick Steele-Idem
@@ -5619,7 +5626,7 @@
 │  ├─ url: http://blog.izs.me/
 │  ├─ path: node_modules/yallist
 │  └─ licenseFile: node_modules/yallist/LICENSE
-└─ yaml@2.8.3
+└─ yaml@2.8.4
    ├─ licenses: ISC
    ├─ repository: https://github.com/eemeli/yaml
    ├─ publisher: Eemeli Aro
