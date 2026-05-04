@@ -76,6 +76,7 @@ export class ContextService {
     private _allowedContextIds: string[] = [];
 
     public async initialize(): Promise<void> {
+        this.setDefaultFallbackContext();
         this.contextRefreshInterval = new ContextRefreshInterval();
         await this.contextRefreshInterval.initialize();
     }
@@ -222,71 +223,75 @@ export class ContextService {
     @MessureExecutionPerformance('ContextService')
     public async removeContext(
         instanceId: string, targetContextId?: string, targetObjectId?: string | number,
-        switchToTarget: boolean = true, silent?: boolean, force?: boolean
+        switchToTarget: boolean = true, silent?: boolean
     ): Promise<boolean> {
         console.groupCollapsed(`Remove Context ${instanceId}`);
         let removed = false;
-        if (force || this.canRemove(instanceId)) {
-            const confirmed = await this.checkDialogConfirmation(instanceId, silent);
 
-            if (confirmed) {
-                let sourceContext: any;
-                let useSourceContext: boolean;
+        const confirmed = await this.checkDialogConfirmation(instanceId, silent);
+        if (confirmed) {
+            let sourceContext: any;
+            let useSourceContext: boolean;
 
-                const index = this.contextInstances.findIndex((c) => c.instanceId === instanceId);
-                if (index !== -1) {
+            const index = this.contextInstances.findIndex((c) => c.instanceId === instanceId);
+            if (index !== -1) {
 
-                    sourceContext = this.contextInstances[index].getAdditionalInformation(
-                        AdditionalContextInformation.SOURCE_CONTEXT
-                    );
+                sourceContext = this.contextInstances[index].getAdditionalInformation(
+                    AdditionalContextInformation.SOURCE_CONTEXT
+                );
 
-                    useSourceContext = this.contextInstances[index].getAdditionalInformation(
-                        'USE_SOURCE_CONTEXT'
-                    );
+                useSourceContext = this.contextInstances[index].getAdditionalInformation(
+                    'USE_SOURCE_CONTEXT'
+                );
 
-                    const isStored = await this.isContextStored(instanceId);
-                    if (isStored) {
-                        this.updateStorage(instanceId, true);
-                    }
-                    const context = this.contextInstances.splice(index, 1)[0];
+                const isStored = await this.isContextStored(instanceId);
+                if (isStored) {
+                    this.updateStorage(instanceId, true);
+                }
+                const context = this.contextInstances.splice(index, 1)[0];
 
-                    if (context) {
-                        const iter = this.serviceListener.values();
-                        let entry = iter.next();
-                        while (entry.value) {
-                            const listener = entry.value as IContextServiceListener;
-                            await listener.beforeDestroy(context);
-                            entry = iter.next();
-                        }
-
-                        for (const extension of context?.contextExtensions) {
-                            await extension?.destroy(context);
-                        }
-
-                        await context?.destroy();
-                        EventService.getInstance().publish(ContextEvents.CONTEXT_REMOVED, context);
+                if (context) {
+                    const iter = this.serviceListener.values();
+                    let entry = iter.next();
+                    while (entry.value) {
+                        const listener = entry.value as IContextServiceListener;
+                        await listener.beforeDestroy(context);
+                        entry = iter.next();
                     }
 
-                    this.activeContextIndex--;
-
-                    if (switchToTarget) {
-                        await this.switchToTargetContext(
-                            sourceContext, targetContextId, targetObjectId, useSourceContext
-                        );
+                    for (const extension of context?.contextExtensions) {
+                        await extension?.destroy(context);
                     }
 
-                    removed = true;
+                    await context?.destroy();
+                    EventService.getInstance().publish(ContextEvents.CONTEXT_REMOVED, context);
                 }
 
-                for (const key in this.componentContextMap) {
-                    if (this.componentContextMap[key] === instanceId) {
-                        delete this.componentContextMap[key];
-                    }
+                this.activeContextIndex--;
+
+                if (switchToTarget) {
+                    await this.switchToTargetContext(
+                        sourceContext, targetContextId, targetObjectId, useSourceContext
+                    );
+                }
+
+                removed = true;
+            }
+
+            for (const key in this.componentContextMap) {
+                if (this.componentContextMap[key] === instanceId) {
+                    delete this.componentContextMap[key];
                 }
             }
         }
 
         console.groupEnd();
+
+        if (!this.contextInstances?.length && typeof window !== 'undefined') {
+            const url = `${window.location.protocol}//${window.location.host}/${this.DEFAULT_FALLBACK_CONTEXT_URL}`;
+            await RoutingService.getInstance().routeToURL(true, url);
+        }
+
         return removed;
     }
 
@@ -295,8 +300,6 @@ export class ContextService {
         for (const c of [...this.contextInstances]) {
             await this.removeContext(c.instanceId, null, null, false, silent);
         }
-        const url = `${window.location.protocol}//${window.location.host}/${this.DEFAULT_FALLBACK_CONTEXT_URL}`;
-        await RoutingService.getInstance().routeToURL(true, url);
     }
 
     @MessureExecutionPerformance('ContextService')
@@ -322,19 +325,6 @@ export class ContextService {
                 resolve(true);
             }
         });
-    }
-
-    @MessureExecutionPerformance('ContextService')
-    public canRemove(instanceId: string): boolean {
-        let canRemove = true;
-        if (this.contextInstances.length === 1) {
-            const context = this.getContext(instanceId);
-            const urlPaths = context?.descriptor.urlPaths;
-            if (context.descriptor.contextMode === ContextMode.DASHBOARD && urlPaths?.length) {
-                canRemove = !this.DEFAULT_FALLBACK_CONTEXT_URL.startsWith(urlPaths[0]);
-            }
-        }
-        return canRemove;
     }
 
     public async setDefaultFallbackContext(): Promise<void> {
@@ -371,7 +361,7 @@ export class ContextService {
     public async toggleActiveContext(
         targetContextId?: string, targetObjectId?: string | number, silent?: boolean
     ): Promise<void> {
-        await this.removeContext(this.activeContext?.instanceId, targetContextId, targetObjectId, true, silent, true);
+        await this.removeContext(this.activeContext?.instanceId, targetContextId, targetObjectId, true, silent);
     }
 
     @MessureExecutionPerformance('ContextService')

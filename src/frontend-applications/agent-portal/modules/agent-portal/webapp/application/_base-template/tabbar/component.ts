@@ -178,15 +178,6 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         }
     }
 
-    public canClose(): boolean {
-        const instances = ContextService.getInstance().getContextInstances();
-        let canRemove: boolean = false;
-        if (instances.length === 1) {
-            canRemove = ContextService.getInstance().canRemove(instances[0].instanceId);
-        }
-        return instances.length > 1 || canRemove;
-    }
-
     public async closeTabWithMMB(tab: ContextTab, event: any): Promise<void> {
         if (event.button !== 1) return;
         await this.closeTab(tab, event);
