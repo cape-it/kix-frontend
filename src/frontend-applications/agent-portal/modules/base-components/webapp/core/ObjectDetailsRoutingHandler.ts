@@ -25,7 +25,7 @@ export abstract class ObjectDetailsRoutingHandler extends AdditionalRoutingHandl
     public async handleRouting(url?: string): Promise<boolean> {
         let routed: boolean = false;
 
-        const { contextUrl, objectId, urlParams } = RoutingService.getRouteOptions();
+        const { contextUrl, objectId, urlParams } = RoutingService.getRouteOptions(url);
 
         if (contextUrl && objectId) {
             const descriptor = ContextService.getInstance().getContextDescriptorByUrl(contextUrl, ContextMode.DETAILS);

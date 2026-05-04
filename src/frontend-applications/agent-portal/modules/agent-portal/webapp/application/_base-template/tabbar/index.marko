@@ -17,8 +17,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     blocked: state.blocked,
                 },
             ]
-            role="button"
-        >
+            role="button">
             <translation-string pattern="Close all open tabs"/>
             <span class="fa fa-times"/>
         </div>
@@ -32,8 +31,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             },
         ]
         role="button"
-        aria-label=state.translations["Translatable#Scroll tabs to the left"]
-    >
+        aria-label=(state.translations["Translatable#Scroll tabs to the left"])>
         <span class="fa fa-caret-left"/>
     </div>
     <div key="tabbar-tab-content" class="tab-content">
@@ -51,20 +49,16 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 on-drop("drop", tab)
                 on-auxclick("closeTabWithMMB", tab)
                 data-instanceid=tab.contextInstanceId
-                data-contexttype=(
-                    tab.contextDescriptor
-                        ? tab.contextDescriptor.contextType
-                        : ""
-                )
-                data-contextmode=(
-                    tab.contextDescriptor
-                        ? tab.contextDescriptor.contextMode
-                        : ""
-                )
+                data-contexttype=tab.contextDescriptor
+                    ? tab.contextDescriptor.contextType
+                    : ""
+                data-contextmode=tab.contextDescriptor
+                    ? tab.contextDescriptor.contextMode
+                    : ""
                 data-objectid=tab.objectid
-                data-contextid=(
-                    tab.contextDescriptor ? tab.contextDescriptor.contextId : ""
-                )
+                data-contextid=tab.contextDescriptor
+                    ? tab.contextDescriptor.contextId
+                    : ""
                 class=[
                     "tab",
                     {
@@ -72,14 +66,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         drag:
                             state.dragOverInstanceId === tab.contextInstanceId,
                     },
-                ]
-            >
+                ]>
                 <div class="tab-icon-container">
                     <if(tab.refresh)>
                         <span
                             on-click("refreshTab", tab)
-                            class="kix-icon-arrow-refresh"
-                        />
+                            class="kix-icon-arrow-refresh"/>
                     </if>
                     <if(tab.pinned)>
                         <span class="fa fa-thumbtack"/>
@@ -89,7 +81,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 <span class="display-text">
                     ${tab.displayText}
                 </span>
-                <if(!state.blocked && component.canClose())>
+                <if(!state.blocked)>
                     <span on-click("closeTab", tab) class="fa fa-times"/>
                 </if>
             </div>
@@ -104,8 +96,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             },
         ]
         role="button"
-        aria-label=state.translations["Translatable#Scroll tabs to the right"]
-    >
+        aria-label=(
+            state.translations["Translatable#Scroll tabs to the right"]
+        )>
         <span class="fa fa-caret-right"/>
     </div>
     <if(!input.isMobile)>
@@ -118,8 +111,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 },
             ]
             role="button"
-            aria-label=state.translations["Translatable#Close all open tabs"]
-        >
+            aria-label=(state.translations["Translatable#Close all open tabs"])>
             <span class="fa fa-times"/>
         </div>
     </if>
