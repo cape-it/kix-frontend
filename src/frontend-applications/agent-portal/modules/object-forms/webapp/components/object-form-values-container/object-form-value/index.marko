@@ -115,7 +115,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
       </if>
 
       <if(state.validationErrors.length)>
-         <div class="col-12">
+         <div class=[
+            "col-12",
+            {
+               "d-none": state.displayNone,
+            },
+         ]>
             <for|validationError| of=state.validationErrors>
                <span class="text-danger">${validationError.message}</span>
             </for>
