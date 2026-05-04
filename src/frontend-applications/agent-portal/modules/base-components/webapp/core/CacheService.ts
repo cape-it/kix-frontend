@@ -86,21 +86,22 @@ export class BrowserCacheService {
     public deleteKeys(cacheKeyPrefix: string): void {
         console.groupCollapsed(`Cache Delete Keys: ${cacheKeyPrefix}`);
         const prefixes = this.getCacheKeyPrefix(cacheKeyPrefix);
-        if (prefixes?.length) {
-            console.debug(`Cache Delete Keys: ${cacheKeyPrefix}`);
-            for (const prefix of prefixes) {
-                if (this.keyIndex.has(prefix)) {
-                    const keys = [...this.keyIndex.get(prefix)];
-                    for (const key of keys) {
-                        this.delete(key, prefix, false);
-                    }
-                    this.keyIndex.delete(prefix);
+        for (const prefix of prefixes) {
+            if (this.keyIndex.has(prefix)) {
+                const keys = [...this.keyIndex.get(prefix)];
+                console.debug(
+                    `delete ${prefix} - key count: ${keys.length}`
+                );
+                for (const key of keys) {
+                    this.delete(key, prefix, false);
                 }
 
                 LabelService.getInstance().clearDisplayValueCache(prefix);
             }
             EventService.getInstance().publish(ApplicationEvent.CACHE_KEYS_DELETED, prefixes);
         }
+        EventService.getInstance().publish(ApplicationEvent.CACHE_KEYS_DELETED, prefixes);
+        console.groupEnd();
     }
 
     public async updateCaches(events: BackendNotification[]): Promise<void> {
