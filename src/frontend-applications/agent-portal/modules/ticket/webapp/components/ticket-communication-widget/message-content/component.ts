@@ -437,7 +437,20 @@ export class Component extends AbstractMarkoComponent<ComponentState, TicketDeta
 
     public updateHeight(height: string): void {
         const element = (this as any).getEl('message-body');
-        element.style.height = height;
+        if (!element) return;
+
+        const numericHeight = Number(String(height).replace('px', ''));
+        if (!Number.isFinite(numericHeight) || numericHeight <= 0) return;
+
+        const maxReasonableHeight = Math.round(window.innerHeight * 0.9);
+        const safeHeight = Math.min(numericHeight, maxReasonableHeight);
+
+        element.style.height = `${safeHeight}px`;
+
+        const iframe = element.querySelector('iframe');
+        if (iframe instanceof HTMLIFrameElement) {
+            iframe.style.height = `${safeHeight}px`;
+        }
     }
 
     public toggleAttachments(e: any): void {

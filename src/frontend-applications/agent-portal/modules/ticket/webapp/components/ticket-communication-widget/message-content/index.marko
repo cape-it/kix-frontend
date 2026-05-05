@@ -228,7 +228,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             <if(state.articleExpanded)>
                 <if(state.showContent)>
                     <article-receiver-list/>
-                    <div key="message-body" class="my-2 border rounded">
+                    <div
+                        key="message-body"
+                        class="message-body my-2 border rounded"
+                    >
                         <ticket-article-content
                             article=component.detailedArticle
                             on-updateMessageBodyHeight("updateHeight")
