@@ -15,7 +15,8 @@ export class ComponentState extends FormInputComponentState {
         public currentValue: string = null,
         public placeholder: string = null,
         public rows: number = 5,
-        public useEditor: boolean = false
+        public useEditor: boolean = false,
+        public labelId: string = null
     ) {
         super();
     }

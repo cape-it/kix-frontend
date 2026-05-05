@@ -27,6 +27,7 @@ class Component extends FormInputComponent<string, ComponentState> {
 
     public onInput(input: any): void {
         super.onInput(input);
+        this.state.labelId = input.labelId;
 
         this.initCodeEditor();
     }
@@ -98,6 +99,9 @@ class Component extends FormInputComponent<string, ComponentState> {
                     this.codeMirror.on('blur', (instance: any, changeObject: any) => {
                         this.handleValueChanged(instance.getValue());
                     });
+
+                    const inputfield = this.codeMirror.getInputField();
+                    inputfield.setAttribute('aria-labelledby', this.state.labelId);
 
                     CodeMirror.commands.autocomplete = (cm): void => {
                         CodeMirror.showHint(cm, CodeMirror.hint.sql, {
