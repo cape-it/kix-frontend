@@ -23,8 +23,8 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
     public onInput(input: any): void {
         super.onInput(input);
-        if (Array.isArray(input.sanboxAttributes)) {
-            for (const attribute of input.sanboxAttributes) {
+        if (Array.isArray(input.sandboxAttributes)) {
+            for (const attribute of input.sandboxAttributes) {
                 if (!this.state.sandboxAttributes.some((a) => a === attribute)) {
                     this.state.sandboxAttributes.push(attribute);
                 }
