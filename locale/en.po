@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2019-05-07 09:05+0000\n"
-"PO-Revision-Date: 2026-05-04 11:16+0000\n"
+"PO-Revision-Date: 2026-05-05 08:16+0000\n"
 "Last-Translator: khuesig <Katja.Huesig@kixdesk.com>\n"
 "Language-Team: English <http://weblate.vm.devel.cape-it.de/projects/kix18/"
 "frontend-app/en/>\n"
@@ -1653,7 +1653,7 @@ msgstr ""
 "the application."
 
 msgid "Helptext_Admin_FAQCategoryCreate_Name"
-msgstr ""
+msgstr "Enter a name for this category."
 
 msgid "Helptext_Admin_FAQCategoryCreate_ParentCategory"
 msgstr ""
@@ -1689,6 +1689,8 @@ msgstr ""
 
 msgid "Helptext_Admin_JobCreateEdit_Asynchronous"
 msgstr ""
+"If set, the job will run asynchronously. This is relevant if it is a job "
+"triggered by an event."
 
 msgid "Helptext_Admin_JobCreateEdit_Comment"
 msgstr ""
@@ -1714,6 +1716,9 @@ msgstr "The job name needs to be unique."
 
 msgid "Helptext_Admin_JobCreateEdit_SortOrder"
 msgstr ""
+"Defines the order in which multiple found business objects (tickets, assets, "
+"contacts, etc.) are processed by this job. This setting is relevant for jobs "
+"that run periodically."
 
 msgid "Helptext_Admin_JobCreateEdit_Time"
 msgstr "Choose the time(s) the job is supposed to run. Multiselect possible."
@@ -1754,7 +1759,7 @@ msgstr ""
 "INBOX."
 
 msgid "Helptext_Admin_MailAccountCreate_OAuth2_Profile"
-msgstr ""
+msgstr "Specify the OAuth2 profile to use for login."
 
 msgid "Helptext_Admin_MailAccountCreate_Password"
 msgstr ""
@@ -1783,6 +1788,8 @@ msgstr "At least one filter condition is necessary for the filter to work."
 
 msgid "Helptext_Admin_MailFilterCreate_Name"
 msgstr ""
+"The name of the mail filter. When an email is received, all filters are "
+"processed in alphanumeric order."
 
 msgid "Helptext_Admin_MailFilterCreate_SetEmailHeaders"
 msgstr "At least one email header is necessary for the filter to work."
@@ -1860,7 +1867,7 @@ msgstr ""
 "\"Sendertype\" & \"Channel\" are obligatory."
 
 msgid "Helptext_Admin_NotificationCreate_MessageContentType"
-msgstr ""
+msgstr "Defines the content type of the notification."
 
 msgid "Helptext_Admin_NotificationCreate_MessageSubject"
 msgstr ""
@@ -1874,6 +1881,8 @@ msgstr ""
 
 msgid "Helptext_Admin_NotificationCreate_Name"
 msgstr ""
+"The name of the notification rule serves for identification and "
+"clarification of its content. Use a short and concise title."
 
 msgid "Helptext_Admin_NotificationCreate_PreferencesTooltip"
 msgstr ""
@@ -1950,7 +1959,7 @@ msgstr ""
 "\"Sendertype\" & \"Channel\" are obligatory."
 
 msgid "Helptext_Admin_NotificationEdit_MessageContentType"
-msgstr ""
+msgstr "Defines the content type of the notification."
 
 msgid "Helptext_Admin_NotificationEdit_MessageSubject"
 msgstr ""
@@ -1964,6 +1973,8 @@ msgstr ""
 
 msgid "Helptext_Admin_NotificationEdit_Name"
 msgstr ""
+"The name of the notification rule serves for identification and "
+"clarification of its content. Use a short and concise title."
 
 msgid "Helptext_Admin_NotificationEdit_PreferencesTooltip"
 msgstr ""
