@@ -275,9 +275,7 @@ export class ObjectFormValue<T = any> {
         this.setNewInitialState(FormValueProperty.REQUIRED, this.required);
         this.isSetInBackground = field.options.some((o) => o.option === 'set hidden') || this.parent?.isSetInBackground;
 
-        if (field.label) {
-            this.label = field.label;
-        }
+        this.label = field.label;
 
         if (!this.label && field?.property !== KIXObjectProperty.DYNAMIC_FIELDS) {
             this.label = await LabelService.getInstance().getPropertyText(
@@ -289,9 +287,7 @@ export class ObjectFormValue<T = any> {
             this.regExList.push({ regEx: field.regEx, errorMessage: field.regExErrorMessage });
         }
 
-        if (!this.hint) {
-            this.hint = await TranslationService.translate(field.hint);
-        }
+        this.hint = await TranslationService.translate(field.hint);
     }
 
     protected async setDefaultValue(field: FormFieldConfiguration): Promise<void> {
