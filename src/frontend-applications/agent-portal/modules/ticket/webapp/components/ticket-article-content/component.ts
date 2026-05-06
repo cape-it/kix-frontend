@@ -15,6 +15,7 @@ import { APIClient } from '../../../../../api-client/APIClient';
 import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
+    private observerInterval: ReturnType<typeof setInterval> = null;
     private resizeTimeout: ReturnType<typeof setTimeout> = null;
     private resizeObserver: ResizeObserver;
 
@@ -37,7 +38,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     public async onMount(): Promise<void> {
         await super.onMount();
 
-        setTimeout(() => this.prepareObserver(), 50);
+        this.prepareObserver();
 
         this.state.translations = await TranslationService.createTranslationObject([
             'Translatable#Article content'
@@ -52,25 +53,32 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     private prepareObserver(): void {
-        if (window.ResizeObserver) {
-            const frame = document.getElementById(this.state.frameId) as HTMLIFrameElement;
+        const frame = document.getElementById(this.state.frameId) as HTMLIFrameElement;
+        if (frame) {
+            clearInterval(this.observerInterval);
 
-            let containerWidth = frame.offsetWidth;
-            this.resizeObserver = new ResizeObserver((entries) => {
-                if (frame.offsetWidth !== containerWidth) {
-                    if (this.resizeTimeout) {
-                        clearTimeout(this.resizeTimeout);
+            if (window.ResizeObserver) {
+
+                let containerWidth = frame.offsetWidth;
+                this.resizeObserver = new ResizeObserver((entries) => {
+                    if (frame.offsetWidth !== containerWidth) {
+                        if (this.resizeTimeout) {
+                            clearTimeout(this.resizeTimeout);
+                        }
+
+                        this.resizeTimeout = setTimeout(() => {
+                            containerWidth = frame.offsetWidth;
+                            BrowserUtil.setFrameHeight(this.state.frameId);
+                            this.resizeTimeout = null;
+                        }, 150);
                     }
+                });
 
-                    this.resizeTimeout = setTimeout(() => {
-                        containerWidth = frame.offsetWidth;
-                        BrowserUtil.setFrameHeight(this.state.frameId);
-                        this.resizeTimeout = null;
-                    }, 150);
-                }
-            });
-
-            this.resizeObserver.observe(frame);
+                this.resizeObserver.observe(frame);
+            }
+        }
+        else if (!this.observerInterval) {
+            this.observerInterval = setInterval(() => this.prepareObserver(), 500);
         }
     }
 
