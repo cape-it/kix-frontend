@@ -208,7 +208,7 @@ export abstract class ExtendedDynamicFormManager implements IDynamicFormManager 
     }
 
     public isAllowProperties(objectType: KIXObjectType | string): boolean {
-        return
+        return;
     }
 
 }
