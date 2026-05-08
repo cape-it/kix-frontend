@@ -238,9 +238,11 @@ export class ObjectFormValue<T = any> {
         }
     }
 
-    public async disable(): Promise<void> {
+    public async disable(clearValue: boolean = true): Promise<void> {
         this.enabled = false;
-        this.value = null;
+        if (clearValue) {
+            this.value = null;
+        }
     }
 
     public async show(): Promise<void> {
