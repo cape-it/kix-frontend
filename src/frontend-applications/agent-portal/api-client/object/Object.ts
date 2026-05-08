@@ -225,9 +225,10 @@ export class ObjectAPIClient extends APIClient {
 
     @MessureExecutionPerformance('APIClient')
     public static async deleteObject(
-        objectType: KIXObjectType | string, objectId: string | number, cacheKeyPrefix: string = objectType
+        objectType: KIXObjectType | string, objectId: string | number, cacheKeyPrefix: string = objectType,
+        query?: any
     ): Promise<any> {
-        await this.executeRequest(RequestMethod.DELETE, `/object/${objectType}`, undefined, undefined, [objectId]);
+        await this.executeRequest(RequestMethod.DELETE, `/object/${objectType}`, undefined, query, [objectId]);
         BrowserCacheService.getInstance().deleteKeys(cacheKeyPrefix);
         EventService.getInstance().publish(ApplicationEvent.OBJECT_DELETED, { objectType, objectId });
     }
