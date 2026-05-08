@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -62,7 +62,7 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
     protected initialized: boolean = false;
     protected selectedNodes: TreeNode[] = [];
 
-    private prepareSelectableController: AbortController;
+    protected prepareSelectableController: AbortController;
 
     protected loadObjectsSeparately: boolean;
 
@@ -597,7 +597,7 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
         this.selectedNodes = selectedNodes.sort((a, b) => a.id - b.id);
     }
 
-    private async loadNodes(idsToLoad: T[], showInvalidNodes: boolean = this.showInvalidNodes): Promise<TreeNode[]> {
+    protected async loadNodes(idsToLoad: T[], showInvalidNodes: boolean = this.showInvalidNodes): Promise<TreeNode[]> {
         const selectedNodes: TreeNode[] = [];
         if (this.isAutoComplete) {
             let objects = [];
@@ -721,7 +721,7 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
         await this.loadSelectableValues();
     }
 
-    private async prepareFilter(
+    protected async prepareFilter(
         loadingOptions: KIXObjectLoadingOptions, service: IKIXObjectService
     ): Promise<void> {
         let usedSearchValue = false;

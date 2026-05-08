@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -64,6 +64,8 @@ export abstract class AbstractDynamicFormManager implements IDynamicFormManager 
     public fieldInstanceId: string;
 
     public allowEmptyValues: boolean = true;
+
+    public allowProperties: Map<KIXObjectType | string, boolean> = new Map();
 
     public async getUseOwnSearch(property: string): Promise<boolean> {
         for (const extendedManager of this.extendedFormManager) {
@@ -816,6 +818,14 @@ export abstract class AbstractDynamicFormManager implements IDynamicFormManager 
 
     public async prepareFilterCriteria(formValue: any): Promise<FilterCriteria | object> {
         return;
+    }
+
+    public setAllowProperties(objectType: KIXObjectType | string, allow: boolean = false): void {
+        this.allowProperties.set(objectType, allow);
+    }
+
+    public isAllowProperties(objectType: KIXObjectType | string): boolean {
+        return this.allowProperties.get(objectType);
     }
 
 }

@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -19,6 +19,7 @@ import { SearchOperator } from '../../../../search/model/SearchOperator';
 import { FormFieldOption } from '../../../../../model/configuration/FormFieldOption';
 import { KIXObject } from '../../../../../model/kix/KIXObject';
 import { FilterCriteria } from '../../../../../model/FilterCriteria';
+import { KIXObjectType } from '../../../../../model/kix/KIXObjectType';
 
 export abstract class ExtendedDynamicFormManager implements IDynamicFormManager {
     resetValue?: boolean;
@@ -28,6 +29,7 @@ export abstract class ExtendedDynamicFormManager implements IDynamicFormManager 
     public resetOperator?: boolean;
     public useOwnSearch: boolean = null;
     public fieldInstanceId: string;
+    public allowProperties: Map<KIXObjectType | string, boolean> = new Map();
 
     public async getFieldOptions(): Promise<any[]> {
         return [];
@@ -200,5 +202,13 @@ export abstract class ExtendedDynamicFormManager implements IDynamicFormManager 
     public prepareFilterCriteria(formValue: any): Promise<FilterCriteria | object> {
         return;
     };
+
+    public setAllowProperties(objectType: KIXObjectType | string, allow: boolean): void {
+        return;
+    }
+
+    public isAllowProperties(objectType: KIXObjectType | string): boolean {
+        return
+    }
 
 }
