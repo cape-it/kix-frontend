@@ -379,9 +379,9 @@ export abstract class KIXObjectAPIService implements IKIXObjectService {
 
     public async deleteObject(
         token: string, clientRequestId: string, objectType: KIXObjectType | string, objectId: string | number,
-        cacheKeyPrefix: string = objectType, ressourceUri: string = this.RESOURCE_URI, query?: any
+        cacheKeyPrefix: string = objectType, resourceUri: string = this.RESOURCE_URI, query?: any
     ): Promise<Error[]> {
-        const uri = [this.buildUri(ressourceUri, objectId)];
+        const uri = [this.buildUri(resourceUri, objectId)];
 
         const errors = await this.sendDeleteRequest<void>(token, clientRequestId, uri, cacheKeyPrefix)
             .catch((error: Error) => {
