@@ -81,13 +81,14 @@ export abstract class ImportRunner {
         this.csvProperties = lines.length > 0 ? lines.shift() : [];
 
         const lineErrors: number[] = [];
+        const ignoreProperties: string[] = await this.getIgnoreProperties();
         lines.forEach((row, rowIndex) => {
             const object = {};
             if (row.length < this.csvProperties.length) {
                 lineErrors.push(rowIndex + 2);
             }
-            this.csvProperties.forEach((p, index) => {
-                if (!this.getIgnoreProperties().some((ip) => ip === p)) {
+            this.csvProperties.forEach(async (p, index) => {
+                if (!ignoreProperties.some((ip) => ip === p)) {
                     object[p] = row[index] || '';
                 }
             });
@@ -205,7 +206,7 @@ export abstract class ImportRunner {
         unknownProperties.forEach((p) => delete object[p]);
     }
 
-    public getIgnoreProperties(): string[] {
+    public async getIgnoreProperties(): Promise<string[]> {
         return [
             KIXObjectProperty.CHANGE_BY,
             KIXObjectProperty.CHANGE_TIME,

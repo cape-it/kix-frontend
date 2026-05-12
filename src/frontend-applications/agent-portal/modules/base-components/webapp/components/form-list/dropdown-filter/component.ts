@@ -129,6 +129,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         ) {
             this.stopEvent(event);
             const node = new TreeNode(this.state.filterValue, this.state.filterValue);
+            node.flags = ['IS_FREE_TEXT'];
             this.handler.setSelection([node], true);
             this.state.filterValue = null;
         }
@@ -196,7 +197,6 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             this.state.autocompleteNotFoundText = message;
         }
     }
-
 }
 
 module.exports = Component;
