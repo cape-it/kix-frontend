@@ -261,7 +261,7 @@ export class Component extends AbstractMarkoComponent<ComponentState, TicketDeta
     private filterAttachments(): void {
         this.state.articleAttachments = this.detailedArticle?.getAttachments(
             this.state.showAllAttachments
-        );
+        ) || [];
     }
 
     public doNotToggleArticle(): void {
