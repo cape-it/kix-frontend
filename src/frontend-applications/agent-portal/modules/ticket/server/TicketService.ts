@@ -467,11 +467,7 @@ export class TicketAPIService extends KIXObjectAPIService {
             // - so ticket "is" from customer
             if (!ticket.TicketID && Number(article.ChannelID) === 1) {
                 article.From = article.To;
-                const user = await UserService.getInstance().getUserByToken(token);
-                article.To = user.Contact ? user.Contact.Email : '';
-                if (!article.To.match(/.+\s<.+>/) && user.Contact) {
-                    article.To = `"${user.Contact.Firstname} ${user.Contact.Lastname}" <${article.To}>`;
-                }
+                article.To = null;
                 article.SenderTypeID = 3;
             }
         }
