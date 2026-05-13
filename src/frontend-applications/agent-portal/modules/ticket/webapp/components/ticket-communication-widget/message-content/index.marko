@@ -101,47 +101,53 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 <macro name="article-footer">
     <if(state.showContent)>
         <if(
-            Array.isArray(state.articleAttachments) &&
-                state.articleAttachments.length,
+            (Array.isArray(state.articleAttachments) &&
+                state.articleAttachments.length) ||
+                state.hasInlineAttachments,
         )>
-            <div class="d-flex flex-column d-flex flex-column p-2 mb-3">
-                <div class="d-flex">
-                    <div class=[
-                        "d-flex flex-wrap me-auto",
-                        {
-                            "flex-row": !state.oneColumnLayout,
-                            "flex-column": state.oneColumnLayout,
-                        },
-                    ]>
-                        <for|attachment| of=state.articleAttachments>
-                            <ticket-article-attachment
-                                article=component.detailedArticle
-                                attachment=attachment
-                                images=state.images
-                                useReadonlyStyle=false
-                            />
-                        </for>
+            <div class="d-flex flex-column p-2 mb-3">
+                <if(
+                    Array.isArray(state.articleAttachments) &&
+                        state.articleAttachments.length,
+                )>
+                    <div class="d-flex">
+                        <div class=[
+                            "d-flex flex-wrap me-auto",
+                            {
+                                "flex-row": !state.oneColumnLayout,
+                                "flex-column": state.oneColumnLayout,
+                            },
+                        ]>
+                            <for|attachment| of=state.articleAttachments>
+                                <ticket-article-attachment
+                                    article=component.detailedArticle
+                                    attachment=attachment
+                                    images=state.images
+                                    useReadonlyStyle=false
+                                />
+                            </for>
+                        </div>
+                        <span
+                            class="fs-5 fw-bold me-2 mt-2"
+                            on-click("switchAttachmentLayout")
+                        >
+                            <if(state.oneColumnLayout)>
+                                <icon
+                                    icon="fas fa-angle-double-up"
+                                    tooltip=state.switchAttachmentListTooltip
+                                    class="as-button"
+                                />
+                            </if>
+                            <else>
+                                <icon
+                                    icon="fas fa-angle-double-down"
+                                    tooltip=state.switchAttachmentListTooltip
+                                    class="as-button"
+                                />
+                            </else>
+                        </span>
                     </div>
-                    <span
-                        class="fs-5 fw-bold me-2 mt-2"
-                        on-click("switchAttachmentLayout")
-                    >
-                        <if(state.oneColumnLayout)>
-                            <icon
-                                icon="fas fa-angle-double-up"
-                                tooltip=state.switchAttachmentListTooltip
-                                class="as-button"
-                            />
-                        </if>
-                        <else>
-                            <icon
-                                icon="fas fa-angle-double-down"
-                                tooltip=state.switchAttachmentListTooltip
-                                class="as-button"
-                            />
-                        </else>
-                    </span>
-                </div>
+                </if>
 
                 <if(state.hasInlineAttachments)>
                     <a on-click("toggleAttachments") class="mt-2">
