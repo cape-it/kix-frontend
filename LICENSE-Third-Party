@@ -2701,7 +2701,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.353
+├─ electron-to-chromium@1.5.354
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -3734,7 +3734,7 @@
 │  ├─ repository: https://github.com/markdown-it/linkify-it
 │  ├─ path: node_modules/linkify-it
 │  └─ licenseFile: node_modules/linkify-it/LICENSE
-├─ linkifyjs@4.3.2
+├─ linkifyjs@4.3.3
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/nfrasser/linkifyjs
 │  ├─ publisher: Nick Frasser
@@ -5588,7 +5588,7 @@
 │  ├─ url: http://blog.izs.me/
 │  ├─ path: node_modules/wrappy
 │  └─ licenseFile: node_modules/wrappy/LICENSE
-├─ ws@8.20.0
+├─ ws@8.20.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/websockets/ws
 │  ├─ publisher: Einar Otto Stangvik
