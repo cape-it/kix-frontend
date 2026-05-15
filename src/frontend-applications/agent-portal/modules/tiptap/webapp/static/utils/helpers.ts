@@ -401,19 +401,22 @@ export function imagesWereLost(rawHtml: string, cleanedHtml: string): boolean {
 
 export function embedImageSrcIntoWrapper(html: string): string {
     if (!html) return html;
-
     try {
         const container = document.createElement('div');
         container.innerHTML = html;
 
         const wrappers = container.querySelectorAll('span[data-type="resizable-image-wrapper"]');
-
         wrappers.forEach((wrapper) => {
             const img = wrapper.querySelector('img');
             if (!img) return;
 
             const src = img.getAttribute('src');
             if (!src) return;
+
+            if (src.trim().startsWith('data:image/')) {
+                (wrapper as HTMLElement).removeAttribute('data-kix-img-src');
+                return;
+            }
 
             (wrapper as HTMLElement).setAttribute('data-kix-img-src', src);
         });
