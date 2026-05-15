@@ -50,11 +50,11 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public valueChanged(event: any): void {
-        if (event.stopPropagation) {
+        if (event?.stopPropagation) {
             event.stopPropagation();
         }
 
-        if (event.preventDefault) {
+        if (event?.preventDefault) {
             event.preventDefault();
         }
 
@@ -63,7 +63,10 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         (this as any).emit('itemValueChanged', this.state.item);
     }
 
-    public async nodeSelected(node: TreeNode): Promise<void> {
+    public async nodeSelected(node: TreeNode, event: any): Promise<void> {
+        if (event?.preventDefault) {
+            event.preventDefault();
+        }
         this.state.selectedNode = node;
         if (this.state.selectedNode) {
             this.state.item.value = this.state.selectedNode.id;
