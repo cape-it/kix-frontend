@@ -13,6 +13,7 @@ import { KIXObjectType } from '../../../../../../../model/kix/KIXObjectType';
 import { KIXObjectLoadingOptions } from '../../../../../../../model/KIXObjectLoadingOptions';
 import { KIXObjectService } from '../../../../../../base-components/webapp/core/KIXObjectService';
 import { ConfigItemClass } from '../../../../../model/ConfigItemClass';
+import { ConfigItemClassProperty } from '../../../../../model/ConfigItemClassProperty';
 
 
 export class NewConfigItemClassDialogContext extends Context {
@@ -26,7 +27,7 @@ export class NewConfigItemClassDialogContext extends Context {
         const classId = this.getObjectId();
         if (classId) {
             const loadingOptions = new KIXObjectLoadingOptions();
-            loadingOptions.includes = ['CurrentDefinition'];
+            loadingOptions.includes = ['CurrentDefinition', ConfigItemClassProperty.ASSIGNED_PERMISSIONS];
             loadingOptions.cacheType = `${KIXObjectType.CONFIG_ITEM_CLASS}_DEFINITION`;
 
             const objects = await KIXObjectService.loadObjects<ConfigItemClass>(

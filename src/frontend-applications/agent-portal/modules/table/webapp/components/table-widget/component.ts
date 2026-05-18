@@ -96,7 +96,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             this.state.icon = this.state.widgetConfiguration.icon;
             this.state.predefinedTableFilter = settings.predefinedTableFilters ? settings.predefinedTableFilters : [];
             await this.prepare();
-            this.state.showFilterReset = this.state.table.isFiltered();
+            this.state.showFilterReset = this.state.table?.isFiltered();
             this.initEventSubscriber();
             this.state.filterValue = this.state.table ? this.state.table.getFilterValue() : null;
             this.prepareContextDependency(settings);

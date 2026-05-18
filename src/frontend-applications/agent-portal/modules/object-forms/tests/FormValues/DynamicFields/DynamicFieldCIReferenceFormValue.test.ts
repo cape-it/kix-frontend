@@ -10,14 +10,12 @@
 import * as chai from 'chai';
 import chaiAsPromised from 'chai-as-promised';
 import { KIXObjectService } from '../../../../base-components/webapp/core/KIXObjectService';
-import { ConfigItemProperty } from '../../../../cmdb/model/ConfigItemProperty';
 import { DynamicField } from '../../../../dynamic-fields/model/DynamicField';
-import { DynamicFieldTypes } from '../../../../dynamic-fields/model/DynamicFieldTypes';
 import { DynamicFieldValue } from '../../../../dynamic-fields/model/DynamicFieldValue';
-import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
 import { DynamicFieldCIReferenceFormValue } from '../../../model/FormValues/DynamicFields/DynamicFieldCIReferenceFormValue';
-import { ObjectFormValueMapper } from '../../../model/ObjectFormValueMapper';
-import { TestFormObject, TestObjectValueMapper } from '../../MockData';
+import { TestObjectValueMapper } from '../../MockData';
+import { AgentService } from '../../../../user/webapp/core/AgentService';
+import { User } from '../../../../user/model/User';
 
 chai.use(chaiAsPromised);
 const expect = chai.expect;
@@ -26,6 +24,7 @@ describe('DynamicFieldCIReferenceFormValue', () => {
 
     describe('Init form value without dynamic field config', () => {
         const originalLoadFunction = KIXObjectService.loadDynamicField;
+        const originalCurrentUser = AgentService.getInstance().getCurrentUser;
         let formValue: DynamicFieldCIReferenceFormValue;
 
         before(async () => {
@@ -36,6 +35,12 @@ describe('DynamicFieldCIReferenceFormValue', () => {
                 return dynamicField;
             }
 
+            AgentService.getInstance().getCurrentUser = async (): Promise<User> => {
+                const user = new User();
+                user.UserID = 1;
+                return user;
+            }
+
             const dynamicFieldValue = new DynamicFieldValue();
             const objectValueMapper = new TestObjectValueMapper();
             formValue = new DynamicFieldCIReferenceFormValue('Value', dynamicFieldValue, objectValueMapper, null, 'testDF');
@@ -44,6 +49,7 @@ describe('DynamicFieldCIReferenceFormValue', () => {
 
         after(() => {
             KIXObjectService.loadDynamicField = originalLoadFunction;
+            AgentService.getInstance().getCurrentUser = originalCurrentUser;
         });
 
         it('CountMin = 1', () => {

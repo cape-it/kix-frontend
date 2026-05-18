@@ -25,8 +25,12 @@ class Extension extends KIXExtension implements IKIXModuleExtension {
     public external: boolean = false;
 
     public initComponents: UIComponent[] = [
+        new UIComponent('cmdb-module-component', '/kix-module-cmdb$0/webapp/core/CMDBUIModule', [
+            new UIComponentPermission('cmdb/configitems', [CRUD.READ]),
+            new UIComponentPermission('system/cmdb/classes', [CRUD.READ])
+        ]),
         new UIComponent('cmdb-admin-module-component', '/kix-module-cmdb$0/webapp/core/CMDBAdminUIModule', [
-            new UIComponentPermission('system/cmdb/classes', [CRUD.CREATE], true)
+            new UIComponentPermission('system/cmdb/classes', [CRUD.CREATE])
         ]),
         new UIComponent('cmdb-module-read-component', '/kix-module-cmdb$0/webapp/core/CMDBReadUIModule', [
             new UIComponentPermission('cmdb/configitems', [CRUD.READ])
