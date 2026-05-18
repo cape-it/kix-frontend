@@ -4426,7 +4426,7 @@
 │  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-menu
 │  ├─ path: node_modules/prosemirror-menu
 │  └─ licenseFile: node_modules/prosemirror-menu/LICENSE
-├─ prosemirror-model@1.25.6
+├─ prosemirror-model@1.25.7
 │  ├─ licenses: MIT
 │  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-model
 │  ├─ path: node_modules/prosemirror-model
