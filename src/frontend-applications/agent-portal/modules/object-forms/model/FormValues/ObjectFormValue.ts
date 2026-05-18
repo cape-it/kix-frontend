@@ -275,7 +275,8 @@ export class ObjectFormValue<T = any> {
         this.setNewInitialState(FormValueProperty.READ_ONLY, this.readonly);
         this.required = field.required;
         this.setNewInitialState(FormValueProperty.REQUIRED, this.required);
-        this.isSetInBackground = field.options.some((o) => o.option === 'set hidden') || this.parent?.isSetInBackground;
+        this.isSetInBackground = field.options.some((o) => o.option.startsWith('set hidden'))
+            || this.parent?.isSetInBackground;
 
         this.label = field.label;
 
