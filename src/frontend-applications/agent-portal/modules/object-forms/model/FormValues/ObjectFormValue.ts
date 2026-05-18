@@ -531,9 +531,16 @@ export class ObjectFormValue<T = any> {
     }
 
     public isValidValue(value: any): boolean {
-        const hasPossibleValue = this.possibleValues?.some((v) => v.toString() === value?.toString());
-        const hasAdditionalValue = this.additionalValues?.some((v) => v.toString() === value?.toString());
-        return hasPossibleValue || hasAdditionalValue;
+        let checkValues;
+        if (Array.isArray(this.possibleValues)) {
+            checkValues = this.possibleValues;
+            if (this.additionalValues?.length) {
+                checkValues.push(...this.additionalValues);
+            }
+        }
+        return Array.isArray(checkValues)
+            ? checkValues?.some((v) => v.toString() === value?.toString())
+            : true;
     }
 
 }
