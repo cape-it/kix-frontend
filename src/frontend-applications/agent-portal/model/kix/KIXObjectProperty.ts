@@ -41,6 +41,8 @@ export enum KIXObjectProperty {
 
     LINK_COUNT = 'LinkCount',
 
-    OBJECT_TAGS = 'ObjectTags'
+    OBJECT_TAGS = 'ObjectTags',
+
+    PERMISSIONS = 'Permissions'
 
 }
