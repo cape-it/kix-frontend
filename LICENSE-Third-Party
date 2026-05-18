@@ -1873,7 +1873,7 @@
 │  ├─ email: t.jameson.little@gmail.com
 │  ├─ path: node_modules/base64-js
 │  └─ licenseFile: node_modules/base64-js/LICENSE
-├─ baseline-browser-mapping@2.10.29
+├─ baseline-browser-mapping@2.10.30
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/web-platform-dx/baseline-browser-mapping
 │  ├─ path: node_modules/baseline-browser-mapping
@@ -1997,7 +1997,7 @@
 │  ├─ email: ljharb@gmail.com
 │  ├─ path: node_modules/call-bound
 │  └─ licenseFile: node_modules/call-bound/LICENSE
-├─ caniuse-lite@1.0.30001792
+├─ caniuse-lite@1.0.30001793
 │  ├─ licenses: CC-BY-4.0
 │  ├─ repository: https://github.com/browserslist/caniuse-lite
 │  ├─ publisher: Ben Briggs
@@ -2659,7 +2659,7 @@
 │  ├─ url: https://cure53.de/
 │  ├─ path: node_modules/dompurify
 │  └─ licenseFile: node_modules/tui-calendar/node_modules/dompurify/LICENSE
-├─ dompurify@3.4.3
+├─ dompurify@3.4.5
 │  ├─ licenses: (MPL-2.0 OR Apache-2.0)
 │  ├─ repository: https://github.com/cure53/DOMPurify
 │  ├─ publisher: Dr.-Ing. Mario Heiderich, Cure53
@@ -2701,7 +2701,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.356
+├─ electron-to-chromium@1.5.357
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -4426,7 +4426,7 @@
 │  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-menu
 │  ├─ path: node_modules/prosemirror-menu
 │  └─ licenseFile: node_modules/prosemirror-menu/LICENSE
-├─ prosemirror-model@1.25.5
+├─ prosemirror-model@1.25.6
 │  ├─ licenses: MIT
 │  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-model
 │  ├─ path: node_modules/prosemirror-model
@@ -4518,7 +4518,7 @@
 │  ├─ url: https://github.com/kriskowal
 │  ├─ path: node_modules/q
 │  └─ licenseFile: node_modules/q/LICENSE
-├─ qs@6.15.1
+├─ qs@6.15.2
 │  ├─ licenses: BSD-3-Clause
 │  ├─ repository: https://github.com/ljharb/qs
 │  ├─ path: node_modules/qs
@@ -5251,7 +5251,7 @@
 │  ├─ url: sindresorhus.com
 │  ├─ path: node_modules/to-fast-properties
 │  └─ licenseFile: node_modules/to-fast-properties/license
-├─ toad-cache@3.7.0
+├─ toad-cache@3.7.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/kibertoad/toad-cache
 │  ├─ publisher: Igor Savin
