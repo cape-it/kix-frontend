@@ -692,7 +692,7 @@ export class TicketService extends KIXObjectService<Ticket> {
                 KIXObjectType.SYS_CONFIG_OPTION, [SysConfigKey.TICKET_FRONTEND_PENDING_DIFF_TIME], null, null, true
             ).catch((error): SysConfigOption[] => []);
 
-            if (offsetConfig?.[0].Value) {
+            if (offsetConfig?.[0]?.Value) {
                 offset = Number(offsetConfig[0].Value);
             }
             else {

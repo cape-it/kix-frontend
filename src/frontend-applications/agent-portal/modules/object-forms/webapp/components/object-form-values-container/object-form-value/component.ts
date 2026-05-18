@@ -12,7 +12,6 @@ import { FormFieldConfiguration } from '../../../../../../model/configuration/Fo
 import { FormGroupConfiguration } from '../../../../../../model/configuration/FormGroupConfiguration';
 import { AbstractMarkoComponent } from '../../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { BrowserUtil } from '../../../../../base-components/webapp/core/BrowserUtil';
-import { ContextService } from '../../../../../base-components/webapp/core/ContextService';
 import { EventService } from '../../../../../base-components/webapp/core/EventService';
 import { KIXModulesService } from '../../../../../base-components/webapp/core/KIXModulesService';
 import { ValidationSeverity } from '../../../../../base-components/webapp/core/ValidationSeverity';
@@ -115,9 +114,16 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         );
 
         const formHandler = await this.context.getFormManager()?.getObjectFormHandler();
+
         this.field = formHandler.getFormField(this.state.formValue?.fieldId);
-        this.state.showVisibilityBadge = this.field ? this.field.options?.find(
-            (option) => option.option === 'set hidden')?.value : !this.state.visible;
+        let hiddenOption = this.field?.options?.find((o) => o.option.startsWith('set hidden'));
+        if (this.state.formValue.isControlledByParent) {
+            hiddenOption = this.state.formValue?.parent?.formField?.options?.find(
+                (o) => o.option.startsWith('set hidden')
+            );
+        }
+        this.state.showVisibilityBadge = hiddenOption?.value || !this.state.visible;
+
         this.state.configReadOnly = this.field ?
             this.field.readonly :
             this.state.formValue?.isControlledByParent ?
