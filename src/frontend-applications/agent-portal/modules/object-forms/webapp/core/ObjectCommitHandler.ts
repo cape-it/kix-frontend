@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -66,9 +66,9 @@ export class ObjectCommitHandler<T extends KIXObject = KIXObject> {
         }
 
         if (this.extensions?.length) {
-            this.extensions?.forEach((e) => {
-                e.prepareObject(newObject);
-            });
+            for (const commitExtension of this.extensions || []) {
+                await commitExtension.prepareObject(newObject, objectValueMapper, forCommit);
+            }
         }
 
         return newObject;
