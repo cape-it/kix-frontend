@@ -21,4 +21,6 @@ export class InputDefinition {
 
     public GUIReadOnly: boolean;
 
+    public ValueDefault: string;
+
 }
