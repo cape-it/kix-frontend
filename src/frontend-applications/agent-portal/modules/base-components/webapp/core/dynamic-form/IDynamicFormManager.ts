@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -32,6 +32,8 @@ export interface IDynamicFormManager {
     useOwnSearch?: boolean;
 
     fieldInstanceId: string;
+
+    allowProperties: Map<KIXObjectType | string, boolean>;
 
     getFieldOptions(): Promise<any[]>;
 
@@ -117,4 +119,7 @@ export interface IDynamicFormManager {
 
     prepareFilterCriteria(formValue: any): Promise<FilterCriteria | object>;
 
+    setAllowProperties(objectType: KIXObjectType | string, allow: boolean): void;
+
+    isAllowProperties(objectType: KIXObjectType | string): boolean;
 }
