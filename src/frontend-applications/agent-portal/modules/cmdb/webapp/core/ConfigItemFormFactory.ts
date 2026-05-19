@@ -238,6 +238,10 @@ export class ConfigItemFormFactory {
             formField.readonly = true;
         }
 
+        if (typeof ad.Input.ValueDefault === 'string') {
+            formField.defaultValue = new FormFieldValue(ad.Input.ValueDefault);
+        }
+
         if (ad.Sub) {
             formField.children = ad.Sub.map((subField) => this.getFormField(subField, formField.instanceId, formField));
         }
@@ -246,6 +250,7 @@ export class ConfigItemFormFactory {
     }
 
     private getGeneralCatalogField(ad: AttributeDefinition, parentInstanceId?: string): FormFieldConfiguration {
+        const defaultValue = ad.Input.ValueDefault ? new FormFieldValue(ad.Input.ValueDefault) : null;
         return new FormFieldConfiguration(ad.Key, ad.Name, ad.Key, 'object-reference-input', ad.Input.Required, null,
             [
                 new FormFieldOption(ObjectReferenceOptions.OBJECT, KIXObjectType.GENERAL_CATALOG_ITEM),
@@ -265,26 +270,28 @@ export class ConfigItemFormFactory {
                 new FormFieldOption(FormFieldOptions.INPUT_FIELD_TYPE, InputFieldTypes.OBJECT_REFERENCE),
                 new FormFieldOption(ObjectReferenceOptions.KEEP_SELECTION, true)
             ],
-            null, null, null, parentInstanceId, ad.CountDefault, ad.CountMax,
+            defaultValue, null, null, parentInstanceId, ad.CountDefault, ad.CountMax,
             ad.CountMin, ad.Input.MaxLength,
             ad.Input.RegEx, ad.Input.RegExErrorMessage
         );
     }
 
     private getTextField(ad: AttributeDefinition, parentInstanceId: string): FormFieldConfiguration {
+        const defaultValue = ad.Input.ValueDefault ? new FormFieldValue(ad.Input.ValueDefault) : null;
         return new FormFieldConfiguration(ad.Key, ad.Name, ad.Key, null, ad.Input.Required, null,
             [
                 new FormFieldOption(FormFieldOptions.INPUT_FIELD_TYPE, InputFieldTypes.TEXT)
-            ], null, null, null, parentInstanceId, ad.CountDefault, ad.CountMax, ad.CountMin,
+            ], defaultValue, null, null, parentInstanceId, ad.CountDefault, ad.CountMax, ad.CountMin,
             ad.Input.MaxLength, ad.Input.RegEx, ad.Input.RegExErrorMessage
         );
     }
 
     private getTextAreaField(ad: AttributeDefinition, parentInstanceId: string): FormFieldConfiguration {
+        const defaultValue = ad.Input.ValueDefault ? new FormFieldValue(ad.Input.ValueDefault) : null;
         return new FormFieldConfiguration(ad.Key, ad.Name, ad.Key, 'text-area-input', ad.Input.Required, null,
             [
                 new FormFieldOption(FormFieldOptions.INPUT_FIELD_TYPE, InputFieldTypes.TEXT_AREA)
-            ], null, null, null, parentInstanceId, ad.CountDefault, ad.CountMax, ad.CountMin,
+            ], defaultValue, null, null, parentInstanceId, ad.CountDefault, ad.CountMax, ad.CountMin,
             ad.Input.MaxLength, ad.Input.RegEx, ad.Input.RegExErrorMessage
         );
     }
@@ -292,6 +299,7 @@ export class ConfigItemFormFactory {
     private getObjectReferenceField(
         ad: AttributeDefinition, parentInstanceId: string, objectType: KIXObjectType
     ): FormFieldConfiguration {
+        const defaultValue = ad.Input.ValueDefault ? new FormFieldValue(ad.Input.ValueDefault) : null;
         return new FormFieldConfiguration(ad.Key, ad.Name, ad.Key, 'object-reference-input', ad.Input.Required, null,
             [
                 new FormFieldOption(ObjectReferenceOptions.OBJECT, objectType),
@@ -300,7 +308,7 @@ export class ConfigItemFormFactory {
                 new FormFieldOption(ObjectReferenceOptions.UNIQUE, false),
                 new FormFieldOption(FormFieldOptions.INPUT_FIELD_TYPE, InputFieldTypes.OBJECT_REFERENCE),
                 new FormFieldOption(ObjectReferenceOptions.KEEP_SELECTION, true)
-            ], null, null, null, parentInstanceId, ad.CountDefault, ad.CountMax, ad.CountMin,
+            ], defaultValue, null, null, parentInstanceId, ad.CountDefault, ad.CountMax, ad.CountMin,
             ad.Input.MaxLength, ad.Input.RegEx, ad.Input.RegExErrorMessage
         );
     }
@@ -312,6 +320,7 @@ export class ConfigItemFormFactory {
         } else {
             classes = [ad.Input['ReferencedCIClassName']];
         }
+        const defaultValue = ad.Input.ValueDefault ? new FormFieldValue(ad.Input.ValueDefault) : null;
         return new FormFieldConfiguration(ad.Key, ad.Name, ad.Key, 'object-reference-input', ad.Input.Required, null,
             [
                 new FormFieldOption(ObjectReferenceOptions.OBJECT, KIXObjectType.CONFIG_ITEM),
@@ -328,17 +337,18 @@ export class ConfigItemFormFactory {
                     ])
                 )
             ],
-            null, null, null, parentInstanceId, ad.CountDefault, ad.CountMax, ad.CountMin,
+            defaultValue, null, null, parentInstanceId, ad.CountDefault, ad.CountMax, ad.CountMin,
             ad.Input.MaxLength, ad.Input.RegEx, ad.Input.RegExErrorMessage
         );
     }
 
     private getDateField(ad: AttributeDefinition, parentInstanceId: string): FormFieldConfiguration {
+        const defaultValue = ad.Input.ValueDefault ? new FormFieldValue(ad.Input.ValueDefault) : null;
         const fieldConfig = new FormFieldConfiguration(ad.Key, ad.Name, ad.Key, 'date-time-input', ad.Input.Required, null,
             [
                 new FormFieldOption(FormFieldOptions.INPUT_FIELD_TYPE, InputFieldTypes.DATE)
             ],
-            null, null, null, parentInstanceId, ad.CountDefault, ad.CountMax, ad.CountMin,
+            defaultValue, null, null, parentInstanceId, ad.CountDefault, ad.CountMax, ad.CountMin,
             ad.Input.MaxLength,
             ad.Input.RegEx, ad.Input.RegExErrorMessage
         );
@@ -362,10 +372,11 @@ export class ConfigItemFormFactory {
     }
 
     private getDateTimeField(ad: AttributeDefinition, parentInstanceId: string): FormFieldConfiguration {
+        const defaultValue = ad.Input.ValueDefault ? new FormFieldValue(ad.Input.ValueDefault) : null;
         const fieldConfig = new FormFieldConfiguration(ad.Key, ad.Name, ad.Key, 'date-time-input', ad.Input.Required, null,
             [
                 new FormFieldOption(FormFieldOptions.INPUT_FIELD_TYPE, InputFieldTypes.DATE_TIME)
-            ], null, null, null, parentInstanceId, ad.CountDefault, ad.CountMax, ad.CountMin,
+            ], defaultValue, null, null, parentInstanceId, ad.CountDefault, ad.CountMax, ad.CountMin,
             ad.Input.MaxLength, ad.Input.RegEx, ad.Input.RegExErrorMessage
         );
 
@@ -390,12 +401,13 @@ export class ConfigItemFormFactory {
     private getDefaultFormField(
         ad: AttributeDefinition, parentInstanceId: string, dummy: boolean = false
     ): FormFieldConfiguration {
+        const defaultValue = ad.Input.ValueDefault ? new FormFieldValue(ad.Input.ValueDefault) : null;
         return new FormFieldConfiguration(ad.Key, ad.Name, ad.Key, null, ad.Input.Required, null,
             [
                 new FormFieldOption(
                     FormFieldOptions.INPUT_FIELD_TYPE, dummy ? InputFieldTypes.DUMMY : InputFieldTypes.TEXT
                 )
-            ], null, null, null, parentInstanceId, ad.CountDefault, ad.CountMax, ad.CountMin,
+            ], defaultValue, null, null, parentInstanceId, ad.CountDefault, ad.CountMax, ad.CountMin,
             ad.Input.MaxLength, ad.Input.RegEx, ad.Input.RegExErrorMessage
         );
     }
@@ -411,6 +423,7 @@ export class ConfigItemFormFactory {
     }
 
     private getQueueFormField(ad: AttributeDefinition, parentInstanceId: string): FormFieldConfiguration {
+        const defaultValue = ad.Input.ValueDefault ? new FormFieldValue(ad.Input.ValueDefault) : null;
         return new FormFieldConfiguration(
             ad.Key, ad.Name, ad.Key, 'object-reference-input', ad.Input.Required, null,
             [
@@ -429,7 +442,7 @@ export class ConfigItemFormFactory {
                 new FormFieldOption(ObjectReferenceOptions.MULTISELECT, false),
                 new FormFieldOption(ObjectReferenceOptions.KEEP_SELECTION, true),
                 new FormFieldOption(ObjectReferenceOptions.UNIQUE, false)
-            ], null, null, null, parentInstanceId, ad.CountDefault, ad.CountMax, ad.CountMin,
+            ], defaultValue, null, null, parentInstanceId, ad.CountDefault, ad.CountMax, ad.CountMin,
             ad.Input.MaxLength, null, null
         );
     }
