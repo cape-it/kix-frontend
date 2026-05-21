@@ -226,6 +226,8 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
         if (this.actionsToShow.length) {
             let actionsWidth = 0;
+            // Bootstraps gap-x class, current value: gap-3, meaning it's 100% fonth width.
+            const gapWidth = this.fontSize;
 
             for (const action of this.actionsToShow) {
                 const actionElement = await BrowserUtil.retry(
@@ -234,7 +236,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                 if (actionElement) {
                     const width = actionElement?.offsetWidth || ((this.state.displayText ? 16 : 3) * this.fontSize);
 
-                    if (!listExpansion.length && actionsWidth + width < maxWidth) {
+                    if (!listExpansion.length && actionsWidth + width + gapWidth < maxWidth) {
                         listDefault.push(action);
                         actionsWidth += width + gapWidth;
                     } else {
