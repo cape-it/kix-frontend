@@ -90,6 +90,21 @@ export class UserPlaceholderHandler extends AbstractPlaceholderHandler {
                 case ContactProperty.TITLE:
                     result = await LabelService.getInstance().getDisplayText(user, attribute, undefined, false);
                     break;
+                case 'UserFirstname':
+                    result = await LabelService.getInstance().getDisplayText(
+                        user, ContactProperty.FIRSTNAME, undefined, false
+                    );
+                    break;
+                case 'UserLastname':
+                    result = await LabelService.getInstance().getDisplayText(
+                        user, ContactProperty.LASTNAME, undefined, false
+                    );
+                    break;
+                case 'Login':
+                    result = await LabelService.getInstance().getDisplayText(
+                        user, UserProperty.USER_LOGIN, undefined, false
+                    );
+                    break;
                 case ContactProperty.PRIMARY_ORGANISATION_ID:
                 case ContactProperty.ORGANISATION_IDS:
                     if (user.Contact) {
@@ -151,7 +166,8 @@ export class UserPlaceholderHandler extends AbstractPlaceholderHandler {
             ...Object.keys(KIXObjectProperty).map((p) => KIXObjectProperty[p]),
             ...Object.keys(ContactProperty).map((p) => ContactProperty[p]),
             // FIXME: change/remove it with placeholder refactoring
-            'ContactID'
+            'ContactID',
+            'Login', 'UserFirstname', 'UserLastname'
         ];
         return knownProperties.some((p) => p === property);
     }

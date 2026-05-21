@@ -122,8 +122,9 @@
             "type": "node",
             "request": "launch",
             "name": "KIX Tests",
-            "program": "${workspaceFolder}/node_modules/mocha/bin/_mocha",
+            "program": "${workspaceFolder}/node_modules/.bin/nyc",
             "args": [
+                "./node_modules/.bin/mocha",
                 "--no-timeouts",
                 "--reporter",
                 "spec",
@@ -132,7 +133,7 @@
                 " --full-trace",
                 "--no-experimental-strip-types",
                 "--exit",
-                "tests/api-client/object/LoadingOptionsValidator.test.ts"
+                "tests/api-client/APIClient.test.ts"
             ],
             "env": {
                 "NODE_ENV": "test",

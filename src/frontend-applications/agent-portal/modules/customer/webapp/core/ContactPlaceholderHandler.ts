@@ -57,6 +57,16 @@ export class ContactPlaceholderHandler extends AbstractPlaceholderHandler {
                     case ContactProperty.ZIP:
                         result = await LabelService.getInstance().getDisplayText(contact, attribute, undefined, false);
                         break;
+                    case 'UserFirstname':
+                        result = await LabelService.getInstance().getDisplayText(
+                            contact, ContactProperty.FIRSTNAME, undefined, false
+                        );
+                        break;
+                    case 'UserLastname':
+                        result = await LabelService.getInstance().getDisplayText(
+                            contact, ContactProperty.LASTNAME, undefined, false
+                        );
+                        break;
                     case 'Login':
                         result = await LabelService.getInstance().getDisplayText(
                             contact, UserProperty.USER_LOGIN, undefined, false
@@ -99,7 +109,7 @@ export class ContactPlaceholderHandler extends AbstractPlaceholderHandler {
             ...knownProperties,
             ...Object.keys(KIXObjectProperty).map((p) => KIXObjectProperty[p]),
             ...Object.keys(UserProperty).map((p) => UserProperty[p]),
-            'Login'
+            'Login', 'UserFirstname', 'UserLastname'
         ];
         return knownProperties.some((p) => p === property);
     }

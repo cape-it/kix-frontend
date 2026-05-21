@@ -261,7 +261,7 @@ export class Component extends AbstractMarkoComponent<ComponentState, TicketDeta
     private filterAttachments(): void {
         this.state.articleAttachments = this.detailedArticle?.getAttachments(
             this.state.showAllAttachments
-        );
+        ) || [];
     }
 
     public doNotToggleArticle(): void {
@@ -427,6 +427,10 @@ export class Component extends AbstractMarkoComponent<ComponentState, TicketDeta
                     const dfElement = (this as any).getEl('article-df-container');
                     if (dfElement) {
                         dfElement.style.width = width;
+                    }
+                    const actionElement = (this as any).getEl('article-action-container');
+                    if (actionElement) {
+                        actionElement.style.width = width;
                     }
 
                     clearInterval(this.elementInterval);

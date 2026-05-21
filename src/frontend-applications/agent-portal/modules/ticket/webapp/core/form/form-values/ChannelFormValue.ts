@@ -407,10 +407,10 @@ export class ChannelFormValue extends SelectObjectFormValue<number> {
 
             let submitPattern = 'Translatable#Save';
             if (channel?.Name === 'note') {
-                await this.disableChannelFormValues(allFields.filter((p) => !noteFields.includes(p)));
+                await this.disableChannelFormValues(allFields.filter((p) => !noteFields.includes(p)), byInit);
                 await this.enableChannelFormValues(channel.Name, noteFields);
             } else if (channel?.Name === 'email') {
-                await this.disableChannelFormValues(allFields.filter((p) => !mailFields.includes(p)));
+                await this.disableChannelFormValues(allFields.filter((p) => !mailFields.includes(p)), byInit);
                 await this.enableChannelFormValues(channel.Name, mailFields, byInit);
                 submitPattern = 'Translatable#Send';
             }
@@ -500,12 +500,12 @@ export class ChannelFormValue extends SelectObjectFormValue<number> {
         }
     }
 
-    protected async disableChannelFormValues(properties: ArticleProperty[]): Promise<void> {
+    protected async disableChannelFormValues(properties: ArticleProperty[], byInit?: boolean): Promise<void> {
         for (const property of properties) {
             const formValue = this.formValues.find((fv) => fv.property === property);
 
             if (formValue) {
-                await formValue.disable();
+                await formValue.disable(!byInit);
                 formValue.setNewInitialState(FormValueProperty.VISIBLE, false);
                 formValue.setNewInitialState(FormValueProperty.ENABLED, false);
                 formValue.isConfigurable = false;

@@ -83,6 +83,7 @@ export class TicketContext extends Context {
     }
 
     public async setQueue(queueId: number, history: boolean = true): Promise<void> {
+        if (!queueId) queueId = 0;
         if (this.queueId !== queueId) {
             this.queueId = queueId;
             EventService.getInstance().publish(ContextEvents.CONTEXT_PARAMETER_CHANGED, this);

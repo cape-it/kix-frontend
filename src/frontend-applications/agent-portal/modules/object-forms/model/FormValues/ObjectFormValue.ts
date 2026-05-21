@@ -238,9 +238,11 @@ export class ObjectFormValue<T = any> {
         }
     }
 
-    public async disable(): Promise<void> {
+    public async disable(clearValue: boolean = true): Promise<void> {
         this.enabled = false;
-        this.value = null;
+        if (clearValue) {
+            this.value = null;
+        }
     }
 
     public async show(): Promise<void> {
@@ -273,7 +275,8 @@ export class ObjectFormValue<T = any> {
         this.setNewInitialState(FormValueProperty.READ_ONLY, this.readonly);
         this.required = field.required;
         this.setNewInitialState(FormValueProperty.REQUIRED, this.required);
-        this.isSetInBackground = field.options.some((o) => o.option === 'set hidden') || this.parent?.isSetInBackground;
+        this.isSetInBackground = field.options.some((o) => o.option.startsWith('set hidden'))
+            || this.parent?.isSetInBackground;
 
         this.label = field.label;
 
@@ -529,9 +532,33 @@ export class ObjectFormValue<T = any> {
     }
 
     public isValidValue(value: any): boolean {
-        const hasPossibleValue = this.possibleValues?.some((v) => v.toString() === value?.toString());
-        const hasAdditionalValue = this.additionalValues?.some((v) => v.toString() === value?.toString());
-        return hasPossibleValue || hasAdditionalValue;
+        let checkValues;
+        if (Array.isArray(this.possibleValues)) {
+            checkValues = this.possibleValues;
+            if (this.additionalValues?.length) {
+                checkValues.push(...this.additionalValues);
+            }
+        }
+        return Array.isArray(checkValues)
+            ? checkValues?.some((v) => v.toString() === value?.toString())
+            : true;
+    }
+
+    public replaceFormValue(property: string, formValue: ObjectFormValue): boolean {
+        return this.formValues.some((fv, index) => {
+
+            if (fv.property === property) {
+                this.formValues[index].destroy();
+                this.formValues[index] = formValue;
+                return true;
+            }
+            else if (fv.formValues) {
+                const isReplaced = fv.replaceFormValue(property, formValue);
+                if (isReplaced) {
+                    return true;
+                }
+            }
+        });
     }
 
     public replaceFormValue(property: string, formValue: ObjectFormValue): boolean {

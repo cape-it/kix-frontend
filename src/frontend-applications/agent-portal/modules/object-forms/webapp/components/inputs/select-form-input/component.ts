@@ -22,8 +22,8 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     private bindingIds: string[];
     private formValue: SelectObjectFormValue<Array<string | number> | string | number>;
     private searchTimeout: any;
-    private isFocusFreeText: boolean;
-    private isMouseOnNodeRemove: boolean = false;
+    private isMouseOnNodeRemove: boolean;
+    private isMouseOnClear: boolean;
 
     private valueUpdateTimeout: any;
     private selectedNodesUpdateTimeout: any;
@@ -53,17 +53,20 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
             const myDropdown = document.getElementById(`id_${this.state.searchValueKey}`);
             myDropdown?.addEventListener('hidden.bs.dropdown', async (event) => {
-                if (this.isMouseOnNodeRemove && this.state.multiselect && this.state.selectedNodes.length > 1) {
-                    this.stopPropagation(event);
-                }
-                await this.formValue?.setSelectedNodes();
+                // do not set if clear button was used
+                if (!this.isMouseOnClear) {
+                    if (this.isMouseOnNodeRemove && this.state.multiselect && this.state.selectedNodes.length > 1) {
+                        this.stopPropagation(event);
+                    }
+                    await this.formValue?.setSelectedNodes();
 
-                // reset filter result
-                this.formValue?.resetSearch();
+                    // reset filter result
+                    this.formValue?.resetSearch();
 
-                const searchInput: any = (this as any).getEl(this.state.searchValueKey);
-                if (searchInput) {
-                    searchInput.value = '';
+                    const searchInput: any = (this as any).getEl(this.state.searchValueKey);
+                    if (searchInput) {
+                        searchInput.value = '';
+                    }
                 }
             });
 
@@ -103,11 +106,8 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
     public onUpdate(): void {
         const filterInput = (this as any).getEl(this.state.searchValueKey);
-        const hiddenInput = (this as any).getEl(this.state.searchValueKey + '-hidden');
         if (filterInput) {
             filterInput.focus();
-        } else if (hiddenInput) {
-            hiddenInput.focus();
         }
     }
 
@@ -185,18 +185,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public keydown(event: any): void {
-        const filterInput = (this as any).getEl(this.state.searchValueKey);
-        const hiddenInput = (this as any).getEl(this.state.searchValueKey + '-hidden');
-
-        const isFilterInput = filterInput && document.activeElement === filterInput;
-        if (!isFilterInput && event.key === 'Tab' && event.shiftKey) {
-            if (document.activeElement === hiddenInput && filterInput) {
-                this.stopPropagation(event);
-                filterInput.focus();
-            }
-        }
-
-        if (event.key === 'Enter' && this.formValue.freeText && this.isFocusFreeText) {
+        if (event.key === 'Enter' && this.formValue.freeText) {
             const value = event?.target?.value?.trim();
             if (Array.isArray(this.formValue.value) && this.formValue.multiselect) {
                 if (!this.formValue.value.some((fv) => fv === value)) {
@@ -205,7 +194,10 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             } else if (this.formValue.value !== value) {
                 this.formValue.setFormValue([value]);
             }
-
+        }
+        // prevent cursor hopping on value selection
+        if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && event.preventDefault) {
+            event.preventDefault();
         }
     }
 
@@ -218,19 +210,13 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
     public searchValueChanged(event: any): void {
         const filterInput = (this as any).getEl(this.state.searchValueKey);
-        const hiddenInput = (this as any).getEl(this.state.searchValueKey + '-hidden');
 
         const isFilterInput = filterInput && document.activeElement === filterInput;
 
         if (isFilterInput && !this.navigationKeyPressed(event.key)) {
-            this.isFocusFreeText = true;
             this.stopPropagation(event);
-
         } else if (isFilterInput && event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-            this.isFocusFreeText = false;
-            if (hiddenInput) {
-                hiddenInput.focus();
-            }
+            this.stopPropagation(event);
         } else if (isFilterInput && event.code === 'Space') {
             this.stopPropagation(event);
         } else if (isFilterInput && event.key === 'a' && event.ctrlKey) {
@@ -288,6 +274,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     public clearValue(event: any): void {
         this.stopPropagation(event);
         this.isMouseOnNodeRemove = false;
+        this.isMouseOnClear = false;
         setTimeout(() => {
             this.formValue.removeValue(null);
         }, 20);
@@ -354,6 +341,10 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
     public setIsMouseOnNodeRemove(isHovering: boolean): void {
         this.isMouseOnNodeRemove = isHovering;
+    }
+
+    public setIsMouseOnClear(isHovering: boolean): void {
+        this.isMouseOnClear = isHovering;
     }
 
     private setSelectAllButtonValue(): void {

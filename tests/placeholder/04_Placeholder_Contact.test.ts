@@ -57,7 +57,7 @@ describe('Placeholder replacement for contact', () => {
             expect(text).equal(contact.ID.toString());
         });
 
-        it('Should replace contact user login placeholder', async () => {
+        it('Should replace contact UserLogin placeholder', async () => {
             const text = await contactPlaceholderHandler.replace(`<KIX_CONTACT_${UserProperty.USER_LOGIN}>`, contact);
             expect(text).equal(contact.User.UserLogin);
         });
@@ -72,8 +72,18 @@ describe('Placeholder replacement for contact', () => {
             expect(text).equal(contact.Firstname);
         });
 
+        it('Should replace contact UserFirstname placeholder', async () => {
+            const text = await contactPlaceholderHandler.replace(`<KIX_CONTACT_User${ContactProperty.FIRSTNAME}>`, contact);
+            expect(text).equal(contact.Firstname);
+        });
+
         it('Should replace contact lastname placeholder', async () => {
             const text = await contactPlaceholderHandler.replace(`<KIX_CONTACT_${ContactProperty.LASTNAME}>`, contact);
+            expect(text).equal(contact.Lastname);
+        });
+
+        it('Should replace contact UserLastname placeholder', async () => {
+            const text = await contactPlaceholderHandler.replace(`<KIX_CONTACT_User${ContactProperty.LASTNAME}>`, contact);
             expect(text).equal(contact.Lastname);
         });
 

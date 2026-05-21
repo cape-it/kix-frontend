@@ -619,6 +619,7 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
         return this.formValues.some((fv, index) => {
 
             if (fv.property === property) {
+                this.formValues[index].destroy();
                 this.formValues[index] = formValue;
                 return true;
             }
