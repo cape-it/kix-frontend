@@ -561,20 +561,4 @@ export class ObjectFormValue<T = any> {
         });
     }
 
-    public replaceFormValue(property: string, formValue: ObjectFormValue): boolean {
-        return this.formValues.some((fv, index) => {
-
-            if (fv.property === property) {
-                this.formValues[index] = formValue;
-                return true;
-            }
-            else if (fv.formValues) {
-                const isReplaced = fv.replaceFormValue(property, formValue);
-                if (isReplaced) {
-                    return true;
-                }
-            }
-        });
-    }
-
 }
