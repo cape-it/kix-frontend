@@ -36,7 +36,7 @@ export interface IKIXObjectService {
 
     deleteObject(
         token: string, clientRequestId: string, objectType: KIXObjectType | string, objectId: string | number,
-        cacheKeyPrefix: string
+        cacheKeyPrefix: string, resourceUri?: string, additionalData?: any
     ): Promise<Error[]>;
 
     commitObject(

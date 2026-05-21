@@ -102,7 +102,9 @@
                 "OBJECT_ICONS_PATH": "/home/dhein/KIXng/objecticons",
                 "APPLICATION": "agent-portal,SSP",
                 "CLUSTER_ENABLED": "false",
-                "CLUSTER_WORKER_COUNT": "4"
+                "CLUSTER_WORKER_COUNT": "4",
+                "TOKEN_SECRET": "f40e2f61f043aac8de17a2a2a3166e08244de17e1847093557c78961ffed4843",
+                "TOKEN_SALT": "b24a8c364c9f1585",
             },
             "name": "KIX Restart Server",
             "program": "${workspaceFolder}/src/server/index.ts",

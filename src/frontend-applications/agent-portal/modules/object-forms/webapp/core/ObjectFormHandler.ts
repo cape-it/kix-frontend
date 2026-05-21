@@ -48,6 +48,16 @@ export class ObjectFormHandler {
 
     public activePageId: string;
 
+    private _isButtonBarEnabled: boolean = true;
+
+    public set isButtonBarEnabled(enabled: boolean) {
+        this._isButtonBarEnabled = enabled;
+    }
+
+    public get isButtonBarEnabled(): boolean {
+        return this._isButtonBarEnabled;
+    }
+
     public constructor(public context: Context) {
         this.configurationMode = this.context?.contextId === 'ObjectFormConfigurationContext';
     }

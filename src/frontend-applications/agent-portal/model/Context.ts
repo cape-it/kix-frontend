@@ -148,6 +148,16 @@ export abstract class Context {
         return objectType;
     }
 
+    public async canRemove(): Promise<boolean> {
+        let canRemove = true;
+
+        for (const ext of this.contextExtensions) {
+            canRemove = canRemove && await ext.canRemove(this);
+        }
+
+        return canRemove;
+    }
+
     public async destroy(): Promise<void> {
         EventService.getInstance().unsubscribe(ContextEvents.CONTEXT_UPDATE_REQUIRED, this.contextEventSubscriber);
         EventService.getInstance().unsubscribe(ContextEvents.CONTEXT_USER_WIDGETS_CHANGED, this.contextEventSubscriber);

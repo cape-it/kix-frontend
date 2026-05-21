@@ -89,6 +89,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                   <${state.inputTemplate}
                      formValue=input.formValue
                      labelId=state.labelId
+                     contextInstanceId=input.contextInstanceId
                   />
                </if>
                <else-if(input.formValue.inputComponentId === "no-input")/>
@@ -96,6 +97,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                   <text-form-input
                      formValue=input.formValue
                      labelId=state.labelId
+                     contextInstanceId=input.contextInstanceId
                   />
                </else>
             </else-if>
