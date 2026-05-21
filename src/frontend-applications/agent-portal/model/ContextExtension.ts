@@ -47,6 +47,10 @@ export class ContextExtension {
         return;
     }
 
+    public async canRemove(context: Context): Promise<boolean> {
+        return true;
+    }
+
     public async destroy(context: Context): Promise<void> {
         return;
     }

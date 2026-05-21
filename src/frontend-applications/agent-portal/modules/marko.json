@@ -3,6 +3,7 @@
         "@lasso/marko-taglib/marko.json",
         "./agent-portal/webapp/application/marko.json",
         "./base-components/marko.json",
+        "./object-forms/webapp/marko.json",
         "./modal/webapp/marko.json"
     ],
     "tags-dir": [

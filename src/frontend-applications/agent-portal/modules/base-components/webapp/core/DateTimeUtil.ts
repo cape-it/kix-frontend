@@ -122,6 +122,25 @@ export class DateTimeUtil {
         return isNegative ? '- ' + ageResult : ageResult;
     }
 
+    public static calculateTimeIntervalWithSeconds(seconds: number): string {
+        let isNegative = false;
+        if (seconds < 0) {
+            isNegative = true;
+            seconds = seconds * -1;
+        }
+
+        const hoursInSeconds = 60 * 60;
+
+        const hours = Math.floor(seconds / hoursInSeconds);
+        const minutes = Math.floor((seconds - (hours * hoursInSeconds)) / 60);
+        const timeSeconds = Math.round((seconds - (minutes * 60)));
+
+        let timeString = '';
+        timeString += `${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m ${String(timeSeconds).padStart(2, '0')}s`;
+
+        return isNegative ? '- ' + timeString : timeString;
+    }
+
     public static getKIXDateTimeString(date: Date | string, asUTC: boolean = false): string {
         if (typeof date === 'string') {
             date = new Date(date);
