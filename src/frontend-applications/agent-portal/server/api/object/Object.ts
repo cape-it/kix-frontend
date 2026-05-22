@@ -134,7 +134,7 @@ async function deleteObject(req: FastifyRequest, reply: FastifyReply): Promise<v
     const service = KIXObjectServiceRegistry.getServiceInstance(objectType);
     if (service) {
         const { token, profileRequestId } = APIUtil.getRequestData(req);
-        await service.deleteObject(token, profileRequestId, objectType, objectId, objectType)
+        await service.deleteObject(token, profileRequestId, objectType, objectId, objectType, undefined, req.query)
             .catch((e) => {
                 status = 400;
                 result = e;

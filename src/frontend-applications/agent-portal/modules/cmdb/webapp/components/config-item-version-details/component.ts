@@ -29,7 +29,6 @@ import { ImageViewerEventData } from '../../../../agent-portal/model/ImageViewer
 import { RoutingConfiguration } from '../../../../../model/configuration/RoutingConfiguration';
 import { OrganisationDetailsContext } from '../../../../customer/webapp/core/context/OrganisationDetailsContext';
 import { ContactDetailsContext } from '../../../../customer/webapp/core/context/ContactDetailsContext';
-import { ConfigItemDetailsContext, ConfigItemLabelProvider } from '../../core';
 import { ConfigItemProperty } from '../../../model/ConfigItemProperty';
 import { ApplicationEvent } from '../../../../base-components/webapp/core/ApplicationEvent';
 import { AbstractMarkoComponent } from '../../../../base-components/webapp/core/AbstractMarkoComponent';

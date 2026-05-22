@@ -8,11 +8,19 @@
  */
 
 import { RequestObject } from '../../../../../../server/model/rest/RequestObject';
+import { KIXObjectProperty } from '../../../../model/kix/KIXObjectProperty';
 import { ConfigItemClassProperty } from '../../model/ConfigItemClassProperty';
 
 export class UpdateConfigItemClass extends RequestObject {
 
     public constructor(parameter: Array<[string, any]>) {
+        const index = parameter.findIndex((p) => p[0] === ConfigItemClassProperty.ASSIGNED_PERMISSIONS);
+        if (index !== -1) {
+            const permissions = parameter[index][1];
+            parameter.splice(index, 1);
+            parameter.push([KIXObjectProperty.PERMISSIONS, permissions]);
+        }
+
         super(parameter.filter((p) => p[0] !== ConfigItemClassProperty.DEFINITION_STRING));
 
         const definitionParameter = parameter.find((p) => p[0] === ConfigItemClassProperty.DEFINITION_STRING);

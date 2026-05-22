@@ -342,9 +342,10 @@ export abstract class KIXObjectService<T extends KIXObject = KIXObject> implemen
     }
 
     public async deleteObject(
-        objectType: KIXObjectType | string, objectId: string | number, cacheKeyPrefix: string = objectType
+        objectType: KIXObjectType | string, objectId: string | number, cacheKeyPrefix: string = objectType,
+        query?: any
     ): Promise<void> {
-        await ObjectAPIClient.deleteObject(objectType, objectId, cacheKeyPrefix);
+        await ObjectAPIClient.deleteObject(objectType, objectId, cacheKeyPrefix, query);
     }
 
     public async prepareFullTextFilter(searchValue: string): Promise<FilterCriteria[]> {

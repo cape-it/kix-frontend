@@ -47,6 +47,24 @@
             border-color: @primary-6;
         }
     }
+
+    &.btn-outline-warn {
+        border-color: @tertiary-1;
+
+        &:hover {
+            background-color: @tertiary-1;
+            border-color: @tertiary-1;
+        }
+    }
+
+    &.btn-outline-secondary {
+        border-color: @secondary-0;
+
+        &:hover {
+            background-color: @secondary-0;
+            border-color: @secondary-0;
+        }
+    }
 }
 
 .btn-label-mixin {
@@ -72,6 +90,16 @@
     &-danger {
         .btn-label-mixin();
         background-color: @tertiary-0;
+    }
+
+    &-warn {
+        .btn-label-mixin();
+        background-color: @tertiary-1;
+    }
+
+    &-secondary {
+        .btn-label-mixin();
+        background-color: @secondary-0;
     }
 }
 

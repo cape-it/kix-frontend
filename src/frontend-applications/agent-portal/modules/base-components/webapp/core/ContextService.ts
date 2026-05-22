@@ -228,7 +228,8 @@ export class ContextService {
         console.groupCollapsed(`Remove Context ${instanceId}`);
         let removed = false;
 
-        const confirmed = await this.checkDialogConfirmation(instanceId, silent);
+        let confirmed = await this.checkDialogConfirmation(instanceId, silent);
+        confirmed = confirmed && await this.canRemoveContext(instanceId);
         if (confirmed) {
             let sourceContext: any;
             let useSourceContext: boolean;
@@ -325,6 +326,17 @@ export class ContextService {
                 resolve(true);
             }
         });
+    }
+
+    public async canRemoveContext(instanceId: string): Promise<boolean> {
+        let canRemove = true;
+
+        const context = this.contextInstances.find((ci) => ci.instanceId === instanceId);
+        if (context) {
+            canRemove = canRemove && await context.canRemove();
+        }
+
+        return canRemove;
     }
 
     public async setDefaultFallbackContext(): Promise<void> {
