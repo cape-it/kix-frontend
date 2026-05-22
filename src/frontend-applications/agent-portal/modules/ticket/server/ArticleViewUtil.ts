@@ -44,7 +44,6 @@ export class ArticleViewUtil {
         let isPlainText = false;
         if (articleResponse?.objects?.length) {
             const article = new Article(articleResponse.objects[0]);
-            isPlainText = article.ContentType.startsWith('text/plain');
 
             if (article.bodyAttachment) {
                 content = await this.getHTMLContent(
@@ -54,7 +53,8 @@ export class ArticleViewUtil {
                 if (resolveInlineCSS) {
                     content = await this.replaceInlineStyle(content);
                 }
-            } else if (isPlainText) {
+            } else {
+                isPlainText = true;
                 content = article.Body
                     .replace(/&/g, '&amp;')
                     .replace(/</g, '&lt;')
@@ -62,19 +62,17 @@ export class ArticleViewUtil {
                     .replace(/"/g, '&quot;')
                     .replace(/'/g, '&#039;');
                 content = `<pre>${content}</pre>`;
-            } else {
-                content = article.Body.replace(/(\r\n|\n\r|\n|\r)/g, '<br />\n');
             }
         }
 
-        if (!isPlainText) {
+        if (!isPlainText && content) {
             const cleanHTML: any = HTMLUtil.sanitizeContent(content);
             const additionalHeader = cleanHTML?.headers;
             content = cleanHTML?.content;
 
             // ignore kix styling (not needed in placeholder context, where reduce is used)
             if (!reduceContent) {
-                content = HTMLUtil.buildHtmlStructur(content, additionalHeader, 'hidden');
+                content = HTMLUtil.buildHtmlStructur(content, additionalHeader);
             }
         }
         return content;
