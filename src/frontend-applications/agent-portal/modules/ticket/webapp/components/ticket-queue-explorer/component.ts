@@ -60,11 +60,22 @@ export class Component extends AbstractMarkoComponent<ComponentState, TicketCont
     }
 
     private async prepareTicketStats(nodes: TreeNode[]): Promise<void> {
-        const ticketStats = await QueueService.loadTicketStats(nodes.map((n) => n.id));
+        const nodesToPrepare = this.setNodesToPrepare(nodes);
+        const ticketStats = await QueueService.loadTicketStats(nodesToPrepare.map((n) => n.id));
         for (const ts of ticketStats) {
-            const subNode = nodes.find((n) => n.id === ts.QueueID);
+            const subNode = nodesToPrepare.find((n) => n.id === ts.QueueID);
             QueueService.prepareTicketStats(ts, subNode, this.state.treeId);
         }
+    }
+
+    private setNodesToPrepare(nodes: TreeNode[]): TreeNode[] {
+        const nodesToPrepare = [...nodes];
+        nodes.forEach((node) => {
+            if (node.expanded && node.children.length) {
+                nodesToPrepare.push(...this.setNodesToPrepare(node.children));
+            }
+        });
+        return nodesToPrepare;
     }
 
     private async loadQueues(context: TicketContext): Promise<void> {
