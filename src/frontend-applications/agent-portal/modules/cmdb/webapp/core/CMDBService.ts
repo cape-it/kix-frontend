@@ -185,7 +185,7 @@ export class CMDBService extends KIXObjectService<ConfigItem | ConfigItemImage> 
                 const requiredPermission = {
                     Object: KIXObjectType.USER,
                     ObjectID: user?.UserID,
-                    Permission: ['READ']
+                    Permission: 'READ'
                 };
                 classLoadingOptions.query.push(['requiredPermission', JSON.stringify(requiredPermission)]);
                 let classes = await KIXObjectService.loadObjects<ConfigItemClass>(
