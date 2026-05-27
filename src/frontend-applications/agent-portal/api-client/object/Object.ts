@@ -21,6 +21,7 @@ import { RequestMethod } from '../../../../server/model/rest/RequestMethod';
 import { MessureExecutionPerformance } from '../../modules/base-components/webapp/core/Decorators';
 import { LoadingOptionsValidator } from './LoadingOptionsValidator';
 import { ClientStorageService } from '../../modules/base-components/webapp/core/ClientStorageService';
+import { Error } from '../../../../server/model/Error';
 
 export class ObjectAPIClient extends APIClient {
 
@@ -150,6 +151,9 @@ export class ObjectAPIClient extends APIClient {
                 this.cachedCountMap.set(cacheKey, [result.objects?.length, limit, result.totalCount]);
             }
             objects = result.objects;
+        }
+        else if (response.status === 401) {
+            throw new Error(result?.Code, result?.Message, response.status);
         } else {
             const errorMessage = JSON.stringify(result);
             if (!silent) {
