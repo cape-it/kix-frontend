@@ -790,7 +790,7 @@
 │  ├─ url: http://delved.org
 │  ├─ path: node_modules/@fastify/view
 │  └─ licenseFile: node_modules/@fastify/view/LICENSE
-├─ @ioredis/commands@1.5.1
+├─ @ioredis/commands@1.10.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ioredis/commands
 │  ├─ publisher: Zihua Li
@@ -1905,7 +1905,7 @@
 │  ├─ url: http://dustindiaz.com
 │  ├─ path: node_modules/bowser
 │  └─ licenseFile: node_modules/bowser/LICENSE
-├─ brace-expansion@1.1.14
+├─ brace-expansion@1.1.15
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/juliangruber/brace-expansion
 │  ├─ publisher: Julian Gruber
@@ -2054,7 +2054,7 @@
 │  ├─ email: contact@jakubpawlowicz.com
 │  ├─ path: node_modules/clean-css
 │  └─ licenseFile: node_modules/clean-css/LICENSE
-├─ cluster-key-slot@1.1.2
+├─ cluster-key-slot@1.1.1
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/Salakar/cluster-key-slot
 │  ├─ publisher: Mike Diarmid
@@ -2659,7 +2659,7 @@
 │  ├─ url: https://cure53.de/
 │  ├─ path: node_modules/dompurify
 │  └─ licenseFile: node_modules/tui-calendar/node_modules/dompurify/LICENSE
-├─ dompurify@3.4.5
+├─ dompurify@3.4.6
 │  ├─ licenses: (MPL-2.0 OR Apache-2.0)
 │  ├─ repository: https://github.com/cure53/DOMPurify
 │  ├─ publisher: Dr.-Ing. Mario Heiderich, Cure53
@@ -2701,7 +2701,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.361
+├─ electron-to-chromium@1.5.362
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -3336,7 +3336,7 @@
 │  ├─ email: zertosh@gmail.com
 │  ├─ path: node_modules/invariant
 │  └─ licenseFile: node_modules/invariant/LICENSE
-├─ ioredis@5.10.1
+├─ ioredis@5.11.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/luin/ioredis
 │  ├─ publisher: Zihua Li
@@ -3762,14 +3762,6 @@
 │  ├─ url: http://allyoucanleet.com/
 │  ├─ path: node_modules/lodash.debounce
 │  └─ licenseFile: node_modules/lodash.debounce/LICENSE
-├─ lodash.defaults@4.2.0
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/lodash/lodash
-│  ├─ publisher: John-David Dalton
-│  ├─ email: john.david.dalton@gmail.com
-│  ├─ url: http://allyoucanleet.com/
-│  ├─ path: node_modules/lodash.defaults
-│  └─ licenseFile: node_modules/lodash.defaults/LICENSE
 ├─ lodash.includes@4.3.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/lodash/lodash
@@ -3778,14 +3770,6 @@
 │  ├─ url: http://allyoucanleet.com/
 │  ├─ path: node_modules/lodash.includes
 │  └─ licenseFile: node_modules/lodash.includes/LICENSE
-├─ lodash.isarguments@3.1.0
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/lodash/lodash
-│  ├─ publisher: John-David Dalton
-│  ├─ email: john.david.dalton@gmail.com
-│  ├─ url: http://allyoucanleet.com/
-│  ├─ path: node_modules/lodash.isarguments
-│  └─ licenseFile: node_modules/lodash.isarguments/LICENSE
 ├─ lodash.isboolean@3.0.3
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/lodash/lodash
@@ -5527,7 +5511,7 @@
 │  ├─ email: github@smayr.name
 │  ├─ path: node_modules/whatwg-url
 │  └─ licenseFile: node_modules/whatwg-url/LICENSE.txt
-├─ which-typed-array@1.1.20
+├─ which-typed-array@1.1.21
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/inspect-js/which-typed-array
 │  ├─ publisher: Jordan Harband
