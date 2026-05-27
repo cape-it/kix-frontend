@@ -92,12 +92,18 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             const service = ServiceRegistry.getServiceInstance<KIXObjectService>(objectType);
             if (service) {
                 const dep = (this.column.getColumnConfiguration() as DefaultDepColumnConfiguration).dep;
+                const filterIds = filter[1][0].value;
                 const nodes = await service.getTreeNodes(
-                    this.column.getColumnId(), false, false, filter[1][0].value,
+                    this.column.getColumnId(), false, false, filterIds,
                     undefined, undefined, dep ? { dep } : undefined
                 );
+
                 if (nodes) {
-                    nodes.forEach((n) => n.selected = true);
+                    nodes.forEach((n) => {
+                        if (filterIds.some((id) => id?.toString() === n?.id?.toString())) {
+                            n.selected = true;
+                        }
+                    });
                     const treeHandler = TreeService.getInstance().getTreeHandler(this.state.treeId);
                     if (treeHandler) {
                         treeHandler.setTree(nodes);
