@@ -390,12 +390,12 @@ class Component extends FormInputComponent<string | number | string[] | number[]
             (ft) => ft?.flags?.some((f) => f === 'IS_FREE_TEXT')
         ).map((n) => n);
 
-        const isFreeText = this.context.getAdditionalInformation('IS_FREE_TEXT');
+        const isFreeText: any[] = this.context.getAdditionalInformation('IS_FREE_TEXT');
 
         if (isFreeText) {
             const ftIndex = isFreeText.findIndex((o) => o.property === this.state.field?.property);
             if (freeTextNodes) {
-                if (!ftIndex) {
+                if (ftIndex === -1) {
                     isFreeText.push({
                         property: this.state.field?.property,
                         nodes: freeTextNodes
@@ -406,7 +406,7 @@ class Component extends FormInputComponent<string | number | string[] | number[]
                 }
             }
             else if (ftIndex !== -1) {
-                delete isFreeText[ftIndex];
+                isFreeText.splice(ftIndex, 1);
             }
             this.context.setAdditionalInformation('IS_FREE_TEXT', isFreeText);
         }
