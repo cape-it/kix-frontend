@@ -2701,7 +2701,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.363
+├─ electron-to-chromium@1.5.364
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -3197,7 +3197,7 @@
 │  ├─ url: http://ljharb.codes
 │  ├─ path: node_modules/has-tostringtag
 │  └─ licenseFile: node_modules/has-tostringtag/LICENSE
-├─ hasown@2.0.3
+├─ hasown@2.0.4
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/inspect-js/hasOwn
 │  ├─ publisher: Jordan Harband
