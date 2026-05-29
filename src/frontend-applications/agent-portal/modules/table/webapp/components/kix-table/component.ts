@@ -22,6 +22,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     private browserFontSize: number;
     private resizeHandler: () => void;
+    private isLarge: boolean = true;
 
     public onCreate(input: any): void {
         super.onCreate(input, 'kix-table');
@@ -37,6 +38,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             }
             this.state.table = input.table;
             this.init(input.table);
+            this.isLarge = input.isLarge;
         }
     }
 
@@ -132,7 +134,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         const tableConfiguration = this.state.table?.getTableConfiguration();
 
         const allRows: Row[] = this.state.table?.getRows(false) || [];
-        if (allRows.length === 0) {
+        if (allRows.length === 0 || !this.isLarge) {
             this.state.tableStyle = 'height: auto;';
             return;
         }
