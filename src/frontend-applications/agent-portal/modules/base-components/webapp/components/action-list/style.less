@@ -7,8 +7,10 @@
  * --
  */
 
-@action-max-width: 16rem;
+@action-max-width: 28rem;
 @action-min-width: 3rem;
+
+@bootstrap-xs: 576px;
 
 .action-list-wrapper {
     height: 2.25rem;
@@ -33,6 +35,10 @@
         &.show {
             color: @secondary-7;
             background: fade(#000, 5%);
+        }
+
+        @media only screen and (max-width: @bootstrap-xs) {
+            max-width: 16rem;
         }
     }
 
