@@ -133,12 +133,12 @@ export class DateTimeUtil {
 
         const hours = Math.floor(seconds / hoursInSeconds);
         const minutes = Math.floor((seconds - (hours * hoursInSeconds)) / 60);
-        const timeSeconds = Math.round((seconds - (minutes * 60)));
+        const timeSeconds = Math.round((seconds - (hours * hoursInSeconds) - (minutes * 60)));
 
         let timeString = '';
         timeString += `${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m ${String(timeSeconds).padStart(2, '0')}s`;
 
-        return isNegative ? '- ' + timeString : timeString;
+        return isNegative ? '-' + timeString : timeString;
     }
 
     public static getKIXDateTimeString(date: Date | string, asUTC: boolean = false): string {
