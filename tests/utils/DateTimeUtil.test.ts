@@ -78,4 +78,62 @@ describe('DateTimeUtil', () => {
         });
     });
 
+    describe('calculateTimeIntervalWithSeconds', () => {
+
+        it('Check zero', async () => {
+            const timeString = DateTimeUtil.calculateTimeIntervalWithSeconds(0);
+            expect(timeString).equals('00h 00m 00s');
+        });
+
+        it('Check positive / only seconds', async () => {
+            const timeString = DateTimeUtil.calculateTimeIntervalWithSeconds(23);
+            expect(timeString).equals('00h 00m 23s');
+        });
+
+        it('Check positive / only minutes', async () => {
+            const timeString = DateTimeUtil.calculateTimeIntervalWithSeconds(23 * 60);
+            expect(timeString).equals('00h 23m 00s');
+        });
+
+        it('Check positive / only hours', async () => {
+            const timeString = DateTimeUtil.calculateTimeIntervalWithSeconds(23 * 60 * 60);
+            expect(timeString).equals('23h 00m 00s');
+        });
+
+        it('Check positive / mixed', async () => {
+            const timeString = DateTimeUtil.calculateTimeIntervalWithSeconds(23 * 60 * 60 + 23 * 60 + 23);
+            expect(timeString).equals('23h 23m 23s');
+        });
+
+        it('Check positive / mixed with three digets', async () => {
+            const timeString = DateTimeUtil.calculateTimeIntervalWithSeconds(654 * 60 * 60 + 32 * 60 + 10);
+            expect(timeString).equals('654h 32m 10s');
+        });
+
+        it('Check negative / only seconds', async () => {
+            const timeString = DateTimeUtil.calculateTimeIntervalWithSeconds(-23);
+            expect(timeString).equals('-00h 00m 23s');
+        });
+
+        it('Check negative / only minutes', async () => {
+            const timeString = DateTimeUtil.calculateTimeIntervalWithSeconds(-23 * 60);
+            expect(timeString).equals('-00h 23m 00s');
+        });
+
+        it('Check negative / only hours', async () => {
+            const timeString = DateTimeUtil.calculateTimeIntervalWithSeconds(-23 * 60 * 60);
+            expect(timeString).equals('-23h 00m 00s');
+        });
+
+        it('Check negative / mixed', async () => {
+            const timeString = DateTimeUtil.calculateTimeIntervalWithSeconds(-(23 * 60 * 60 + 23 * 60 + 23));
+            expect(timeString).equals('-23h 23m 23s');
+        });
+
+        it('Check negative / mixed with three digets', async () => {
+            const timeString = DateTimeUtil.calculateTimeIntervalWithSeconds(-(654 * 60 * 60 + 32 * 60 + 10));
+            expect(timeString).equals('-654h 32m 10s');
+        });
+    });
+
 });
