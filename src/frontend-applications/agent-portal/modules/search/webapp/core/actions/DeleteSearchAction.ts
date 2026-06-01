@@ -69,12 +69,21 @@ export class DeleteSearchAction extends AbstractAction<any, SearchContext> {
             loading: true, hint: 'Translatable#Delete Search'
         });
 
-        await this.context?.deleteSearch()
-            .catch((error: Error) => BrowserUtil.openErrorOverlay(error.Message));
+        try {
+            await this.context?.deleteSearch();
 
-        EventService.getInstance().publish(ApplicationEvent.APP_LOADING, { loading: false });
+            BrowserUtil.openSuccessOverlay('Translatable#Search template successfully removed.');
+        } catch (error) {
+            const deleteError = error as Error & { message?: string };
 
-        BrowserUtil.openSuccessOverlay('Translatable#Search template successfully removed.');
+            BrowserUtil.openErrorOverlay(
+                deleteError?.Message ||
+                deleteError?.message ||
+                'Translatable#An error occurred while deleting the search template.'
+            );
+        } finally {
+            EventService.getInstance().publish(ApplicationEvent.APP_LOADING, { loading: false });
+        }
     }
 
 }

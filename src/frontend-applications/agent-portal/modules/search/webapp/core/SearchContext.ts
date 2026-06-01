@@ -156,16 +156,24 @@ export abstract class SearchContext extends Context {
 
     public async deleteSearch(): Promise<void> {
         if (this.searchCache && this.searchCache.name !== null) {
-            await SearchAPIClient.deleteSearch(this.searchCache.id);
+            const deletedSearchId = this.searchCache.id;
+            const deletedSearchObjectType = this.searchCache.objectType;
+
+            const defaultSearchBeforeDelete = await SearchAPIClient.loadDefaultUserSearch(
+                deletedSearchObjectType
+            ).catch(() => null);
+
+            const deletedSearchWasDefault = defaultSearchBeforeDelete?.id === deletedSearchId;
+
+            await SearchAPIClient.deleteSearch(deletedSearchId);
+
+            if (deletedSearchWasDefault) {
+                await SearchAPIClient.deleteUserDefaultSearch(deletedSearchObjectType);
+            }
+
             await SearchService.getInstance().getSearchBookmarks(true);
-            const defaultSearch = await SearchAPIClient.loadDefaultUserSearch(
-                this.searchCache.objectType
-            );
-            this.searchCache = defaultSearch || new SearchCache(
-                IdService.generateDateBasedId(), this.descriptor.contextId, this.descriptor.kixObjectTypes[0],
-                [], [], null
-            );
-            this.resetSearch();
+
+            EventService.getInstance().publish(SearchEvent.SEARCH_DELETED, this);
         }
     }
 
