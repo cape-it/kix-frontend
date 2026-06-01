@@ -19,7 +19,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     },
                 ]
                 on-click("toggleView", "table")
-                title=(state.translations["Translatable#Table"])>
+                title=(state.translations["Translatable#Table"])
+            >
                 <icon icon="kix-icon-legend"/>
             </button>
             <for|view| of=state.dataViews>
@@ -32,7 +33,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         },
                     ]
                     on-click("toggleView", view.id)
-                    title=view.name>
+                    title=view.name
+                >
                     <icon icon=view.icon/>
                 </button>
             </for>
@@ -50,14 +52,16 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             disabled=state.isFiltering
             filterValue=state.filterValue
             on-filter("filter")
-            key="table-widget-filter"/>
+            key="table-widget-filter"
+        />
     </if>
     <if(input.filterActions)>
         <div class="filter-action-list">
             <action-list
                 contextInstanceId=input.contextInstanceId
                 list=input.filterActions
-                displayText=false/>
+                displayText=false
+            />
         </div>
     </if>
 </macro>
@@ -69,7 +73,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         title=state.title
         actions=state.actions
         icon=state.icon
-        contextType=component.contextType>
+        contextType=component.contextType
+    >
         <@headercontent>
             <for|componentId| of=state.headerTitleComponents>
                 <${component.getTemplate(componentId)}/>
@@ -82,7 +87,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             </if>
             <else-if(
                 (state.showFilter && !state.showFilterInBody) ||
-                input.filterActions
+                    input.filterActions,
             )>
                 <div class="widget-filter-dropdown">
                     <button
@@ -94,7 +99,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         aria-label=(
                             state.translations["Translatable#Show filter"]
                         )
-                        aria-expanded="false">
+                        aria-expanded="false"
+                    >
                         <icon icon="kix-icon-filter"/>
                     </button>
                     <ul class="dropdown-menu">
@@ -109,11 +115,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     class=["table-reset-filter", "icon", "fas fa-window-close"]
                     title=component.resetFilterTitle
                     aria-label=component.resetFilterTitle
-                    on-click("resetFilter")>
-                    <span class="path1"/>
-                    <span class="path2"/>
-                    <span class="path3"/>
-                    <span class="path4"/>
+                    on-click("resetFilter")
+                >
+                    <span class="path1"/><span class="path2"/>
+                    <span class="path3"/><span class="path4"/>
                     <span class="path5"/>
                 </button>
             </if>
@@ -121,7 +126,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <@content>
             <if(
                 (state.showFilter || state.showFilterReset) &&
-                state.showFilterInBody
+                    state.showFilterInBody,
             )>
                 <div class="mt-1 mb-3 d-flex">
                     <if(state.showFilter && state.showFilterInBody)>
@@ -133,7 +138,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             disabled=state.isFiltering
                             filterValue=state.filterValue
                             on-filter("filter")
-                            key="table-widget-filter"/>
+                            key="table-widget-filter"
+                        />
                     </if>
                     <if(state.showFilterReset && state.showFilterInBody)>
                         <span
@@ -143,11 +149,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 "fas fa-window-close",
                             ]
                             title=component.resetFilterTitle
-                            on-click("resetFilter")>
-                            <span class="path1"/>
-                            <span class="path2"/>
-                            <span class="path3"/>
-                            <span class="path4"/>
+                            on-click("resetFilter")
+                        >
+                            <span class="path1"/><span class="path2"/>
+                            <span class="path3"/><span class="path4"/>
                             <span class="path5"/>
                         </span>
                     </if>
@@ -162,7 +167,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     <${component.getTemplate(view.componentId)}
                         objects=state.objects
                         active=state.activeViewId === view.id
-                        widgetConfiguration=state.widgetConfiguration/>
+                        widgetConfiguration=state.widgetConfiguration
+                    />
                 </div>
             </for>
             <if(state.table)>
@@ -171,16 +177,18 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         "d-none": state.activeViewId !== "table",
                     },
                 ]>
-                    <kix-table table=state.table key=state.table.getTableId()/>
+                    <kix-table
+                        table=state.table
+                        key=state.table.getTableId()
+                        isLarge=state.isLarge
+                    />
                 </div>
             </if>
         </@content>
     </widget>
 </if>
 <else-if(state.error)>
-    <div class="alert alert-danger" role="alert">
-        ${state.error}
-    </div>
+    <div class="alert alert-danger" role="alert">${state.error}</div>
 </else-if>
 <else>
     <table-placeholder/>
