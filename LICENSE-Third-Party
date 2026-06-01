@@ -1873,7 +1873,7 @@
 │  ├─ email: t.jameson.little@gmail.com
 │  ├─ path: node_modules/base64-js
 │  └─ licenseFile: node_modules/base64-js/LICENSE
-├─ baseline-browser-mapping@2.10.32
+├─ baseline-browser-mapping@2.10.33
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/web-platform-dx/baseline-browser-mapping
 │  ├─ path: node_modules/baseline-browser-mapping
@@ -3523,7 +3523,7 @@
 │  ├─ publisher: Simon Lydell
 │  ├─ path: node_modules/js-tokens
 │  └─ licenseFile: node_modules/js-tokens/LICENSE
-├─ js-yaml@4.1.1
+├─ js-yaml@4.2.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/nodeca/js-yaml
 │  ├─ publisher: Vladimir Zapparov
