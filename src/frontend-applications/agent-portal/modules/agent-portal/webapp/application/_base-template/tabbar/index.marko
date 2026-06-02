@@ -17,7 +17,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     blocked: state.blocked,
                 },
             ]
-            role="button">
+            role="button"
+        >
             <translation-string pattern="Close all open tabs"/>
             <span class="fa fa-times"/>
         </div>
@@ -31,13 +32,15 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             },
         ]
         role="button"
-        aria-label=(state.translations["Translatable#Scroll tabs to the left"])>
+        aria-label=(state.translations["Translatable#Scroll tabs to the left"])
+    >
         <span class="fa fa-caret-left"/>
     </div>
     <div key="tabbar-tab-content" class="tab-content">
         <for|tab| of=state.contextTabs>
             <div
                 draggable="true"
+                role="button"
                 key=tab.contextInstanceId
                 active=tab.active
                 title=tab.displayText
@@ -66,21 +69,19 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         drag:
                             state.dragOverInstanceId === tab.contextInstanceId,
                     },
-                ]>
+                ]
+            >
                 <div class="tab-icon-container">
                     <if(tab.refresh)>
                         <span
                             on-click("refreshTab", tab)
-                            class="kix-icon-arrow-refresh"/>
+                            class="kix-icon-arrow-refresh"
+                        />
                     </if>
-                    <if(tab.pinned)>
-                        <span class="fa fa-thumbtack"/>
-                    </if>
+                    <if(tab.pinned)><span class="fa fa-thumbtack"/></if>
                     <icon icon=tab.icon/>
                 </div>
-                <span class="display-text">
-                    ${tab.displayText}
-                </span>
+                <span class="display-text">${tab.displayText}</span>
                 <if(!state.blocked)>
                     <span on-click("closeTab", tab) class="fa fa-times"/>
                 </if>
@@ -96,9 +97,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             },
         ]
         role="button"
-        aria-label=(
-            state.translations["Translatable#Scroll tabs to the right"]
-        )>
+        aria-label=(state.translations["Translatable#Scroll tabs to the right"])
+    >
         <span class="fa fa-caret-right"/>
     </div>
     <if(!input.isMobile)>
@@ -111,7 +111,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 },
             ]
             role="button"
-            aria-label=(state.translations["Translatable#Close all open tabs"])>
+            aria-label=(state.translations["Translatable#Close all open tabs"])
+        >
             <span class="fa fa-times"/>
         </div>
     </if>

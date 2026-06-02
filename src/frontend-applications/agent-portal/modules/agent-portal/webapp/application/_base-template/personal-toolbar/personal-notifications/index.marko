@@ -11,16 +11,19 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     class=["notification-dropdown-container", state.notificationClass]
     title=(state.translations["Translatable#Notifications"])
     aria-label=(state.translations["Translatable#Notifications"])
+    role="button"
 >
     <div class="action-icon">
         <icon icon=state.notificationIcon/>
     </div>
     <div class="action-text">
         <if(state.isMobile)>
-            ${state.translations["Translatable#Notifications"] +
-            " (" +
-            state.notificationsCount +
-            ")"}
+            ${
+                state.translations["Translatable#Notifications"] +
+                " (" +
+                state.notificationsCount +
+                ")"
+            }
         </if>
         <else>${state.notificationsCount}</else>
     </div>
@@ -31,7 +34,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 <div class="notification-group-title">
                     <span>
                         <translation-string pattern=group[0]/>
-                         (${group[1].length})
+                        (${group[1].length})
                     </span>
                     <if(component.isGroupRemovable(group[0]))>
                         <div
