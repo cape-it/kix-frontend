@@ -1528,7 +1528,7 @@
 │  ├─ email: hello@matteocollina.com
 │  ├─ path: node_modules/avvio
 │  └─ licenseFile: node_modules/avvio/LICENSE
-├─ axios@1.16.1
+├─ axios@1.17.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/axios/axios
 │  ├─ publisher: Matt Zabriskie
@@ -2701,7 +2701,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.364
+├─ electron-to-chromium@1.5.366
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -4074,7 +4074,7 @@
 │  ├─ repository: https://github.com/jshttp/negotiator
 │  ├─ path: node_modules/negotiator
 │  └─ licenseFile: node_modules/compression/node_modules/negotiator/LICENSE
-├─ node-releases@2.0.46
+├─ node-releases@2.0.47
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/chicoxyzzy/node-releases
 │  ├─ publisher: Sergey Rubanov
@@ -5194,7 +5194,7 @@
 │  ├─ publisher: Arnout Kazemier
 │  ├─ path: node_modules/text-hex
 │  └─ licenseFile: node_modules/text-hex/LICENSE
-├─ thread-stream@3.1.0
+├─ thread-stream@3.2.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/mcollina/thread-stream
 │  ├─ publisher: Matteo Collina
