@@ -790,6 +790,24 @@
 │  ├─ url: http://delved.org
 │  ├─ path: node_modules/@fastify/view
 │  └─ licenseFile: node_modules/@fastify/view/LICENSE
+├─ @floating-ui/core@1.7.5
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/floating-ui/floating-ui
+│  ├─ publisher: atomiks
+│  ├─ path: node_modules/@floating-ui/core
+│  └─ licenseFile: node_modules/@floating-ui/core/LICENSE
+├─ @floating-ui/dom@1.7.6
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/floating-ui/floating-ui
+│  ├─ publisher: atomiks
+│  ├─ path: node_modules/@floating-ui/dom
+│  └─ licenseFile: node_modules/@floating-ui/dom/LICENSE
+├─ @floating-ui/utils@0.2.11
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/floating-ui/floating-ui
+│  ├─ publisher: atomiks
+│  ├─ path: node_modules/@floating-ui/utils
+│  └─ licenseFile: node_modules/@floating-ui/utils/LICENSE
 ├─ @ioredis/commands@1.10.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ioredis/commands
@@ -910,13 +928,6 @@
 │  ├─ repository: https://github.com/pkgjs/parseargs
 │  ├─ path: node_modules/@pkgjs/parseargs
 │  └─ licenseFile: node_modules/@pkgjs/parseargs/LICENSE
-├─ @popperjs/core@2.11.8
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/popperjs/popper-core
-│  ├─ publisher: Federico Zivolo
-│  ├─ email: federico.zivolo@gmail.com
-│  ├─ path: node_modules/@popperjs/core
-│  └─ licenseFile: node_modules/@popperjs/core/LICENSE.md
 ├─ @remirror/core-constants@3.0.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/remirror/remirror
@@ -928,201 +939,226 @@
 │  ├─ publisher: Arnout Kazemier
 │  ├─ path: node_modules/@so-ric/colorspace
 │  └─ licenseFile: node_modules/@so-ric/colorspace/LICENSE.md
-├─ @tiptap/core@2.26.1
+├─ @tiptap/core@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/core
-│  └─ licenseFile: node_modules/@tiptap/core/README.md
-├─ @tiptap/extension-blockquote@2.27.2
+│  └─ licenseFile: node_modules/@tiptap/core/LICENSE.md
+├─ @tiptap/core@3.25.0
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/ueberdosis/tiptap
+│  ├─ path: node_modules/@tiptap/core
+│  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/core/LICENSE.md
+├─ @tiptap/extension-blockquote@3.25.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-blockquote
-│  └─ licenseFile: node_modules/@tiptap/extension-blockquote/README.md
-├─ @tiptap/extension-bold@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/extension-blockquote/LICENSE.md
+├─ @tiptap/extension-bold@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-bold
-│  └─ licenseFile: node_modules/@tiptap/extension-bold/README.md
-├─ @tiptap/extension-bubble-menu@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/extension-bold/LICENSE.md
+├─ @tiptap/extension-bubble-menu@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-bubble-menu
-│  └─ licenseFile: node_modules/@tiptap/extension-bubble-menu/README.md
-├─ @tiptap/extension-bullet-list@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/extension-bubble-menu/LICENSE.md
+├─ @tiptap/extension-bullet-list@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-bullet-list
-│  └─ licenseFile: node_modules/@tiptap/extension-bullet-list/README.md
-├─ @tiptap/extension-code-block@2.27.2
+│  └─ licenseFile: node_modules/@tiptap/extension-bullet-list/LICENSE.md
+├─ @tiptap/extension-code-block@3.25.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-code-block
-│  └─ licenseFile: node_modules/@tiptap/extension-code-block/README.md
-├─ @tiptap/extension-code@2.27.2
+│  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/extension-code-block/LICENSE.md
+├─ @tiptap/extension-code@3.25.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-code
-│  └─ licenseFile: node_modules/@tiptap/extension-code/README.md
-├─ @tiptap/extension-color@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/extension-code/LICENSE.md
+├─ @tiptap/extension-color@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-color
-│  └─ licenseFile: node_modules/@tiptap/extension-color/README.md
-├─ @tiptap/extension-document@2.27.2
+│  └─ licenseFile: node_modules/@tiptap/extension-color/LICENSE.md
+├─ @tiptap/extension-document@3.25.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-document
-│  └─ licenseFile: node_modules/@tiptap/extension-document/README.md
-├─ @tiptap/extension-dropcursor@2.27.2
+│  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/extension-document/LICENSE.md
+├─ @tiptap/extension-dropcursor@3.25.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-dropcursor
-│  └─ licenseFile: node_modules/@tiptap/extension-dropcursor/README.md
-├─ @tiptap/extension-floating-menu@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/extension-dropcursor/LICENSE.md
+├─ @tiptap/extension-floating-menu@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-floating-menu
-│  └─ licenseFile: node_modules/@tiptap/extension-floating-menu/README.md
-├─ @tiptap/extension-gapcursor@2.27.2
+│  └─ licenseFile: node_modules/@tiptap/extension-floating-menu/LICENSE.md
+├─ @tiptap/extension-gapcursor@3.25.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-gapcursor
-│  └─ licenseFile: node_modules/@tiptap/extension-gapcursor/README.md
-├─ @tiptap/extension-hard-break@2.27.2
+│  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/extension-gapcursor/LICENSE.md
+├─ @tiptap/extension-hard-break@3.25.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-hard-break
-│  └─ licenseFile: node_modules/@tiptap/extension-hard-break/README.md
-├─ @tiptap/extension-heading@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/extension-hard-break/LICENSE.md
+├─ @tiptap/extension-heading@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-heading
-│  └─ licenseFile: node_modules/@tiptap/extension-heading/README.md
-├─ @tiptap/extension-highlight@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/extension-heading/LICENSE.md
+├─ @tiptap/extension-highlight@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-highlight
-│  └─ licenseFile: node_modules/@tiptap/extension-highlight/README.md
-├─ @tiptap/extension-history@2.27.2
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/ueberdosis/tiptap
-│  ├─ path: node_modules/@tiptap/extension-history
-│  └─ licenseFile: node_modules/@tiptap/extension-history/README.md
-├─ @tiptap/extension-horizontal-rule@2.27.2
+│  └─ licenseFile: node_modules/@tiptap/extension-highlight/LICENSE.md
+├─ @tiptap/extension-horizontal-rule@3.25.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-horizontal-rule
-│  └─ licenseFile: node_modules/@tiptap/extension-horizontal-rule/README.md
-├─ @tiptap/extension-italic@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/extension-horizontal-rule/LICENSE.md
+├─ @tiptap/extension-italic@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-italic
-│  └─ licenseFile: node_modules/@tiptap/extension-italic/README.md
-├─ @tiptap/extension-link@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/extension-italic/LICENSE.md
+├─ @tiptap/extension-link@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-link
-│  └─ licenseFile: node_modules/@tiptap/extension-link/README.md
-├─ @tiptap/extension-list-item@2.27.2
+│  └─ licenseFile: node_modules/@tiptap/extension-link/LICENSE.md
+├─ @tiptap/extension-list-item@3.25.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-list-item
-│  └─ licenseFile: node_modules/@tiptap/extension-list-item/README.md
-├─ @tiptap/extension-mention@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/extension-list-item/LICENSE.md
+├─ @tiptap/extension-list-keymap@3.25.0
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/ueberdosis/tiptap
+│  ├─ path: node_modules/@tiptap/extension-list-keymap
+│  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/extension-list-keymap/LICENSE.md
+├─ @tiptap/extension-list@3.19.0
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/ueberdosis/tiptap
+│  ├─ path: node_modules/@tiptap/extension-list
+│  └─ licenseFile: node_modules/@tiptap/extension-list/LICENSE.md
+├─ @tiptap/extension-list@3.25.0
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/ueberdosis/tiptap
+│  ├─ path: node_modules/@tiptap/extension-list
+│  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/extension-list/LICENSE.md
+├─ @tiptap/extension-mention@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-mention
-│  └─ licenseFile: node_modules/@tiptap/extension-mention/README.md
-├─ @tiptap/extension-ordered-list@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/extension-mention/LICENSE.md
+├─ @tiptap/extension-ordered-list@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-ordered-list
-│  └─ licenseFile: node_modules/@tiptap/extension-ordered-list/README.md
-├─ @tiptap/extension-paragraph@2.27.2
+│  └─ licenseFile: node_modules/@tiptap/extension-ordered-list/LICENSE.md
+├─ @tiptap/extension-paragraph@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-paragraph
-│  └─ licenseFile: node_modules/@tiptap/extension-paragraph/README.md
-├─ @tiptap/extension-placeholder@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/extension-paragraph/LICENSE.md
+├─ @tiptap/extension-placeholder@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-placeholder
-│  └─ licenseFile: node_modules/@tiptap/extension-placeholder/README.md
-├─ @tiptap/extension-strike@2.27.2
+│  └─ licenseFile: node_modules/@tiptap/extension-placeholder/LICENSE.md
+├─ @tiptap/extension-strike@3.25.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-strike
-│  └─ licenseFile: node_modules/@tiptap/extension-strike/README.md
-├─ @tiptap/extension-table-cell@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/extension-strike/LICENSE.md
+├─ @tiptap/extension-table-cell@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-table-cell
-│  └─ licenseFile: node_modules/@tiptap/extension-table-cell/README.md
-├─ @tiptap/extension-table-header@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/extension-table-cell/LICENSE.md
+├─ @tiptap/extension-table-header@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-table-header
-│  └─ licenseFile: node_modules/@tiptap/extension-table-header/README.md
-├─ @tiptap/extension-table-row@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/extension-table-header/LICENSE.md
+├─ @tiptap/extension-table-row@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-table-row
-│  └─ licenseFile: node_modules/@tiptap/extension-table-row/README.md
-├─ @tiptap/extension-table@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/extension-table-row/LICENSE.md
+├─ @tiptap/extension-table@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-table
-│  └─ licenseFile: node_modules/@tiptap/extension-table/README.md
-├─ @tiptap/extension-task-item@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/extension-table/LICENSE.md
+├─ @tiptap/extension-task-item@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-task-item
-│  └─ licenseFile: node_modules/@tiptap/extension-task-item/README.md
-├─ @tiptap/extension-task-list@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/extension-task-item/LICENSE.md
+├─ @tiptap/extension-task-list@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-task-list
-│  └─ licenseFile: node_modules/@tiptap/extension-task-list/README.md
-├─ @tiptap/extension-text-align@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/extension-task-list/LICENSE.md
+├─ @tiptap/extension-text-align@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-text-align
-│  └─ licenseFile: node_modules/@tiptap/extension-text-align/README.md
-├─ @tiptap/extension-text-style@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/extension-text-align/LICENSE.md
+├─ @tiptap/extension-text-style@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-text-style
-│  └─ licenseFile: node_modules/@tiptap/extension-text-style/README.md
-├─ @tiptap/extension-text@2.27.2
+│  └─ licenseFile: node_modules/@tiptap/extension-text-style/LICENSE.md
+├─ @tiptap/extension-text@3.25.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-text
-│  └─ licenseFile: node_modules/@tiptap/extension-text/README.md
-├─ @tiptap/extension-underline@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/extension-text/LICENSE.md
+├─ @tiptap/extension-underline@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-underline
-│  └─ licenseFile: node_modules/@tiptap/extension-underline/README.md
-├─ @tiptap/extension-youtube@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/extension-underline/LICENSE.md
+├─ @tiptap/extensions@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
-│  ├─ path: node_modules/@tiptap/extension-youtube
-│  └─ licenseFile: node_modules/@tiptap/extension-youtube/README.md
-├─ @tiptap/pm@2.26.1
+│  ├─ path: node_modules/@tiptap/extensions
+│  └─ licenseFile: node_modules/@tiptap/extensions/LICENSE.md
+├─ @tiptap/extensions@3.25.0
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/ueberdosis/tiptap
+│  ├─ path: node_modules/@tiptap/extensions
+│  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/extensions/LICENSE.md
+├─ @tiptap/pm@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/pm
-│  └─ licenseFile: node_modules/@tiptap/pm/README.md
-├─ @tiptap/starter-kit@2.26.1
+│  └─ licenseFile: node_modules/@tiptap/pm/LICENSE.md
+├─ @tiptap/pm@3.25.0
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/ueberdosis/tiptap
+│  ├─ path: node_modules/@tiptap/pm
+│  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/pm/LICENSE
+├─ @tiptap/starter-kit@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/starter-kit
-│  └─ licenseFile: node_modules/@tiptap/starter-kit/README.md
-├─ @tiptap/suggestion@2.27.2
+│  └─ licenseFile: node_modules/@tiptap/starter-kit/LICENSE.md
+├─ @tiptap/suggestion@3.19.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/suggestion
-│  └─ licenseFile: node_modules/@tiptap/suggestion/README.md
+│  └─ licenseFile: node_modules/@tiptap/suggestion/LICENSE.md
 ├─ @types/d3-array@3.2.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/DefinitelyTyped/DefinitelyTyped
@@ -3336,7 +3372,7 @@
 │  ├─ email: zertosh@gmail.com
 │  ├─ path: node_modules/invariant
 │  └─ licenseFile: node_modules/invariant/LICENSE
-├─ ioredis@5.11.0
+├─ ioredis@5.11.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/luin/ioredis
 │  ├─ publisher: Zihua Li
@@ -5209,12 +5245,6 @@
 │  ├─ url: dominictarr.com
 │  ├─ path: node_modules/through
 │  └─ licenseFile: node_modules/through/LICENSE.APACHE2
-├─ tippy.js@6.3.7
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/atomiks/tippyjs
-│  ├─ publisher: atomiks
-│  ├─ path: node_modules/tippy.js
-│  └─ licenseFile: node_modules/tippy.js/LICENSE
 ├─ tldts-core@6.1.86
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/remusao/tldts
