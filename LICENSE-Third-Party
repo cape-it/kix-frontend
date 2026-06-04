@@ -2659,7 +2659,7 @@
 │  ├─ url: https://cure53.de/
 │  ├─ path: node_modules/dompurify
 │  └─ licenseFile: node_modules/tui-calendar/node_modules/dompurify/LICENSE
-├─ dompurify@3.4.7
+├─ dompurify@3.4.8
 │  ├─ licenses: (MPL-2.0 OR Apache-2.0)
 │  ├─ repository: https://github.com/cure53/DOMPurify
 │  ├─ publisher: Dr.-Ing. Mario Heiderich, Cure53
@@ -2701,7 +2701,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.366
+├─ electron-to-chromium@1.5.367
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
