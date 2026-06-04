@@ -51,7 +51,7 @@ describe('SSO Authentication', () => {
         }
 
         it('Should redirect to auth page and start negotiation process.', async () => {
-            const ssoSuccess = await doSSOLogin(request as any, reply as any, true, '', UserType.AGENT);
+            const ssoSuccess = await doSSOLogin(request as any, reply as any, true, '', UserType.AGENT, 'agent-portal');
             expect(ssoSuccess).true;
         })
 
@@ -68,7 +68,7 @@ describe('SSO Authentication', () => {
         const reply = {}
 
         it('Should return false -> Login Page should be loaded.', async () => {
-            const ssoSuccess = await doSSOLogin(request as any, reply as any, true, '', UserType.AGENT);
+            const ssoSuccess = await doSSOLogin(request as any, reply as any, true, '', UserType.AGENT, 'agent-portal');
             expect(ssoSuccess).false;
         })
 
@@ -85,7 +85,7 @@ describe('SSO Authentication', () => {
         const reply = {}
 
         it('Should return false -> Login Page should be loaded.', async () => {
-            const ssoSuccess = await doSSOLogin(request as any, reply as any, true, '', UserType.AGENT);
+            const ssoSuccess = await doSSOLogin(request as any, reply as any, true, '', UserType.AGENT, 'agent-portal');
             expect(ssoSuccess).false;
         })
 

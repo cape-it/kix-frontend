@@ -37,10 +37,10 @@ export class ObjectAPIClient extends APIClient {
                 this.executeRequest(RequestMethod.GET, `/object/${objectType}/${objectId}/displayvalue`)
                     .then(async (response) => {
                         try {
-                            const result = await response.json();
-                            let displayValue = result?.displayValue;
-                            if (response.status !== 200) {
-                                displayValue = '';
+                            let displayValue = '';
+                            if (response.status === 200) {
+                                const result = await response.json();
+                                displayValue = result?.displayValue || '';
                             }
                             resolve(displayValue);
                         } catch (e) {

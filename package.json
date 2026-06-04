@@ -129,6 +129,7 @@
         "@typescript-eslint/eslint-plugin": "^8.51.0",
         "@typescript-eslint/parser": "^8.51.0",
         "allure-js-commons": "^2.0.0-beta.9",
+        "allure-mocha": "^3.9.0",
         "browserify": "^17.0.1",
         "chai": "^6.2.2",
         "chai-as-promised": "^8.0.2",

@@ -133,7 +133,7 @@
                 " --full-trace",
                 "--no-experimental-strip-types",
                 "--exit",
-                "tests/api-client/APIClient.test.ts"
+                "src/tests/api-client/search/Search.test.ts"
             ],
             "env": {
                 "NODE_ENV": "test",
@@ -145,18 +145,6 @@
             "cwd": "${workspaceFolder}",
             "protocol": "inspector",
             "console": "integratedTerminal"
-        },
-        {
-            "type": "node",
-            "request": "launch",
-            "name": "Cucumber",
-            "program": "${workspaceFolder}/node_modules/cucumber/bin/cucumber-js",
-            "args": [
-                "dist/features/"
-            ],
-            "console": "integratedTerminal",
-            "internalConsoleOptions": "neverOpen",
-            "preLaunchTask": "npm: build-cucumber"
         }
     ]
 }
