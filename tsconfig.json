@@ -29,10 +29,10 @@
     "node"
   ],
   "include": [
-    "src/**/*.ts"
+    "src/**/*.ts",
+    "src/tests/**/*.test.ts"
   ],
   "exclude": [
     "node_modules",
-    "src/**/*.test.ts"
   ]
 }
