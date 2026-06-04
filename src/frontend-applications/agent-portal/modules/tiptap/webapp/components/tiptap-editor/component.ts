@@ -15,17 +15,12 @@ import { createWrapper } from '../../static/utils/editorDom';
 import { TextmodulePlugin } from '../../core/TextmodulePlugin';
 import { prepareHtmlForEmail } from '../../static/utils/prepareHtmlForEmail';
 import {
-    stylesWereLost,
     stripCkWrapperEverywhere,
     normalizeForTiptap,
     inTextblock,
     moveIntoNewParagraph,
     applyLastUsedMarks,
-    compactQuotedReplyHtml,
-    removeEmptyQuotedParagraphs,
-    normalizeCkeditorTypography,
     sanitizeTextmoduleHtml,
-    imagesWereLost,
     embedImageSrcIntoWrapper,
     repairImageSrcFromDataAttr,
     isLikelyImageUrl,
@@ -37,63 +32,27 @@ import {
     isEmptySelectionTextblock,
     isSelectionInsideQuotedContent,
     hasQuotedContent,
+    hasQuotedReplyContent,
+    syncLastTypographyFromSelection,
+    applyDefaultsIntoEmptyBlock,
+    installEmptyDocDefaultReset,
+    setEditorToolbarVisibility,
     isFocusedQuotedReply,
-    resolveSafeNextColor,
-    shouldWriteColorIntoStoredMarks,
-    setPlainTypingDefaults,
+    updateQuotedReplyClass,
+    compactQuotedReplyHtml,
+    removeEmptyQuotedParagraphs,
+    syncHighlightLikeNormalMark,
 } from '../../static/utils/helpers';
 import { TiptapEditorService } from '../../core/TipTapEditorService';
 import { EventService } from '../../../../base-components/webapp/core/EventService';
 import { FormEvent } from '../../../../base-components/webapp/core/FormEvent';
+import { createTableBubbleMenu } from '../../static/utils/tableBubbleMenu';
 import {
-    showLinkHoverPopup,
-    hideLinkHoverPopup,
-    requestHideLinkHoverPopup,
-} from '../../static/utils/linkHoverPopup';
+    createEditorAccessibilityLayer,
+    TiptapAccessibilityLayer,
+} from '../../static/utils/editorAccessibility';
 
-declare const Tiptap: any;
-
-let hoverRaf: number | null = null;
-
-function findLinkRangeFromDomAnchor(
-    view: any,
-    a: HTMLAnchorElement,
-): { from: number; to: number; href: string } | null {
-    try {
-        const href = (a.getAttribute('href') || '').trim();
-        if (!href) return null;
-
-        const linkType = view?.state?.schema?.marks?.link;
-        if (!linkType) return null;
-
-        const from = view.posAtDOM(a, 0);
-        const to = view.posAtDOM(a, a.childNodes.length);
-
-        const safeFrom = Math.max(0, Math.min(from, view.state.doc.content.size));
-        const safeTo = Math.max(0, Math.min(to, view.state.doc.content.size));
-
-        if (safeTo <= safeFrom) return null;
-
-        let hasLink = false;
-
-        view.state.doc.nodesBetween(safeFrom, safeTo, (node: any) => {
-            if (hasLink) return false;
-
-            if (node?.isText && linkType.isInSet(node.marks)) {
-                hasLink = true;
-                return false;
-            }
-
-            return;
-        });
-
-        if (!hasLink) return null;
-
-        return { from: safeFrom, to: safeTo, href };
-    } catch {
-        return null;
-    }
-}
+const getTiptap = (): any => (window as any).Tiptap;
 
 export class Component extends AbstractMarkoComponent<ComponentState> {
     private editor: any;
@@ -104,14 +63,18 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     private changeListener: Array<() => null> = [];
     private focusListener: Array<(value: string) => null> = [];
     private toolbar: HTMLDivElement;
+    private tableBubbleMenu?: HTMLDivElement;
+
     private focusListenerEnabled = true;
+
     private _onVisChange?: () => void;
     private _onBeforeUnload?: () => void;
     private _saveRaw?: () => void;
-    private _lastRawHtml?: string;
-    private _lastCleanHtml?: string;
+
     private _lastEmittedValue?: string;
     private _lastLocalEditorUpdateAt = 0;
+
+    private accessibilityLayer?: TiptapAccessibilityLayer;
 
     public onCreate(input: any): void {
         super.onCreate(input);
@@ -127,7 +90,6 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         const repairedValue = repairImageSrcFromDataAttr(input.value ?? '');
         const compactedValue = compactQuotedReplyHtml(repairedValue);
         const newValue: string = compactedValue ?? '';
-
         this.value = newValue;
 
         if (!this.editor) {
@@ -135,17 +97,22 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         }
 
         this.editor.setEditable(!this.readOnly);
-        this.setEditorToolbarVisibility(!this.readOnly);
+        setEditorToolbarVisibility(this.toolbar, !this.readOnly);
+
+        if (this.tableBubbleMenu && this.readOnly) {
+            this.tableBubbleMenu.style.display = 'none';
+        }
 
         if (this._lastEmittedValue === newValue) {
             return;
         }
 
         const isRecentLocalQuotedUpdate =
-            hasQuotedContent(this.editor) &&
+            hasQuotedReplyContent(this.editor) &&
             Date.now() - this._lastLocalEditorUpdateAt < 2000;
 
         if (isFocusedQuotedReply(this.editor) || isRecentLocalQuotedUpdate) {
+            updateQuotedReplyClass(this.editor);
             return;
         }
 
@@ -161,34 +128,76 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             this.editor.storage.lastFontColor = null;
         }
 
+        updateQuotedReplyClass(this.editor);
+
         const size = this.editor.state.doc.content.size;
         const safeFrom = Math.min(from, size);
         const safeTo = Math.min(to, size);
 
-        this.editor.chain().setTextSelection({ from: safeFrom, to: safeTo }).focus().run();
-    }
-
-    private setEditorToolbarVisibility(visibility: boolean): void {
-        if (visibility && this.toolbar?.classList.contains('d-none')) {
-            this.toolbar.classList.remove('d-none');
-        } else if (!visibility && !this.toolbar?.classList.contains('d-none')) {
-            this.toolbar?.classList.add('d-none');
-        }
+        this.editor
+            .chain()
+            .setTextSelection({ from: safeFrom, to: safeTo })
+            .focus()
+            .run();
     }
 
     public async onMount(): Promise<void> {
         const mountElement = document.querySelector(`#${this.state.editorId}`) as HTMLElement | null;
+        const Tiptap = getTiptap();
 
         if (!mountElement || !Tiptap?.Editor || !Tiptap?.StarterKit) {
+            console.warn('Tiptap not available (bundle not loaded or blocked).');
             return;
         }
 
         const comp = this;
         (window as any).__currentEditor = (): any => comp.editor;
 
+        const getPreparedEditorHtml = (): string => {
+            if (!comp.editor) {
+                return '';
+            }
+
+            let rawHtml = comp.editor.getHTML() || '';
+            const rawImgCount = (rawHtml.match(/<img\b/gi) || []).length;
+
+            rawHtml = embedImageSrcIntoWrapper(rawHtml);
+
+            let preparedHtml = rawHtml;
+
+            try {
+                preparedHtml = prepareHtmlForEmail(rawHtml);
+            } catch (error) {
+                console.warn('[TT] prepareHtmlForEmail failed, using raw editor HTML', error);
+                preparedHtml = rawHtml;
+            }
+
+            const preparedImgCount = (preparedHtml.match(/<img\b/gi) || []).length;
+
+            if (preparedImgCount < rawImgCount) {
+                console.warn('[TT] IMAGES DROPPED by prepareHtmlForEmail -> falling back to raw', {
+                    rawImgCount,
+                    preparedImgCount,
+                });
+
+                return rawHtml;
+            }
+
+            return preparedHtml;
+        };
+
         mountElement.innerHTML = '';
 
+        this.accessibilityLayer = createEditorAccessibilityLayer(
+            this.state.editorId,
+            () => this.editor,
+        );
+
+        mountElement.appendChild(this.accessibilityLayer.hint);
+        document.body.appendChild(this.accessibilityLayer.dialog);
+
         const wrapper = createWrapper();
+        const tableBubbleMenu = document.createElement('div');
 
         const repairedInitial = repairImageSrcFromDataAttr(this.value);
         const compactedInitial = compactQuotedReplyHtml(repairedInitial);
@@ -239,10 +248,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                                     return;
                                 }
 
-                                let safeContent = sanitizeTextmoduleHtml(resolvedContent);
-                                safeContent = normalizeCkeditorTypography(safeContent);
-                                safeContent = compactQuotedReplyHtml(safeContent);
-                                safeContent = normalizeForTiptap(safeContent);
+                                const safeContent = sanitizeTextmoduleHtml(resolvedContent);
 
                                 try {
                                     editor
@@ -259,13 +265,11 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                                     setTimeout(() => {
                                         try {
                                             const ed = comp.editor;
-
                                             if (ed) {
-                                                removeEmptyQuotedParagraphs(ed);
                                                 (ed as any).__kixSyncLastTypographyFromSelection?.();
                                             }
                                         } catch {
-                                            /* noop */
+                                            // noop
                                         }
                                     }, 0);
                                 } catch {
@@ -282,14 +286,149 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                     Tiptap.Subscript,
                     Tiptap.Superscript,
                 ],
-
                 content: content || '<p></p>',
                 editable: !comp.readOnly,
-
                 editorProps: {
                     attributes: {
                         class: 'tiptap-editor-body',
                         style: 'overflow-x: scroll;',
+                        role: 'textbox',
+                        'aria-label': 'Rich text editor',
+                        'aria-multiline': 'true',
+                        'aria-describedby': `${this.state.editorId}-accessibility-help-hint`,
+                    },
+
+                    handleKeyDown(view: any, event: KeyboardEvent): boolean {
+
+                        const { state } = view;
+
+                        if (event.key === 'Enter') {
+                            const inside = !!state.selection.$from?.parent?.isTextblock;
+                            if (!inside) {
+                                moveIntoNewParagraph(comp.editor);
+                                applyLastUsedMarks(comp.editor);
+                                event.preventDefault();
+                                return true;
+                            }
+                        }
+
+                        if (event.key === 'Enter') {
+                            const { selection } = state;
+                            const marks = state.storedMarks || selection.$from.marks();
+
+                            setTimeout((): void => {
+                                const newPos = comp.editor.state.selection.$from;
+                                const currentNode = newPos.parent;
+                                const replyContext = hasQuotedContent(comp.editor);
+
+                                if (currentNode.type.name === 'paragraph') {
+                                    const chain = comp.editor.chain().focus();
+
+                                    let appliedBold = false;
+                                    let appliedItalic = false;
+                                    let appliedUnderline = false;
+                                    let appliedStrike = false;
+                                    let appliedHighlight = false;
+                                    let appliedFont = false;
+                                    let appliedSize = false;
+                                    let appliedColor = false;
+
+                                    const ms = toMarkArray(marks);
+                                    const explicitStoredTextStyle = findTextStyleMark(state.storedMarks || []);
+                                    const explicitStoredHasColor =
+                                        !!explicitStoredTextStyle &&
+                                        hasOwnAttr(explicitStoredTextStyle.attrs || {}, 'color');
+
+                                    for (const mark of ms) {
+                                        if (mark.type.name === 'bold') {
+                                            chain.setMark('bold');
+                                            appliedBold = true;
+                                        }
+
+                                        if (mark.type.name === 'italic') {
+                                            chain.setMark('italic');
+                                            appliedItalic = true;
+                                        }
+
+                                        if (mark.type.name === 'underline') {
+                                            chain.setMark('underline');
+                                            appliedUnderline = true;
+                                        }
+
+                                        if (mark.type.name === 'strike') {
+                                            chain.setMark('strike');
+                                            appliedStrike = true;
+                                        }
+
+                                        if (mark.type.name === 'highlight') {
+                                            const c = mark.attrs?.color;
+
+                                            if (c && comp.editor.storage.__highlightClearedByUser !== true) {
+                                                chain.setHighlight({ color: c });
+                                                appliedHighlight = true;
+                                            }
+                                        }
+
+                                        if (mark.type.name === 'textStyle') {
+                                            if (mark.attrs?.fontFamily) {
+                                                chain.setFontFamily(mark.attrs.fontFamily);
+                                                appliedFont = true;
+                                            }
+                                            if (mark.attrs?.fontSize) {
+                                                chain.setFontSize(mark.attrs.fontSize);
+                                                appliedSize = true;
+                                            }
+
+                                            if (
+                                                explicitStoredHasColor &&
+                                                mark.attrs &&
+                                                hasOwnAttr(mark.attrs, 'color')
+                                            ) {
+                                                if (
+                                                    mark.attrs.color &&
+                                                    (!replyContext || comp.editor.storage.__userSetColor)
+                                                ) {
+                                                    chain.setColor(mark.attrs.color);
+                                                    appliedColor = true;
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    if (!appliedBold && comp.editor.storage.lastBold) {
+                                        chain.setMark('bold');
+                                    }
+                                    if (!appliedItalic && comp.editor.storage.lastItalic) {
+                                        chain.setMark('italic');
+                                    }
+                                    if (!appliedUnderline && comp.editor.storage.lastUnderline) {
+                                        chain.setMark('underline');
+                                    }
+                                    if (!appliedStrike && comp.editor.storage.lastStrike) {
+                                        chain.setMark('strike');
+                                    }
+                                    if (!appliedFont && comp.editor.storage.lastFontFamily) {
+                                        chain.setFontFamily(comp.editor.storage.lastFontFamily);
+                                    }
+                                    if (!appliedSize && comp.editor.storage.lastFontSize) {
+                                        chain.setFontSize(comp.editor.storage.lastFontSize);
+                                    }
+                                    if (
+                                        !appliedColor &&
+                                        comp.editor.storage.lastFontColor &&
+                                        (!replyContext || comp.editor.storage.__userSetColor)
+                                    ) {
+                                        chain.setColor(comp.editor.storage.lastFontColor);
+                                    }
+
+                                    chain.run();
+                                }
+                            }, 0);
+
+                            return false;
+                        }
+
+                        return false;
                     },
 
                     handleDrop(view: any, event: DragEvent): boolean {
@@ -298,7 +437,6 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
                         if (file && file.type.startsWith('image/')) {
                             const reader = new FileReader();
-
                             reader.onload = (): void => {
                                 const src = reader.result as string;
                                 const node = view.state.schema.nodes.resizableImage.create({
@@ -306,13 +444,10 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                                     width: 300,
                                     isGif: file.type === 'image/gif',
                                 });
-
                                 view.dispatch(view.state.tr.replaceSelectionWith(node));
                             };
-
                             reader.readAsDataURL(file);
                             event.preventDefault();
-
                             return true;
                         }
 
@@ -337,7 +472,6 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                                     if (!file) continue;
 
                                     const reader = new FileReader();
-
                                     reader.onload = (): void => {
                                         const src = reader.result as string;
                                         const node = view.state.schema.nodes.resizableImage.create({
@@ -346,13 +480,10 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                                             align: 'left',
                                             isGif: file.type === 'image/gif',
                                         });
-
                                         view.dispatch(view.state.tr.replaceSelectionWith(node));
                                     };
-
                                     reader.readAsDataURL(file);
                                     event.preventDefault();
-
                                     return true;
                                 }
                             }
@@ -365,16 +496,13 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                                 try {
                                     const rewrittenHtml = await inlineAllExternalImagesInHtml(html);
                                     const safe = normalizeForTiptap(rewrittenHtml);
-
                                     comp.editor.chain().focus().insertContent(safe).run();
                                 } catch {
                                     try {
                                         const safe = normalizeForTiptap(html);
-
                                         comp.editor.chain().focus().insertContent(safe).run();
                                     } catch {
                                         const textFallback = cd?.getData('text/plain') || '';
-
                                         if (textFallback) {
                                             view.dispatch(view.state.tr.insertText(textFallback));
                                         }
@@ -386,7 +514,6 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                         }
 
                         const text = cd?.getData('text/plain')?.trim() || '';
-
                         if (text && isLikelyImageUrl(text)) {
                             event.preventDefault();
 
@@ -399,7 +526,6 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                                         align: 'left',
                                         isGif: /\.gif(\?.*)?$/i.test(text),
                                     });
-
                                     view.dispatch(view.state.tr.replaceSelectionWith(node));
                                 } catch {
                                     view.dispatch(view.state.tr.insertText(text));
@@ -412,124 +538,6 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                         return false;
                     },
 
-                    handleKeyDown(view: any, event: KeyboardEvent): boolean {
-                        const { state } = view;
-
-                        if (event.key === 'Enter') {
-                            const inside = !!state.selection.$from?.parent?.isTextblock;
-
-                            if (!inside) {
-                                moveIntoNewParagraph(comp.editor);
-                                applyLastUsedMarks(comp.editor);
-                                event.preventDefault();
-
-                                return true;
-                            }
-                        }
-
-                        if (event.key === 'Enter') {
-                            const { selection } = state;
-                            const marks = state.storedMarks || selection.$from.marks();
-
-                            setTimeout((): void => {
-                                const newPos = comp.editor.state.selection.$from;
-                                const currentNode = newPos.parent;
-                                const replyContext = hasQuotedContent(comp.editor);
-
-                                if (
-                                    currentNode.type.name === 'paragraph' ||
-                                    currentNode.type.name === 'customParagraph'
-                                ) {
-                                    const chain = comp.editor.chain().focus();
-
-                                    let appliedFont = false;
-                                    let appliedSize = false;
-                                    let appliedColor = false;
-                                    let appliedHighlight = false;
-
-                                    const ms = toMarkArray(marks);
-                                    const explicitStoredTextStyle = findTextStyleMark(
-                                        state.storedMarks || [],
-                                    );
-                                    const explicitStoredHasColor =
-                                        !!explicitStoredTextStyle &&
-                                        hasOwnAttr(explicitStoredTextStyle.attrs || {}, 'color');
-
-                                    for (const mark of ms) {
-                                        if (mark.type.name === 'bold') chain.setMark('bold');
-                                        if (mark.type.name === 'italic') chain.setMark('italic');
-                                        if (mark.type.name === 'underline') chain.setMark('underline');
-                                        if (mark.type.name === 'strike') chain.setMark('strike');
-
-                                        if (mark.type.name === 'textStyle') {
-                                            if (
-                                                explicitStoredHasColor &&
-                                                mark.attrs &&
-                                                hasOwnAttr(mark.attrs, 'color')
-                                            ) {
-                                                if (
-                                                    mark.attrs.color &&
-                                                    (!replyContext ||
-                                                        comp.editor.storage.__userSetColor)
-                                                ) {
-                                                    chain.setColor(mark.attrs.color);
-                                                    appliedColor = true;
-                                                }
-                                            }
-
-                                            if (mark.attrs?.fontSize) {
-                                                chain.setFontSize(mark.attrs.fontSize);
-                                                appliedSize = true;
-                                            }
-
-                                            if (mark.attrs?.fontFamily) {
-                                                chain.setFontFamily(mark.attrs.fontFamily);
-                                                appliedFont = true;
-                                            }
-                                        }
-
-                                        if (mark.type.name === 'highlight') {
-                                            const c = mark.attrs?.color;
-
-                                            if (c) {
-                                                chain.setHighlight({ color: c });
-                                                appliedHighlight = true;
-                                            }
-                                        }
-                                    }
-
-                                    if (!appliedFont && comp.editor.storage.lastFontFamily) {
-                                        chain.setFontFamily(comp.editor.storage.lastFontFamily);
-                                    }
-
-                                    if (!appliedSize && comp.editor.storage.lastFontSize) {
-                                        chain.setFontSize(comp.editor.storage.lastFontSize);
-                                    }
-
-                                    if (
-                                        !appliedColor &&
-                                        comp.editor.storage.lastFontColor &&
-                                        (!replyContext || comp.editor.storage.__userSetColor)
-                                    ) {
-                                        chain.setColor(comp.editor.storage.lastFontColor);
-                                    }
-
-                                    if (!appliedHighlight && comp.editor.storage.lastHighlightColor) {
-                                        chain.setHighlight({
-                                            color: comp.editor.storage.lastHighlightColor,
-                                        });
-                                    }
-
-                                    chain.run();
-                                }
-                            }, 0);
-
-                            return false;
-                        }
-
-                        return false;
-                    },
-
                     handleDOMEvents: {
                         beforeinput: (_view: any, _ev: Event): boolean => {
                             const { state } = comp.editor;
@@ -537,23 +545,6 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                             const isTB = !!$from?.parent?.isTextblock;
 
                             if (!isTB) return false;
-
-                            const isEmptyBlock =
-                                $from.parent?.isTextblock && $from.parent.content.size === 0;
-
-                            if (!isEmptyBlock) return false;
-
-                            const replyContext = hasQuotedContent(comp.editor);
-                            const insideQuotedContent = isSelectionInsideQuotedContent(comp.editor);
-
-                            if (insideQuotedContent) {
-                                return false;
-                            }
-
-                            if (replyContext) {
-                                setPlainTypingDefaults(comp.editor);
-                                return false;
-                            }
 
                             const marks = state.storedMarks || $from.marks();
                             const tsMark = toMarkArray(marks).find(
@@ -569,102 +560,11 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
                             if (hasExplicitTS) return false;
 
+                            const isEmptyBlock =
+                                $from.parent?.isTextblock && $from.parent.content.size === 0;
+                            if (!isEmptyBlock) return false;
+
                             applyLastUsedMarks(comp.editor);
-
-                            return false;
-                        },
-
-                        mousemove: (view: any, ev: MouseEvent): boolean => {
-                            if (!view?.dom || !ev?.target) return false;
-
-                            const target = ev.target as HTMLElement;
-                            const a = target.closest?.('a[href]') as HTMLAnchorElement | null;
-
-                            if (!a || !view.dom.contains(a)) {
-                                requestHideLinkHoverPopup(220);
-                                return false;
-                            }
-
-                            if (hoverRaf) return false;
-
-                            hoverRaf = window.requestAnimationFrame(() => {
-                                hoverRaf = null;
-
-                                const range = findLinkRangeFromDomAnchor(view, a);
-
-                                if (!range) {
-                                    requestHideLinkHoverPopup(220);
-                                    return;
-                                }
-
-                                const rect = a.getBoundingClientRect();
-
-                                showLinkHoverPopup({
-                                    rect,
-                                    href: range.href,
-                                    onRemove: (): void => {
-                                        try {
-                                            const linkMark = view.state.schema.marks.link;
-                                            if (!linkMark) return;
-
-                                            let tr = view.state.tr;
-                                            let changed = false;
-
-                                            view.state.doc.nodesBetween(
-                                                range.from,
-                                                range.to,
-                                                (node: any, pos: number): void => {
-                                                    if (!node?.isText) return;
-
-                                                    const hasSameHref = (node.marks || []).some(
-                                                        (m: any) => {
-                                                            const href = (
-                                                                m.attrs?.href || ''
-                                                            ).trim();
-
-                                                            return (
-                                                                m.type === linkMark &&
-                                                                href === range.href
-                                                            );
-                                                        },
-                                                    );
-
-                                                    if (!hasSameHref) return;
-
-                                                    tr = tr.removeMark(
-                                                        pos,
-                                                        pos + node.nodeSize,
-                                                        linkMark,
-                                                    );
-                                                    changed = true;
-                                                },
-                                            );
-
-                                            if (changed) {
-                                                view.dispatch(tr);
-                                            }
-
-                                            view.focus();
-                                        } catch {
-                                            // noop
-                                        } finally {
-                                            hideLinkHoverPopup();
-                                        }
-                                    },
-                                    onRequestClose: (): void => requestHideLinkHoverPopup(220),
-                                });
-                            });
-
-                            return false;
-                        },
-
-                        mouseleave: (): boolean => {
-                            requestHideLinkHoverPopup(220);
-                            return false;
-                        },
-
-                        blur: (): boolean => {
-                            hideLinkHoverPopup();
                             return false;
                         },
                     },
@@ -675,7 +575,6 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                             applyLastUsedMarks(comp.editor);
 
                             const chain: any = comp.editor.chain().focus();
-
                             if (typeof chain.insertText === 'function') {
                                 chain.insertText(text).run();
                             } else {
@@ -689,33 +588,15 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                     },
                 },
 
-                onUpdate: ({ editor }: { editor: any }): void => {
+                onUpdate: ({ editor }): void => {
+                    updateQuotedReplyClass(editor);
+
                     comp._lastLocalEditorUpdateAt = Date.now();
 
-                    let rawHtml = editor.getHTML();
+                    const preparedHtml = getPreparedEditorHtml();
 
-                    rawHtml = embedImageSrcIntoWrapper(rawHtml);
-                    comp._lastRawHtml = rawHtml;
-
-                    let cleanedHtml = rawHtml;
-
-                    try {
-                        cleanedHtml = prepareHtmlForEmail(rawHtml);
-                    } catch {
-                        /* noop */
-                    }
-
-                    comp._lastCleanHtml = cleanedHtml;
-
-                    const lostStyles = stylesWereLost(rawHtml, cleanedHtml);
-                    const lostImages = imagesWereLost(rawHtml, cleanedHtml);
-
-                    if (lostStyles || lostImages) {
-                        cleanedHtml = rawHtml;
-                    }
-
-                    comp._lastEmittedValue = cleanedHtml;
-                    (comp as any).emit('valueChanged', cleanedHtml);
+                    comp._lastEmittedValue = preparedHtml;
+                    (comp as any).emit('valueChanged', preparedHtml);
                 },
             });
 
@@ -725,17 +606,19 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             const strippedOnce = stripCkWrapperEverywhere(this.value);
             const compactedFallback = compactQuotedReplyHtml(strippedOnce);
             const fixed = normalizeForTiptap(compactedFallback);
-
             this.editor = createEditor(fixed, 'E2');
         }
 
         removeEmptyQuotedParagraphs(this.editor);
+        updateQuotedReplyClass(this.editor);
 
         this.editor.storage.lastFontColor = null;
         this.editor.storage.__userSetColor = false;
 
+        this.tableBubbleMenu = createTableBubbleMenu(this.editor, tableBubbleMenu);
+
         Tiptap.Editor.prototype.getValue = (): any => {
-            return comp.editor.getHTML();
+            return getPreparedEditorHtml();
         };
 
         Tiptap.Editor.prototype.addFocusListener = (listener: (value: string) => null): void => {
@@ -758,13 +641,10 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             this.changeTimeout = setTimeout(() => {
                 if (!(this as any).isDestroyed()) {
                     const value = this.editor.getValue();
-
                     this._lastEmittedValue = value;
-
                     (this as any).emit('valueChanged', value);
                     EventService.getInstance().publish(FormEvent.BLOCK, false);
                 }
-
                 this.changeTimeout = null;
             }, this.editorTimeout);
 
@@ -779,145 +659,17 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         const defaultFontFamily = 'Arial';
         const defaultFontSize = '14';
 
-        const syncLastTypographyFromSelection = (ed: any): void => {
-            if (!ed) return;
-
-            if (
-                isSelectionInsideQuotedContent(ed) &&
-                hasQuotedContent(ed) &&
-                !ed.storage.__userSetColor
-            ) {
-                return;
-            }
-
-            const { state } = ed;
-            const marks = state.storedMarks || state.selection.$from.marks();
-            const ms = toMarkArray(marks);
-
-            const tsMark = ms.find((m: any) => m?.type?.name === 'textStyle') || null;
-
-            const hasFamily = !!(tsMark && hasOwnAttr(tsMark.attrs || {}, 'fontFamily'));
-            const hasSize = !!(tsMark && hasOwnAttr(tsMark.attrs || {}, 'fontSize'));
-
-            const nextFamily = hasFamily
-                ? tsMark.attrs.fontFamily || defaultFontFamily
-                : ed.storage.lastFontFamily || defaultFontFamily;
-
-            const nextSize = hasSize
-                ? tsMark.attrs.fontSize || defaultFontSize
-                : ed.storage.lastFontSize || defaultFontSize;
-
-            const nextColor = resolveSafeNextColor(ed, tsMark);
-
-            ed.storage.lastFontFamily = nextFamily;
-            ed.storage.lastFontSize = nextSize;
-            ed.storage.lastFontColor = nextColor;
-
-            const hlMark = ms.find((m: any) => m?.type?.name === 'highlight') || null;
-            const hasHighlight = !!hlMark;
-
-            if (hasHighlight) {
-                const c = hlMark.attrs?.color;
-                if (c) ed.storage.lastHighlightColor = c;
-            }
-
-            try {
-                const { view } = ed;
-                const m = state.schema.marks as any;
-
-                const stored: any[] = [];
-
-                if (m.textStyle) {
-                    const textStyleAttrs: any = {
-                        fontFamily: nextFamily,
-                        fontSize: nextSize,
-                    };
-
-                    if (
-                        shouldWriteColorIntoStoredMarks(ed, tsMark) &&
-                        typeof nextColor !== 'undefined' &&
-                        nextColor !== null &&
-                        nextColor !== ''
-                    ) {
-                        textStyleAttrs.color = nextColor;
-                    }
-
-                    stored.push(m.textStyle.create(textStyleAttrs));
-                }
-
-                for (const mark of ms) {
-                    const n = mark?.type?.name;
-
-                    if (!n || n === 'textStyle') continue;
-
-                    stored.push(mark);
-                }
-
-                const alreadyHasHl = stored.some((mk) => mk?.type?.name === 'highlight');
-
-                if (!alreadyHasHl && ed.storage.lastHighlightColor && m.highlight) {
-                    stored.push(m.highlight.create({ color: ed.storage.lastHighlightColor }));
-                }
-
-                view.dispatch(state.tr.setStoredMarks(stored.length ? stored : null));
-            } catch {
-                /* noop */
-            }
-        };
-
         (editor as any).__kixSyncLastTypographyFromSelection = (): void =>
-            syncLastTypographyFromSelection(editor);
-
-        const applyDefaultsIntoEmptyBlock = (ed: any): void => {
-            const { state } = ed;
-            const $from = state.selection.$from;
-
-            const isEmptyBlock = $from.parent?.isTextblock && $from.parent.content.size === 0;
-
-            if (!isEmptyBlock) return;
-
-            if (isSelectionInsideQuotedContent(ed)) {
-                return;
-            }
-
-            if (hasQuotedContent(ed)) {
-                setPlainTypingDefaults(ed);
-                return;
-            }
-
-            let chain = ed.chain().focus();
-
-            const lastFont = ed.storage.lastFontFamily || null;
-            const lastSize = ed.storage.lastFontSize || null;
-            const lastColor = ed.storage.lastFontColor || null;
-            const replyContext = hasQuotedContent(ed);
-
-            if (lastFont) chain = chain.setFontFamily(lastFont);
-            if (lastSize) chain = chain.setFontSize(lastSize);
-
-            if (lastColor && (!replyContext || ed.storage.__userSetColor)) {
-                chain = chain.setColor(lastColor);
-            }
-
-            if (ed.storage.lastBold) chain = chain.setMark('bold');
-            if (ed.storage.lastItalic) chain = chain.setMark('italic');
-            if (ed.storage.lastUnderline) chain = chain.setMark('underline');
-            if (ed.storage.lastStrike) chain = chain.setMark('strike');
-
-            if (ed.storage.lastHighlightColor) {
-                chain = chain.setHighlight({ color: ed.storage.lastHighlightColor });
-            }
-
-            chain.run();
-        };
+            syncLastTypographyFromSelection(editor, defaultFontFamily, defaultFontSize);
 
         editor.on('transaction', ({ editor: ed, transaction }: any): void => {
+            updateQuotedReplyClass(ed);
+
             const { state } = ed;
             const $from = state.selection.$from;
             const replyContext = hasQuotedContent(ed);
 
             let blockDepth = $from.depth;
-
             while (blockDepth > 0 && !$from.node(blockDepth).isBlock) {
                 blockDepth--;
             }
@@ -929,18 +681,10 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             const prevSibling =
                 parentNode && indexInParent > 0 ? parentNode.child(indexInParent - 1) : null;
 
-            const nextSibling =
-                parentNode && indexInParent + 1 < parentNode.childCount
-                    ? parentNode.child(indexInParent + 1)
-                    : null;
-
             const isEmptyTextblock = !!blockNode?.isTextblock && blockNode.content.size === 0;
 
             const justAfterTableEmptyPara =
                 isEmptyTextblock && !!prevSibling && prevSibling.type?.name === 'table';
-
-            const justBeforeTableEmptyPara =
-                isEmptyTextblock && !!nextSibling && nextSibling.type?.name === 'table';
 
             if (justAfterTableEmptyPara && prevSibling) {
                 try {
@@ -962,10 +706,9 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                         ed.storage.lastHighlightColor = null;
                         ed.storage.lastFontFamily = null;
                         ed.storage.lastFontSize = null;
-
-                        if (!ed.storage.__userSetColor) {
-                            ed.storage.lastFontColor = null;
-                        }
+                        ed.storage.lastFontColor = ed.storage.__userSetColor
+                            ? ed.storage.lastFontColor ?? null
+                            : null;
 
                         for (const mark of marks) {
                             switch (mark.type.name) {
@@ -982,24 +725,20 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                                     ed.storage.lastStrike = true;
                                     break;
                                 case 'highlight':
-                                    ed.storage.lastHighlightColor = mark.attrs?.color ?? null;
                                     break;
                                 case 'textStyle':
                                     if (mark.attrs?.fontFamily) {
                                         ed.storage.lastFontFamily = mark.attrs.fontFamily;
                                     }
-
                                     if (mark.attrs?.fontSize) {
                                         ed.storage.lastFontSize = mark.attrs.fontSize;
                                     }
-
                                     if (
-                                        (!replyContext || ed.storage.__userSetColor) &&
+                                        (!hasQuotedContent(ed) || ed.storage.__userSetColor) &&
                                         typeof mark.attrs?.color !== 'undefined'
                                     ) {
                                         ed.storage.lastFontColor = mark.attrs.color ?? null;
                                     }
-
                                     break;
                                 default:
                                     break;
@@ -1011,28 +750,15 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                 }
             }
 
-            let inTable = false;
-
-            for (let d = $from.depth; d > 0; d--) {
-                const node = $from.node(d);
-                if (!node) continue;
-
-                if (
-                    node.type &&
-                    (node.type.name === 'tableCell' || node.type.name === 'tableHeader')
-                ) {
-                    inTable = true;
-                    break;
-                }
-            }
-
-            const inFormattingRegion = inTable || justAfterTableEmptyPara || justBeforeTableEmptyPara;
-
             if (transaction.docChanged && !justAfterTableEmptyPara) {
                 const ts = ed.getAttributes('textStyle') || {};
 
-                if (ts.fontFamily) ed.storage.lastFontFamily = ts.fontFamily;
-                if (ts.fontSize) ed.storage.lastFontSize = ts.fontSize;
+                if (typeof ts.fontFamily !== 'undefined' && ts.fontFamily !== null) {
+                    ed.storage.lastFontFamily = ts.fontFamily;
+                }
+                if (typeof ts.fontSize !== 'undefined' && ts.fontSize !== null) {
+                    ed.storage.lastFontSize = ts.fontSize;
+                }
 
                 const insideQuotedContent = isSelectionInsideQuotedContent(ed);
                 const emptyBlock = isEmptySelectionTextblock(ed.state);
@@ -1047,106 +773,44 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                 }
             }
 
-            if (inFormattingRegion) {
-                if (ed.isActive('bold')) ed.storage.lastBold = true;
-                if (ed.isActive('italic')) ed.storage.lastItalic = true;
-                if (ed.isActive('underline')) ed.storage.lastUnderline = true;
-                if (ed.isActive('strike')) ed.storage.lastStrike = true;
+            const currentStoredMarks = state.storedMarks || $from.marks();
+            const marksArray: any[] = Array.from(currentStoredMarks || []);
 
-                const hl = ed.getAttributes('highlight')?.color;
+            const hasMark = (name: string): boolean =>
+                marksArray.some((m) => m.type?.name === name);
 
-                if (hl) {
-                    ed.storage.lastHighlightColor = hl;
-                }
-            } else {
+            if (hasMark('bold')) {
+                ed.storage.lastBold = true;
+            } else if (!isEmptyTextblock) {
                 ed.storage.lastBold = ed.isActive('bold');
+            }
+
+            if (hasMark('italic')) {
+                ed.storage.lastItalic = true;
+            } else if (!isEmptyTextblock) {
                 ed.storage.lastItalic = ed.isActive('italic');
-                ed.storage.lastUnderline = ed.isActive('underline');
-                ed.storage.lastStrike = ed.isActive('strike');
-
-                if (ed.isActive('highlight')) {
-                    const hl = ed.getAttributes('highlight')?.color;
-
-                    if (hl) {
-                        ed.storage.lastHighlightColor = hl;
-                    }
-                }
             }
         });
 
         editor.on('selectionUpdate', (): void => {
-            syncLastTypographyFromSelection(editor);
+            syncHighlightLikeNormalMark(editor);
+            syncLastTypographyFromSelection(editor, defaultFontFamily, defaultFontSize);
             applyDefaultsIntoEmptyBlock(editor);
         });
 
         this.toolbar = createToolbar(this.editor);
         mountElement.appendChild(this.toolbar);
+        mountElement.appendChild(this.tableBubbleMenu);
         mountElement.appendChild(wrapper);
 
-        (function installEmptyDocDefaultReset(ed: any, toolbarEl: HTMLElement): void {
-            const isOnlyEmptyParagraph = (): boolean => {
-                const doc = ed.state.doc;
-
-                return (
-                    doc.childCount === 1 &&
-                    doc.firstChild?.type?.name === 'paragraph' &&
-                    doc.firstChild.content.size === 0
-                );
-            };
-
-            const setToolbarUIToDefaults = (): void => {
-                const hi = toolbarEl.querySelector('.highlight-icon') as HTMLElement | null;
-                if (hi) hi.style.backgroundColor = 'transparent';
-
-                const cp = toolbarEl.querySelector('.color-picker-wrapper') as HTMLElement | null;
-                if (cp) cp.style.backgroundColor = 'transparent';
-
-                const fontBtn = toolbarEl.querySelector(
-                    '.tiptap-font-dropdown-button',
-                ) as HTMLElement | null;
-
-                if (fontBtn?.childNodes?.[0]) {
-                    (fontBtn.childNodes[0] as any).textContent = 'Arial';
-                }
-
-                const sizeBtn = toolbarEl.querySelector(
-                    '.tiptap-fontsize-dropdown-button',
-                ) as HTMLElement | null;
-
-                if (sizeBtn?.childNodes?.[0]) {
-                    (sizeBtn.childNodes[0] as any).textContent = '14px';
-                }
-            };
-
-            const ensureDefaultsIfEmpty = (): void => {
-                if (!isOnlyEmptyParagraph()) return;
-
-                setPlainTypingDefaults(ed);
-                setToolbarUIToDefaults();
-
-                try {
-                    const pos = Math.max(1, ed.state.doc.content.size - 1);
-                    ed.chain().setTextSelection(pos).run();
-                } catch {
-                    /* noop */
-                }
-            };
-
-            ed.on('update', ensureDefaultsIfEmpty);
-            ed.on('transaction', ({ transaction }: any) => {
-                if (transaction.docChanged) ensureDefaultsIfEmpty();
-            });
-
-            ensureDefaultsIfEmpty();
-        })(editor, this.toolbar);
+        installEmptyDocDefaultReset(editor, this.toolbar);
 
         const saveRaw = (): void => {
             if (!this.editor) return;
-
             try {
                 void this.editor.getHTML();
             } catch {
-                /* noop */
+                // noop
             }
         };
 
@@ -1175,15 +839,12 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
     public disableFocusListener(disableTimeout: number = 1000): void {
         this.focusListenerEnabled = false;
-
         setTimeout(() => {
             this.focusListenerEnabled = true;
         }, disableTimeout);
     }
 
     public onDestroy(): void {
-        hideLinkHoverPopup();
-
         if (this._onVisChange) {
             document.removeEventListener('visibilitychange', this._onVisChange);
             this._onVisChange = undefined;
@@ -1194,17 +855,35 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             this._onBeforeUnload = undefined;
         }
 
+        if (this.accessibilityLayer) {
+            this.accessibilityLayer.destroy();
+            this.accessibilityLayer = undefined;
+        }
+
+        if (
+            this.tableBubbleMenu &&
+            typeof (this.tableBubbleMenu as any)._destroyTableBubble === 'function'
+        ) {
+            try {
+                (this.tableBubbleMenu as any)._destroyTableBubble();
+            } catch {
+                // noop
+            }
+        }
+
         if (this.editor) {
             try {
                 void this.editor.getHTML().length;
             } catch {
-                /* noop */
+                // noop
             }
 
             this.editor.destroy();
             this.editor = null;
         }
+
+        this.tableBubbleMenu = undefined;
     }
 }
 
-module.exports = Component;
+export default Component;
