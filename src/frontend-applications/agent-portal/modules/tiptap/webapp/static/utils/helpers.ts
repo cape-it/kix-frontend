@@ -7,169 +7,6 @@
  * --
  */
 
-const quotedReplySelector = [
-    'blockquote',
-    '.gmail_quote',
-    '.moz-cite-prefix',
-    '[data-kix-quoted="true"]',
-    '[data-quoted="true"]',
-].join(',');
-
-export function hasLegacyQuotedReplyText(text: string): boolean {
-    return (
-        /\bwrote\s+\d{1,2}\/\d{1,2}\/\d{4}/i.test(text) ||
-        /\bwrote\s+\d{4}-\d{2}-\d{2}/i.test(text) ||
-        /Classification:\s*Internal/i.test(text)
-    );
-}
-
-function isEmptyOrBreakOnlyElement(el: Element): boolean {
-    const text = (el.textContent || '').replace(/\u00a0/g, '').trim();
-    if (text) return false;
-
-    return Array.from(el.childNodes).every((node) => {
-        if (node.nodeType === Node.TEXT_NODE) {
-            return !(node.textContent || '').replace(/\u00a0/g, '').trim();
-        }
-
-        if (node.nodeType !== Node.ELEMENT_NODE) {
-            return false;
-        }
-
-        const child = node as Element;
-        const tag = child.tagName.toLowerCase();
-
-        if (tag === 'br') return true;
-
-        if (['span', 'strong', 'b', 'em', 'i', 'u', 's', 'sub', 'sup', 'mark'].includes(tag)) {
-            return isEmptyOrBreakOnlyElement(child);
-        }
-
-        return false;
-    });
-}
-
-export function compactQuotedReplyHtml(html: string | undefined | null): string {
-    if (!html) return '<p></p>';
-
-    try {
-        const container = document.createElement('div');
-        container.innerHTML = html;
-
-        const quoteRoots = Array.from(container.querySelectorAll(quotedReplySelector));
-        const hasQuoteRoots = quoteRoots.length > 0;
-
-        const targets: Element[] = hasQuoteRoots
-            ? quoteRoots
-            : hasLegacyQuotedReplyText(container.textContent || '')
-                ? [container]
-                : [];
-
-        targets.forEach((target) => {
-            const paragraphs = Array.from(target.querySelectorAll('p'));
-
-            paragraphs.forEach((p) => {
-                if (!hasQuoteRoots && p.closest('table, ul, ol')) {
-                    return;
-                }
-
-                if (isEmptyOrBreakOnlyElement(p)) {
-                    p.remove();
-                }
-            });
-        });
-
-        return container.innerHTML || '<p></p>';
-    } catch {
-        return html || '<p></p>';
-    }
-}
-
-export function isEmptyOrBreakOnlyParagraphNode(node: any): boolean {
-    if (node?.type?.name !== 'paragraph') return false;
-
-    if (node.content?.size === 0) {
-        return true;
-    }
-
-    let onlyBreaks = true;
-
-    node.descendants((child: any) => {
-        if (child?.type?.name !== 'hardBreak') {
-            onlyBreaks = false;
-            return false;
-        }
-
-        return true;
-    });
-
-    return onlyBreaks;
-}
-
-export function removeEmptyQuotedParagraphs(ed: any): void {
-    try {
-        const { state, view } = ed;
-        const root = view?.dom as HTMLElement | null;
-        const rootText = root?.textContent || '';
-
-        const hasBlockquote = !!root?.querySelector?.(quotedReplySelector);
-        const hasLegacyQuoteText = hasLegacyQuotedReplyText(rootText);
-
-        if (!hasBlockquote && !hasLegacyQuoteText) {
-            return;
-        }
-
-        const ranges: Array<{ from: number; to: number }> = [];
-
-        state.doc.descendants((node: any, pos: number, parent: any) => {
-            const isParagraph = node?.type?.name === 'paragraph';
-            if (!isParagraph) return true;
-
-            const parentName = parent?.type?.name;
-            const isInsideBlockquote = parentName === 'blockquote';
-            const isTopLevelLegacyParagraph =
-                !hasBlockquote && hasLegacyQuoteText && parentName === 'doc';
-
-            if (!isInsideBlockquote && !isTopLevelLegacyParagraph) {
-                return true;
-            }
-
-            if (parentName === 'tableCell' || parentName === 'tableHeader') {
-                return false;
-            }
-
-            if (parent?.childCount <= 1) {
-                return false;
-            }
-
-            if (isEmptyOrBreakOnlyParagraphNode(node)) {
-                ranges.push({
-                    from: pos,
-                    to: pos + node.nodeSize,
-                });
-            }
-
-            return false;
-        });
-
-        if (!ranges.length) return;
-
-        let tr = state.tr;
-
-        ranges
-            .sort((a, b) => b.from - a.from)
-            .forEach((range) => {
-                tr = tr.delete(range.from, range.to);
-            });
-
-        if (tr.docChanged) {
-            view.dispatch(tr);
-        }
-    } catch {
-        // noop
-    }
-}
-
 export function stylesWereLost(raw: string, cleaned: string): boolean {
     const keys = ['font-family', 'font-size', 'color:'];
     return keys.some((k) => raw.includes(k) && !cleaned.includes(k));
@@ -177,13 +14,11 @@ export function stylesWereLost(raw: string, cleaned: string): boolean {
 
 export function stripCkWrapperEverywhere(html: string | undefined | null): string {
     if (!html) return '<p></p>';
-
     try {
         const tmp = document.createElement('div');
         tmp.innerHTML = html;
 
         const all = tmp.querySelectorAll('[class~="ck"][class~="ck-content"]');
-
         for (let i = 0; i < all.length; i++) {
             const el = all.item(i);
             if (!(el instanceof HTMLElement)) continue;
@@ -199,7 +34,6 @@ export function stripCkWrapperEverywhere(html: string | undefined | null): strin
 
 export function extractEditorFragment(html: string | undefined | null): string {
     if (!html) return '<p></p>';
-
     const tmp = document.createElement('div');
     tmp.innerHTML = html;
 
@@ -209,36 +43,29 @@ export function extractEditorFragment(html: string | undefined | null): string {
     const body = tmp.querySelector('body');
     if (body) return (body as HTMLElement).innerHTML;
 
-    return tmp.innerHTML || '<p></p>';
+    const out = tmp.innerHTML || '<p></p>';
+    return out;
 }
 
 export function unwrapNeutralSpans(root: HTMLElement): void {
     const spans = root.querySelectorAll('span');
-
     for (let i = 0; i < spans.length; i++) {
         const span = spans.item(i) as HTMLElement;
         const attrCount = span.attributes?.length ?? 0;
         const style = span.getAttribute('style')?.trim() || '';
 
         const hasUsefulStyle =
-            /(?:^|;)\s*(font-(family|size)|color|text-decoration|font-weight|font-style|vertical-align)\s*:/i.test(
-                style,
-            );
+            /(?:^|;)\s*(font-(family|size)|color|text-decoration|font-weight|font-style|vertical-align)\s*:/i
+                .test(style);
+        const hasOtherAttrs =
+            Array.from(span.attributes).some((a) => a.name.toLowerCase() !== 'style');
 
-        const hasOtherAttrs = Array.from(span.attributes).some(
-            (a) => a.name.toLowerCase() !== 'style',
-        );
-
-        const isNeutral = attrCount === 0 || (!hasUsefulStyle && !hasOtherAttrs);
+        const isNeutral = (attrCount === 0) || (!hasUsefulStyle && !hasOtherAttrs);
 
         if (isNeutral) {
             const parent = span.parentNode;
             if (!parent) continue;
-
-            while (span.firstChild) {
-                parent.insertBefore(span.firstChild, span);
-            }
-
+            while (span.firstChild) parent.insertBefore(span.firstChild, span);
             parent.removeChild(span);
         }
     }
@@ -257,10 +84,9 @@ export function normalizeForTiptap(html: string | undefined | null): string {
     let firstMeaningful: ChildNode | null = null;
     const children = Array.from(tmp.childNodes) as ChildNode[];
 
-    for (const n of children) {
+    for (const n of Array.from(children)) {
         if (n.nodeType === 8) continue;
         if (n.nodeType === 3 && !(n.textContent || '').trim()) continue;
-
         firstMeaningful = n;
         break;
     }
@@ -268,88 +94,95 @@ export function normalizeForTiptap(html: string | undefined | null): string {
     const needsWrap =
         !firstMeaningful ||
         firstMeaningful.nodeType === 3 ||
-        (firstMeaningful.nodeType === 1 && !blockTag.test((firstMeaningful as Element).tagName));
+        (firstMeaningful?.nodeType === 1 && !blockTag.test((firstMeaningful as Element).tagName));
 
     if (needsWrap) {
         const p = document.createElement('p');
-
-        while (tmp.firstChild) {
-            p.appendChild(tmp.firstChild);
-        }
-
+        while (tmp.firstChild) p.appendChild(tmp.firstChild);
         tmp.appendChild(p);
     }
 
     unwrapNeutralSpans(tmp);
 
-    return tmp.innerHTML.trim() || '<p></p>';
+    const out = tmp.innerHTML.trim() || '<p></p>';
+    return out;
 }
 
-export function normalizeCkeditorTypography(html: string): string {
-    if (!html) return html;
+export function inTextblock(ed: any): boolean {
+    return !!ed?.state?.selection?.$from?.parent?.isTextblock;
+}
 
-    const extractCss = (style: string, prop: string): string | null => {
-        const m = style.match(new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*([^;]+)`, 'i'));
-        return m ? m[1].trim() : null;
-    };
-
-    const removeCss = (style: string, props: string[]): string => {
-        const parts = style
-            .split(';')
-            .map((s) => s.trim())
-            .filter(Boolean)
-            .filter((s) => !props.some((p) => new RegExp(`^${p}\\s*:`, 'i').test(s)));
-
-        return parts.join('; ');
-    };
-
+export function moveIntoNewParagraph(ed: any): void {
+    ed.chain().focus().insertContent('<p></p>').run();
     try {
-        const container = document.createElement('div');
-        container.innerHTML = html;
+        const pos = ed.state.selection.$to.pos;
+        ed.chain().setTextSelection(pos).run();
+    } catch {
+        /* noop */
+    }
+}
 
-        const blocks = Array.from(container.querySelectorAll('p, div, li, td, th'));
+export function applyLastUsedMarks(ed: any): void {
+    let ch = ed.chain().focus();
+    const s = ed.storage || {};
 
-        for (const el of blocks) {
-            const style = el.getAttribute('style') || '';
-            if (!style) continue;
+    if (s.lastFontFamily) ch = ch.setFontFamily(s.lastFontFamily);
+    if (s.lastFontSize) ch = ch.setFontSize(s.lastFontSize);
+    if (s.lastFontColor) ch = ch.setColor(s.lastFontColor);
 
-            const fontFamily = extractCss(style, 'font-family');
-            const fontSize = extractCss(style, 'font-size');
-            const color = extractCss(style, 'color');
-            const bg = extractCss(style, 'background-color');
+    if (s.lastBold) ch = ch.setMark('bold');
+    if (s.lastItalic) ch = ch.setMark('italic');
+    if (s.lastUnderline) ch = ch.setMark('underline');
+    if (s.lastStrike) ch = ch.setMark('strike');
 
-            if (!fontFamily && !fontSize && !color && !bg) continue;
+    ch.run();
+}
 
-            const spanStyleParts: string[] = [];
+export function syncHighlightLikeNormalMark(ed: any): void {
+    try {
+        const { state, view } = ed;
+        const { selection } = state;
 
-            if (fontFamily) spanStyleParts.push(`font-family:${fontFamily.replace(/['"]/g, '')}`);
-            if (fontSize) spanStyleParts.push(`font-size:${fontSize}`);
-            if (color) spanStyleParts.push(`color:${color}`);
-            if (bg) spanStyleParts.push(`background-color:${bg}`);
+        const selectionMarks = toMarkArray(selection.$from.marks());
+        const storedMarks = toMarkArray(state.storedMarks || []);
 
-            if (el.childNodes.length) {
-                const span = document.createElement('span');
-                span.setAttribute('style', spanStyleParts.join('; '));
+        const selectionHighlight = selectionMarks.find(
+            (mark: any) => mark?.type?.name === 'highlight',
+        );
 
-                while (el.firstChild) {
-                    span.appendChild(el.firstChild);
-                }
+        const storedHighlight = storedMarks.find(
+            (mark: any) => mark?.type?.name === 'highlight',
+        );
 
-                el.appendChild(span);
-            }
+        const sameToolbarSelection =
+            ed.storage.__highlightToolbarFrom === selection.from &&
+            ed.storage.__highlightToolbarTo === selection.to;
 
-            const cleaned = removeCss(style, ['font-family', 'font-size', 'color', 'background-color']);
-
-            if (cleaned) {
-                el.setAttribute('style', cleaned);
-            } else {
-                el.removeAttribute('style');
-            }
+        if (selectionHighlight?.attrs?.color) {
+            ed.storage.lastHighlightColor = selectionHighlight.attrs.color;
+            return;
         }
 
-        return container.innerHTML;
+        if (storedHighlight?.attrs?.color && sameToolbarSelection) {
+            ed.storage.lastHighlightColor = storedHighlight.attrs.color;
+            return;
+        }
+
+        if (storedHighlight) {
+            const nextMarks = storedMarks.filter(
+                (mark: any) => mark?.type?.name !== 'highlight',
+            );
+
+            view.dispatch(
+                state.tr.setStoredMarks(nextMarks.length ? nextMarks : null),
+            );
+        }
+
+        ed.storage.lastHighlightColor = null;
+        ed.storage.__highlightToolbarFrom = null;
+        ed.storage.__highlightToolbarTo = null;
     } catch {
-        return html;
+        // noop
     }
 }
 
@@ -361,10 +194,8 @@ export function sanitizeTextmoduleHtml(html: string): string {
         container.innerHTML = html;
 
         const tbodies = Array.from(container.querySelectorAll('tbody'));
-
         for (const tbody of tbodies) {
             const parent = tbody.parentElement;
-
             if (!parent || parent.tagName.toLowerCase() !== 'table') {
                 const table = document.createElement('table');
 
@@ -380,32 +211,25 @@ export function sanitizeTextmoduleHtml(html: string): string {
             while (t.firstChild) {
                 t.parentElement?.insertBefore(t.firstChild, t);
             }
-
             t.remove();
         });
 
-        return normalizeForTiptap(container.innerHTML);
+        const result = container.innerHTML;
+        return normalizeForTiptap(result);
     } catch {
         return html;
     }
 }
 
-export function countImages(html: string | undefined | null): number {
-    if (!html) return 0;
-    return (html.match(/<img\b/gi) || []).length;
-}
-
-export function imagesWereLost(rawHtml: string, cleanedHtml: string): boolean {
-    return countImages(cleanedHtml) < countImages(rawHtml);
-}
-
 export function embedImageSrcIntoWrapper(html: string): string {
     if (!html) return html;
+
     try {
         const container = document.createElement('div');
         container.innerHTML = html;
 
         const wrappers = container.querySelectorAll('span[data-type="resizable-image-wrapper"]');
+
         wrappers.forEach((wrapper) => {
             const img = wrapper.querySelector('img');
             if (!img) return;
@@ -413,7 +237,7 @@ export function embedImageSrcIntoWrapper(html: string): string {
             const src = img.getAttribute('src');
             if (!src) return;
 
-            if (src.trim().startsWith('data:image/')) {
+            if (/^data:image\//i.test(src)) {
                 (wrapper as HTMLElement).removeAttribute('data-kix-img-src');
                 return;
             }
@@ -446,7 +270,6 @@ export function repairImageSrcFromDataAttr(html: string): string {
             if (!img) return;
 
             const currentSrc = img.getAttribute('src');
-
             if (!currentSrc || !currentSrc.trim()) {
                 img.setAttribute('src', storedSrc);
             }
@@ -529,7 +352,6 @@ export async function inlineAllExternalImagesInHtml(html: string): Promise<strin
     unwrapImageLinks(d);
 
     const imgs = Array.from(d.querySelectorAll('img'));
-
     for (const img of imgs) {
         const src = (img.getAttribute('src') || '').trim();
         if (!src) continue;
@@ -545,37 +367,6 @@ export async function inlineAllExternalImagesInHtml(html: string): Promise<strin
     }
 
     return d.innerHTML;
-}
-
-export function inTextblock(ed: any): boolean {
-    return !!ed?.state?.selection?.$from?.parent?.isTextblock;
-}
-
-export function moveIntoNewParagraph(ed: any): void {
-    ed.chain().focus().insertContent('<p></p>').run();
-
-    try {
-        const pos = ed.state.selection.$to.pos;
-        ed.chain().setTextSelection(pos).run();
-    } catch {
-        // noop
-    }
-}
-
-export function applyLastUsedMarks(ed: any): void {
-    let ch = ed.chain().focus();
-    const s = ed.storage || {};
-
-    if (s.lastFontFamily) ch = ch.setFontFamily(s.lastFontFamily);
-    if (s.lastFontSize) ch = ch.setFontSize(s.lastFontSize);
-    if (s.lastFontColor) ch = ch.setColor(s.lastFontColor);
-    if (s.lastBold) ch = ch.setMark('bold');
-    if (s.lastItalic) ch = ch.setMark('italic');
-    if (s.lastUnderline) ch = ch.setMark('underline');
-    if (s.lastStrike) ch = ch.setMark('strike');
-    if (s.lastHighlightColor) ch = ch.setHighlight({ color: s.lastHighlightColor });
-
-    ch.run();
 }
 
 export function toMarkArray(marks: any): any[] {
@@ -608,10 +399,16 @@ export function isSelectionInsideQuotedContent(ed: any): boolean {
             node = node.parentNode;
         }
 
-        const el = node instanceof HTMLElement ? node : (node as any)?.parentElement || null;
+        const el =
+            node instanceof HTMLElement
+                ? node
+                : (node as any)?.parentElement || null;
+
         if (!el) return false;
 
-        return !!el.closest(quotedReplySelector);
+        return !!el.closest(
+            'blockquote, .gmail_quote, .moz-cite-prefix, [data-kix-quoted="true"], [data-quoted="true"]',
+        );
     } catch {
         return false;
     }
@@ -622,19 +419,9 @@ export function hasQuotedContent(ed: any): boolean {
         const root = ed?.view?.dom as HTMLElement | null;
         if (!root) return false;
 
-        if (root.querySelector(quotedReplySelector)) {
-            return true;
-        }
-
-        return hasLegacyQuotedReplyText(root.textContent || '');
-    } catch {
-        return false;
-    }
-}
-
-export function isFocusedQuotedReply(ed: any): boolean {
-    try {
-        return !!ed?.isFocused && hasQuotedContent(ed);
+        return !!root.querySelector(
+            'blockquote, .gmail_quote, .moz-cite-prefix, [data-kix-quoted="true"], [data-quoted="true"]',
+        );
     } catch {
         return false;
     }
@@ -658,11 +445,11 @@ export function resolveSafeNextColor(ed: any, tsMark: any): string | null {
         if (!replyContext || userSetColor) {
             return storedTextStyle.attrs.color ?? null;
         }
-
         return null;
     }
 
-    const selectionHasExplicitColor = !!tsMark && hasOwnAttr(tsMark.attrs || {}, 'color');
+    const selectionHasExplicitColor =
+        !!tsMark && hasOwnAttr(tsMark.attrs || {}, 'color');
 
     if (!insideQuotedContent && !emptyTextblock && selectionHasExplicitColor) {
         if (!replyContext || userSetColor) {
@@ -696,9 +483,104 @@ export function shouldWriteColorIntoStoredMarks(ed: any, tsMark: any): boolean {
 
     const insideQuotedContent = isSelectionInsideQuotedContent(ed);
     const emptyTextblock = isEmptySelectionTextblock(state);
-    const selectionHasExplicitColor = !!tsMark && hasOwnAttr(tsMark.attrs || {}, 'color');
+    const selectionHasExplicitColor =
+        !!tsMark && hasOwnAttr(tsMark.attrs || {}, 'color');
 
     return !insideQuotedContent && !emptyTextblock && selectionHasExplicitColor;
+}
+
+export function syncLastTypographyFromSelection(
+    ed: any,
+    defaultFontFamily = 'Arial',
+    defaultFontSize = '14',
+): void {
+    if (!ed) return;
+
+    const { state } = ed;
+    const marks = state.storedMarks || state.selection.$from.marks();
+    const ms = toMarkArray(marks);
+
+    const tsMark = ms.find((m: any) => m?.type?.name === 'textStyle') || null;
+
+    const hasFamily = !!(tsMark && hasOwnAttr(tsMark.attrs || {}, 'fontFamily'));
+    const hasSize = !!(tsMark && hasOwnAttr(tsMark.attrs || {}, 'fontSize'));
+
+    const nextFamily = hasFamily
+        ? (tsMark.attrs.fontFamily || defaultFontFamily)
+        : (ed.storage.lastFontFamily || defaultFontFamily);
+
+    const nextSize = hasSize
+        ? (tsMark.attrs.fontSize || defaultFontSize)
+        : (ed.storage.lastFontSize || defaultFontSize);
+
+    const nextColor = resolveSafeNextColor(ed, tsMark);
+
+    ed.storage.lastFontFamily = nextFamily;
+    ed.storage.lastFontSize = nextSize;
+    ed.storage.lastFontColor = nextColor;
+
+    try {
+        const { view } = ed;
+        const m = state.schema.marks as any;
+
+        const stored: any[] = [];
+
+        if (m.textStyle) {
+            const textStyleAttrs: any = {
+                fontFamily: nextFamily,
+                fontSize: nextSize,
+            };
+
+            if (
+                shouldWriteColorIntoStoredMarks(ed, tsMark) &&
+                typeof nextColor !== 'undefined' &&
+                nextColor !== null &&
+                nextColor !== ''
+            ) {
+                textStyleAttrs.color = nextColor;
+            }
+
+            stored.push(m.textStyle.create(textStyleAttrs));
+        }
+
+        for (const mark of ms) {
+            const n = mark?.type?.name;
+
+            if (!n || n === 'textStyle') continue;
+
+            stored.push(mark);
+        }
+
+        view.dispatch(state.tr.setStoredMarks(stored.length ? stored : null));
+    } catch {
+        // noop
+    }
+}
+
+export function applyDefaultsIntoEmptyBlock(ed: any): void {
+    const { state } = ed;
+    const $from = state.selection.$from;
+
+    const isEmptyBlock = $from.parent?.isTextblock && $from.parent.content.size === 0;
+    if (!isEmptyBlock) return;
+
+    let chain = ed.chain().focus();
+    const lastFont = ed.storage.lastFontFamily || null;
+    const lastSize = ed.storage.lastFontSize || null;
+    const lastColor = ed.storage.lastFontColor || null;
+    const replyContext = hasQuotedContent(ed);
+
+    if (lastFont) chain = chain.setFontFamily(lastFont);
+    if (lastSize) chain = chain.setFontSize(lastSize);
+    if (lastColor && (!replyContext || ed.storage.__userSetColor)) {
+        chain = chain.setColor(lastColor);
+    }
+    if (ed.storage.lastBold) chain = chain.setMark('bold');
+    if (ed.storage.lastItalic) chain = chain.setMark('italic');
+    if (ed.storage.lastUnderline) chain = chain.setMark('underline');
+    if (ed.storage.lastStrike) chain = chain.setMark('strike');
+
+    chain.run();
 }
 
 export function setPlainTypingDefaults(ed: any): void {
@@ -708,7 +590,6 @@ export function setPlainTypingDefaults(ed: any): void {
     const m = state.schema.marks as any;
 
     const stored: any[] = [];
-
     if (m.textStyle) {
         stored.push(m.textStyle.create({ fontFamily: wantFamily, fontSize: wantSize }));
     } else {
@@ -726,5 +607,237 @@ export function setPlainTypingDefaults(ed: any): void {
     ed.storage.lastItalic = false;
     ed.storage.lastUnderline = false;
     ed.storage.lastStrike = false;
-    ed.storage.__userSetColor = false;
+}
+
+export function installEmptyDocDefaultReset(ed: any, toolbarEl: HTMLElement): void {
+    const isOnlyEmptyParagraph = (): boolean => {
+        const doc = ed.state.doc;
+        return (
+            doc.childCount === 1 &&
+            doc.firstChild?.type?.name === 'paragraph' &&
+            doc.firstChild.content.size === 0
+        );
+    };
+
+    const setToolbarUIToDefaults = (): void => {
+        const hi = toolbarEl.querySelector('.highlight-icon') as HTMLElement | null;
+        if (hi) hi.style.backgroundColor = 'transparent';
+
+        const cp = toolbarEl.querySelector('.color-picker-wrapper') as HTMLElement | null;
+        if (cp) cp.style.backgroundColor = 'transparent';
+
+        const fontBtn = toolbarEl.querySelector('.tiptap-font-dropdown-button') as HTMLElement | null;
+        if (fontBtn?.childNodes?.[0]) {
+            (fontBtn.childNodes[0] as any).textContent = 'Arial';
+        }
+
+        const sizeBtn = toolbarEl.querySelector('.tiptap-fontsize-dropdown-button') as HTMLElement | null;
+        if (sizeBtn?.childNodes?.[0]) {
+            (sizeBtn.childNodes[0] as any).textContent = '14px';
+        }
+    };
+
+    const ensureDefaultsIfEmpty = (): void => {
+        if (!isOnlyEmptyParagraph()) return;
+
+        setPlainTypingDefaults(ed);
+        setToolbarUIToDefaults();
+
+        try {
+            const pos = Math.max(1, ed.state.doc.content.size - 1);
+            ed.chain().setTextSelection(pos).run();
+        } catch {
+            // noop
+        }
+    };
+
+    ed.on('update', ensureDefaultsIfEmpty);
+    ed.on('transaction', ({ transaction }: any) => {
+        if (transaction.docChanged) ensureDefaultsIfEmpty();
+    });
+
+    ensureDefaultsIfEmpty();
+}
+
+export function setEditorToolbarVisibility(
+    toolbar: HTMLDivElement | undefined | null,
+    visibility: boolean,
+): void {
+    if (visibility && toolbar?.classList.contains('d-none')) {
+        toolbar.classList.remove('d-none');
+    } else if (!visibility && !toolbar?.classList.contains('d-none')) {
+        toolbar?.classList.add('d-none');
+    }
+}
+
+export function hasQuotedReplyContent(ed: any): boolean {
+    try {
+        const root = ed?.view?.dom as HTMLElement | null;
+        if (!root) return false;
+
+        if (
+            root.querySelector(
+                [
+                    'blockquote',
+                    '.gmail_quote',
+                    '.moz-cite-prefix',
+                    '[data-kix-quoted="true"]',
+                    '[data-quoted="true"]',
+                ].join(','),
+            )
+        ) {
+            return true;
+        }
+
+        const text = root.textContent || '';
+
+        return (
+            /\bwrote\s+\d{1,2}\/\d{1,2}\/\d{4}/i.test(text) ||
+            /\bwrote\s+\d{4}-\d{2}-\d{2}/i.test(text) ||
+            /Classification:\s*Internal/i.test(text)
+        );
+    } catch {
+        return false;
+    }
+}
+
+export function isFocusedQuotedReply(ed: any): boolean {
+    try {
+        return !!ed?.isFocused && hasQuotedReplyContent(ed);
+    } catch {
+        return false;
+    }
+}
+
+export function updateQuotedReplyClass(ed: any): void {
+    try {
+        const root = ed?.view?.dom as HTMLElement | null;
+        if (!root) return;
+
+        root.classList.toggle('kix-quoted-reply-editor', hasQuotedReplyContent(ed));
+    } catch {
+        // noop
+    }
+}
+
+export function compactQuotedReplyHtml(html: string | undefined | null): string {
+    if (!html) return '<p></p>';
+
+    try {
+        const container = document.createElement('div');
+        container.innerHTML = html;
+
+        const quoteRoots = container.querySelectorAll(
+            [
+                'blockquote',
+                '.gmail_quote',
+                '.moz-cite-prefix',
+                '[data-kix-quoted="true"]',
+                '[data-quoted="true"]',
+            ].join(','),
+        );
+
+        quoteRoots.forEach((quoteRoot) => {
+            const paragraphs = Array.from(quoteRoot.querySelectorAll('p'));
+
+            paragraphs.forEach((p) => {
+                const text = (p.textContent || '').replace(/\u00a0/g, '').trim();
+
+                const onlyEmptyHtml = Array.from(p.childNodes).every((node) => {
+                    if (node.nodeType === Node.TEXT_NODE) {
+                        return !(node.textContent || '').replace(/\u00a0/g, '').trim();
+                    }
+
+                    if (node.nodeType === Node.ELEMENT_NODE) {
+                        const el = node as HTMLElement;
+                        const tag = el.tagName.toLowerCase();
+
+                        if (tag === 'br') return true;
+
+                        if (tag === 'span') {
+                            return !(el.textContent || '').replace(/\u00a0/g, '').trim();
+                        }
+
+                        return false;
+                    }
+
+                    return false;
+                });
+
+                if (!text && onlyEmptyHtml) {
+                    p.remove();
+                }
+            });
+        });
+
+        return container.innerHTML || '<p></p>';
+    } catch {
+        return html || '<p></p>';
+    }
+}
+
+export function isEmptyOrBreakOnlyParagraphNode(node: any): boolean {
+    if (node?.type?.name !== 'paragraph') return false;
+
+    if (node.content?.size === 0) {
+        return true;
+    }
+
+    let onlyBreaks = true;
+
+    node.descendants((child: any) => {
+        if (child?.type?.name !== 'hardBreak') {
+            onlyBreaks = false;
+            return false;
+        }
+
+        return true;
+    });
+
+    return onlyBreaks;
+}
+
+export function removeEmptyQuotedParagraphs(ed: any): void {
+    try {
+        const { state, view } = ed;
+        const ranges: Array<{ from: number; to: number }> = [];
+
+        state.doc.descendants((node: any, pos: number, parent: any) => {
+            const isParagraph = node?.type?.name === 'paragraph';
+            const isInsideBlockquote = parent?.type?.name === 'blockquote';
+
+            if (!isParagraph || !isInsideBlockquote) {
+                return true;
+            }
+
+            if (parent.childCount <= 1) {
+                return false;
+            }
+
+            if (isEmptyOrBreakOnlyParagraphNode(node)) {
+                ranges.push({
+                    from: pos,
+                    to: pos + node.nodeSize,
+                });
+            }
+
+            return false;
+        });
+
+        if (!ranges.length) return;
+
+        let tr = state.tr;
+
+        ranges
+            .sort((a, b) => b.from - a.from)
+            .forEach((range) => {
+                tr = tr.delete(range.from, range.to);
+            });
+
+        if (tr.docChanged) {
+            view.dispatch(tr);
+        }
+    } catch {
+        // noop
+    }
 }

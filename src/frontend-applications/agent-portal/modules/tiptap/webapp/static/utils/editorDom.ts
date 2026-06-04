@@ -12,9 +12,3 @@ export function createWrapper(): HTMLDivElement {
     wrapper.className = 'tiptap-wrapper';
     return wrapper;
 }
-
-export function createBubbleMenuElement(): HTMLDivElement {
-    const bubbleMenu = document.createElement('div');
-    bubbleMenu.className = 'bubble-menu';
-    return bubbleMenu;
-}
