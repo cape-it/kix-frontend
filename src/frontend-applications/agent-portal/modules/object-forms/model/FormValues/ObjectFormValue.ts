@@ -280,10 +280,17 @@ export class ObjectFormValue<T = any> {
 
         this.label = field.label;
 
-        if (!this.label && field?.property !== KIXObjectProperty.DYNAMIC_FIELDS) {
-            this.label = await LabelService.getInstance().getPropertyText(
-                field.property, this.object?.KIXObjectType
-            );
+        if (!this.label) {
+            if (field?.property !== KIXObjectProperty.DYNAMIC_FIELDS) {
+                this.label = await LabelService.getInstance().getPropertyText(
+                    field.property, this.object?.KIXObjectType
+                );
+            }
+            else {
+                this.label = await LabelService.getInstance().getPropertyText(
+                    `${KIXObjectProperty.DYNAMIC_FIELDS}.${this.object?.Name}`, this.object?.KIXObjectType
+                );
+            }
         }
 
         if (field?.regEx) {
