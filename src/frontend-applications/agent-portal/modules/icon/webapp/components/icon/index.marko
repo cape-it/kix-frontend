@@ -22,10 +22,15 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             style=input.style
             class=state.content
             title=state.tooltip
-            key=state.iconId
-        >
-            <span class="path1"/><span class="path2"/><span class="path3"/>
-            <span class="path4"/><span class="path5"/>
+            aria-label=state.tooltip || null
+            role=(state.tooltip ? "img" : null)
+            aria-hidden=(state.tooltip ? "false" : "true")
+            key=state.iconId>
+            <span class="path1"/>
+            <span class="path2"/>
+            <span class="path3"/>
+            <span class="path4"/>
+            <span class="path5"/>
         </span>
     </else>
 </macro>
