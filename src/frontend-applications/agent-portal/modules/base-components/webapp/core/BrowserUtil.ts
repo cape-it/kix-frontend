@@ -563,17 +563,16 @@ export class BrowserUtil {
         }
     }
 
-    // OBSOLETE - no call found. Could be removed
-    public static appendKIXStyling(htmlDocument: Document): void {
+    public static appendKIXStyling(html: string): string {
         const baseRoute = ClientStorageService.getBaseRoute();
-
-        const bootstrapLink = htmlDocument.createElement('link');
-        bootstrapLink.rel = 'stylesheet';
-        bootstrapLink.href = `${baseRoute}/static/thirdparty/bootstrap-5.3.2/css/bootstrap.min.css`;
-        htmlDocument.head.appendChild(bootstrapLink);
+        const styles = [
+            `<link rel="stylesheet" href="${baseRoute}/static/thirdparty/bootstrap-5.3.2/css/bootstrap.min.css" />`,
+            `<link rel="stylesheet" href="${baseRoute}/static/applications/application/lasso-less.css" />`
+        ];
+        return html.replace(/<head>([\s\S]*)<\/head>/gm, `<head>${styles.join(' ')}$1</head>`);
     }
 
-    public static async buildHtmlStructur(html: string): Promise<string> {
+    public static async buildHtmlStructur(html: string, useKIXStyle?: boolean): Promise<string> {
         const applicationUrl = ClientStorageService.getApplicationUrl();
         const url = `${applicationUrl}/sanitize-html`;
 
@@ -592,6 +591,10 @@ export class BrowserUtil {
         } else {
             const errorMessage = 'API Error - Sanitize HTML';
             throw errorMessage;
+        }
+
+        if (useKIXStyle) {
+            html = this.appendKIXStyling(html);
         }
 
         return html;
