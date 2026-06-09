@@ -15,39 +15,51 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             <div
                 title=(state.translations["Translatable#Personal Kanban Board"])
                 on-click("showKanban")
-                aria-label=(state.translations["Translatable#Personal Kanban Board"])
+                aria-label=(
+                    state.translations["Translatable#Personal Kanban Board"]
+                )
+                role="button"
             >
                 <div class="action-icon">
                     <icon icon="kix-icon-kanban"/>
                 </div>
                 <div class="action-text">
                     <if(state.isMobile)>
-                        ${state.translations[
-                            "Translatable#Personal Kanban Board"
-                        ] +
-                        " (" +
-                        state.ownedTicketsCount +
-                        ")"}
+                        ${
+                            state.translations[
+                                "Translatable#Personal Kanban Board"
+                            ] +
+                            " (" +
+                            state.ownedTicketsCount +
+                            ")"
+                        }
                     </if>
                     <else>${state.ownedTicketsCount}</else>
                 </div>
             </div>
             <div
-                title=(state.translations["Translatable#Personal Ticket Calendar"])
+                title=(
+                    state.translations["Translatable#Personal Ticket Calendar"]
+                )
                 on-click("showCalendar")
-                aria-label=(state.translations["Translatable#Personal Ticket Calendar"])
+                aria-label=(
+                    state.translations["Translatable#Personal Ticket Calendar"]
+                )
+                role="button"
             >
                 <div class="action-icon">
                     <icon icon="kix-icon-calendar"/>
                 </div>
                 <div class="action-text">
                     <if(state.isMobile)>
-                        ${state.translations[
-                            "Translatable#Personal Ticket Calendar"
-                        ] +
-                        " (" +
-                        state.ownedTicketsCount +
-                        ")"}
+                        ${
+                            state.translations[
+                                "Translatable#Personal Ticket Calendar"
+                            ] +
+                            " (" +
+                            state.ownedTicketsCount +
+                            ")"
+                        }
                     </if>
                     <else>${state.ownedTicketsCount}</else>
                 </div>
@@ -58,14 +70,18 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <for|group| of=state.toolbarGroups>
             <div class="toolbar-group">
                 <for|action| of=group>
-                    <div title=action.title on-click("actionClicked", action) aria-label=action.title>
+                    <div
+                        title=action.title
+                        on-click("actionClicked", action)
+                        aria-label=action.title
+                        role="button"
+                    >
                         <div class="action-icon">
                             <icon icon=action.icon showUnknown/>
                         </div>
                         <if(action.infoIcon)>
                             <span class="kix-icon-i-orange new-icon">
-                                <span class="path1"/>
-                                <span class="path2"/>
+                                <span class="path1"/><span class="path2"/>
                             </span>
                         </if>
                         <div class="action-text">

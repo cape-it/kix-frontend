@@ -11,16 +11,19 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     title=(state.translations["Translatable#Favorites"])
     class="bookmark-dropdown-container"
     aria-label=(state.translations["Translatable#Favorites"])
+    role="button"
 >
     <div class="action-icon">
         <icon icon="kix-icon-star-fully"/>
     </div>
     <div class="action-text">
         <if(state.isMobile)>
-            ${state.translations["Translatable#Favorites"] +
-            " (" +
-            state.bookmarksCount +
-            ")"}
+            ${
+                state.translations["Translatable#Favorites"] +
+                " (" +
+                state.bookmarksCount +
+                ")"
+            }
         </if>
         <else>${state.bookmarksCount}</else>
     </div>
