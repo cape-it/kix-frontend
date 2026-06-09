@@ -776,7 +776,7 @@ export class CMDBService extends KIXObjectService<ConfigItem | ConfigItemImage> 
         );
 
         for (const n of nodes) {
-            n.modalDescriptor = await LabelService.getInstance().getModalDescriptor(KIXObjectType.CONFIG_ITEM, n.id);
+            n.modalDescriptor = await LabelService.getInstance().getModalDescriptor(objects[0].KIXObjectType, n.id);
         }
 
         return nodes;
