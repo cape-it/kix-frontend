@@ -2737,7 +2737,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.368
+├─ electron-to-chromium@1.5.369
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -4943,7 +4943,7 @@
 │  ├─ publisher: GitHub Inc.
 │  ├─ path: node_modules/semver
 │  └─ licenseFile: node_modules/semver/LICENSE
-├─ semver@7.8.2
+├─ semver@7.8.3
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/npm/node-semver
 │  ├─ publisher: GitHub Inc.
@@ -5013,7 +5013,7 @@
 │  ├─ email: ljharb@gmail.com
 │  ├─ path: node_modules/side-channel-weakmap
 │  └─ licenseFile: node_modules/side-channel-weakmap/LICENSE
-├─ side-channel@1.1.0
+├─ side-channel@1.1.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ljharb/side-channel
 │  ├─ publisher: Jordan Harband
