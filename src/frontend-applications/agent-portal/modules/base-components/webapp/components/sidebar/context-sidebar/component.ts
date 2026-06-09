@@ -20,6 +20,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     private boundResizeHandler: () => void;
     private sidebarContextInstanceId: string;
+    private sidebarRetryTimeout: number | null = null;
+    private sidebarRetryCount = 0;
 
     public onCreate(input: any): void {
         super.onCreate(input, `sidebar/context-sidebar-${input.isLeft ? 'left' : 'right'}`);
@@ -68,6 +70,10 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
         this.state.showSidebarArea = Boolean(this.context.isSidebarOpen(this.state.isLeft));
         (this as any).setStateDirty('showSidebarArea');
+
+        if (!this.state.isLeft && this.state.showSidebarArea && !this.state.sidebars?.length) {
+            this.scheduleRightSidebarRetry();
+        }
     }
 
     private emitSidebarState(): void {
@@ -79,10 +85,18 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public onDestroy(): void {
         super.onDestroy();
+
+        if (this.sidebarRetryTimeout) {
+            window.clearTimeout(this.sidebarRetryTimeout);
+            this.sidebarRetryTimeout = null;
+        }
+
         window.removeEventListener('resize', this.boundResizeHandler, false);
     }
 
     private async prepareSidebars(): Promise<void> {
+        const previousSidebars = this.state.sidebars;
+
         this.state.sidebars = [];
 
         const sidebars = this.state.isLeft
@@ -100,7 +114,35 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             }
         }
 
+        if (!this.state.isLeft && !this.state.sidebars.length && previousSidebars?.length) {
+            this.state.sidebars = previousSidebars;
+        }
+
+        if (!this.state.isLeft && this.state.showSidebarArea && !this.state.sidebars.length) {
+            this.scheduleRightSidebarRetry();
+        }
+
+        if (!this.state.isLeft && this.state.sidebars.length) {
+            this.sidebarRetryCount = 0;
+        }
+
         (this as any).setStateDirty('sidebars');
+    }
+
+    private scheduleRightSidebarRetry(): void {
+        if (this.state.isLeft || this.sidebarRetryTimeout || this.sidebarRetryCount >= 5) {
+            return;
+        }
+
+        this.sidebarRetryCount += 1;
+
+        this.sidebarRetryTimeout = window.setTimeout(async () => {
+            this.sidebarRetryTimeout = null;
+
+            if (!this.state.isLeft && this.state.showSidebarArea && !this.state.sidebars?.length) {
+                await this.prepareSidebars();
+            }
+        }, 250);
     }
 
     public toggleSidebarArea(): void {
@@ -108,6 +150,10 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         this.context?.toggleSidebar(this.state.showSidebarArea, this.state.isLeft, !this.state.isSmall);
         this.emitSidebarState();
         (this as any).setStateDirty('showSidebarArea');
+
+        if (!this.state.isLeft && this.state.showSidebarArea && !this.state.sidebars?.length) {
+            this.scheduleRightSidebarRetry();
+        }
     }
 
     public async getSidebarTemplate(instanceId: string): Promise<any> {
