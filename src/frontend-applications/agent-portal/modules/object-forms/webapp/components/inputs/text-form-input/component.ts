@@ -46,7 +46,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         this.bindingIds.push(
             this.formValue?.addPropertyBinding(
                 FormValueProperty.VALUE, async (formValue: ObjectFormValue) => {
-                    if (!formValue.isSameValue(this.state.value.trim())) {
+                    if (!formValue.isSameValue(this.state.value?.trim())) {
                         this.state.value = formValue.value;
                     }
                 }
