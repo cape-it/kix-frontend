@@ -8,6 +8,7 @@
  */
 
 import { BrowserUtil } from '../../../base-components/webapp/core/BrowserUtil';
+import { PlaceholderService } from '../../../base-components/webapp/core/PlaceholderService';
 import { CKEditor5Configuration } from '../../model/CKEditor5Configuration';
 import { CKEditor5Classes } from './CKEditor5Classes';
 import { CKEditorService } from './CKEditorService';
@@ -195,6 +196,32 @@ export class CKEditor5 {
                         CKEditorService.getInstance().setActiveEditor(this);
                     }
                 });
+
+                this.editor.editing.view.document.on('paste', (evt, data) => {
+                    if (this.readOnly) {
+                        return;
+                    }
+
+                    const plainText = data.dataTransfer.getData('text/plain');
+                    if (PlaceholderService.getInstance().extractPlaceholders(plainText)?.length) {
+
+                        data.preventDefault();
+                        evt.stop();
+                        const lines = plainText.split('\n');
+
+                        this.editor.model.change((writer) => {
+                            const selection = this.editor.model.document.selection;
+
+                            lines.forEach((line, index) => {
+                                writer.insertText(line, selection.getFirstPosition());
+
+                                if (index < lines.length - 1) {
+                                    this.editor.execute('shiftEnter');
+                                }
+                            });
+                        });
+                    }
+                }, { priority: 'high' });
             }
         }
     }
