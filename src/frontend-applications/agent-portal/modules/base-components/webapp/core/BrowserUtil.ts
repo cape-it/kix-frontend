@@ -114,9 +114,9 @@ export class BrowserUtil {
 
     public static openPDF(content: string, name?: string): void {
         const pdfWindow = window.open(
-            '', '_blank', 'menubar=no,toolbar=no,location=no,status=no,scrollbars=yes'
+            '', '_blank'
         );
-        if (name) {
+        if (name && pdfWindow) {
             pdfWindow.document.title = name;
         }
         const pdfBuffer = Buffer.from(content, 'base64');
