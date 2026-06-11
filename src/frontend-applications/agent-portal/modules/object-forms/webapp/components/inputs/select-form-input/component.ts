@@ -83,9 +83,9 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             function (data: ObjectFormEventData, eventId: string): void {
                 if (this.context?.instanceId === data.contextInstanceId) {
                     if (data.blocked) {
-                        this.state.readonly = true;
+                        this.setReadonly(true);
                     } else {
-                        this.state.readonly = this.formValue.readonly;
+                        this.setReadonly(this.formValue.readonly);
                     }
                 }
             },
