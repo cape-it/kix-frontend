@@ -565,8 +565,11 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         property: string, isRange: boolean = false, isFirst: boolean = false,
         isDate: boolean = false, isTime: boolean = false
     ): string {
-        const propertyValue = this.managerProperties.find((arr) => arr[0] === property);
-        if (!propertyValue) return this.state.translations['Translatable#Empty'];
+        const propertyValue = this.managerProperties?.find((arr) => arr?.[0] === property);
+        if (!propertyValue) {
+            return this.state.translations['Translatable#Empty'];
+        }
+
         let ariaLabel = `${this.state.translations['Translatable#Input for the value of:']} ${propertyValue[1]}`;
         if (isRange) {
             ariaLabel += `, ${isFirst ? this.state.translations['Translatable#From'] :
