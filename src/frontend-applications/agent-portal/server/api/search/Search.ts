@@ -130,7 +130,7 @@ async function saveSearchAsDefault(req: FastifyRequest, reply: FastifyReply): Pr
         result = 'No search given!';
     }
 
-    return reply.status(status).send(reply);
+    return reply.status(status).send(result);
 }
 
 async function deleteSearch(req: FastifyRequest, reply: FastifyReply): Promise<void> {
