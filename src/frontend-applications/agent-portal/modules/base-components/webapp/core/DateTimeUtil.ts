@@ -21,17 +21,20 @@ export class DateTimeUtil {
             }
 
             const date = new Date(value);
-            const options = {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric'
-            } as const;
+            if (!isNaN(date.getTime())) {
+                const options = {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric'
+                } as const;
 
-            if (!language) {
-                language = await TranslationService.getUserLanguage();
+                if (!language) {
+                    language = await TranslationService.getUserLanguage();
+                }
+                string = language ? date.toLocaleDateString(language, options) : value;
             }
-            string = language ? date.toLocaleDateString(language, options) : value;
         }
+
         return string;
     }
 
@@ -43,24 +46,26 @@ export class DateTimeUtil {
             }
             const date = new Date(value);
 
-            if (useOffset) {
-                const offset = KIXModulesService.getInstance().getBackenTimezoneOffset();
-                date.setSeconds(date.getSeconds() + offset);
-            }
+            if (!isNaN(date.getTime())) {
+                if (useOffset) {
+                    const offset = KIXModulesService.getInstance().getBackenTimezoneOffset();
+                    date.setSeconds(date.getSeconds() + offset);
+                }
 
-            const options = {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            } as const;
+                const options = {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                } as const;
 
-            if (!language) {
-                language = await TranslationService.getUserLanguage()
-                    || await TranslationService.getSystemDefaultLanguage();
+                if (!language) {
+                    language = await TranslationService.getUserLanguage()
+                        || await TranslationService.getSystemDefaultLanguage();
+                }
+                string = language ? date.toLocaleString(language, options) : value;
             }
-            string = language ? date.toLocaleString(language, options) : value;
         }
         return string;
     }
