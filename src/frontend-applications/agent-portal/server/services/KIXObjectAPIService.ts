@@ -552,23 +552,15 @@ export abstract class KIXObjectAPIService implements IKIXObjectService {
             // check for "invalid" NUMERIC search
             const hasInvalidNumericSearch = searchCriteria.some((c) => {
                 let result = false;
-                if (c.type === FilterDataType.NUMERIC) {
-                    if (
-                        (c.operator === SearchOperator.IN || c.operator === SearchOperator.NOT_IN)
-                        && Array.isArray(c.value)
+                if (
+                    c.type === FilterDataType.NUMERIC &&
+                    (c.operator === SearchOperator.IN || c.operator === SearchOperator.NOT_IN)
+                ) {
+                    if (Array.isArray(c.value)
                     ) {
-                        result = c.value.some((v) => {
-                            return !(v?.toString().match(/(<|&lt;)(TR_|NT_)?KIX_.+?(>|&gt;)/g))
-                                && v !== 'CURRENT_USER'
-                                && v !== ''
-                                && !isNaN(Number(v));
-                        });
+                        result = c.value.some((v) => !this.isValidNumber(v));
                     } else {
-                        result = c.type === FilterDataType.NUMERIC
-                            && !c.value?.toString().match(/(<|&lt;)(TR_|NT_)?KIX_.+?(>|&gt;)/g)
-                            && c.value?.toString() !== 'CURRENT_USER'
-                            && c.value !== ''
-                            && isNaN(Number(c.value));
+                        result = !this.isValidNumber(c.value?.toString());
                     }
                 }
                 return result;
@@ -601,6 +593,26 @@ export abstract class KIXObjectAPIService implements IKIXObjectService {
         }
 
         return true;
+    }
+
+    private isValidNumber(number: number | string): boolean {
+        let accepted = false;
+        // accept placeholder
+        if (number?.toString().match(/(<|&lt;)(TR_|NT_)?KIX_.+?(>|&gt;)/g)?.length) {
+            accepted = true;
+        }
+
+        // accept CURRENT_USER
+        if (!accepted && number === 'CURRENT_USER') {
+            accepted = true;
+        }
+
+        // check for number
+        if (!accepted && number !== '' && !isNaN(Number(number))) {
+            accepted = true;
+        }
+
+        return accepted;
     }
 
     public async prepareAPIFilter(
