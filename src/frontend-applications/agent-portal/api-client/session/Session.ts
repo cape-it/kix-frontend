@@ -86,7 +86,8 @@ export class SessionAPIClient extends APIClient {
             }
 
             const response = await this.executeRequest(
-                RequestMethod.GET, '/session/permissioncheck', undefined, { permissions: JSON.stringify(permissions) }
+                RequestMethod.GET, '/session/permissioncheck', undefined, { permissions: JSON.stringify(permissions) },
+                undefined, undefined, false
             ).catch((e): Response => {
                 return;
             });
