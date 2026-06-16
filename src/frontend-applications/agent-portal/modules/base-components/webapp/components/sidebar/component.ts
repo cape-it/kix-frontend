@@ -7,6 +7,7 @@
  * --
  */
 
+import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
 import { AbstractMarkoComponent } from '../../core/AbstractMarkoComponent';
 import { ApplicationEvent } from '../../core/ApplicationEvent';
 import { ContextEvents } from '../../core/ContextEvents';
@@ -69,6 +70,10 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 ContextEvents.CONTEXT_REMOVED
             ]
         );
+
+        this.state.translations = await TranslationService.createTranslationObject([
+            'Translatable#Left Sidebar', 'Translatable#Right Sidebar'
+        ]);
     }
 
     private async syncActiveSidebarState(): Promise<void> {

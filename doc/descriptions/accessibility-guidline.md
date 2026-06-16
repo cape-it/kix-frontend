@@ -84,12 +84,11 @@ For example `<h1 role="none">text</h1>` is equivalent to `<div>text</div>` for a
 ### Interactive controls must not be nested
 Focusable elements with an interactive control ancestor (any element that accepts user input such as button or anchor elements) are not announced by screen readers and create an empty tab stop. That is, you could tab to the element but the screen reader will not announce its name, role, or state.
 
-[Source](https://dequeuniversity.com/rules/axe/4.10/nested-interactive?application=AxeFirefox)
+[Source](https://dequeuniversity.com/rules/axe/4.10/nested-interactive)
 
 ## Elements
 
 ### Buttons
-
 Buttons must have a clear label that describes their purpose.  
 For example: `<button>Submit</button>`
 
@@ -114,4 +113,34 @@ Best Practice is to give the document inside the iframe the same title.
 ### Lists
 `<ul>` and `<ol>` must only directly contain `<li>`, `<script>` or `<template>` elements
 
-[More Detail](https://dequeuniversity.com/rules/axe/4.10/list?application=AxeFirefox)
+[More Detail](https://dequeuniversity.com/rules/axe/4.10/list)
+
+
+## Structural Navigation
+It's important to provide a clear structure and make it easy for users with a screen reader to navigate the website.
+Screen reader users can use keyboard shortcuts to navigate directly to headings or elements with landmark roles.
+
+## Headings
+Ensure that the page or at least one of its frames contains a level-one heading. 
+Generally, it is a best practice to ensure that the beginning of a page's main content starts with a `<h1>` element, and also to ensure that the page contains only one `<h1>` element.
+
+You should use the standard `<h1>` - `<h6>` elements if possible. Alternatively you can use `role="heading"` and `aria-level="1-6"`.
+
+[More Detail](https://dequeuniversity.com/rules/axe/4.10/page-has-heading-one)
+
+## Landmarks
+Ensure there is a navigation point to the primary content of the page. If the page contains iframe elements, each iframe should contain either no main landmarks or just one.  
+Ensure all content is contained within a landmark region, designated with HTML5 landmark elements and/or ARIA landmark regions. 
+
+Every concrete landmark role has its corresponding HTML semantic element:
+
+|ARIA Role     | HTML Element|
+|--------------|-------------|
+|banner        | `<header>`  |
+|complementary | `<aside>`   |
+|contentinfo   | `<footer>`  |
+|form          | `<form>`    |  
+|main          | `<main>`    |  
+|navigation    | `<nav>`     |
+|region        | `<section>` |
+|search        | `<search>`  |

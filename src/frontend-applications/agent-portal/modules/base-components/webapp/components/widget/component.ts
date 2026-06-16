@@ -116,6 +116,7 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
         this.state.translations = await TranslationService.createTranslationObject([
             'Translatable#Expand widget', 'Translatable#Collapse widget', 'Translatable#Close widget'
         ]);
+        this.setHeadingLevel();
     }
 
     public onDestroy(): void {
@@ -287,6 +288,17 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
         this.state.actions = [...actions, ...this.additionalActions || []];
     }
 
+    private setHeadingLevel(): void {
+        const widget = document.getElementById('widget-' + this.state.instanceId + this.state.componentId);
+        const widgetContent = widget.closest('.widget-content');
+        if (widgetContent) {
+            const parentWidget = widgetContent.parentElement.querySelector('h2, h3');
+            const headingLevel = parentWidget?.tagName;
+            if (headingLevel === 'H2') {
+                this.state.headingLevel = 'h3';
+            }
+        }
+    }
 }
 
 module.exports = WidgetComponent;

@@ -9,7 +9,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
 <widget
     contextInstanceId=input.contextInstanceId
-    title=(state.translations["Translatable#Welcome to KIX 18"])>
+    title=(state.translations["Translatable#Welcome to KIX 18"])
+>
     <@content>
         <div class="slider-widget">
             <div class="slider-menu">
@@ -20,15 +21,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         }
                         title=(state.translations[sliderElement.title])
                         aria-label=(state.translations[sliderElement.title])
-                        on-click("showSlider", index)/>
+                        on-click("showSlider", index)
+                    />
                 </for>
             </div>
             <div key="slider-image" class="slider-image">
                 <if(state.activeSlider && state.activeSlider.image)>
                     <if(state.activeSlider.imageIsBase64)>
-                        <img
-                            aria-hidden="true" 
-                            src=(state.activeSlider.image)>
+                        <img aria-hidden="true" src=state.activeSlider.image>
                     </if>
                     <else>
                         <img
@@ -37,7 +37,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 state.baseRoute +
                                 "/static/img/release/" +
                                 state.activeSlider.image
-                            )>
+                            )
+                        >
                     </else>
                 </if>
             </div>
@@ -47,7 +48,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         title=(state.translations["Translatable#previous"])
                         aria-label=(state.translations["Translatable#previous"])
                         on-click("previousSlider")
-                        class="slider-button useable">
+                        class="slider-button useable"
+                    >
                         <span class="kix-icon-nook-left" aria-hidden="true"/>
                     </button>
                 </if>
@@ -56,34 +58,40 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 </else>
                 <div key="slider-content" class="slider-content">
                     <if(state.activeSlider)>
-                        <h1 class="slider-content-title">
-                            <translation-string pattern=(
-                                state.activeSlider.title
-                            )/>
+                        <h2 class="slider-content-title">
+                            <translation-string pattern=state.activeSlider
+                                .title/>
                             <if(
                                 state.activeSliderIndex === 0 &&
-                                state.userString
+                                    state.userString,
                             )>
                                 ${" " + state.userString}
                             </if>
-                        </h1>
+                        </h2>
                         <div class="slider-content-text">
-                            <translation-string pattern=(
-                                state.activeSlider.text
-                            )/>
+                            <translation-string pattern=state.activeSlider
+                                .text/>
                         </div>
                     </if>
                     <if(
-                        state.activeSliderIndex === state.sliderList.length - 1
+                        state.activeSliderIndex === state.sliderList.length - 1,
                     )>
                         <div class="slider-content-buttons">
                             <button
                                 type="button"
-                                title=(state.translations["Translatable#Let's go"])
-                                aria-label=(state.translations["Translatable#Let's go"])
+                                title=(
+                                    state.translations["Translatable#Let's go"]
+                                )
+                                aria-label=(
+                                    state.translations["Translatable#Let's go"]
+                                )
                                 on-click("closeReleaseInfos")
-                                class="kix-button submit-button">
-                                <span class="kix-icon-check" aria-hidden="true"/>
+                                class="kix-button submit-button"
+                            >
+                                <span
+                                    class="kix-icon-check"
+                                    aria-hidden="true"
+                                />
                                 <translation-string pattern="Translatable#Let's go"/>
                             </button>
                         </div>
@@ -92,20 +100,44 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         <div class="slider-content-buttons start-buttons">
                             <button
                                 type="button"
-                                title=(state.translations["Translatable#No, thank you"])
-                                aria-label=(state.translations["Translatable#No, thank you"])
+                                title=(
+                                    state.translations[
+                                        "Translatable#No, thank you"
+                                    ]
+                                )
+                                aria-label=(
+                                    state.translations[
+                                        "Translatable#No, thank you"
+                                    ]
+                                )
                                 on-click("closeReleaseInfos")
-                                class="kix-button">
-                                <span class="kix-icon-close" aria-hidden="true"/>
+                                class="kix-button"
+                            >
+                                <span
+                                    class="kix-icon-close"
+                                    aria-hidden="true"
+                                />
                                 <translation-string pattern="Translatable#No, thank you"/>
                             </button>
                             <button
                                 type="button"
-                                title=(state.translations["Translatable#Yes, please"])
-                                aria-label=(state.translations["Translatable#Yes, please"])
+                                title=(
+                                    state.translations[
+                                        "Translatable#Yes, please"
+                                    ]
+                                )
+                                aria-label=(
+                                    state.translations[
+                                        "Translatable#Yes, please"
+                                    ]
+                                )
                                 on-click("showSlider", 1)
-                                class="kix-button">
-                                <span class="kix-icon-check" aria-hidden="true"/>
+                                class="kix-button"
+                            >
+                                <span
+                                    class="kix-icon-check"
+                                    aria-hidden="true"
+                                />
                                 <translation-string pattern="Translatable#Yes, please"/>
                             </button>
                         </div>
@@ -113,13 +145,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 </div>
                 <if(
                     state.activeSliderIndex > 0 &&
-                    state.activeSliderIndex < state.sliderList.length - 1
+                        state.activeSliderIndex < state.sliderList.length - 1,
                 )>
                     <button
                         title=(state.translations["Translatable#next"])
                         aria-label=(state.translations["Translatable#next"])
                         on-click("nextSlider")
-                        class="slider-button useable">
+                        class="slider-button useable"
+                    >
                         <span class="kix-icon-nook-right" aria-hidden="true"/>
                     </button>
                 </if>
@@ -129,7 +162,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             </div>
             <div
                 class="p-3 d-flex flex-column align-items-center justify-content-evenly"
-                id="release-information">
+                id="release-information"
+            >
                 <div class="mb-3 h3" id="release-information-title">
                     <translation-string pattern="Translatable#Latest releases"/>
                 </div>
@@ -138,15 +172,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         <li>
                             <if(version.url && version.url.length > 0)>
                                 <a href=version.url target="_blank">
-                                    <div class="h5">
-                                        ${version.label}
-                                    </div>
+                                    <div class="h5">${version.label}</div>
                                 </a>
                             </if>
                             <else>
-                                <div class="h5">
-                                    ${version.label}
-                                </div>
+                                <div class="h5">${version.label}</div>
                             </else>
                         </li>
                     </for>

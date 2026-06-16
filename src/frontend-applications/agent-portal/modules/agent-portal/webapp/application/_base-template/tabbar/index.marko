@@ -7,7 +7,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 
-<div class="tabbar">
+<div
+    class="tabbar"
+    role="region"
+    aria-label=(state.translations["Translatable#Tab bar"])
+>
     <if(input.isMobile)>
         <div
             on-click("closeAllTabs")
@@ -81,7 +85,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     <if(tab.pinned)><span class="fa fa-thumbtack"/></if>
                     <icon icon=tab.icon/>
                 </div>
-                <span class="display-text">${tab.displayText}</span>
+                <span
+                    class="display-text"
+                    role=tab.active ? "heading" : null
+                    aria-level=tab.active ? "1" : null
+                >
+                    ${tab.displayText}
+                </span>
                 <if(!state.blocked)>
                     <span on-click("closeTab", tab) class="fa fa-times"/>
                 </if>

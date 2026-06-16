@@ -37,6 +37,14 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     public onInput(input: any): void {
         super.onInput(input);
     }
+
+    public skipToMain(event: any): void {
+        if (event.key === 'Enter' || event.button === 0) {
+            event.preventDefault();
+            const el = document.getElementById('main-content');
+            el?.focus();
+        }
+    }
 }
 
 module.exports = Component;
