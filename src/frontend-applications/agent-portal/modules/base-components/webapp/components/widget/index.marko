@@ -62,13 +62,24 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         on-mousedown("headerMousedown", true)
                     />
                 </if>
-                <h2
-                    on-click("minimizeWidgetForce")
-                    on-mousedown("headerMousedown", true)
-                    class="m-0"
-                >
-                    <translation-string pattern=state.title/>
-                </h2>
+                <if(state.headingLevel === "h3")>
+                    <h3
+                        on-click("minimizeWidgetForce")
+                        on-mousedown("headerMousedown", true)
+                        class="m-0"
+                    >
+                        <translation-string pattern=state.title/>
+                    </h3>
+                </if>
+                <else>
+                    <h2
+                        on-click("minimizeWidgetForce")
+                        on-mousedown("headerMousedown", true)
+                        class="m-0"
+                    >
+                        <translation-string pattern=state.title/>
+                    </h2>
+                </else>
             </div>
             <if(input.headercontent)>
                 <${input.headercontent}/>

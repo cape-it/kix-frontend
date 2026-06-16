@@ -43,7 +43,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         }
 
         this.state.translations = await TranslationService.createTranslationObject([
-            'Translatable#Scroll tabs to the left', 'Translatable#Scroll tabs to the right', 'Translatable#Close all open tabs'
+            'Translatable#Scroll tabs to the left', 'Translatable#Scroll tabs to the right', 'Translatable#Close all open tabs', 'Translatable#Tab bar'
         ]);
     }
 

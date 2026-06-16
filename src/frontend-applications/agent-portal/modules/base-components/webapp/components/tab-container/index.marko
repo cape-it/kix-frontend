@@ -40,7 +40,6 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             tabindex="0"
                             on-click("tabClicked", tab)
                         >
-                            ${" "}
                             // not yet clickable with keyboard
                             <if(component.getIcon(tab))>
                                 <icon
@@ -50,7 +49,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             </if>
                             <span class={
                                 "no-icon": !component.getIcon(tab),
-                            }>
+                            } 
+                            role=(component.isActiveTab(tab.instanceId) ? "heading" : null)
+                            aria-level=(component.isActiveTab(tab.instanceId) ? "3" : null)>
                                 ${component.getTitle(tab)}
                             </span>
                         </li>

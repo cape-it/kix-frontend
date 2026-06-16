@@ -17,11 +17,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     Array.isArray(state.notifications) &&
                     state.notifications.length
                 )>
-                    <div class="portal-notifications" no-update>
+                    <section class="portal-notifications" no-update aria-label=component.getString("News")>
                         <login-notification-list notifications=state.notifications/>
-                    </div>
+                    </section>
                 </if>
-                <div class="dialog-header">
+                <header class="dialog-header">
                     <div id="kix-logo">
                         <if(input.logo)>
                             <img
@@ -40,7 +40,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         </else>
                     </div>
                     <h1>${component.getString("Welcome to KIX")}</h1>
-                </div>
+                </header>
                 <if(
                     state.error ||
                     state.unsupportedBrowser ||
@@ -100,7 +100,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         </div>
                     </if>
                     <else-if(state.showMFA)>
-                        <div on-keydown("keyDownMFA") class="dialog-content">
+                        <main on-keydown("keyDownMFA") class="dialog-content">
                             <label>
                                 <span>${component.getString("Token")}:</span>
                                 <input
@@ -124,11 +124,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     ${component.getString("Login")}
                                 </button>
                             </div>
-                        </div>
+                        </main>
                     </else-if>
                     <else>
                         <if(state.hasLogin)>
-                            <div on-keydown("keyDown") class="dialog-content">
+                            <main on-keydown("keyDown") class="dialog-content">
                                 <label>
                                     <span>
                                         ${component.getString("Login Name")}:
@@ -197,7 +197,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                         ${component.getString("Login")}
                                     </button>
                                 </div>
-                            </div>
+                            </main>
                         </if>
                         <if(
                             Array.isArray(state.authMethods) &&
@@ -230,7 +230,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         </div>
                     </if>
                     <else>
-                        <div on-keydown("keyDown") class="dialog-content">
+                        <main on-keydown("keyDown") class="dialog-content">
                             <label>
                                 <span>
                                     ${component.getString("Login Name")}:
@@ -266,7 +266,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     ${component.getString("Submit")}
                                 </button>
                             </div>
-                        </div>
+                        </main>
                     </else>
                 </else>
             </div>

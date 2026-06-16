@@ -38,14 +38,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
          <for|row, index| of=state.information>
             <if(component.rowHasValue(row))>
                <if(row.title)>
-                  <div class=[
+                  <h4 class=[
                      "info-row-title",
                      {
                         separator: row.separator,
                      },
                   ]>
                      <translation-string pattern=row.title/>
-                  </div>
+                  </h4>
                </if>
                <div class=[
                   "info-row-content",

@@ -6,9 +6,8 @@ the enclosed file LICENSE for license information (GPL3). If you
 did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
-
 <for|context| of=state.contextList>
-    <div
+    <section
         key="sidebar-" + context.instanceId + (input.isLeft ? "-left" : "")
         id="sidebar-" + context.instanceId + (input.isLeft ? "-left" : "")
         data-contextinstanceid=context.instanceId
@@ -20,6 +19,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 "sidebars-shown": state.showSidebarArea,
             },
         ]
+        aria-label=(input.isLeft ? state.translations["Translatable#Left Sidebar"] : state.translations["Translatable#Right Sidebar"])
     >
         <if(state.reloadSidebarId !== context.instanceId)>
             <${component.getSidebarTemplate()}
@@ -28,5 +28,5 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 on-sidebarToggled("sidebarToggled")
             />
         </if>
-    </div>
+    </section>
 </for>

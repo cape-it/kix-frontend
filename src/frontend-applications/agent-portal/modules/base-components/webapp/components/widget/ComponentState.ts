@@ -16,7 +16,8 @@ export class ComponentState extends WidgetComponentState {
     public constructor(
         public widgetType: WidgetType = null,
         public title: string = null,
-        public actions: IAction[] = []
+        public actions: IAction[] = [],
+        public headingLevel: string = 'h2'
     ) {
         super();
     }
