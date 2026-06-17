@@ -420,6 +420,8 @@ export class ObjectFormValue<T = any> {
         }
         if ((force || !this.readonly) && !this.isSameValue(value)) {
             this.value = value;
+            this.objectValueMapper.validateFormValue(this);
+
         }
     }
 
