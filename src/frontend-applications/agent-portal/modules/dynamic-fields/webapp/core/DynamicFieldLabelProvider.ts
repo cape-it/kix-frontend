@@ -14,7 +14,6 @@ import { ObjectIcon } from '../../../icon/model/ObjectIcon';
 import { DynamicField } from '../../model/DynamicField';
 import { DynamicFieldProperty } from '../../model/DynamicFieldProperty';
 import { KIXObjectService } from '../../../base-components/webapp/core/KIXObjectService';
-import { DynamicFieldType } from '../../model/DynamicFieldType';
 import { SysConfigOption } from '../../../sysconfig/model/SysConfigOption';
 import { SysConfigKey } from '../../../sysconfig/model/SysConfigKey';
 import { KIXObject } from '../../../../model/kix/KIXObject';
@@ -25,6 +24,10 @@ export class DynamicFieldLabelProvider extends LabelProvider<DynamicField> {
 
     public isLabelProviderFor(object: DynamicField | KIXObject): boolean {
         return object instanceof DynamicField || object?.KIXObjectType === this.kixObjectType;
+    }
+
+    public isLabelProviderForType(objectType: KIXObjectType | string): boolean {
+        return objectType === KIXObjectType.DYNAMIC_FIELD || objectType === KIXObjectType.DYNAMIC_FIELD_VALUE;
     }
 
     public async getPropertyText(property: string, short?: boolean, translatable: boolean = true): Promise<string> {
