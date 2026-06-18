@@ -12,6 +12,7 @@ import { Context } from '../../../../model/Context';
 import { IdService } from '../../../../model/IdService';
 import { KIXObject } from '../../../../model/kix/KIXObject';
 import { KIXObjectProperty } from '../../../../model/kix/KIXObjectProperty';
+import { KIXObjectType } from '../../../../model/kix/KIXObjectType';
 import { AdditionalContextInformation } from '../../../base-components/webapp/core/AdditionalContextInformation';
 import { BrowserUtil } from '../../../base-components/webapp/core/BrowserUtil';
 import { ContextService } from '../../../base-components/webapp/core/ContextService';
@@ -19,6 +20,7 @@ import { LabelService } from '../../../base-components/webapp/core/LabelService'
 import { PlaceholderService } from '../../../base-components/webapp/core/PlaceholderService';
 import { ValidationResult } from '../../../base-components/webapp/core/ValidationResult';
 import { ValidationSeverity } from '../../../base-components/webapp/core/ValidationSeverity';
+import { DynamicFieldValue } from '../../../dynamic-fields/model/DynamicFieldValue';
 import { TranslationService } from '../../../translation/webapp/core/TranslationService';
 import { ObjectFormRegistry } from '../../webapp/core/ObjectFormRegistry';
 import { FormValueBinding } from '../FormValueBinding';
