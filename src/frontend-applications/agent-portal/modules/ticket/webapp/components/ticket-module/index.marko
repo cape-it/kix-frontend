@@ -10,11 +10,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 <div class="ticket-dashboard">
     <div class="ticket-search">
         <input
-            type="text"
+            type="search"
             on-keyup("keyUp")
             value=state.filterValue
             placeholder=state.placeholder
-            aria-label=state.placeholder
+            aria-label=state.translations["Translatable#Search Tickets"]
             class="input-style">
         <button
             type="button"

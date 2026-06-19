@@ -25,7 +25,8 @@ class Component extends AbstractMarkoComponent<ComponentState, OrganisationConte
 
         this.state.translations = await TranslationService.createTranslationObject([
             'Translatable#Search',
-            'Translatable#Help'
+            'Translatable#Help',
+            'Translatable#Search Organisations and Contacts'
         ]);
 
         this.state.placeholder = await TranslationService.translate(

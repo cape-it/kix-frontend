@@ -12,10 +12,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <input
             value=state.filterValue
             placeholder=state.searchPlaceholder + " ..."
-            aria-label=state.searchPlaceholder
+            aria-label=input.label
             on-keydown("keyDown")
             class="input-style"
+            type="search"
         >
+        <span.kix-icon-search.icon.ps-2.fs-5.me-0 aria-hidden="true"/>
     </div>
     <div class="d-flex flex-row justify-content-between align-items-center">
         <!-- TODO: for performance reasons currently not active -->

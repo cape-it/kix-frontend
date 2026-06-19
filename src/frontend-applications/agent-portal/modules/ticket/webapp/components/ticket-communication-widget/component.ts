@@ -56,7 +56,8 @@ export class Component extends AbstractMarkoComponent<ComponentState, TicketDeta
 
         this.state.translations = await TranslationService.createTranslationObject([
             'Translatable#Go to top', 'Translatable#Read all', 'Translatable#Collapse all',
-            'Translatable#Preview List', 'Translatable#Compact View', 'Translatable#Change sort direction'
+            'Translatable#Preview List', 'Translatable#Compact View', 'Translatable#Change sort direction',
+            'Translatable#Search communication history'
         ]);
 
         const container = document.getElementsByClassName('communication-list')[0];
