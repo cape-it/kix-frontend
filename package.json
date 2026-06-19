@@ -10,7 +10,7 @@
         "application-prebuild": "rm -rf ./.cache/lasso && node dist/server/ApplicationBuilder.js",
         "start": "node dist/server/index.js",
         "build": "./node_modules/.bin/gulp",
-        "lint": "./node_modules/.bin/eslint --quiet --ext .ts ./src/",
+        "lint": "./node_modules/.bin/eslint -f node_modules/eslint-html-reporter/reporter-team-city.js -o quality/lint.html --quiet --ext .ts ./src/ .",
         "build-tiptap": "npx esbuild src/frontend-applications/agent-portal/modules/tiptap/webapp/static/build-tiptap.js --bundle --minify --platform=browser --format=iife --outfile=src/frontend-applications/agent-portal/modules/tiptap/webapp/static/tiptap.min.js",
         "build-prosemirror": "npx browserify src/frontend-applications/agent-portal/modules/prosemirror/webapp/static/build-prosemirror.js | npx terser -c -m -o src/frontend-applications/agent-portal/modules/prosemirror/webapp/static/prosemirror.min.js",
         "test": "export http_proxy= && export https_proxy= && export NODE_ENV=test && sleep 1 && ./node_modules/.bin/nyc ./node_modules/.bin/mocha --reporter mocha-multi-reporters --reporter-options configFile=mocha.json --require source-map-support/register --full-trace --no-experimental-strip-types --exit \"./{,!(node_modules)/**/}*.test.ts\"",
@@ -19,7 +19,6 @@
         "bundle-integration": "rm -f kix-frontend-integrationtest.tar.gz && touch kix-frontend-integrationtest.tar.gz && tar cfz kix-frontend-integrationtest.tar.gz --ignore-failed-read --warning=no-file-changed --exclude-from=.bundleignore-integration --exclude-vcs --exclude=kix-frontend-integrationtest.tar.gz ./",
         "extract-translatables": "./extract-translatables.sh",
         "generate-3rd-party-licenses": "./node_modules/license-checker/bin/license-checker --production --out LICENSE-Third-Party --relativeLicensePath",
-        "lint-warn": "./node_modules/.bin/eslint -f node_modules/eslint-html-reporter/reporter-team-city.js -o quality/lint.html --ext .ts ./src/ .",
         "typescript-coverage": "./node_modules/.bin/typescript-coverage-report --outputDir ./quality/coverage-ts"
     },
     "repository": {
