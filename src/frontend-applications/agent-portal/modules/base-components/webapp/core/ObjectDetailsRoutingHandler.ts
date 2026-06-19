@@ -44,6 +44,6 @@ export abstract class ObjectDetailsRoutingHandler extends AdditionalRoutingHandl
         return routed;
     }
 
-    protected abstract getObjectId(objectId: string | number, urlParams: URLSearchParams): Promise<string | number>;
+    public abstract getObjectId(objectId: string | number, urlParams: URLSearchParams): Promise<string | number>;
 
 }

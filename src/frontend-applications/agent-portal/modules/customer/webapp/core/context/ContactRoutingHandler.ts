@@ -25,7 +25,7 @@ export class ContactRoutingHandler extends ObjectDetailsRoutingHandler {
         super(10, KIXObjectType.CONTACT);
     }
 
-    protected async getObjectId(objectId: string | number): Promise<string | number> {
+    public async getObjectId(objectId: string | number): Promise<string | number> {
         let contactId: number;
 
         const mailFilter = [

@@ -24,7 +24,7 @@ export class FAQArticleRoutingHandler extends ObjectDetailsRoutingHandler {
         super(10, KIXObjectType.FAQ_ARTICLE);
     }
 
-    protected async getObjectId(objectId: string | number): Promise<string | number> {
+    public async getObjectId(objectId: string | number): Promise<string | number> {
         let faqArticleId: number;
 
         const loadingOptions = new KIXObjectLoadingOptions([

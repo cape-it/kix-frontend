@@ -133,7 +133,7 @@
                 " --full-trace",
                 "--no-experimental-strip-types",
                 "--exit",
-                "src/tests/api-client/search/Search.test.ts"
+                "src/frontend-applications/agent-portal/modules/ticket/tests/TicketRoutingHandler.test.ts"
             ],
             "env": {
                 "NODE_ENV": "test",

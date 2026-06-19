@@ -24,7 +24,7 @@ export class OrganisationRoutingHandler extends ObjectDetailsRoutingHandler {
         super(10, KIXObjectType.ORGANISATION);
     }
 
-    protected async getObjectId(objectId: string | number): Promise<string | number> {
+    public async getObjectId(objectId: string | number): Promise<string | number> {
         let organisationId: number;
 
         const loadingOptions = new KIXObjectLoadingOptions([
