@@ -24,7 +24,7 @@ export class AssetRoutingHandler extends ObjectDetailsRoutingHandler {
         super(10, KIXObjectType.CONFIG_ITEM);
     }
 
-    protected async getObjectId(objectId: string | number): Promise<string | number> {
+    public async getObjectId(objectId: string | number): Promise<string | number> {
         let assetId: number;
 
         const loadingOptions = new KIXObjectLoadingOptions([
