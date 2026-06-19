@@ -1896,7 +1896,7 @@
 │  ├─ publisher: Holepunch
 │  ├─ path: node_modules/bare-module-resolve
 │  └─ licenseFile: node_modules/bare-module-resolve/LICENSE
-├─ bare-semver@1.0.3
+├─ bare-semver@1.0.4
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/holepunchto/bare-semver
 │  ├─ publisher: Holepunch
@@ -2892,7 +2892,7 @@
 │  ├─ publisher: Toru Nagashima
 │  ├─ url: https://github.com/mysticatea
 │  ├─ path: node_modules/eslint-visitor-keys
-│  └─ licenseFile: node_modules/eslint-visitor-keys/LICENSE
+│  └─ licenseFile: node_modules/lasso/node_modules/eslint-visitor-keys/LICENSE
 ├─ espree@9.6.1
 │  ├─ licenses: BSD-2-Clause
 │  ├─ repository: https://github.com/eslint/espree
