@@ -7,6 +7,7 @@
  * --
  */
 
+import { IdService } from '../../../../../model/IdService';
 import { AbstractComponentState } from '../../../../base-components/webapp/core/AbstractComponentState';
 import { Table } from '../../../../table/model/Table';
 
@@ -16,7 +17,7 @@ export class ComponentState extends AbstractComponentState {
         public table: Table = null,
         public prepared: boolean = false,
         public title: string = 'Links',
-        public filterPlaceholder: string = 'enter filter value'
+        public inputId: string = IdService.generateDateBasedId('input-')
     ) {
         super();
     }
