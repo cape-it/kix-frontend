@@ -7,10 +7,13 @@
  * --
  */
 
+import { IdService } from '../../../../../model/IdService';
 import { AbstractComponentState } from '../../../../base-components/webapp/core/AbstractComponentState';
 import { Label } from '../../../../base-components/webapp/core/Label';
 
 export class ComponentState extends AbstractComponentState {
 
     public cellLabels: Label[] = [];
+    public ariaText: string = null;
+    public Id: string = IdService.generateDateBasedId();
 }

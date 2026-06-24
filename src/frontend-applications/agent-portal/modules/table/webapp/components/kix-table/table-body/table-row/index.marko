@@ -10,9 +10,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 <if(state.row)>
     <tr
         id=state.row.getRowId()
-        on-click("rowClicked")
+        on-mousedown("rowClicked")
+        on-keydown("rowClicked")
         style="height: " + input.height
-        class=(state.show ? state.rowClasses : "")>
+        class=(state.show ? state.rowClasses : "")
+        tabindex=(state.hasLink ? "0" : "-1")
+        title=(state.hasLink ? state.title : null)
+        aria-label=(state.hasLink ? state.title : null)
+        aria-description=(state.hasLink ? state.translations["Translatable#Open with Enter"]: null)>
         <if(state.show)>
             <if(input.selectionEnabled)>
                 <td class="check">
@@ -22,12 +27,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 type="checkbox"
                                 on-click("changeSelect")
                                 checked=state.selected
-                                aria-checked=state.selected
-                                aria-label=(
-                                    state.translations[
-                                        "Translatable#Select entry"
-                                    ]
-                                )>
+                                aria-label=(state.translations["Translatable#Select entry"])>
                         </if>
                     </div>
                 </td>
@@ -45,9 +45,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             <if(input.toggleEnabled)>
                 <td class="toggle">
                     <div
-                        on-click("toggleRow")
+                        on-mousedown("toggleRow")
+                        on-keydown("toggleRow")
                         role="button"
-                        title=(state.translations["Translatable#Toggle row"])>
+                        title=(state.translations["Translatable#Toggle row"])
+                        aria-label=(state.translations["Translatable#Toggle row"])
+                        tabindex="0">
                         <if(input.row && state.open)>
                             <span class="kix-icon-triangle-up">
                                 <span class="path1"/>

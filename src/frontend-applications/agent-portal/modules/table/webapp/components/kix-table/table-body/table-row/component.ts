@@ -1,3 +1,4 @@
+/* eslint-disable max-lines-per-function */
 /**
  * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
  * --
@@ -8,6 +9,7 @@
  */
 
 import { AbstractMarkoComponent } from '../../../../../../base-components/webapp/core/AbstractMarkoComponent';
+import { ContextService } from '../../../../../../base-components/webapp/core/ContextService';
 import { EventService } from '../../../../../../base-components/webapp/core/EventService';
 import { RoutingService } from '../../../../../../base-components/webapp/core/RoutingService';
 import { TranslationService } from '../../../../../../translation/webapp/core/TranslationService';
@@ -17,6 +19,9 @@ import { TableEvent } from '../../../../../model/TableEvent';
 import { TableEventData } from '../../../../../model/TableEventData';
 import { TableCSSHandlerRegistry } from '../../../../core/css-handler/TableCSSHandlerRegistry';
 import { ComponentState } from './ComponentState';
+import { LabelService } from '../../../../../../base-components/webapp/core/LabelService';
+import { ServiceRegistry } from '../../../../../../base-components/webapp/core/ServiceRegistry';
+import { IKIXObjectService } from '../../../../../../base-components/webapp/core/IKIXObjectService';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
 
@@ -56,6 +61,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
+        await this.setTitle();
 
         if (this.state.row) {
             super.registerEventSubscriber(
@@ -91,10 +97,12 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             );
 
             this.prepareObserver();
+            this.setRoutingConfiguration();
+            this.state.hasLink = this.state.routingConfiguration ? true : false;
         }
 
         this.state.translations = await TranslationService.createTranslationObject([
-            'Translatable#Select entry', 'Translatable#Toggle row'
+            'Translatable#Select entry', 'Translatable#Toggle row', 'Translatable#Open with Enter'
         ]);
     }
 
@@ -142,13 +150,13 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         });
     }
 
-    public toggleRow(event?: any): void {
-        if (event) {
+    public toggleRow(event: any): void {
+        if (event.button === 0 || event.key === 'Enter') {
             event.stopPropagation();
             event.preventDefault();
+            this.state.row.expand(!this.state.open);
+            this.setRowClasses();
         }
-        this.state.row.expand(!this.state.open);
-        this.setRowClasses();
     }
 
     public changeSelect(event: any): void {
@@ -214,27 +222,67 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         this.state.rowClasses = stateClass;
     }
 
+    private async setTitle(): Promise<void> {
+        let objectText = '';
+        const object = await this.state.row.getRowObject().getObject();
+        if (object) {
+            try {
+                objectText = await LabelService.getInstance().getObjectText(object);
+            } catch {}
+        }
+        if (objectText) {
+            this.state.title = objectText;
+        }
+    }
+
+    private setRoutingConfiguration(): void {
+        const config = this.state.row.getTable().getTableConfiguration();
+        const object = this.state.row?.getRowObject()?.getObject();
+
+        if (config.routingConfiguration) {
+            this.state.routingConfiguration = config.routingConfiguration;
+        } else if (object?.KIXObjectType) {
+            const service = ServiceRegistry.getServiceInstance<IKIXObjectService>(object.KIXObjectType);
+            if (service) {
+                this.state.routingConfiguration = service.getObjectRoutingConfiguration(object);
+            }
+        }
+    }
+
     private hasActiveTextSelection(): boolean {
         const getSel = (global as any).getSelection || (typeof window !== 'undefined' ? window.getSelection : undefined);
         const sel = typeof getSel === 'function' ? getSel.call(global) : undefined;
         return !!(sel && typeof sel.toString === 'function' && sel.toString().length > 0);
     }
 
-    private isPlainLeftClick(event: MouseEvent): boolean {
-        return event && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+    private shouldRouteToObject(event: any): boolean {
+        return event && (event.button === 0 || event.key === 'Enter') && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
     }
 
     private isInteractiveTarget(el?: HTMLElement | null): boolean {
         if (!el) return false;
-        return !!el.closest('a,button,input,textarea,select,[contenteditable="true"],.no-row-route');
+        return !!el.closest('a,button,input,textarea,select,[contenteditable="true"],.no-row-route,.toggle');
     }
 
-    public rowClicked(event: MouseEvent): void {
+    private shouldOpenObjectInNewTab(event: MouseEvent): boolean {
+        return event && event.button === 1 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+    }
+
+    private async openNewTab(routingConfiguration, objectId): Promise<void> {
+        const url = await ContextService.getInstance().getURI(
+            routingConfiguration?.contextId, objectId,
+            routingConfiguration?.params
+        );
+
+        window.open(url, '_blank');
+    }
+
+
+    public rowClicked(event: any): void {
         if (this.hasActiveTextSelection()) {
             return;
         }
-
-        if (!this.isPlainLeftClick(event)) {
+        if (!this.shouldRouteToObject(event) && !this.shouldOpenObjectInNewTab(event)) {
             return;
         }
 
@@ -248,20 +296,23 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             this.toggleRow(event);
         }
 
-        if (config.routingConfiguration) {
-            const object = this.state.row?.getRowObject()?.getObject();
-            const objectId = RoutingService.getObjectId(object, config.routingConfiguration);
-            RoutingService.getInstance().routeTo(config?.routingConfiguration, objectId);
+        const object = this.state.row?.getRowObject()?.getObject();
+        if (this.state.routingConfiguration) {
+            const objectId = RoutingService.getObjectId(object, this.state.routingConfiguration);
+            if (this.shouldRouteToObject(event)) {
+                RoutingService.getInstance().routeTo(this.state.routingConfiguration, objectId);
+            } else if (this.shouldOpenObjectInNewTab(event)) {
+                this.openNewTab(this.state.routingConfiguration, objectId);
+            }
         }
 
         EventService.getInstance().publish(
-            TableEvent.ROW_CLICKED,
-            new TableEventData(
-                this.state.row.getTable().getTableId(), this.state.row.getRowId(), null, this.state.row.getTable()
-            )
-        );
+                TableEvent.ROW_CLICKED,
+                new TableEventData(
+                    this.state.row.getTable().getTableId(), this.state.row.getRowId(), null, this.state.row.getTable()
+                )
+            );
     }
-
 }
 
 module.exports = Component;

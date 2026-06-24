@@ -7,7 +7,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 
-<th.table-head-cell title=state.title style=("width:" + state.size + "px")>
+<th.table-head-cell 
+    title=(state.column.getColumnConfiguration().showColumnTitle ? null : state.title)
+    aria-label=state.title
+    style=("width:" + state.size + "px")
+    scope="col"
+    aria-sort=(state.isSorted ? (state.sortOrderDown ? "descending" : "ascending") : "none")>
     <if(state.column)>
         <div.table-head-cell-content
             style={
@@ -27,7 +32,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     <icon icon=state.icon showUnknown=false/>
                 </if>
             </span>
-            <div>
+            <div
+                role=(state.column.getColumnConfiguration().sortable ? "button" : null)
+                aria-label=(state.column.getColumnConfiguration().sortable && !state.column.getColumnConfiguration().showColumnTitle ? state.title : null)
+                aria-description=(state.column.getColumnConfiguration().sortable ? "Sort column" : null)
+                tabindex=(state.column.getColumnConfiguration().sortable ? "0" : "-1")
+                on-keydown("sort")>
                 <span.column-title-text>
                     <if(state.column.getColumnConfiguration().showColumnTitle)>${state.title}</if>
                 </span>
@@ -36,7 +46,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         sorted: state.isSorted,
                         "with-text": state.column.getColumnConfiguration()
                             .showColumnTitle
-                    }>
+                    }
+                    aria-hidden="true">
                         <span class=(
                             state.sortOrderDown
                                 ? "kix-icon-sort-down"

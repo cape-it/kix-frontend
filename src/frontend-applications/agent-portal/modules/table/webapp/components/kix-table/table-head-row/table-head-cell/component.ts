@@ -120,13 +120,15 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         return this.state.column.getSortOrder() && this.state.column.getSortOrder() === SortOrder.DOWN;
     }
 
-    public sort(): void {
-        if (!this.state.filterIsShown) {
-            if (this.state.column.getColumnConfiguration().sortable) {
-                if (this.isSortOrderDown()) {
-                    this.state.column.getTable().sort(this.state.column.getColumnId(), SortOrder.UP);
-                } else {
-                    this.state.column.getTable().sort(this.state.column.getColumnId(), SortOrder.DOWN);
+    public sort(event: any): void {
+        if (event.keyCode === 13 || event.button === 0) {
+            if (!this.state.filterIsShown) {
+                if (this.state.column.getColumnConfiguration().sortable) {
+                    if (this.isSortOrderDown()) {
+                        this.state.column.getTable().sort(this.state.column.getColumnId(), SortOrder.UP);
+                    } else {
+                        this.state.column.getTable().sort(this.state.column.getColumnId(), SortOrder.DOWN);
+                    }
                 }
             }
         }

@@ -7,6 +7,7 @@
  * --
  */
 
+import { RoutingConfiguration } from '../../../../../../../model/configuration/RoutingConfiguration';
 import { AbstractComponentState } from '../../../../../../base-components/webapp/core/AbstractComponentState';
 import { Row } from '../../../../../model/Row';
 
@@ -20,6 +21,9 @@ export class ComponentState extends AbstractComponentState {
         public selectable: boolean = true,
         public show: boolean = false,
         public rowClasses: string[] = [],
+        public title: string = '',
+        public hasLink: boolean = false,
+        public routingConfiguration: RoutingConfiguration = null,
     ) {
         super();
     }

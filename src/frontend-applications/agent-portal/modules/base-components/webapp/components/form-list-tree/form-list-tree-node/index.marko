@@ -34,10 +34,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 />
             </if>
         </span>
-        <div
+        <button
             on-click("nodeClicked")
-            title=component.getToolTip()
-            class="node-value"
+            on-keydown("keydown")
+            class="node-value tab-target"
+            aria-pressed=(state.node.selected ? "true" : "false")
         >
             <icon icon=state.node.icon showUnknown/>
             <span class=["node-title", state.node.expanded ? "expanded" : ""]>
@@ -78,7 +79,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     }
                 />
             </else-if>
-        </div>
+        </button>
         <if(state.node.expanded)>
             <ul class="form-list-tree">
                 <for|node| of=state.node.children>

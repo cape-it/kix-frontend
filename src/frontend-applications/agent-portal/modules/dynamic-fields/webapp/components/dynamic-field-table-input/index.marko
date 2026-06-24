@@ -37,12 +37,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             <thead>
                 <tr>
                     <for|col| of=state.columns>
-                        <th.table-head-cell>
+                        <th.table-head-cell scope="col">
                             <div><span.column-title-text>${col}</span></div>
                         </th>
                     </for>
                     <if(state.hasAction)>
-                        <th.table-head-cell>
+                        <th.table-head-cell scope="col">
                             <translation-string pattern="Translatable#Action"/>
                         </th>
                     </if>

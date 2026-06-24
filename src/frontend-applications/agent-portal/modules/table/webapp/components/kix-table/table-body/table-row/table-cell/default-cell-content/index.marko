@@ -18,13 +18,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     style={
         height: input.height,
     }
-    title=(state.cell.getValue() ? state.cell.getDisplayValue() : "")
-    aria-label=(state.cell.getValue() ? state.cell.getDisplayValue() : "")
 >
     <if(state.showIcons && state.cell && state.cell.getValue().displayIcons)>
         <span>
             <for|icon| of=(state.cell.getValue().displayIcons)>
-                <icon icon=icon showUnknown/>
+                <icon icon=icon showUnknown tooltip=(state.cell.getValue() ? state.cell.getDisplayValue() : "")/>
             </for>
         </span>
     </if>

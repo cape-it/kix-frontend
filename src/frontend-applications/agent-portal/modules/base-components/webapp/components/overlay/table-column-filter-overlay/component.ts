@@ -223,9 +223,17 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public filterKeyDown(event: any): void {
+        const target = document.getElementsByClassName('source-target')[0] as HTMLElement;
         if (event.keyCode === 13 || event.key === 'Enter') {
             this.state.filterText = event.target.value;
             this.filter();
+            setTimeout(() => target.focus(), 50); // timeout so filter overlay doesn't immediately open again due to enter press
+        } else if (event.key === 'Tab') {
+            if (target) {
+                event.preventDefault();
+                target.focus();
+            }
+            (this as any).emit('closeOverlay');
         }
     }
 

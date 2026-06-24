@@ -114,6 +114,16 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         }
     }
 
+    public keydown(event: KeyboardEvent): void {
+        if (event.key === 'Tab' && event.shiftKey) {
+            const target = document.getElementsByClassName('source-target')[0] as HTMLElement;
+            if (target) {
+                event.preventDefault();
+                target.focus();
+            }
+        }
+    }
+
     public onDestroy(): void {
         super.onDestroy();
         document.removeEventListener('click', this.checkExpandState.bind(this));

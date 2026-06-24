@@ -14,7 +14,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             ? `padding-left: ${input.level + 0.5}rem`
             : ""
     )>
-    <if(state.noLink)>
+    <div>
         <if(!state.loading)>
             <if(state.showDefaultCell)>
                 <default-cell-content cell=input.cell/>
@@ -23,22 +23,5 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 <${component.getCellTemplate()} cell=input.cell/>
             </else>
         </if>
-    </if>
-    <else>
-        <link-target
-            object=state.object
-            routingConfiguration=state.routingConfiguration
-            objectId=state.objectId>
-            <@content>
-                <if(!state.loading)>
-                    <if(state.showDefaultCell)>
-                        <default-cell-content cell=input.cell/>
-                    </if>
-                    <else>
-                        <${component.getCellTemplate()} cell=input.cell/>
-                    </else>
-                </if>
-            </@content>
-        </link-target>
-    </else>
+    </div>
 </td>

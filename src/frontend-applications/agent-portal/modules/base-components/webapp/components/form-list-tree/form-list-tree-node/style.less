@@ -66,6 +66,12 @@
         }
 
         >.node-value {
+            background-color: transparent;
+
+            &:focus-visible {
+                outline: @focus-outline;
+            }
+
             .font-size-small();
             color: @secondary-7;
             display: grid;
@@ -80,7 +86,10 @@
                 font-size: @form-list-tree-node-size;
             }
 
+            margin-right: 3px;
+            margin-top: 1px;
             margin-bottom: .5rem;
+            padding: 1px;
 
             >.overlay-icon {
                 grid-column: 4;
