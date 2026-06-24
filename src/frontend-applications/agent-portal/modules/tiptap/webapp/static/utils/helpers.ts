@@ -870,6 +870,29 @@ export function isEmptyOrBreakOnlyParagraphNode(node: any): boolean {
     return onlyBreaks;
 }
 
+export function isEmptyTiptapHtml(value: string | undefined | null): boolean {
+    if (!value) {
+        return true;
+    }
+
+    const normalized = String(value)
+        .trim()
+        .replace(/\s+/g, '')
+        .replace(/&nbsp;/gi, '')
+        .toLowerCase();
+
+    if (!normalized) {
+        return true;
+    }
+
+    return [
+        '<p></p>',
+        '<p><br></p>',
+        '<p><br/></p>',
+        '<p><br></br></p>',
+    ].includes(normalized);
+}
+
 export function removeEmptyQuotedParagraphs(ed: any): void {
     try {
         const { state, view } = ed;

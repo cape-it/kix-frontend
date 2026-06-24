@@ -44,6 +44,7 @@ import {
     syncHighlightLikeNormalMark,
     findLinkRangeFromDomAnchor,
     moveCursorAfterRemovedLink,
+    isEmptyTiptapHtml
 } from '../../static/utils/helpers';
 import { TiptapEditorService } from '../../core/TipTapEditorService';
 import { EventService } from '../../../../base-components/webapp/core/EventService';
@@ -91,6 +92,8 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         this.changeListener = [];
         this.focusListener = [];
     }
+
+
 
     public onInput(input: any): void {
         super.onInput(input);
@@ -189,10 +192,10 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                     preparedImgCount,
                 });
 
-                return rawHtml;
+                return isEmptyTiptapHtml(rawHtml) ? '' : rawHtml;
             }
 
-            return preparedHtml;
+            return isEmptyTiptapHtml(preparedHtml) ? '' : preparedHtml;
         };
 
         mountElement.innerHTML = '';
