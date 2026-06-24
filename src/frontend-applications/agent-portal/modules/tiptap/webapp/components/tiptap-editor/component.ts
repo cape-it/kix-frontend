@@ -42,6 +42,8 @@ import {
     compactQuotedReplyHtml,
     removeEmptyQuotedParagraphs,
     syncHighlightLikeNormalMark,
+    findLinkRangeFromDomAnchor,
+    moveCursorAfterRemovedLink,
 } from '../../static/utils/helpers';
 import { TiptapEditorService } from '../../core/TipTapEditorService';
 import { EventService } from '../../../../base-components/webapp/core/EventService';
@@ -51,8 +53,15 @@ import {
     createEditorAccessibilityLayer,
     TiptapAccessibilityLayer,
 } from '../../static/utils/editorAccessibility';
+import {
+    showLinkHoverPopup,
+    hideLinkHoverPopup,
+    requestHideLinkHoverPopup,
+} from '../../static/utils/linkHoverPopup';
 
 const getTiptap = (): any => (window as any).Tiptap;
+
+let linkHoverRaf: number | null = null;
 
 export class Component extends AbstractMarkoComponent<ComponentState> {
     private editor: any;
@@ -567,6 +576,102 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                             applyLastUsedMarks(comp.editor);
                             return false;
                         },
+
+                        mousemove: (view: any, ev: MouseEvent): boolean => {
+                            if (!view?.dom || !ev?.target) {
+                                return false;
+                            }
+
+                            const target = ev.target as HTMLElement;
+                            const anchor = target.closest?.('a[href]') as HTMLAnchorElement | null;
+
+                            if (!anchor || !view.dom.contains(anchor)) {
+                                requestHideLinkHoverPopup(220);
+                                return false;
+                            }
+
+                            if (linkHoverRaf) {
+                                return false;
+                            }
+
+                            linkHoverRaf = window.requestAnimationFrame(() => {
+                                linkHoverRaf = null;
+
+                                const range = findLinkRangeFromDomAnchor(view, anchor);
+
+                                if (!range) {
+                                    requestHideLinkHoverPopup(220);
+                                    return;
+                                }
+
+                                showLinkHoverPopup({
+                                    rect: anchor.getBoundingClientRect(),
+                                    href: range.href,
+                                    onRemove: (): void => {
+                                        try {
+                                            const linkMark = view.state.schema.marks.link;
+
+                                            if (!linkMark) {
+                                                return;
+                                            }
+
+                                            let transaction = view.state.tr;
+                                            let changed = false;
+
+                                            view.state.doc.nodesBetween(
+                                                range.from,
+                                                range.to,
+                                                (node: any, pos: number): void => {
+                                                    if (!node?.isText) {
+                                                        return;
+                                                    }
+
+                                                    const hasSameLink = (node.marks || []).some((mark: any) => {
+                                                        const href = (mark.attrs?.href || '').trim();
+                                                        return mark.type === linkMark && href === range.href;
+                                                    });
+
+                                                    if (!hasSameLink) {
+                                                        return;
+                                                    }
+
+                                                    transaction = transaction.removeMark(
+                                                        pos,
+                                                        pos + node.nodeSize,
+                                                        linkMark,
+                                                    );
+                                                    changed = true;
+                                                },
+                                            );
+
+                                            if (changed) {
+                                                view.dispatch(transaction);
+                                                moveCursorAfterRemovedLink(comp.editor, range.to);
+                                            } else {
+                                                view.focus();
+                                            }
+                                        } catch {
+                                            // noop
+                                        } finally {
+                                            hideLinkHoverPopup();
+                                        }
+                                    },
+                                    onRequestClose: (): void => requestHideLinkHoverPopup(220),
+                                });
+                            });
+
+                            return false;
+                        },
+
+                        mouseleave: (): boolean => {
+                            requestHideLinkHoverPopup(220);
+                            return false;
+                        },
+
+                        blur: (): boolean => {
+                            hideLinkHoverPopup();
+                            return false;
+                        },
                     },
 
                     handleTextInput(_view: any, _from: number, _to: number, text: string): boolean {
@@ -845,6 +950,13 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public onDestroy(): void {
+        hideLinkHoverPopup();
+
+        if (linkHoverRaf) {
+            window.cancelAnimationFrame(linkHoverRaf);
+            linkHoverRaf = null;
+        }
+
         if (this._onVisChange) {
             document.removeEventListener('visibilitychange', this._onVisChange);
             this._onVisChange = undefined;
