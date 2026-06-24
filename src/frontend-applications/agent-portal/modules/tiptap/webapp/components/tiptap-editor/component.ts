@@ -904,6 +904,13 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         });
 
         this.toolbar = createToolbar(this.editor);
+
+        this.toolbar
+            .querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]')
+            .forEach((element) => {
+                element.tabIndex = -1;
+            });
+
         mountElement.appendChild(this.toolbar);
         mountElement.appendChild(this.tableBubbleMenu);
         mountElement.appendChild(wrapper);
