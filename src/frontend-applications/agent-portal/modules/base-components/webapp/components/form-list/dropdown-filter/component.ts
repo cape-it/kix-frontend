@@ -133,6 +133,14 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             this.handler.setSelection([node], true);
             this.state.filterValue = null;
         }
+
+        if (event.key === 'Tab' && !event.shiftKey) {
+            const target = document.getElementsByClassName('source-target')[0] as HTMLElement;
+            if (target) {
+                event.preventDefault();
+                target.focus();
+            }
+        }
     }
 
     public hasManyNodes(): boolean {

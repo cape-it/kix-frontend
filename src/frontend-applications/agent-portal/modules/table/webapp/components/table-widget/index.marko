@@ -20,6 +20,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 ]
                 on-click("toggleView", "table")
                 title=(state.translations["Translatable#Table"])
+                aria-label=(state.translations["Translatable#Table"])
+                aria-current=state.activeViewId === "table" ? "true" : "false"
             >
                 <icon icon="kix-icon-legend"/>
             </button>
@@ -34,6 +36,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     ]
                     on-click("toggleView", view.id)
                     title=view.name
+                    aria-label=view.name
+                    aria-current=(
+                        state.activeViewId === view.id ? "true" : "false"
+                    )
                 >
                     <icon icon=view.icon/>
                 </button>
@@ -111,16 +117,22 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 </div>
             </else-if>
             <if(state.showFilterReset && !state.showFilterInBody)>
-                <button
-                    class=["table-reset-filter", "icon", "fas fa-window-close"]
-                    title=component.resetFilterTitle
-                    aria-label=component.resetFilterTitle
-                    on-click("resetFilter")
-                >
-                    <span class="path1"/><span class="path2"/>
-                    <span class="path3"/><span class="path4"/>
-                    <span class="path5"/>
-                </button>
+                <span.center>
+                    <button
+                        class=[
+                            "table-reset-filter",
+                            "icon",
+                            "fas fa-window-close",
+                        ]
+                        title=component.resetFilterTitle
+                        aria-label=component.resetFilterTitle
+                        on-click("resetFilter")
+                    >
+                        <span class="path1"/><span class="path2"/>
+                        <span class="path3"/><span class="path4"/>
+                        <span class="path5"/>
+                    </button>
+                </span>
             </if>
         </@headerfilter>
         <@content>
@@ -181,6 +193,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         table=state.table
                         key=state.table.getTableId()
                         isLarge=state.isLarge
+                        title=state.title
                     />
                 </div>
             </if>

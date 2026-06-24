@@ -40,60 +40,57 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <thead>
         <tr>
             <if(!state.loading)>
-                <th title=(state.translations["Translatable#Property"])>
+                <th title=(state.translations["Translatable#Property"]) scope="col">
                     ${state.translations["Translatable#Property"]}
                 </th>
-                <th title=(state.translations["Translatable#Dependency"])>
+                <th title=(state.translations["Translatable#Dependency"]) scope="col">
                     ${state.translations["Translatable#Dependency"]}
                 </th>
             </if>
-            <th title=(state.translations["Translatable#Text"])>
+            <th title=(state.translations["Translatable#Text"]) scope="col">
                 ${state.translations["Translatable#Text"]}
             </th>
-            <th title=(state.translations["Translatable#Icon"])>
+            <th title=(state.translations["Translatable#Icon"]) scope="col">
                 ${state.translations["Translatable#Icon"]}
             </th>
             <if(input.advancedSettings)>
-                <th title=(state.translations["Translatable#Column Title"])>
+                <th title=(state.translations["Translatable#Column Title"]) scope="col">
                     ${state.translations["Translatable#Column Title"]}
                 </th>
-                <th title=(state.translations["Translatable#Column Icon"])>
+                <th title=(state.translations["Translatable#Column Icon"]) scope="col">
                     ${state.translations["Translatable#Column Icon"]}
                 </th>
-                <th title=(state.translations["Translatable#Sortable"])>
+                <th title=(state.translations["Translatable#Sortable"]) scope="col">
                     ${state.translations["Translatable#Sortable"]}
                 </th>
-                <th title=(state.translations["Translatable#Filterable"])>
+                <th title=(state.translations["Translatable#Filterable"]) scope="col">
                     ${state.translations["Translatable#Filterable"]}
                 </th>
-                <th title=(state.translations["Translatable#Filter List"])>
+                <th title=(state.translations["Translatable#Filter List"]) scope="col">
                     ${state.translations["Translatable#Filter List"]}
                 </th>
-                <th title=(state.translations["Translatable#Resizable"])>
+                <th title=(state.translations["Translatable#Resizable"]) scope="col">
                     ${state.translations["Translatable#Resizable"]}
                 </th>
-                <th title=(state.translations["Translatable#Translatable"])>
+                <th title=(state.translations["Translatable#Translatable"]) scope="col">
                     ${state.translations["Translatable#Translatable"]}
                 </th>
-                <th title=(
-                    state.translations["Translatable#Translatable Title"]
-                )>
+                <th title=(state.translations["Translatable#Translatable Title"]) scope="col">
                     ${state.translations["Translatable#Translatable Title"]}
                 </th>
-                <th title=(state.translations["Translatable#RTL"])>
+                <th title=(state.translations["Translatable#RTL"]) scope="col">
                     ${state.translations["Translatable#RTL"]}
                 </th>
-                <th title=(state.translations["Translatable#Size (px)"])>
+                <th title=(state.translations["Translatable#Size (px)"]) scope="col">
                     ${state.translations["Translatable#Size (px)"]}
                 </th>
-                <th title=(state.translations["Translatable#Component ID"])>
+                <th title=(state.translations["Translatable#Component ID"]) scope="col">
                     ${state.translations["Translatable#Component ID"]}
                 </th>
-                <th title=(state.translations["Translatable#Column Title"])>
+                <th title=(state.translations["Translatable#Column Title"]) scope="col">
                     ${state.translations["Translatable#Column Title"]}
                 </th>
             </if>
-            <th/>
         </tr>
     </thead>
     <tbody>

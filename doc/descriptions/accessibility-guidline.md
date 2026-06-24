@@ -67,9 +67,9 @@ are, by default, named by a string calculated from their descendant content:
 If an element isn't named by their content, you need to label it.  
 Prefer to use visual labels, either by using `<label for="id">text</label>` or `aria-labelledby="id"`.
 
-If there isn't a visual label use `aria-label` and also set a title to provide a visual tooltip on hover. 
+If there isn't a visual label use `aria-label`, also set a title to provide a visual tooltip on hover. 
 
-If there is a help text or something similar, you can use `aria-describedby` to refer to that help text.
+If there is a help text or something similar, you can use `aria-describedby` to refer to it.
 
 [More Detail](https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/)
 
@@ -85,6 +85,15 @@ For example `<h1 role="none">text</h1>` is equivalent to `<div>text</div>` for a
 Focusable elements with an interactive control ancestor (any element that accepts user input such as button or anchor elements) are not announced by screen readers and create an empty tab stop. That is, you could tab to the element but the screen reader will not announce its name, role, or state.
 
 [Source](https://dequeuniversity.com/rules/axe/4.10/nested-interactive)
+
+### Focusindicator
+A user that navigates with keyboard needs to know where he is on the page at all times.
+You can achieve that by giving the focused element an outline. By using `:focus-visible` instead of `:focus` it will not be visible when focusing an element with a mouse.
+Make sure to use a color with high contrast.
+
+The Variable `@focus-outline` can be used for standard focus outlines.
+
+[MDN :focus-visible](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:focus-visible)
 
 ## Elements
 
@@ -104,15 +113,26 @@ Decorative images can be hidden from assistive technology with `alt=""`.
 ### Icons
 Non decorative icons should be accompanied by visible text, this increases visibility and enlarges the clickable area.
 
-If the icon is decorative/next to a visual label, hide it with `aria-hidden`.
+If the icon is decorative or next to a visual label, hide it with `aria-hidden`.
 
 ### Iframes
 Iframes should always have a title.  
 Best Practice is to give the document inside the iframe the same title.
 
 ### Lists
-`<ul>` and `<ol>` must only directly contain `<li>`, `<script>` or `<template>` elements
+`<ul>` and `<ol>` must only directly contain `<li>`, `<script>` or `<template>` elements.
 
+Screen readers have a specific way of announcing lists. This feature makes lists clearer to understand, but will only work if lists are properly structured.
+
+[More Detail](https://dequeuniversity.com/rules/axe/4.10/list?application=AxeFirefox)
+
+### Tables
+
+Every table needs to have a name, so the user knows what data it contains. For this you can use `caption` or alternatively `aria-label`. Simply putting a heading before the table is not enough, since users with screenreaders can skip directly to the table.
+
+For each Tableheader you need to specify if it's a row or column header, you can do that with `scope`.
+
+If a column is sortable, you can tell the user in which direction it's sorted with `aria-sort`
 [More Detail](https://dequeuniversity.com/rules/axe/4.10/list)
 
 

@@ -7,7 +7,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 
-<div key=state.listId on-click("setKeepExpanded") class="form-list">
+<div key=state.listId on-click("setKeepExpanded") class="form-list tab-target">
     <if(input.loading)>
         <loading-spinner/>
     </if>
@@ -24,13 +24,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     },
                 ]
                 key="form-list-input-container-" + state.listId>
-                // wrong aria-role (placeholder, so aria-label is accepted), html needs to be modified
                 <div
                     tabindex="0"
                     on-focus("focus")
+                    on-keydown("keydown")
                     key="form-list-selected-nodes-" + state.listId
                     title=state.placeholder
-                    role="textbox"
                     aria-labelledby=input.labelId
                     aria-label=input.label
                     class="selected-nodes">

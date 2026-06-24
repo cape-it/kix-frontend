@@ -53,3 +53,17 @@
         }
     }
 }
+
+.interactable {
+    margin: 3px 0px 3px 0px;
+    color: inherit;
+    font-weight: inherit;
+
+    &:focus,
+    &:hover {
+        >.label-item {
+            background-color: @secondary-2 !important;
+            color: black;
+        }
+    }
+}
