@@ -122,6 +122,79 @@ export function moveIntoNewParagraph(ed: any): void {
     }
 }
 
+export function findLinkRangeFromDomAnchor(
+    view: any,
+    anchor: HTMLAnchorElement,
+): { from: number; to: number; href: string } | null {
+    try {
+        const href = (anchor.getAttribute('href') || '').trim();
+
+        if (!href) {
+            return null;
+        }
+
+        const linkMark = view?.state?.schema?.marks?.link;
+
+        if (!linkMark) {
+            return null;
+        }
+
+        const from = view.posAtDOM(anchor, 0);
+        const to = view.posAtDOM(anchor, anchor.childNodes.length);
+
+        const docSize = view.state.doc.content.size;
+        const safeFrom = Math.max(0, Math.min(from, docSize));
+        const safeTo = Math.max(0, Math.min(to, docSize));
+
+        if (safeTo <= safeFrom) {
+            return null;
+        }
+
+        let hasLink = false;
+
+        view.state.doc.nodesBetween(safeFrom, safeTo, (node: any): boolean | void => {
+            if (hasLink) {
+                return false;
+            }
+
+            if (node?.isText && linkMark.isInSet(node.marks)) {
+                hasLink = true;
+                return false;
+            }
+        });
+
+        if (!hasLink) {
+            return null;
+        }
+
+        return {
+            from: safeFrom,
+            to: safeTo,
+            href,
+        };
+    } catch {
+        return null;
+    }
+}
+
+export function moveCursorAfterRemovedLink(editor: any, position: number): void {
+    try {
+        const safePosition = Math.min(position, editor.state.doc.content.size);
+
+        editor
+            .chain()
+            .setTextSelection(safePosition)
+            .command(({ tr }) => {
+                tr.setStoredMarks(null);
+                return true;
+            })
+            .focus()
+            .run();
+    } catch {
+        editor?.view?.focus?.();
+    }
+}
+
 export function applyLastUsedMarks(ed: any): void {
     let ch = ed.chain().focus();
     const s = ed.storage || {};

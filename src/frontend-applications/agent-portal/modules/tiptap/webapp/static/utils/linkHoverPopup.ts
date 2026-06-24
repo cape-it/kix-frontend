@@ -22,6 +22,8 @@ let hideTimer: number | null = null;
 let statusTimer: number | null = null;
 let lastRect: DOMRect | null = null;
 let lastHref: string | null = null;
+let currentOnRemove: (() => void) | null = null;
+let currentOnRequestClose: (() => void) | null = null;
 
 function positionPopup(rect: DOMRect): void {
     if (!popup) return;
@@ -250,7 +252,7 @@ function ensurePopupCreated(args: {
         setStatus('Removed', 'ok');
 
         try {
-            args.onRemove();
+            currentOnRemove?.();
         } finally {
             window.setTimeout(() => setButtonsDisabled(false), 200);
         }
@@ -284,7 +286,7 @@ function ensurePopupCreated(args: {
 
     popup.addEventListener('mouseleave', () => {
         hoveringPopup = false;
-        args.onRequestClose?.();
+        currentOnRequestClose?.();
     });
 
     onScrollOrResize = (): void => {
@@ -300,6 +302,9 @@ export function showLinkHoverPopup(args: {
     onRemove: () => void;
     onRequestClose?: () => void;
 }): void {
+    currentOnRemove = args.onRemove;
+    currentOnRequestClose = args.onRequestClose || null;
+
     ensurePopupCreated(args);
 
     if (!popup || !linkTextEl || !openEl) return;
@@ -363,4 +368,6 @@ export function hideLinkHoverPopup(): void {
     hoveringPopup = false;
     lastRect = null;
     lastHref = null;
+    currentOnRemove = null;
+    currentOnRequestClose = null;
 }
