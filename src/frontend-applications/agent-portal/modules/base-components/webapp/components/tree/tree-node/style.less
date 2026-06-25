@@ -7,7 +7,7 @@
  * --
  */
 
-@tree-icon-size: .875rem;
+@tree-icon-size: 1rem;
 @tree-node-size: @tree-icon-size;
 @tree-column-gap: .375rem;
 
@@ -38,7 +38,6 @@
         }
 
         >.node-value {
-            .font-size-small();
             color: @secondary-7;
             display: grid;
             grid-auto-columns: max-content;
@@ -84,13 +83,14 @@
 
                 [class^="kix-icon-"],
                 [class*=" kix-icon-"] {
-                    background-color: @primary-0;
+                    background-color: @primary-2;
                     color: @secondary-6;
                 }
             }
 
             >.node-value {
-                color: @primary-0;
+                background-color: @primary-2;
+                color: @secondary-6;
             }
         }
 
@@ -144,7 +144,7 @@
                     }
 
                     >.node-value {
-                        color: @primary-2;
+                        color: @secondary-6;
                     }
                 }
             }

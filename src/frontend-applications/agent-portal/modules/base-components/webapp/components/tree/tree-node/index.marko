@@ -32,12 +32,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     state.node.expanded
                         ? state.translations["Translatable#Collapse node"]
                         : state.translations["Translatable#Expand node"]
-                    )
+                )
                 title=(
                     state.node.expanded
                         ? state.translations["Translatable#Collapse node"]
                         : state.translations["Translatable#Expand node"]
-                    )
+                )
                 on-click("toggleNode")
             />
         </if>
@@ -45,36 +45,37 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <button
         on-mousemove("nodeHovered")
         on-click("nodeClicked")
-        class="node-value bg-transparent"
+        class="node-value ps-2 rounded"
     >
         <if(state.node.icon)>
-            <icon icon=(state.node.icon) showUnknown/>
+            <icon icon=state.node.icon showUnknown/>
         </if>
         <span class=["node-title", state.node.expanded ? "expanded" : ""]>
             ${state.node.label}
-            <if(Array.isArray(state.node.properties) && state.node.properties.length)>
+            <if(
+                Array.isArray(state.node.properties) &&
+                    state.node.properties.length,
+            )>
                 &nbsp; (
-                <for|prop, index| of=(state.node.properties)>
-                    <if(index != 0)>
-                        |
-                    </if>
+                <for|prop, index| of=state.node.properties>
+                    <if(index != 0)>|</if>
                     <span
                         title=prop.title
-                        class=(prop.cssClass ? prop.cssClass : "")
+                        class=prop.cssClass ? prop.cssClass : ""
                     >
                         ${prop.value}
                     </span>
                 </for>
-                 )
+                )
             </if>
         </span>
         <if(state.node.secondaryIcon)>
-            <icon icon=(state.node.secondaryIcon)/>
+            <icon icon=state.node.secondaryIcon/>
         </if>
     </button>
     <if(state.node.expanded)>
         <ul class="tree-list">
-            <for|node| of=(state.node.children)>
+            <for|node| of=state.node.children>
                 <if(node.visible)>
                     <tree-node
                         node=node
