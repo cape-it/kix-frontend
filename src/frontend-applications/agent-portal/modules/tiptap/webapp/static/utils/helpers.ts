@@ -108,6 +108,28 @@ export function normalizeForTiptap(html: string | undefined | null): string {
     return out;
 }
 
+export function isEmptyEditorValue(value: string | undefined | null): boolean {
+    if (!value) {
+        return true;
+    }
+
+    let normalized = '';
+
+    try {
+        normalized = normalizeForTiptap(value).trim();
+    } catch {
+        normalized = String(value || '').trim();
+    }
+
+    const tmp = document.createElement('div');
+    tmp.innerHTML = normalized;
+
+    const text = (tmp.textContent || '').replace(/\u00a0/g, '').trim();
+    const hasContentNode = !!tmp.querySelector('img, table, video, audio, iframe, hr');
+
+    return !text && !hasContentNode;
+}
+
 export function inTextblock(ed: any): boolean {
     return !!ed?.state?.selection?.$from?.parent?.isTextblock;
 }

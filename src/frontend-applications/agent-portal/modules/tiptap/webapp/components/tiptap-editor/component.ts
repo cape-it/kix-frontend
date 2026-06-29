@@ -17,6 +17,7 @@ import { prepareHtmlForEmail } from '../../static/utils/prepareHtmlForEmail';
 import {
     stripCkWrapperEverywhere,
     normalizeForTiptap,
+    isEmptyEditorValue,
     inTextblock,
     moveIntoNewParagraph,
     applyLastUsedMarks,
@@ -115,6 +116,18 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             this.tableBubbleMenu.style.display = 'none';
         }
 
+        const normalizedNewValue = normalizeForTiptap(newValue || '<p></p>');
+        const currentValue = this.editor.getHTML() || '';
+
+        const newValueIsEmpty = isEmptyEditorValue(normalizedNewValue);
+        const currentValueIsEmpty = isEmptyEditorValue(currentValue);
+        const lastEmittedIsEmpty = isEmptyEditorValue(this._lastEmittedValue);
+
+        if (newValueIsEmpty && !currentValueIsEmpty && !lastEmittedIsEmpty) {
+            updateQuotedReplyClass(this.editor);
+            return;
+        }
+
         if (this._lastEmittedValue === newValue) {
             return;
         }
@@ -130,7 +143,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
         const { from, to } = this.editor.state.selection;
 
-        this.editor.commands.setContent(normalizeForTiptap(newValue), false, {
+        this.editor.commands.setContent(normalizedNewValue, false, {
             preserveWhitespace: 'full',
         });
 
@@ -192,10 +205,10 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                     preparedImgCount,
                 });
 
-                return isEmptyTiptapHtml(rawHtml) ? '' : rawHtml;
+                return isEmptyEditorValue(rawHtml) ? '' : rawHtml;
             }
 
-            return isEmptyTiptapHtml(preparedHtml) ? '' : preparedHtml;
+            return isEmptyEditorValue(preparedHtml) ? '' : preparedHtml;
         };
 
         mountElement.innerHTML = '';
