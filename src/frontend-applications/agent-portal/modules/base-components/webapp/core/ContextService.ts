@@ -853,10 +853,10 @@ export class ContextService {
     }
 
     public isBrowserTabActive(): boolean {
-        return this.contextRefreshInterval.isBrowserTabActive;
+        return this.contextRefreshInterval?.isBrowserTabActive;
     }
 
     public getAutoRefreshTime(): number {
-        return this.contextRefreshInterval.autoRefreshTime;
+        return this.contextRefreshInterval?.autoRefreshTime;
     }
 }

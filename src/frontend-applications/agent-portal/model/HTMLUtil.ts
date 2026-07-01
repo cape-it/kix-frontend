@@ -87,9 +87,7 @@ export class HTMLUtil {
         }
     }
 
-    public static buildHtmlStructur(
-        content: string, additionalHeader: string[] = []
-    ): string {
+    public static buildHtmlStructur(content: string, additionalHeader: string[] = []): string {
         return `
                     <!DOCTYPE html>
                     <html>

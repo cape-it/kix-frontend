@@ -133,7 +133,8 @@
                 " --full-trace",
                 "--no-experimental-strip-types",
                 "--exit",
-                "src/frontend-applications/agent-portal/modules/ticket/tests/TicketRoutingHandler.test.ts"
+                "src/**/*.test.ts",
+                "tests/**/*.test.ts"
             ],
             "env": {
                 "NODE_ENV": "test",

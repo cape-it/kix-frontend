@@ -6,15 +6,14 @@ the enclosed file LICENSE for license information (GPL3). If you
 did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
-
-<td
-    class=["content-cell", state.stateClasses]
-    style=(
-        typeof input.level === "number"
-            ? `padding-left: ${input.level + 0.5}rem`
-            : ""
-    )>
-    <div>
+<if(input.cell)>
+    <td
+        class=["content-cell", state.stateClasses]
+        style=(
+            typeof input.level === "number"
+                ? `padding-left: ${input.level + 0.5}rem`
+                : ""
+        )>
         <if(!state.loading)>
             <if(state.showDefaultCell)>
                 <default-cell-content cell=input.cell/>
@@ -23,5 +22,5 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 <${component.getCellTemplate()} cell=input.cell/>
             </else>
         </if>
-    </div>
-</td>
+    </td>
+</if>

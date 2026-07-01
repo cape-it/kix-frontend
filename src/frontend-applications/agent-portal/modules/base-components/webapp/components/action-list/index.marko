@@ -51,13 +51,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <ul class="dropdown-menu p-0" key=state.key + groupKey + "-list">
             <for|action| of=actions>
                 <li
-                    class=[
-                        "list-group",
-                        "list-group-item",
-                        {
-                            "p-0": action.actions,
-                        },
-                    ]
+                    class="list-group list-group-item p-0"
                     style=!action.actions && !action.canRun()
                         ? "cursor:auto"
                         : ""
@@ -72,7 +66,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             key=state.key + action.key + "-macro"/>
                     </if>
                     <else>
-                        <action action=action displayText/>
+                        <action action=action displayText inExpansion/>
                     </else>
                 </li>
             </for>
@@ -87,7 +81,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             <action-list-dropdown
                 actions=element.actions
                 icon=element.icon
-                text=(state.displayText ? element.text : undefined)
+                text=state.displayText ? element.text : undefined
                 groupKey=element.key
                 key=state.key + element.key + "-macro"/>
         </if>
