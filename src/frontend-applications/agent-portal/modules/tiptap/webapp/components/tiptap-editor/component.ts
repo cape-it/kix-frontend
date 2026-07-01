@@ -76,6 +76,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     private toolbar: HTMLDivElement;
     private tableBubbleMenu?: HTMLDivElement;
 
+    private focusListenerEnabled = true;
 
     private _onVisChange?: () => void;
     private _onBeforeUnload?: () => void;
