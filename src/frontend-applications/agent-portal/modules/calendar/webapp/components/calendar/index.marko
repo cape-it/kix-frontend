@@ -7,36 +7,70 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 
-<div class="calendar-container row m-0 p-0">
+<div class="calendar-container row m-0 p-0" role="note" tabindex="0" aria-description=(state.translations[state.description])>
     <div class="col-12 p-3 text-white d-flex justify-content-between">
-        <div class="fs-2 align-content-center">
+        <h3
+            class="fs-2 align-content-center"
+            title=state.currentDate>
             ${state.currentDate}
-        </div>
-        <div class="fs-2 align-items-center d-flex">
-            <span on-click("prev") class="kix-icon-circle-prior"/>
-            <span on-click("today")>
+        </h3>
+        <div class="fs-2 align-items-center d-flex calendar-actions">
+            <button
+                class="kix-icon-circle-prior calendar-btn"
+                title=(state.translations["Translatable#Previous"])
+                on-click("prev")
+                aria-label=(state.translations["Translatable#Previous"])/>
+            <button
+                class="calendar-btn"
+                title=(state.translations["Translatable#View Today"])
+                aria-label=(state.translations["Translatable#View Today"])
+                on-click("today")>
                 <translation-string pattern="Translatable#Today"/>
-            </span>
-            <span on-click("next") class="kix-icon-circle-next"/>
-            <span
+            </button>
+            <button
+                class="kix-icon-circle-next calendar-btn"
+                title=(state.translations["Translatable#Next"])
+                on-click("next")
+                aria-label=(state.translations["Translatable#Next"])/>
+            <button
+                title=(state.translations[
+                    state.view === 'month'
+                    ? "Translatable#change view to month"
+                    : "Translatable#change view to week"
+                ])
+                aria-label=(state.translations[
+                    state.view === 'month'
+                    ? "Translatable#change view to month"
+                    : "Translatable#change view to week"
+                ])
                 on-click("changeView")
                 class=[
                     "ms-3",
+                    "calendar-btn",
                     {
                         "kix-icon-calendar-week": state.view === "month",
                         "kix-icon-calendar-month": state.view !== "month",
                     },
-                ]/>
-            <span on-click("changeView")>
+                ]>
                 <translation-string pattern=state.toggleLabel/>
-            </span>
+            </button>
         </div>
     </div>
-    <div class="col-10" no-update id=state.calendarId/>
+    <div aria-hidden="true" class="col-10" no-update id=state.calendarId/>
     <div class="col-2 ">
-        <ul class="list-group mt-2">
+        <div class="list-group mt-2">
             <for|calendar| of=state.calendars>
-                <li
+                <button
+                    title=`${(state.translations[
+                        (calendar.visible
+                        ? "Translatable#disable calendar"
+                        : "Translatable#enable calendar")
+                    ])} ${calendar.name}`
+                    aria-label=`${(state.translations[
+                        (calendar.visible
+                        ? "Translatable#disable calendar"
+                        : "Translatable#enable calendar")
+                    ])} ${calendar.name}`
                     class=[
                         "list-group-item border-start-3 mt-2 border rounded",
                         {
@@ -51,8 +85,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 : "unset",
                         },
                     ]
-                    on-click("toggleCalendar", calendar)>
-                    ${calendar.name}
+                    on-click("toggleCalendar", calendar)
+                    >
+                        ${calendar.name}
                     <if(calendar.overlay)>
                         <overlay-icon
                             title=(calendar.overlay.Title)
@@ -65,8 +100,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 properties: calendar.overlay.Data.Properties,
                             }/>
                     </if>
-                </li>
+                </button>
             </for>
-        </ul>
+        </div>
     </div>
 </div>
