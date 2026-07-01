@@ -63,6 +63,10 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             this.state.ticket, TicketProperty.PRIORITY_ID
         );
 
+        this.state.iconTooltip = await LabelService.getInstance().getDisplayText(
+            this.state.ticket, TicketProperty.PRIORITY_ID
+        );
+
         this.state.icon = icons && icons.length ? icons[0] : 'kix-icon-unknown';
 
         await this.prepareAvatar();

@@ -12,6 +12,7 @@ import { ComponentState } from './ComponentState';
 import { KIXObjectType } from '../../../../../model/kix/KIXObjectType';
 import { ApplicationEvent } from '../../../../base-components/webapp/core/ApplicationEvent';
 import { CalendarInstance } from '../../../model/CalendarInstance';
+import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
 
@@ -36,6 +37,13 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
+
+        this.state.translations = await TranslationService.createTranslationObject([
+            'Translatable#Next', 'Translatable#Previous', 'Translatable#View Today',
+            'Translatable#Accessibility is currently not fully supported for the calendar.',
+            'Translatable#change view to month', 'Translatable#change view to week',
+            'Translatable#disable calendar', 'Translatable#enable calendar'
+        ]);
 
         super.registerEventSubscriber(
             function (data: any, eventId: string): void {
