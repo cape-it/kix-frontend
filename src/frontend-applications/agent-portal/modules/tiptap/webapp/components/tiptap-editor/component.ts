@@ -76,14 +76,14 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     private toolbar: HTMLDivElement;
     private tableBubbleMenu?: HTMLDivElement;
 
-    private focusListenerEnabled = true;
 
     private _onVisChange?: () => void;
     private _onBeforeUnload?: () => void;
     private _saveRaw?: () => void;
 
-    private _lastEmittedValue?: string;
-    private _lastNonEmptyExternalValue?: string;
+    private _lastEmittedValue: string;
+    private _lastLocalEditorUpdateAt = 0;
+    private _lastNonEmptyExternalValue: string;
     private _ignoredTransientEmptyValue = false;
     private accessibilityLayer?: TiptapAccessibilityLayer;
 
@@ -122,21 +122,16 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         const normalizedNewValue = normalizeForTiptap(newValue || '<p></p>');
         const currentValue = this.editor.getHTML() || '';
 
-        const newValueIsEmpty = isEmptyEditorValue(normalizedNewValue);
-        const currentValueIsEmpty = isEmptyEditorValue(currentValue);
-        const lastEmittedIsEmpty = isEmptyEditorValue(this._lastEmittedValue);
+        const newValueIsEmpty = this.isEmptyEditorValue(normalizedNewValue);
+        const currentValueIsEmpty = this.isEmptyEditorValue(currentValue);
+        const lastEmittedIsEmpty = this.isEmptyEditorValue(this._lastEmittedValue);
 
         if (newValueIsEmpty && !currentValueIsEmpty && !lastEmittedIsEmpty) {
             updateQuotedReplyClass(this.editor);
             return;
         }
 
-        const normalizedNewValue = normalizeForTiptap(newValue || '<p></p>');
-        const currentValue = this.editor.getHTML();
         const normalizedCurrentValue = normalizeForTiptap(currentValue || '<p></p>');
-
-        const newValueIsEmpty = this.isEmptyEditorValue(normalizedNewValue);
-        const currentValueIsEmpty = this.isEmptyEditorValue(normalizedCurrentValue);
 
         if (
             newValueIsEmpty &&
