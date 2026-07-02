@@ -5457,11 +5457,16 @@
 │  ├─ url: http://www.joyent.com
 │  ├─ path: node_modules/util
 │  └─ licenseFile: node_modules/util/LICENSE
-├─ uuid@9.0.1
+├─ uuid@11.1.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/uuidjs/uuid
 │  ├─ path: node_modules/uuid
 │  └─ licenseFile: node_modules/uuid/LICENSE.md
+├─ uuid@9.0.1
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/uuidjs/uuid
+│  ├─ path: node_modules/uuid
+│  └─ licenseFile: node_modules/raptor-cache/node_modules/uuid/LICENSE.md
 ├─ valid-data-url@3.0.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/killmenot/valid-data-url
