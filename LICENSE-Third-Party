@@ -911,7 +911,7 @@
 │  ├─ email: dpiercey@ebay.com
 │  ├─ path: node_modules/@marko/fastify
 │  └─ licenseFile: node_modules/@marko/fastify/LICENSE
-├─ @marko/runtime-tags@6.1.23
+├─ @marko/runtime-tags@6.2.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ path: node_modules/@marko/runtime-tags
@@ -1339,7 +1339,7 @@
 │  ├─ repository: https://github.com/DefinitelyTyped/DefinitelyTyped
 │  ├─ path: node_modules/@types/node
 │  └─ licenseFile: node_modules/@types/node/LICENSE
-├─ @types/readable-stream@4.0.23
+├─ @types/readable-stream@4.0.24
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/DefinitelyTyped/DefinitelyTyped
 │  ├─ path: node_modules/@types/readable-stream
@@ -2737,7 +2737,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.383
+├─ electron-to-chromium@1.5.384
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -3765,7 +3765,7 @@
 │  ├─ url: http://delved.org
 │  ├─ path: node_modules/light-my-request
 │  └─ licenseFile: node_modules/light-my-request/LICENSE
-├─ linkify-it@5.0.1
+├─ linkify-it@5.0.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/markdown-it/linkify-it
 │  ├─ path: node_modules/linkify-it
@@ -3903,7 +3903,7 @@
 │  ├─ url: https://sindresorhus.com
 │  ├─ path: node_modules/make-dir
 │  └─ licenseFile: node_modules/less/node_modules/make-dir/license
-├─ markdown-it@14.2.0
+├─ markdown-it@14.3.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/markdown-it/markdown-it
 │  ├─ path: node_modules/markdown-it
@@ -4473,7 +4473,7 @@
 │  ├─ repository: https://github.com/prosemirror/prosemirror-transform
 │  ├─ path: node_modules/prosemirror-transform
 │  └─ licenseFile: node_modules/prosemirror-transform/LICENSE
-├─ prosemirror-view@1.41.9
+├─ prosemirror-view@1.42.0
 │  ├─ licenses: MIT
 │  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-view
 │  ├─ path: node_modules/prosemirror-view
