@@ -12,6 +12,7 @@
 import * as chai from 'chai';
 import chaiAsPromised from 'chai-as-promised';
 import { DateTimeUtil } from '../../frontend-applications/agent-portal/modules/base-components/webapp/core/DateTimeUtil';
+import { KIXModulesService } from '../../frontend-applications/agent-portal/modules/base-components/webapp/core/KIXModulesService';
 
 chai.use(chaiAsPromised);
 const expect = chai.expect;
@@ -21,14 +22,70 @@ describe('DateTimeUtil', () => {
     describe('getLocalDateString', () => {
 
         it('Should give the data in english format', async () => {
-            const localeDate = await DateTimeUtil.getLocalDateString('2020-01-01 10:00', 'en-GB');
-            expect(localeDate).equals('01/01/2020');
+            const localeDate = await DateTimeUtil.getLocalDateString('2020-01-02 10:00', 'en-GB');
+            expect(localeDate).equals('02/01/2020');
         });
 
-        // it('Should give the data in german format', async () => {
-        //     const localeDate = await DateTimeUtil.getLocalDateString('2020-01-01 10:00', 'de-DE');
-        //     expect(localeDate).equals('01.01.2020');
-        // });
+        it('Should give the data in english (US) format', async () => {
+            const localeDate = await DateTimeUtil.getLocalDateString('2020-01-02 10:00', 'en-US');
+            expect(localeDate).equals('01/02/2020');
+        });
+
+        it('Should give the data in german format', async () => {
+            const localeDate = await DateTimeUtil.getLocalDateString('2020-01-02 10:00', 'de-DE');
+            expect(localeDate).equals('02.01.2020');
+        });
+
+    });
+
+    describe('getLocalDateTimeString', () => {
+
+        let orgFunction;
+        before(() => {
+            orgFunction = KIXModulesService.getInstance().getBackenTimezoneOffset;
+            KIXModulesService.getInstance().getBackenTimezoneOffset = (): number => {
+                return 5 * 60;
+            }
+        });
+
+        it('Should give the data in english format', async () => {
+            const localeDate = await DateTimeUtil.getLocalDateTimeString('2026-07-03 10:30:45', 'en-GB');
+            expect(localeDate).equals('03/07/2026, 10:30');
+        });
+
+        it('Should give the data in english format with seconds', async () => {
+            const localeDate = await DateTimeUtil.getLocalDateTimeString('2026-07-03 10:30:45', 'en-GB', false, true);
+            expect(localeDate).equals('03/07/2026, 10:30:45');
+        });
+
+        it('Should give the data in english (US) format', async () => {
+            const localeDate = await DateTimeUtil.getLocalDateTimeString('2026-07-03 10:30:45', 'en-US');
+            expect(localeDate).equals('07/03/2026, 10:30 AM');
+        });
+
+        it('Should give the data in german format', async () => {
+            const localeDate = await DateTimeUtil.getLocalDateTimeString('2026-07-03 10:30:45', 'de-DE');
+            expect(localeDate).equals('03.07.2026, 10:30');
+        });
+
+        it('Should give the data in german format with seconds', async () => {
+            const localeDate = await DateTimeUtil.getLocalDateTimeString('2026-07-03 10:30:45', 'de-DE', false, true);
+            expect(localeDate).equals('03.07.2026, 10:30:45');
+        });
+
+        it('Should give the data in english format with date value', async () => {
+            const localeDate = await DateTimeUtil.getLocalDateTimeString(new Date('2026-07-03 10:30:45'), 'en-GB');
+            expect(localeDate).equals('03/07/2026, 10:30');
+        });
+
+        it('Should give the data in english format with offset', async () => {
+            const localeDate = await DateTimeUtil.getLocalDateTimeString('2026-07-03 10:30:45', 'en-GB', true, true);
+            expect(localeDate).equals('03/07/2026, 10:35:45');
+        });
+
+        after(() => {
+            KIXModulesService.getInstance().getBackenTimezoneOffset = orgFunction;
+        });
 
     });
 

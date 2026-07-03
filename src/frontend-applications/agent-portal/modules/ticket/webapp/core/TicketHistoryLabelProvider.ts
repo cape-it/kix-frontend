@@ -61,7 +61,7 @@ export class TicketHistoryLabelProvider extends LabelProvider<TicketHistory> {
                     : await TranslationService.translate('Translatable#to Article');
                 break;
             case TicketHistoryProperty.CREATE_TIME:
-                displayValue = await DateTimeUtil.getLocalDateTimeString(displayValue);
+                displayValue = await DateTimeUtil.getLocalDateTimeString(displayValue, undefined, undefined, true);
                 break;
             default:
                 displayValue = await this.getPropertyValueDisplayText(property, displayValue, translatable);
