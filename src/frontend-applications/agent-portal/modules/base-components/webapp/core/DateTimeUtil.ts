@@ -38,7 +38,9 @@ export class DateTimeUtil {
         return string;
     }
 
-    public static async getLocalDateTimeString(value: any, language?: string, useOffset?: boolean): Promise<string> {
+    public static async getLocalDateTimeString(
+        value: any, language?: string, useOffset?: boolean, withSeconds?: boolean
+    ): Promise<string> {
         let string = '';
         if (value) {
             if (typeof value === 'string') {
@@ -59,6 +61,10 @@ export class DateTimeUtil {
                     hour: '2-digit',
                     minute: '2-digit'
                 } as const;
+
+                if (withSeconds) {
+                    options['second'] = '2-digit';
+                }
 
                 if (!language) {
                     language = await TranslationService.getUserLanguage()
