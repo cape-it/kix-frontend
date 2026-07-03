@@ -14,13 +14,15 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 ? `padding-left: ${input.level + 0.5}rem`
                 : ""
         )>
-        <if(!state.loading)>
-            <if(state.showDefaultCell)>
-                <default-cell-content cell=input.cell/>
+        <div>
+            <if(!state.loading)>
+                <if(state.showDefaultCell)>
+                    <default-cell-content cell=input.cell/>
+                </if>
+                <else>
+                    <${component.getCellTemplate()} cell=input.cell/>
+                </else>
             </if>
-            <else>
-                <${component.getCellTemplate()} cell=input.cell/>
-            </else>
-        </if>
+        </div>
     </td>
 </if>
