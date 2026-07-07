@@ -911,7 +911,7 @@
 │  ├─ email: dpiercey@ebay.com
 │  ├─ path: node_modules/@marko/fastify
 │  └─ licenseFile: node_modules/@marko/fastify/LICENSE
-├─ @marko/runtime-tags@6.2.2
+├─ @marko/runtime-tags@6.2.3
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ path: node_modules/@marko/runtime-tags
@@ -944,12 +944,12 @@
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/core
 │  └─ licenseFile: node_modules/@tiptap/core/LICENSE.md
-├─ @tiptap/core@3.27.1
+├─ @tiptap/core@3.27.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/core
 │  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/core/LICENSE.md
-├─ @tiptap/extension-blockquote@3.27.1
+├─ @tiptap/extension-blockquote@3.27.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-blockquote
@@ -969,12 +969,12 @@
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-bullet-list
 │  └─ licenseFile: node_modules/@tiptap/extension-bullet-list/LICENSE.md
-├─ @tiptap/extension-code-block@3.27.1
+├─ @tiptap/extension-code-block@3.27.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-code-block
 │  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/extension-code-block/LICENSE.md
-├─ @tiptap/extension-code@3.27.1
+├─ @tiptap/extension-code@3.27.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-code
@@ -984,12 +984,12 @@
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-color
 │  └─ licenseFile: node_modules/@tiptap/extension-color/LICENSE.md
-├─ @tiptap/extension-document@3.27.1
+├─ @tiptap/extension-document@3.27.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-document
 │  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/extension-document/LICENSE.md
-├─ @tiptap/extension-dropcursor@3.27.1
+├─ @tiptap/extension-dropcursor@3.27.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-dropcursor
@@ -999,12 +999,12 @@
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-floating-menu
 │  └─ licenseFile: node_modules/@tiptap/extension-floating-menu/LICENSE.md
-├─ @tiptap/extension-gapcursor@3.27.1
+├─ @tiptap/extension-gapcursor@3.27.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-gapcursor
 │  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/extension-gapcursor/LICENSE.md
-├─ @tiptap/extension-hard-break@3.27.1
+├─ @tiptap/extension-hard-break@3.27.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-hard-break
@@ -1019,7 +1019,7 @@
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-highlight
 │  └─ licenseFile: node_modules/@tiptap/extension-highlight/LICENSE.md
-├─ @tiptap/extension-horizontal-rule@3.27.1
+├─ @tiptap/extension-horizontal-rule@3.27.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-horizontal-rule
@@ -1034,12 +1034,12 @@
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-link
 │  └─ licenseFile: node_modules/@tiptap/extension-link/LICENSE.md
-├─ @tiptap/extension-list-item@3.27.1
+├─ @tiptap/extension-list-item@3.27.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-list-item
 │  └─ licenseFile: node_modules/@tiptap/starter-kit/node_modules/@tiptap/extension-list-item/LICENSE.md
-├─ @tiptap/extension-list-keymap@3.27.1
+├─ @tiptap/extension-list-keymap@3.27.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-list-keymap
@@ -1049,7 +1049,7 @@
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-list
 │  └─ licenseFile: node_modules/@tiptap/extension-list/LICENSE.md
-├─ @tiptap/extension-list@3.27.1
+├─ @tiptap/extension-list@3.27.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-list
@@ -1074,7 +1074,7 @@
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-placeholder
 │  └─ licenseFile: node_modules/@tiptap/extension-placeholder/LICENSE.md
-├─ @tiptap/extension-strike@3.27.1
+├─ @tiptap/extension-strike@3.27.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-strike
@@ -1119,7 +1119,7 @@
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-text-style
 │  └─ licenseFile: node_modules/@tiptap/extension-text-style/LICENSE.md
-├─ @tiptap/extension-text@3.27.1
+├─ @tiptap/extension-text@3.27.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extension-text
@@ -1134,7 +1134,7 @@
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extensions
 │  └─ licenseFile: node_modules/@tiptap/extensions/LICENSE.md
-├─ @tiptap/extensions@3.27.1
+├─ @tiptap/extensions@3.27.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/extensions
@@ -1144,7 +1144,7 @@
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/pm
 │  └─ licenseFile: node_modules/@tiptap/pm/LICENSE.md
-├─ @tiptap/pm@3.27.1
+├─ @tiptap/pm@3.27.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ueberdosis/tiptap
 │  ├─ path: node_modules/@tiptap/pm
@@ -1909,7 +1909,7 @@
 │  ├─ email: t.jameson.little@gmail.com
 │  ├─ path: node_modules/base64-js
 │  └─ licenseFile: node_modules/base64-js/LICENSE
-├─ baseline-browser-mapping@2.10.41
+├─ baseline-browser-mapping@2.10.42
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/web-platform-dx/baseline-browser-mapping
 │  ├─ path: node_modules/baseline-browser-mapping
@@ -1971,7 +1971,7 @@
 │  ├─ email: andrey@sitnik.ru
 │  ├─ path: node_modules/browserslist
 │  └─ licenseFile: node_modules/babel-preset-env/node_modules/browserslist/LICENSE
-├─ browserslist@4.28.4
+├─ browserslist@4.28.5
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/browserslist/browserslist
 │  ├─ publisher: Andrey Sitnik
@@ -2033,7 +2033,7 @@
 │  ├─ email: ljharb@gmail.com
 │  ├─ path: node_modules/call-bound
 │  └─ licenseFile: node_modules/call-bound/LICENSE
-├─ caniuse-lite@1.0.30001800
+├─ caniuse-lite@1.0.30001802
 │  ├─ licenses: CC-BY-4.0
 │  ├─ repository: https://github.com/browserslist/caniuse-lite
 │  ├─ publisher: Ben Briggs
@@ -2737,7 +2737,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.385
+├─ electron-to-chromium@1.5.388
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -4398,9 +4398,9 @@
 │  ├─ repository: https://github.com/prosemirror/prosemirror-commands
 │  ├─ path: node_modules/prosemirror-commands
 │  └─ licenseFile: node_modules/prosemirror-commands/LICENSE
-├─ prosemirror-dropcursor@1.8.2
+├─ prosemirror-dropcursor@1.8.3
 │  ├─ licenses: MIT
-│  ├─ repository: https://github.com/prosemirror/prosemirror-dropcursor
+│  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-dropcursor
 │  ├─ path: node_modules/prosemirror-dropcursor
 │  └─ licenseFile: node_modules/prosemirror-dropcursor/LICENSE
 ├─ prosemirror-example-setup@1.2.3
@@ -4428,9 +4428,9 @@
 │  ├─ repository: https://github.com/prosemirror/prosemirror-keymap
 │  ├─ path: node_modules/prosemirror-keymap
 │  └─ licenseFile: node_modules/prosemirror-keymap/LICENSE
-├─ prosemirror-markdown@1.13.4
+├─ prosemirror-markdown@1.13.5
 │  ├─ licenses: MIT
-│  ├─ repository: https://github.com/prosemirror/prosemirror-markdown
+│  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-markdown
 │  ├─ path: node_modules/prosemirror-markdown
 │  └─ licenseFile: node_modules/prosemirror-markdown/LICENSE
 ├─ prosemirror-menu@1.3.2
@@ -4438,7 +4438,7 @@
 │  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-menu
 │  ├─ path: node_modules/prosemirror-menu
 │  └─ licenseFile: node_modules/prosemirror-menu/LICENSE
-├─ prosemirror-model@1.25.9
+├─ prosemirror-model@1.25.10
 │  ├─ licenses: MIT
 │  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-model
 │  ├─ path: node_modules/prosemirror-model
@@ -5257,7 +5257,7 @@
 │  ├─ url: sindresorhus.com
 │  ├─ path: node_modules/to-fast-properties
 │  └─ licenseFile: node_modules/to-fast-properties/license
-├─ toad-cache@3.7.1
+├─ toad-cache@3.7.4
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/kibertoad/toad-cache
 │  ├─ publisher: Igor Savin
