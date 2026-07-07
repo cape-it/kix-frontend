@@ -80,10 +80,15 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         super.registerEventSubscriber(
             function (data: ObjectFormEventData): void {
                 if (this.state.formValue?.instanceId === data?.formValueInstanceId) {
-                    const element = (this as any).getEl();
-                    if (element) {
-                        BrowserUtil.scrollIntoViewIfNeeded(element);
-                    }
+                    // wait a bit if group needs to be opened
+                    setTimeout(() => {
+                        const element = (this as any).getEl();
+                        if (element) {
+                            BrowserUtil.scrollIntoViewIfNeeded(element);
+                            const inputContainerElement = (this as any).getEl(`${this.state.elementId}-input-container`);
+                            BrowserUtil.focusFirstFocusableChildElement(inputContainerElement || element);
+                        }
+                    }, 25);
                 }
             },
             [ObjectFormEvent.SCROLL_TO_FORM_VALUE]
@@ -117,7 +122,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
         this.field = formHandler.getFormField(this.state.formValue?.fieldId);
         let hiddenOption = this.field?.options?.find((o) => o.option.startsWith('set hidden'));
-        if (this.state.formValue.isControlledByParent) {
+        if (this.state.formValue?.isControlledByParent) {
             hiddenOption = this.state.formValue?.parent?.formField?.options?.find(
                 (o) => o.option.startsWith('set hidden')
             );

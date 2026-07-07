@@ -7,11 +7,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 
-<if(state.show)>
-    <if(component.showShield())>
-        <div class="shield overlay-shield"/>
-    </if>
-    <div key=state.overlayId class="overlay">
+<if(state.show && component.showShield())>
+    <div class="shield overlay-shield"/>
+</if>
+<div key=state.overlayId class="overlay" aria-live="polite">
+    <if(state.show)>
         <div
             class=["overlay-content", state.overlayClass]
             on-click("overlayClicked")
@@ -67,5 +67,5 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 </@content>
             </widget>
         </div>
-    </div>
-</if>
+    </if>
+</div>

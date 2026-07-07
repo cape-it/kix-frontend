@@ -104,14 +104,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             }
         } catch (e) {
             this.state.prepared = true;
-
-            setTimeout(() => {
-                const invalidFormValue = this.getFirstInvalidFormValue(this.formhandler?.getFormValues());
-                EventService.getInstance().publish(
-                    ObjectFormEvent.SCROLL_TO_FORM_VALUE,
-                    new ObjectFormEventData(null, null, invalidFormValue?.instanceId)
-                );
-            }, 25);
+            this.formhandler?.focusFirstInvalidFormValue();
         }
     }
 
@@ -139,21 +132,6 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                 }
             }, 1000);
         });
-    }
-
-    private getFirstInvalidFormValue(formValues: ObjectFormValue[]): ObjectFormValue {
-        for (const fv of formValues) {
-            if (!fv.valid) {
-                return fv;
-            }
-
-            if (fv.formValues?.length) {
-                const subFV = this.getFirstInvalidFormValue(fv.formValues);
-                if (subFV) {
-                    return subFV;
-                }
-            }
-        }
     }
 
     public async cancel(): Promise<void> {

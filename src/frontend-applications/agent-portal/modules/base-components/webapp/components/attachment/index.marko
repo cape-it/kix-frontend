@@ -21,8 +21,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <button
             type="button"
             on-click("triggerFileUpload")
-            title=(state.translations["Translatable#Select file"])
-            class="kix-button form-button file-upload-button">
+            title=state.translations["Translatable#Select file"]
+            class="kix-button form-button file-upload-button"
+            aria-labelledby=input.labelId
+            aria-describedby=`${input.labelId}-error`
+            aria-details=`${input.labelId}-description`
+            aria-invalid=(input.invalid ? "true" : "false")>
             <span class="kix-icon-attachement" aria-hidden="true"/>
             <translation-string pattern="Translatable#Select file"/>
             <input

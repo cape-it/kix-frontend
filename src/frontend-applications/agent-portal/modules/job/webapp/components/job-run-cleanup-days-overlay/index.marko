@@ -12,14 +12,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <div class="modal-content">
             <div class="modal-header">
                 <h1 class="modal-title fs-5">
-                    <translation-string pattern=state.title />
+                    <translation-string pattern=state.title/>
                 </h1>
                 <button
-                type="button"
-                class="btn-close"
-                data-bs-dismiss="modal"
-                aria-label=state.translations["Translatable#Close"]
-                />
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label=state.translations["Translatable#Close"]/>
             </div>
             <div class="modal-body">
                 <if(state.hint)>
@@ -33,18 +32,22 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 </if>
                 <div class="row">
                     <div class="mb-3">
-                        <label for="number-input" class="form-label" aria-label=(state.translations[state.label])>
+                        <label
+                            for="job-run-cleanup-days"
+                            class="form-label"
+                            aria-label=(state.translations[state.label])>
                             <translation-string pattern=state.label/>
                         </label>
-                        <input.input-style.number-input
+                        <input
+                            id="job-run-cleanup-days"
                             type="number"
                             value=state.currentValue
                             min=state.min
                             max=state.max
                             placeholder=(state.translations[state.placeholder])
-                            aria-labelledby=input.labelId
-                            on-input("valueChanged")/>
-                        <if ( state.error ) >
+                            on-input("valueChanged")
+                            class="input-style number-input">
+                        <if(state.error)>
                             <span class="text-danger">
                                 <translation-string pattern=state.error/>
                             </span>
@@ -54,11 +57,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             </div>
             <div class="modal-footer">
                 <button
-                type="button"
-                class="kix-button submit-button"
-                data-bs-dismiss="modal"
-                on-click("closeOverlay", true)
-                >
+                    type="button"
+                    class="kix-button submit-button"
+                    data-bs-dismiss="modal"
+                    on-click("closeOverlay", true)>
                     <span class="kix-icon-check"/>
                     <translation-string pattern="Translatable#Submit"/>
                 </button>
@@ -66,4 +68,3 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         </div>
     </div>
 </div>
-

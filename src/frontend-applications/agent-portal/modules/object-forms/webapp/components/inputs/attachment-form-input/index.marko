@@ -8,12 +8,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <if(state.prepared)>
-    <div.attachment-form-input>
+    <div aria-labelledby=input.labelId class="attachment-form-input">
         <attachment
             value=state.value
+            invalid=state.isInvalid
+            labelId=input.labelId
             options=state.options
             readonly=state.readonly
-            on-valueChanged("valueChanged")
-        />
+            on-valueChanged("valueChanged")/>
     </div>
 </if>

@@ -273,7 +273,8 @@ class FormComponent extends AbstractMarkoComponent<ComponentState> {
                 setTimeout(() => {
                     const element = document.getElementById(fields[0].instanceId);
                     BrowserUtil.scrollIntoViewIfNeeded(element);
-                }, 50);
+                    BrowserUtil.focusFirstFocusableChildElement(element);
+                }, 300); // should be enough, so that a parent group can be opened
             }
         }
     }

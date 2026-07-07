@@ -19,8 +19,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         },
                     ]
                     aria-current="page"
-                    href="#"
-                >
+                    href="#">
                     <translation-string pattern="Translatable#Library"/>
                 </a>
             </li>
@@ -33,14 +32,18 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         active: state.fileUpload,
                     },
                 ]
-                href="#"
-            >
+                href="#">
                 <translation-string pattern="Translatable#File Upload"/>
             </a>
         </li>
     </ul>
 
-    <div class="row p-2 border border-top-0">
+    <div
+        class="row p-2 border border-top-0"
+        aria-labelledby=input.labelId
+        aria-describedby=`${input.labelId}-error`
+        aria-details=`${input.labelId}-description`
+        aria-invalid=state.isInvalid ? "true" : "false">
         <div class="col-3 icon-preview d-flex align-items-center justify-content-center">
             <icon icon=state.value/>
         </div>

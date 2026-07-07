@@ -9,23 +9,30 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
 <if(state.prepared && state.field)>
     <if(!state.useEditor)>
-        <textarea.input-style
+        <textarea
             key=state.field.instanceId
             rows=state.rows
             cols=50
-            class={
-                invalid: state.invalid
-            }
+            class=[
+                "input-style",
+                {
+                    invalid: state.invalid,
+                },
+            ]
             maxlength=state.field.maxLength
             placeholder=state.placeholder
             aria-labelledby=input.labelId
+            aria-describedby=`${input.labelId}-error`
+            aria-invalid=(state.invalid ? "true" : "false")
             readonly=state.field.readonly
             on-blur("focusLost")
             on-change("valueChanged")>${state.currentValue}</textarea>
     </if>
     <else>
         <span no-update>
-            <textarea.input-style key=state.field.instanceId>${state.currentValue}</textarea>
+            <textarea
+                key=state.field.instanceId
+                class="input-style">${state.currentValue}</textarea>
         </span>
     </else>
 </if>

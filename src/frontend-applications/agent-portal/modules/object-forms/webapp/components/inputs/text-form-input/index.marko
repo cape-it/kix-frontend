@@ -15,9 +15,18 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
       on-input("valueChanged")
       class="form-control"
       autocomplete=state.autocompleteProperty
-      aria-labelledby=input.labelId>
+      aria-labelledby=input.labelId
+      aria-describedby=`${input.labelId}-error`
+      aria-details=`${input.labelId}-description`
+      aria-invalid=(state.isInvalid ? "true" : "false")>
    <if(state.isPassword)>
-      <button aria-label=state.translations["Translatable#Toggle password visibility"] aria-pressed=state.isPasswordVisible.toString() on-click("togglePasswordVisible") class="p-2 toggle">
+      <button
+         aria-label=(
+            state.translations["Translatable#Toggle password visibility"]
+         )
+         aria-pressed=state.isPasswordVisible.toString()
+         on-click("togglePasswordVisible")
+         class="p-2 toggle">
          <i class=[
             "far",
             {

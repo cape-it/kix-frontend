@@ -19,7 +19,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             disabled=state.readonly
             on-input("valueChanged")
             class="form-control"
-            aria-labelledby=input.labelId>
+            aria-labelledby=input.labelId
+            aria-describedby=`${input.labelId}-error`
+            aria-details=`${input.labelId}-description`
+            aria-invalid=(state.isInvalid ? "true" : "false")>
         <span class="unit-string">
             <translation-string pattern=state.unitString/>
         </span>

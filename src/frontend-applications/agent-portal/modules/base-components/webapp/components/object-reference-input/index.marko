@@ -11,6 +11,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <form-list
         placeholder=state.placeholder
         labelId=input.labelId
+        aria-describedby=`${input.labelId}-error`
+        aria-invalid=state.invalid ? "true" : "false"
         searchCallback=state.searchCallback
         autoCompleteConfiguration=(
             state.possibleValuesOnly ? null : state.autoCompleteConfiguration

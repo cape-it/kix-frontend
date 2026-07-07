@@ -1,4 +1,4 @@
-# Accessibility Guidline
+# Accessibility Guideline
 
 ## Rules of Aria
 
@@ -69,7 +69,8 @@ Prefer to use visual labels, either by using `<label for="id">text</label>` or `
 
 If there isn't a visual label use `aria-label`, also set a title to provide a visual tooltip on hover. 
 
-If there is a help text or something similar, you can use `aria-describedby` to refer to it.
+If there is a help text or something similar, you can use `aria-describedby` to refer to that help text. But this should be a simple text.
+Is it a more complex description (html structured elements with parts of the description) use `aria-details`
 
 [More Detail](https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/)
 
@@ -135,7 +136,6 @@ For each Tableheader you need to specify if it's a row or column header, you can
 If a column is sortable, you can tell the user in which direction it's sorted with `aria-sort`
 [More Detail](https://dequeuniversity.com/rules/axe/4.10/list)
 
-
 ## Structural Navigation
 It's important to provide a clear structure and make it easy for users with a screen reader to navigate the website.
 Screen reader users can use keyboard shortcuts to navigate directly to headings or elements with landmark roles.
@@ -159,8 +159,20 @@ Every concrete landmark role has its corresponding HTML semantic element:
 |banner        | `<header>`  |
 |complementary | `<aside>`   |
 |contentinfo   | `<footer>`  |
-|form          | `<form>`    |  
-|main          | `<main>`    |  
+|form          | `<form>`    |
+|main          | `<main>`    |
 |navigation    | `<nav>`     |
 |region        | `<section>` |
 |search        | `<search>`  |
+
+### Inputs / Form Fields
+If possible use the already existing form input components (e.g. `text-form-input`). If it have to be a new field component, consider the following:
+* The field should be labeled (maybe the parrent component does it already), else prefer to use visual labels, either by using `<label for="id">text</label>` or `aria-labelledby="id"` on the input/field itself.
+* The field should have a addtitional descriptions, see `aria-describedby="id"`, `aria-description="some description"` or `aria-details="id"`
+* If the field value or the field itself is invalid
+ * the field (on the `<input>` if possible) should be marked as invalid with `aria-invalid="true"` 
+ * a error description should be accessible (simple text/text-node with `aria-description` or `aria-describedby` or if complex like the additional descriptions with `aria-details`)
+ * both information have to be on an interactive element (input, button, `[tabindex]`, ...) of the form input component
+
+[More Detail](https://blog.pope.tech/2022/10/03/a-beginners-guide-to-form-accessibility/)
+[More Detail](https://webaim.org/techniques/formvalidation/)

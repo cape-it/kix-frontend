@@ -17,7 +17,8 @@ export class ComponentState extends AbstractComponentState {
         public inputType: string = 'text',
         public autocompleteProperty: string = 'off',
         public isPassword: boolean = false,
-        public isPasswordVisible: boolean = false
+        public isPasswordVisible: boolean = false,
+        public isInvalid = false
     ) {
         super();
     }

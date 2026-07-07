@@ -14,8 +14,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
       on-focusLost("focusLost")
       on-nodesChanged("valueChanged")
       invalid=state.invalid
-      readonly=(state.field.readonly)
+      readonly=state.field.readonly
       multiselect=state.asMultiselect
       freeText=state.freeText
-      labelId=input.labelId/>
+      labelId=input.labelId
+      aria-invalid=(state.invalid ? "true" : "false")/>
 </if>
