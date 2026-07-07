@@ -193,4 +193,65 @@ describe('DateTimeUtil', () => {
         });
     });
 
+    describe('calculateDate', () => {
+        const date = new Date('2026-07-03 12:00:00');
+
+        it('Check if now is used without orgDate parameter', async () => {
+            const timeString = DateTimeUtil.calculateDate(0, 's');
+            expect(timeString).equals(DateTimeUtil.getKIXDateTimeString(new Date()));
+        });
+
+        it('Check seconds', async () => {
+            const timeString = DateTimeUtil.calculateDate(360, 's', date);
+            expect(timeString).equals('2026-07-03 12:06:00');
+        });
+
+        it('Check minutes', async () => {
+            const timeString = DateTimeUtil.calculateDate(10, 'm', date);
+            expect(timeString).equals('2026-07-03 12:10:00');
+        });
+
+        it('Check hours', async () => {
+            const timeString = DateTimeUtil.calculateDate(10, 'h', date);
+            expect(timeString).equals('2026-07-03 22:00:00');
+            const timeString2 = DateTimeUtil.calculateDate(20, 'h', date);
+            expect(timeString2).equals('2026-07-04 08:00:00');
+        });
+
+        it('Check days', async () => {
+            const timeString = DateTimeUtil.calculateDate(2, 'd', date);
+            expect(timeString).equals('2026-07-05 12:00:00');
+        });
+
+        it('Check weeks', async () => {
+            const timeString = DateTimeUtil.calculateDate(2, 'w', date);
+            expect(timeString).equals('2026-07-17 12:00:00');
+        });
+
+        it('Check months', async () => {
+            const timeString = DateTimeUtil.calculateDate(2, 'M', date);
+            expect(timeString).equals('2026-09-03 12:00:00');
+        });
+
+        it('Check years', async () => {
+            const timeString = DateTimeUtil.calculateDate(2, 'Y', date);
+            expect(timeString).equals('2028-07-03 12:00:00');
+        });
+    });
+
+    describe('calculateRelativeDate', () => {
+
+        it('Check if string vaule is used correctly (minutes)', async () => {
+            const expectedTimeString = DateTimeUtil.calculateDate(10, 'm');
+            const timeString = DateTimeUtil.calculateRelativeDate('10m');
+            expect(timeString).equals(expectedTimeString);
+        });
+
+        it('Check if string vaule is used correctly (years)', async () => {
+            const expectedTimeString = DateTimeUtil.calculateDate(10, 'Y');
+            const timeString = DateTimeUtil.calculateRelativeDate('10Y');
+            expect(timeString).equals(expectedTimeString);
+        });
+    });
+
 });

@@ -255,14 +255,14 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         const configObject = new FormConfigurationObject();
         configObject.configurationType = ConfigurationType.FormField;
 
-        if (this.state.formValue.fieldId) {
+        if (this.state.formValue?.fieldId) {
             configObject.fieldId = this.state.formValue.fieldId;
             EventService.getInstance().publish(ObjectFormEvent.EDIT_FIELD, configObject);
         } else {
-            if ((this.state.formValue.parent as DynamicFieldCountableFormValue)?.COUNT_CONTAINER) {
+            if ((this.state.formValue?.parent as DynamicFieldCountableFormValue)?.COUNT_CONTAINER) {
                 configObject.fieldId = this.state.formValue.parent.fieldId;
             }
-            configObject.fieldProperty = this.state.formValue.property;
+            configObject.fieldProperty = this.state.formValue?.property;
 
             const formHandler = await this.context?.getFormManager().getObjectFormHandler();
 
