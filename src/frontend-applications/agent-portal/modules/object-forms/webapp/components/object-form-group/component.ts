@@ -53,8 +53,20 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
         super.registerEventSubscriber(
             async function (data: ObjectFormEventData, eventId: string): Promise<void> {
-                if (this.contextInstanceId === data.contextInstanceId) {
-                    if (data?.formConfigurationObject?.groupId === this.group.id) {
+                if (
+                    this.contextInstanceId === data.contextInstanceId &&
+                    data?.formConfigurationObject?.groupId === this.group.id
+                ) {
+                    if (eventId === ObjectFormEvent.SCROLL_TO_FORM_VALUE) {
+                        // open group if closed
+                        const contentObject = (this as any).getEl('accordion-content' + this.group?.id);
+                        if (contentObject && !contentObject.classList.contains('show')) {
+                            const buttonObject = (this as any).getEl('accordion-button' + this.group?.id);
+                            if (buttonObject) {
+                                buttonObject.click();
+                            }
+                        }
+                    } else {
                         this.formhandler = await this.context?.getFormManager().getObjectFormHandler();
                         this.state.prepared = false;
                         await this.prepareRowLayout();
@@ -66,7 +78,8 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                 ObjectFormEvent.GROUP_UPDATED,
                 ObjectFormEvent.FIELD_REINITIALIZED,
                 ObjectFormEvent.FIELD_DELETED,
-                ObjectFormEvent.FIELD_ADDED
+                ObjectFormEvent.FIELD_ADDED,
+                ObjectFormEvent.SCROLL_TO_FORM_VALUE
             ]
         );
 

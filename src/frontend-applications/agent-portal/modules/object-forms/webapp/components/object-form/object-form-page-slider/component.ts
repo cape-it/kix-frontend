@@ -7,9 +7,11 @@
  * --
  */
 
+import { FormPageConfiguration } from '../../../../../../model/configuration/FormPageConfiguration';
 import { AbstractMarkoComponent } from '../../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { TranslationService } from '../../../../../translation/webapp/core/TranslationService';
 import { ObjectFormEvent } from '../../../../model/ObjectFormEvent';
+import { ObjectFormEventData } from '../../../../model/ObjectFormEventData';
 import { ObjectFormHandler } from '../../../core/ObjectFormHandler';
 import { ComponentState } from './ComponentState';
 
@@ -43,15 +45,28 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
         super.registerEventSubscriber(
             function (data: any, eventId: string): void {
-                (this as any).setStateDirty('pages');
+                if (eventId === ObjectFormEvent.PAGE_CHANGED) {
+                    if (data instanceof ObjectFormEventData && data.pageConfiguration || data.pageId) {
+                        const pageId = data.pageConfiguration ? data.pageConfiguration.id : data.pageId;
+                        if (pageId) {
+                            const index = this.state.pages.findIndex((p: FormPageConfiguration) => p.id === pageId);
+                            if (index !== -1) {
+                                this.state.activePageIndex = index;
+                            }
+                        }
+                    }
+                } else {
+                    (this as any).setStateDirty('pages');
 
-                if (eventId === ObjectFormEvent.PAGE_ADDED) {
-                    this.setPage(this.formHandler?.form?.pages?.length - 1);
+                    if (eventId === ObjectFormEvent.PAGE_ADDED) {
+                        this.setPage(this.formHandler?.form?.pages?.length - 1);
+                    }
                 }
             },
             [
                 ObjectFormEvent.PAGE_UPDATED,
-                ObjectFormEvent.PAGE_ADDED
+                ObjectFormEvent.PAGE_ADDED,
+                ObjectFormEvent.PAGE_CHANGED
             ]
         );
     }

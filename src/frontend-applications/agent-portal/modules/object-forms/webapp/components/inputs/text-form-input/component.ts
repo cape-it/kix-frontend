@@ -38,6 +38,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             );
             this.update();
         }
+        this.state.isInvalid = !this.formValue.valid;
     }
 
     private async update(): Promise<void> {

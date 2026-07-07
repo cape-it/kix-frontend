@@ -32,6 +32,7 @@ export class CKEditor5 {
     private focusListener: Array<(value: string) => null> = [];
 
     private focusListenerEnabled = true;
+    private editorContentElement: any;
 
     public constructor(public elementId: string) { }
 
@@ -104,6 +105,23 @@ export class CKEditor5 {
                         this.readOnly = input.readOnly;
                         this.setReadOnlyMode();
                     }
+
+                    if (this.editorContentElement && input.labelId) {
+                        // make sure editor has relevant attributes
+                        // timeout needed because ditor updates its DOM and currently there is no way
+                        // to add this attritubes to editor config - at least I found non
+                        setTimeout(() => {
+                            const describedby = this.editorContentElement.getAttribute('aria-describedby') || '';
+                            if (!describedby || !describedby.match(/-error/)) {
+                                this.editorContentElement.setAttribute(
+                                    'aria-describedby',
+                                    `${describedby ? describedby + ' ' : ''}${input.labelId}-error`
+                                );
+                            }
+                            this.editorContentElement.setAttribute('aria-details', `${input.labelId}-description`);
+                            this.editorContentElement.setAttribute('aria-invalid', input.invalid ? 'true' : 'false');
+                        }, 50);
+                    }
                 }
                 resolve();
             }, 50);
@@ -128,13 +146,10 @@ export class CKEditor5 {
         // adjust height only after initial insert, so check if already done
         if (!this.heightSet) {
             setTimeout(() => {
-                const editorContentElement = this.getElementByXpath(
-                    `//div[@id="${this.elementId}"]/following-sibling::div//div[contains(@class, "ck ck-content")]`
-                );
-                if (editorContentElement) {
-                    const currentStyle = editorContentElement.getAttribute('style');
-                    editorContentElement.setAttribute(
-                        'style', `${currentStyle ? currentStyle : ''} height: ${editorContentElement.scrollHeight + 2}px;`
+                if (this.editorContentElement) {
+                    const currentStyle = this.editorContentElement.getAttribute('style');
+                    this.editorContentElement.setAttribute(
+                        'style', `${currentStyle ? currentStyle : ''} height: ${this.editorContentElement.scrollHeight + 2}px;`
                     );
                 }
             }, 100);
@@ -222,6 +237,11 @@ export class CKEditor5 {
                         });
                     }
                 }, { priority: 'high' });
+
+
+                this.editorContentElement = this.getElementByXpath(
+                    `//div[@id="${this.elementId}"]/following-sibling::div//div[contains(@class, "ck ck-content")]`
+                );
             }
         }
     }

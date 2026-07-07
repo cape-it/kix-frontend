@@ -233,6 +233,20 @@ export class BrowserUtil {
         scrollIntoView(element, { behavior: 'smooth', scrollMode: 'if-needed' });
     }
 
+    public static focusFirstFocusableChildElement(element: any): void {
+        if (element) {
+            const focusableElements: any[] = Array.from(element
+                .querySelectorAll('button, input, textarea, select, [tabindex], [contenteditable], [role="button"]'))
+                .filter((element: any) =>
+                    // only use elements, that are visible and focusable
+                    element.offsetParent && (element.tabIndex > -1 || element.contentEditable === 'true')
+                );
+            if (focusableElements && focusableElements[0]) {
+                focusableElements[0].focus();
+            }
+        }
+    }
+
     public static encodeHTMLString(value: string): string {
         value = value.toLocaleLowerCase()
             .replace(/ä/g, '&auml;')

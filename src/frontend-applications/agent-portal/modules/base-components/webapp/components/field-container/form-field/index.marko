@@ -20,15 +20,17 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         draggable=state.draggable
         on-dragstart("handleDragStart")
         on-dragend("handleDragEnd")
-        id=(state.field.instanceId)
-    >
+        id=state.field.instanceId>
         <div class=[
             "field-label",
             {
                 "no-label": !state.label || !state.field.showLabel,
             },
         ]>
-            <span id=state.field.instanceId + "-label" title=state.label class="label-text">
+            <span
+                id=(state.field.instanceId + "-label")
+                title=state.label
+                class="label-text">
                 <if(state.field.required && state.field.showLabel)>
                     <span class="required-field">
                         *
@@ -49,13 +51,17 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 "padding-right": component.getPaddingRight(),
             }
             class="field-input"
-        >
+            aria-invalid=(
+                state.errorMessages && state.errorMessages.length
+                    ? "true"
+                    : "false"
+            )>
             <if(!state.field.empty && !state.field.asStructure)>
                 <${component.getInputComponent()} ...{
                     field: state.field,
                     fieldId: state.field.property,
                     formId: state.formId,
-                    labelId: state.field.instanceId + "-label"
+                    labelId: state.field.instanceId + "-label",
                 }/>
             </if>
             <else>
@@ -65,7 +71,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             </else>
         </div>
         <if(state.errorMessages && state.errorMessages.length)>
-            <div class="validation-errors">
+            <div
+                class="validation-errors"
+                id=`${state.field.instanceId}-label-error`>
                 <for|error, index| of=state.errorMessages>
                     <span>
                         <translation-string pattern=error/>
@@ -97,11 +105,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 </if>
                 <if(state.canDraggable)>
                     <div
-                        title=(state.translations["Translatable#Sort"])
+                        title=state.translations["Translatable#Sort"]
                         on-mouseenter("setDraggable", true)
                         on-mouseleave("setDraggable", false)
-                        class="form-control-button button-without-text drag-button"
-                    >
+                        class="form-control-button button-without-text drag-button">
                         <span class="kix-icon-sort-up"/>
                         <span class="kix-icon-sort-down"/>
                     </div>
@@ -117,11 +124,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <div class="sub-field-container">
             <field-container
                 level=state.level + 1
-                fields=(state.field.children)
+                fields=state.field.children
                 formId=state.formId
                 additionalFieldControlsNeeded=input.additionalFieldControlsNeeded
-                draggable=(state.field.draggableFields)
-            />
+                draggable=state.field.draggableFields/>
         </div>
     </if>
 </if>

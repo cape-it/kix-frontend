@@ -529,5 +529,37 @@ export class ObjectFormHandler {
         return undefined;
     }
 
+    public focusFirstInvalidFormValue(): void {
+        const invalidFormValues = this.objectFormValueMapper.getInvalidFormValues();
+        if (invalidFormValues?.length) {
+            const fieldOrderList = this.objectFormValueMapper.getFieldOrderByLayout();
+            for (const fieldOder of fieldOrderList) {
+                const invalidFormValue = invalidFormValues.find((ifv) =>
+                    (
+                        fieldOder.fieldProperty.match(/DynamicFields\./) &&
+                        ifv.property === 'Value' && ifv['dfName'] &&
+                        fieldOder.fieldProperty === `${KIXObjectProperty.DYNAMIC_FIELDS}.${ifv['dfName']}`
+                    ) || ifv.property === fieldOder.fieldProperty
+                );
 
+                if (invalidFormValue) {
+                    if (this.activePageId !== fieldOder.pageId) {
+                        this.setActivePageId(fieldOder.pageId);
+                    }
+
+                    // wait for page switch
+                    setTimeout(() => {
+                        EventService.getInstance().publish(
+                            ObjectFormEvent.SCROLL_TO_FORM_VALUE,
+                            new ObjectFormEventData(
+                                this.context?.instanceId, null, invalidFormValue.instanceId,
+                                invalidFormValue, undefined, undefined, fieldOder
+                            )
+                        );
+                    }, 25);
+                    break;
+                }
+            }
+        }
+    }
 }

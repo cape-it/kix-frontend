@@ -8,12 +8,15 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <if(state.field)>
-    <div.number-input>
-        <input.input-style.number-input
+    <div class="number-input">
+        <input
             type="number"
-            class={
-                        invalid: state.invalid
-                    }
+            class=[
+                "input-style number-input",
+                {
+                    invalid: state.invalid,
+                },
+            ]
             value=state.currentValue
             min=state.min
             max=state.max
@@ -23,10 +26,17 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             readonly=state.field.readonly
             disabled=state.field.readonly
             aria-labelledby=input.labelId
+            aria-describedby=`${input.labelId}-error`
+            aria-invalid=(state.invalid ? "true" : "false")
             on-blur("focusLost")
-            on-input("valueChanged")/>
-        <span.unit-string class={
-            invalid: state.invalid
-        }>${state.unitString}</span>
+            on-input("valueChanged")>
+        <span class=[
+            "unit-string",
+            {
+                invalid: state.invalid,
+            },
+        ]>
+            ${state.unitString}
+        </span>
     </div>
 </if>

@@ -13,6 +13,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
       ...state.dropdownAttributes
       tabindex="0"
       aria-labelledby=input.labelId
+      aria-describedby=`${input.labelId}-error`
+      aria-details=`${input.labelId}-description`
+      aria-invalid=(state.isInvalid ? "true" : "false")
       aria-haspopup="listbox"
       aria-owns=`id_${state.searchValueKey}-list`
       on-keydown("keydownOnSelectInput")
@@ -54,11 +57,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                      </if>
                      <else-if(node.overlay)>
                         <overlay-icon
-                           title=(node.overlay.Title)
-                           icon=(node.overlay.Icon)
-                           content=(node.overlay.Content)
-                           isHint=(node.overlay.IsHint)
-                           isCustom=(node.overlay.IsCustom)
+                           title=node.overlay.Title
+                           icon=node.overlay.Icon
+                           content=node.overlay.Content
+                           isHint=node.overlay.IsHint
+                           isCustom=node.overlay.IsCustom
                            data={
                               object: node.overlay.Data,
                               properties: node.overlay.Data.Properties,
@@ -71,9 +74,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                            on-click("removeValue", node)
                            class="ms-2 fas fa-times"
                            role="button"
-                           aria-label=(
-                              state.translations["Translatable#Remove node"]
-                           )/>
+                           aria-label=state.translations[
+                              "Translatable#Remove node"
+                           ]/>
                      </if>
                   </li>
                </for>
@@ -88,7 +91,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                on-mouseenter("setIsMouseOnClear", true)
                on-mouseleave("setIsMouseOnClear", false)
                class="btn btn-outline-light border-secondary-subtle rounded-0 border-start-0 border-end-0"
-               aria-label=state.translations["Translatable#Clear Value"]>
+               aria-label=(state.translations["Translatable#Clear Value"])>
                <i class="far fa-times-circle"/>
             </button>
          </if>

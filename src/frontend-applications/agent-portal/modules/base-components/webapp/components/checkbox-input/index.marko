@@ -16,6 +16,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             disabled=(state.field.readonly)
             class="form-check-input checkbox-input"
             aria-labelledby=input.labelId
-        >
+            aria-describedby=`${input.labelId}-error`
+            aria-invalid=state.invalid ? "true" : "false">
     </div>
 </if>

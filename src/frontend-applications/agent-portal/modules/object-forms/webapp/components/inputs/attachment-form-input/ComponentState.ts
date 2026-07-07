@@ -17,7 +17,8 @@ export class ComponentState extends AbstractComponentState {
         public attachments: Array<Attachment | File> = [],
         public options: Array<[string, any]> = [],
         public prepared: boolean = false,
-        public readonly: boolean = null
+        public readonly: boolean = null,
+        public isInvalid = false
     ) {
         super();
     }

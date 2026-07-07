@@ -10,6 +10,8 @@
 import { FormConfiguration } from '../../../model/configuration/FormConfiguration';
 import { FormContext } from '../../../model/configuration/FormContext';
 import { FormFieldConfiguration } from '../../../model/configuration/FormFieldConfiguration';
+import { FormGroupConfiguration } from '../../../model/configuration/FormGroupConfiguration';
+import { FormPageConfiguration } from '../../../model/configuration/FormPageConfiguration';
 import { IdService } from '../../../model/IdService';
 import { KIXObject } from '../../../model/kix/KIXObject';
 import { KIXObjectProperty } from '../../../model/kix/KIXObjectProperty';
@@ -27,6 +29,7 @@ import { ObjectFormHandler } from '../webapp/core/ObjectFormHandler';
 import { ObjectFormRegistry } from '../webapp/core/ObjectFormRegistry';
 import { PropertyInstructionMapper } from '../webapp/core/PropertyInstructionMapper';
 import { AdditionalSwitchFieldOption } from './AdditionalSwitchFieldOption';
+import { FormConfigurationObject } from './FormConfigurationObject';
 import { FormValueProperty } from './FormValueProperty';
 import { DynamicFieldObjectFormValue } from './FormValues/DynamicFieldObjectFormValue';
 import { ObjectFormValue } from './FormValues/ObjectFormValue';
@@ -44,7 +47,7 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
     protected formValues: ObjectFormValue[] = [];
     public form: FormConfiguration;
 
-    protected formFieldOrder: string[] = [];
+    protected formFieldOrder: FormConfigurationObject[] = [];
 
     public instanceId: string = IdService.generateDateBasedId('ObjectFormValueMapper');
     public extensions: ObjectFormValueMapperExtension[] = [];
@@ -138,6 +141,8 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
         }
 
         this.initialized = true;
+
+        this.rememberFieldOrderByLayout();
 
         EventService.getInstance().publish(
             ObjectFormEvent.OBJECT_FORM_VALUE_MAPPER_INITIALIZED,
@@ -589,6 +594,23 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
         return result;
     }
 
+    public getInvalidFormValues(formValues: ObjectFormValue[] = this.formValues): ObjectFormValue[] {
+        const result = [];
+
+        for (const fv of formValues) {
+            if (!fv.valid) {
+                result.push(fv);
+            }
+
+            if (fv.formValues?.length) {
+                const childResults = this.getInvalidFormValues(fv.formValues);
+                result.push(...childResults);
+            }
+        }
+
+        return result;
+    }
+
     public validateFormValue(formValue: ObjectFormValue, force?: boolean): void {
         this.objectFormHandler?.objectFormValidator?.validate(formValue, force);
     }
@@ -629,6 +651,63 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
                     return true;
                 }
             }
+        });
+    }
+
+    public getFieldOrderByLayout(): FormConfigurationObject[] {
+        return [...this.formFieldOrder];
+    }
+
+    public rememberFieldOrderByLayout(): void {
+        if (this.form?.formLayout) {
+            this.form.formLayout.rowLayout?.forEach((pLayout) => {
+                const page = this.form.pages.find((p) => p.id === pLayout.pageId);
+                if (page) {
+                    pLayout.rows.forEach((pr) => {
+                        pr.forEach((prc) => {
+                            prc.formObjectIds.forEach((prcg) => {
+                                const group = page.groups.find((g) => g.id === prcg);
+                                if (group) {
+                                    this.collectFieldOrderByGroup(page, group);
+                                }
+                            });
+                        });
+                    });
+                    page.groups.filter((g) => !this.formFieldOrder.some((o) => o.groupId === g.id)).forEach((group) => {
+                        this.collectFieldOrderByGroup(page, group);
+                    });
+                }
+            });
+            this.form.pages.filter((p) => !this.formFieldOrder.some((o) => o.pageId === p.id)).forEach((page) => {
+                page.groups.filter((g) => !this.formFieldOrder.some((o) => o.groupId === g.id)).forEach((group) => {
+                    this.collectFieldOrderByGroup(page, group);
+                });
+            });
+        }
+    }
+
+    private collectFieldOrderByGroup(
+        page: FormPageConfiguration, group: FormGroupConfiguration
+    ): void {
+        const groupLayout = this.form.formLayout.groupLayout.find((gl) => gl.groupId === group.id);
+        if (groupLayout) {
+            groupLayout.rowLayout.forEach((gr) => {
+                gr.forEach((grc) => {
+                    grc.formObjectIds.forEach((grcf) => {
+                        const field = group.formFields.find((f) => f.id === grcf);
+                        if (field) {
+                            this.formFieldOrder.push(new FormConfigurationObject(
+                                null, page.id, group.id, field.id, field.property
+                            ));
+                        }
+                    });
+                });
+            });
+        }
+        group.formFields.filter((f) => !this.formFieldOrder.some((o) => o.fieldId === f.id)).forEach((field) => {
+            this.formFieldOrder.push(new FormConfigurationObject(
+                null, page.id, group.id, field.id, field.property
+            ));
         });
     }
 }

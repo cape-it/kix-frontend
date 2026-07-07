@@ -88,6 +88,9 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     private _ignoredTransientEmptyValue = false;
     private accessibilityLayer?: TiptapAccessibilityLayer;
 
+    private input: any;
+    private editorContentElement: any;
+
     public onCreate(input: any): void {
         super.onCreate(input);
         this.state = new ComponentState();
@@ -95,10 +98,9 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         this.focusListener = [];
     }
 
-
-
     public onInput(input: any): void {
         super.onInput(input);
+        this.input = input;
         this.readOnly = input.readOnly ?? false;
 
         const repairedValue = repairImageSrcFromDataAttr(input.value ?? '');
@@ -115,6 +117,10 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
         this.editor.setEditable(!this.readOnly);
         setEditorToolbarVisibility(this.toolbar, !this.readOnly);
+
+        if (this.editorContentElement && typeof input?.invalid !== 'undefined') {
+            this.editorContentElement.setAttribute('aria-invalid', input.invalid ? 'true' : 'false');
+        }
 
         if (this.tableBubbleMenu && this.readOnly) {
             this.tableBubbleMenu.style.display = 'none';
@@ -367,7 +373,10 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                         role: 'textbox',
                         'aria-label': 'Rich text editor',
                         'aria-multiline': 'true',
-                        'aria-describedby': `${this.state.editorId}-accessibility-help-hint`,
+                        'aria-labelledby': `${this.input.labelId}`,
+                        'aria-describedby': `${this.input.labelId}-error ${this.state.editorId}-accessibility-help-hint`,
+                        'aria-details': `${this.input.labelId}-description`,
+                        'aria-invalid': this.input.invalid ? 'true' : 'false'
                     },
 
                     handleKeyDown(view: any, event: KeyboardEvent): boolean {
@@ -1003,6 +1012,8 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         this._onVisChange = onVisChange;
         this._onBeforeUnload = onBeforeUnload;
         this._saveRaw = saveRaw;
+
+        this.editorContentElement = (this as any).getEl()?.querySelector('[contenteditable]');
     }
 
     private focusLostFallback(): any {

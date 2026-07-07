@@ -31,7 +31,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     key="form-list-selected-nodes-" + state.listId
                     title=state.placeholder
                     aria-labelledby=input.labelId
+                    aria-describedby=`${input.labelId}-error`
                     aria-label=input.label
+                    aria-invalid=(state.invalid ? "true" : "false")
                     class="selected-nodes">
                     <dropdown-selected-nodes-list
                         treeId=state.treeId

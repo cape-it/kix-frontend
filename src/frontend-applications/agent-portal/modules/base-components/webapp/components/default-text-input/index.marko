@@ -18,21 +18,19 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             ]
             value=state.currentValue
             type=component.getInputType(state.isPasswordVisible)
-            maxlength=(state.field.maxLength)
+            maxlength=state.field.maxLength
             placeholder=state.placeholder
             autocomplete=component.getAutoCompleteOption()
             required=input.required
-            readonly=(state.field.readonly)
-            disabled=(state.field.readonly)
+            readonly=state.field.readonly
+            disabled=state.field.readonly
             aria-labelledby=input.labelId
+            aria-describedby=`${input.labelId}-error`
+            aria-invalid=state.invalid ? "true" : "false"
             on-blur("focusLost")
-            on-input("valueChanged")
-        >
+            on-input("valueChanged")>
         <if(state.isPasswordInit)>
-            <div
-                on-click("togglePasswordVisible")
-                class="input-group-text"
-            >
+            <div on-click("togglePasswordVisible") class="input-group-text">
                 <i class=[
                     "far",
                     {

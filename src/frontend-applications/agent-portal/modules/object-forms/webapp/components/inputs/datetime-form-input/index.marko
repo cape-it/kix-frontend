@@ -23,7 +23,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             class="form-control"
             disabled=state.readonly
             aria-labelledby=input.labelId
-         >
+            aria-describedby=`${input.labelId}-error`
+            aria-details=`${input.labelId}-description`
+            aria-invalid=state.isInvalid ? "true" : "false">
       </if>
       <if(
          (state.inputType === "DATE_TIME" || state.inputType === "TIME") &&
@@ -37,17 +39,23 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             class="form-control"
             disabled=state.readonly
             aria-labelledby=input.labelId
-         >
+            aria-describedby=`${input.labelId}-error`
+            aria-details=`${input.labelId}-description`
+            aria-invalid=state.isInvalid ? "true" : "false">
       </if>
       <if(state.usePlaceholderDateValue)>
-         <text-form-input formValue=input.formValue aria-labelledby=input.labelId/>
+         <text-form-input
+            formValue=input.formValue
+            aria-labelledby=input.labelId
+            aria-describedby=`${input.labelId}-error`
+            aria-details=`${input.labelId}-description`
+            aria-invalid=state.isInvalid ? "true" : "false"/>
       </if>
    </span>
    <if(state.displayInputChangeButton)>
       <button
          class="btn btn-outline-secondary mt-1"
-         on-click("inputTypeChanged")
-      >
+         on-click("inputTypeChanged")>
          <translation-string pattern=(
             state.usePlaceholderDateValue
                ? "Translatable#Change to date picker"

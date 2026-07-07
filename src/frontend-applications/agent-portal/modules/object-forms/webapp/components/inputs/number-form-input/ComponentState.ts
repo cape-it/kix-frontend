@@ -18,7 +18,8 @@ export class ComponentState extends AbstractComponentState {
         public max: number = null,
         public step: number = 1,
         public unitString: string = '',
-        public readonly: boolean = false
+        public readonly: boolean = false,
+        public isInvalid = false
     ) {
         super();
     }

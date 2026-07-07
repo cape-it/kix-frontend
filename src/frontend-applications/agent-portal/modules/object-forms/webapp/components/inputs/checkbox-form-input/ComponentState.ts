@@ -13,7 +13,8 @@ export class ComponentState extends AbstractComponentState {
 
     public constructor(
         public value: boolean = false,
-        public readonly: boolean = false
+        public readonly: boolean = false,
+        public isInvalid = false
     ) {
         super();
     }
