@@ -64,6 +64,10 @@ export class FormFieldConfiguration implements IConfiguration {
             this.required = BrowserUtil.isBooleanTrue(required);
         }
 
+        if (options) {
+            this.options = JSON.parse(JSON.stringify(options));
+        }
+
         this.valid = BrowserUtil.isBooleanTrue(valid);
         this.readonly = BrowserUtil.isBooleanTrue(readonly);
         this.visible = BrowserUtil.isBooleanTrue(visible);
