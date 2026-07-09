@@ -15,7 +15,7 @@
 
 @border-radius: 3px;
 @shadow-color: @secondary-2;
-@focus-outline: 2px solid @tertiary-0; 
+@focus-outline: 2px solid @primary-6; 
 
 .show-object {
     opacity: 1 !important;
@@ -104,6 +104,10 @@ input::-ms-input-placeholder {
 
 .rtl {
     direction: rtl;
+}
+
+:focus-visible {
+    outline: @focus-outline;
 }
 
 @keyframes fadein {
