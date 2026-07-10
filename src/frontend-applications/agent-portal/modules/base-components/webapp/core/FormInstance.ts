@@ -435,7 +435,7 @@ export class FormInstance {
         for (const newValue of values) {
             const instanceId = newValue[0];
             const value = newValue[1];
-            if (!this.formFieldValues.has(instanceId)) {
+            if (!this.formFieldValues.get(instanceId)) {
                 this.formFieldValues.set(instanceId, new FormFieldValue(value));
             }
 
