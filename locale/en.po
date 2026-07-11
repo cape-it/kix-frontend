@@ -5383,6 +5383,9 @@ msgstr ""
 msgid "Welcome"
 msgstr ""
 
+msgid "Welcome to KIX"
+msgstr ""
+
 msgid "Welcome to KIX 18"
 msgstr ""
 

@@ -29,13 +29,19 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                </div>
                <div
                   on-click("toggleNotification", notification)
+                  on-keydown("toggleNotificationByKey", notification)
+                  role="button"
+                  tabindex="0"
+                  aria-expanded=(component.isExpanded(notification) ? "true" : "false")
+                  aria-label=(component.getString((component.isExpanded(notification) ? 'Collapse' : 'Expand')))
+                  title=(component.getString((component.isExpanded(notification) ? 'Collapse' : 'Expand')))
                   class="notification-expand">
-                  <if(component.isExpanded(notification))>
-                     <span class="kix-icon-minus"/>
-                  </if>
-                  <else>
-                     <span class="kix-icon-plus-blank"/>
-                  </else>
+                     <span class=[
+                        {
+                           "kix-icon-minus":(component.isExpanded(notification)),
+                           "kix-icon-plus-blank":(!component.isExpanded(notification))
+                        }
+                     ]/>
                </div>
             </div>
             <if(component.isExpanded(notification))>

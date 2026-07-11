@@ -18,6 +18,7 @@ import { ObjectIconLoadingOptions } from '../model/ObjectIconLoadingOptions';
 import { KIXObjectServiceRegistry } from '../services/KIXObjectServiceRegistry';
 import { ObjectResponse } from '../services/ObjectResponse';
 import { APIHeader } from './APIHeader';
+import { TranslationAPIService } from '../../modules/translation/server/TranslationService';
 
 export class APIUtil {
 
@@ -99,6 +100,10 @@ export class APIUtil {
         }
 
         return imprintLink;
+    }
+
+    public static async getPageTitle(title: string, lang: string = 'en'): Promise<string> {
+        return await TranslationAPIService.getInstance().translate(title, [], lang);
     }
 
     public static getRoutes(): any[] {

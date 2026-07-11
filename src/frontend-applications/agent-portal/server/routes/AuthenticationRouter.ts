@@ -83,6 +83,7 @@ async function routeToLoginPage(req: FastifyRequest, reply: FastifyReply): Promi
 
             const favIcon = await APIUtil.getIcon('agent-portal-icon');
             const logo = await APIUtil.getIcon('agent-portal-logo');
+            const pageTitle = await APIUtil.getPageTitle('Welcome to KIX');
 
             const error = !!req.query['error'];
 
@@ -98,7 +99,7 @@ async function routeToLoginPage(req: FastifyRequest, reply: FastifyReply): Promi
                 application: 'agent-portal',
                 imprintLink, redirectUrl, favIcon, logo,
                 mfaConfig, pwResetEnabled, pwResetState, error, baseRoute,
-                authMethods
+                authMethods, pageTitle
             });
         } catch (error) {
             console.error(error);

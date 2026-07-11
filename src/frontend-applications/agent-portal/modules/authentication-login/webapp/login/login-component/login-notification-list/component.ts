@@ -16,6 +16,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
     private notifications: PortalNotification[] = [];
     private expandedNotifications: string[] = [];
+    private translations: Array<[string, string]>;
 
     public onCreate(input: any): void {
         super.onCreate(input);
@@ -44,10 +45,19 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     public async onMount(): Promise<void> {
         await super.onMount();
         this.expandedNotifications = [];
+        this.initTranslations();
     }
 
     public onDestroy(): void {
         super.onDestroy();
+    }
+
+    public toggleNotificationByKey(notification: PortalNotification, event: any): void {
+        if (event.keyCode === 13 || event.key === 'Enter') {
+            event.stopPropagation();
+            event.preventDefault();
+            this.toggleNotification(notification);
+        }
     }
 
     public toggleNotification(notification: PortalNotification): void {
@@ -77,6 +87,24 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             });
         }
 
+    }
+
+    public getString(pattern: string): string {
+        if (typeof window !== 'undefined' && window?.navigator) {
+            const userLang = window.navigator.language;
+            if (userLang.indexOf('de') >= 0 && this.translations?.some((t) => t[0] === pattern)) {
+                const translation = this.translations.find((t) => t[0] === pattern);
+                return translation[1];
+            }
+        }
+        return pattern;
+    }
+
+    private initTranslations(): void {
+        this.translations = [
+            ['Collapse', 'Einklappen'],
+            ['Expand', 'Aufklappen']
+        ];
     }
 
 }

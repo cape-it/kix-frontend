@@ -5010,6 +5010,9 @@ msgstr "Jour(s) de la semaine"
 msgid "Welcome"
 msgstr "Bienvenue"
 
+msgid "Welcome to KIX"
+msgstr "Bienvenue sur KIX"
+
 msgid "Welcome to KIX 18"
 msgstr "Bienvenue sur KIX 18"
 
