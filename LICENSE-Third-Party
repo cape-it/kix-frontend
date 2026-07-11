@@ -790,19 +790,19 @@
 │  ├─ url: http://delved.org
 │  ├─ path: node_modules/@fastify/view
 │  └─ licenseFile: node_modules/@fastify/view/LICENSE
-├─ @floating-ui/core@1.7.5
+├─ @floating-ui/core@1.8.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/floating-ui/floating-ui
 │  ├─ publisher: atomiks
 │  ├─ path: node_modules/@floating-ui/core
 │  └─ licenseFile: node_modules/@floating-ui/core/LICENSE
-├─ @floating-ui/dom@1.7.6
+├─ @floating-ui/dom@1.8.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/floating-ui/floating-ui
 │  ├─ publisher: atomiks
 │  ├─ path: node_modules/@floating-ui/dom
 │  └─ licenseFile: node_modules/@floating-ui/dom/LICENSE
-├─ @floating-ui/utils@0.2.11
+├─ @floating-ui/utils@0.2.12
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/floating-ui/floating-ui
 │  ├─ publisher: atomiks
@@ -911,7 +911,7 @@
 │  ├─ email: dpiercey@ebay.com
 │  ├─ path: node_modules/@marko/fastify
 │  └─ licenseFile: node_modules/@marko/fastify/LICENSE
-├─ @marko/runtime-tags@6.2.3
+├─ @marko/runtime-tags@6.3.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ path: node_modules/@marko/runtime-tags
@@ -2705,7 +2705,7 @@
 │  ├─ url: https://cure53.de/
 │  ├─ path: node_modules/dompurify
 │  └─ licenseFile: node_modules/tui-calendar/node_modules/dompurify/LICENSE
-├─ dompurify@3.4.11
+├─ dompurify@3.4.12
 │  ├─ licenses: (MPL-2.0 OR Apache-2.0)
 │  ├─ repository: https://github.com/cure53/DOMPurify
 │  ├─ publisher: Dr.-Ing. Mario Heiderich, Cure53
@@ -3931,7 +3931,7 @@
 │  ├─ email: pnidem@gmail.com
 │  ├─ path: node_modules/marko-loader
 │  └─ licenseFile: node_modules/marko-loader/LICENSE
-├─ marko@5.39.14
+├─ marko@5.39.15
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ publisher: Patrick Steele-Idem
@@ -4456,7 +4456,7 @@
 │  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-menu
 │  ├─ path: node_modules/prosemirror-menu
 │  └─ licenseFile: node_modules/prosemirror-menu/LICENSE
-├─ prosemirror-model@1.25.10
+├─ prosemirror-model@1.25.11
 │  ├─ licenses: MIT
 │  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-model
 │  ├─ path: node_modules/prosemirror-model
@@ -4491,7 +4491,7 @@
 │  ├─ repository: https://github.com/prosemirror/prosemirror-transform
 │  ├─ path: node_modules/prosemirror-transform
 │  └─ licenseFile: node_modules/prosemirror-transform/LICENSE
-├─ prosemirror-view@1.42.0
+├─ prosemirror-view@1.42.1
 │  ├─ licenses: MIT
 │  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-view
 │  ├─ path: node_modules/prosemirror-view
