@@ -1,5 +1,5 @@
 <!--
-Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
 --
 This software comes with ABSOLUTELY NO WARRANTY. For details, see
 the enclosed file LICENSE for license information (GPL3). If you
@@ -100,23 +100,30 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         </div>
                     </if>
                     <else-if(state.showMFA)>
-                        <main on-keydown("keyDownMFA") class="dialog-content">
-                            <label>
-                                <span>${component.getString("Token")}:</span>
-                                <input
-                                    type="text"
-                                    name="mfatoken"
-                                    tabindex="1"
-                                    value=state.mfaToken
-                                    on-input("mfaTokenChanged")
-                                    key="mfa-token"
-                                    class="input-style">
-                            </label>
+                        <main
+                            on-keydown("keyDownMFA")
+                            class="dialog-content"
+                            aria-label=component.getString("MFA Login")
+                        >
+                            <fieldset>
+                                <legend>${component.getString("OTP")}</legend>
+                                <label>
+                                    <span>${component.getString("Token")}:</span>
+                                    <input
+                                        type="text"
+                                        name="mfatoken"
+                                        tabindex="0"
+                                        value=state.mfaToken
+                                        on-input("mfaTokenChanged")
+                                        key="mfa-token"
+                                        class="input-style">
+                                </label>
+                            </fieldset>
                             <div class="dialog-buttons">
                                 <button
                                     type="button"
                                     on-click("login", true)
-                                    tabindex="3"
+                                    tabindex="0"
                                     class="kix-button special-button">
                                     <span
                                         class="kix-icon-check"
@@ -128,55 +135,71 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     </else-if>
                     <else>
                         <if(state.hasLogin)>
-                            <main on-keydown("keyDown") class="dialog-content">
-                                <label>
-                                    <span>
-                                        ${component.getString("Login Name")}:
-                                    </span>
-                                    <input
-                                        type="text"
-                                        name="username"
-                                        tabindex="1"
-                                        value=state.userName
-                                        on-input("userNameChanged")
-                                        key="login-user-name"
-                                        class="input-style">
-                                </label>
-                                <label>
-                                    <span>
-                                        ${component.getString("Password")}:
-                                    </span>
-                                    <input
-                                        type=state.passwordFieldType
-                                        name="password"
-                                        tabindex="2"
-                                        value=state.password
-                                        on-input("passwordChanged")
-                                        key="login-password"
-                                        class="input-style">
-                                    <div
-                                        role="button"
-                                        on-click("togglePasswordVisibility")
-                                        class="d-flex align-items-center justify-content-center px-2">
-                                        <i class=[
-                                            "far",
-                                            {
-                                                "fa-eye":
-                                                    state.passwordFieldType ===
-                                                    "text",
-                                                "fa-eye-slash":
-                                                    state.passwordFieldType ===
-                                                    "password",
-                                            },
-                                        ]/>
-                                    </div>
-                                </label>
+                            <main
+                                on-keydown("keyDown")
+                                class="dialog-content"
+                                aria-label=component.getString("Login")
+                            >
+                                <fieldset>
+                                    <legend>${component.getString("Login")}</legend>
+                                    <label for="login-user-name">
+                                        <span>
+                                            ${component.getString("Login Name")}:
+                                        </span>
+                                        <input
+                                            id="login-user-name"
+                                            type="text"
+                                            name="username"
+                                            tabindex="0"
+                                            autocomplete="username"
+                                            value=state.userName
+                                            on-input("userNameChanged")
+                                            key="login-user-name"
+                                            class="input-style">
+                                    </label>
+                                    <label for="login-password">
+                                        <span>
+                                            ${component.getString("Password")}:
+                                        </span>
+                                        <input
+                                            type=state.passwordFieldType
+                                            name="password"
+                                            tabindex="0"
+                                            autocomplete="current-password"
+                                            value=state.password
+                                            on-input("passwordChanged")
+                                            key="login-password"
+                                            id="login-password"
+                                            class="input-style">
+                                        <div
+                                            role="button"
+                                            on-click("togglePasswordVisibility")
+                                            on-keydown("togglePasswordVisibilityByKey")
+                                            class="d-flex align-items-center justify-content-center"
+                                            aria-label=(component.getString("Show password"))
+                                            title=(component.getString("Show password"))
+                                            aria-pressed=(state.passwordFieldType === "text" ? "true" : "false")
+                                            tabindex="0">
+                                            <i class=[
+                                                "far",
+                                                {
+                                                    "fa-eye":
+                                                        state.passwordFieldType ===
+                                                        "text",
+                                                    "fa-eye-slash":
+                                                        state.passwordFieldType ===
+                                                        "password",
+                                                },
+                                            ]/>
+                                        </div>
+                                    </label>
+                                </fieldset>
                                 <div class="dialog-buttons">
                                     <if(state.pwResetEnabled)>
                                         <button
                                             type="button"
                                             on-click("togglePWResetDialog")
-                                            tabindex="4"
+                                            tabindex="0"
                                             class="kix-button submit-button">
                                             <span
                                                 class="kix-icon-question"
@@ -189,7 +212,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     <button
                                         type="button"
                                         on-click("login", false)
-                                        tabindex="3"
+                                        tabindex="0"
                                         class="kix-button special-button">
                                         <span
                                             class="kix-icon-check"
@@ -230,25 +253,32 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         </div>
                     </if>
                     <else>
-                        <main on-keydown("keyDown") class="dialog-content">
-                            <label>
-                                <span>
-                                    ${component.getString("Login Name")}:
-                                </span>
-                                <input
-                                    type="text"
-                                    name="username"
-                                    tabindex="1"
-                                    value=state.userName
-                                    on-input("userNameChanged")
-                                    key="login-user-name"
-                                    class="input-style">
-                            </label>
+                        <main
+                            on-keydown("keyDown")
+                            class="dialog-content"
+                            aria-label=component.getString("Password Reset")
+                        >
+                            <fieldset>
+                                <legend>${component.getString("Password Reset")}</legend>
+                                <label>
+                                    <span>
+                                        ${component.getString("Login Name")}:
+                                    </span>
+                                    <input
+                                        type="text"
+                                        name="username"
+                                        tabindex="0"
+                                        value=state.userName
+                                        on-input("userNameChanged")
+                                        key="login-user-name"
+                                        class="input-style">
+                                </label>
+                            </fieldset>
                             <div class="dialog-buttons">
                                 <button
                                     type="button"
                                     on-click("togglePWResetDialog")
-                                    tabindex="4"
+                                    tabindex="0"
                                     class="kix-button submit-button">
                                     <span
                                         class="kix-icon-arrow-left"
@@ -258,7 +288,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 <button
                                     type="button"
                                     on-click("sendPasswordChangeRequest")
-                                    tabindex="3"
+                                    tabindex="0"
                                     class="kix-button special-button">
                                     <span
                                         class="kix-icon-check"

@@ -15,7 +15,7 @@
 
 @border-radius: 3px;
 @shadow-color: @secondary-2;
-@focus-outline: 2px solid @primary-6; 
+@focus-outline: 2px solid @primary-6;
 
 .show-object {
     opacity: 1 !important;
@@ -91,6 +91,15 @@ input::-ms-input-placeholder {
     font-size: inherit;
     font-weight: inherit;
     *font-size: 100%;
+}
+fieldset {
+    > legend {
+        width: 100%;
+        padding: 0;
+        margin-bottom: .5rem;
+        font-size: 1.5rem;
+        text-align: left;
+    }
 }
 
 .full-size() {

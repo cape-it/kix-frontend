@@ -5596,6 +5596,9 @@ msgstr "Wochentag(e)"
 msgid "Welcome"
 msgstr "Willkommen"
 
+msgid "Welcome to KIX"
+msgstr "Willkommen bei KIX"
+
 msgid "Welcome to KIX 18"
 msgstr "Willkommen bei KIX 18"
 

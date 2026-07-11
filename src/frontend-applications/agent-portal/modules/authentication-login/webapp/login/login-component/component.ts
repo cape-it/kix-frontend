@@ -118,6 +118,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             ['Invalid or expired token. Please send a new request.', 'Ungültiger oder abgelaufener Token. Bitte senden Sie eine neue Anfrage.'],
             ['Username is required.', 'Nutzername muss angegeben werden.'],
             ['News', 'Neuigkeiten'],
+            ['Show password', 'Passwort anzeigen'],
+            ['MFA Login', 'MFA Anmelden'],
+            ['Password Reset', 'Passwort zurücksetzen'],
         ];
     }
 
@@ -203,6 +206,14 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             }
         }
         return pattern;
+    }
+
+    public togglePasswordVisibilityByKey(event: any): void {
+        if (event.keyCode === 13 || event.key === 'Enter') {
+            event.stopPropagation();
+            event.preventDefault();
+            this.togglePasswordVisibility();
+        }
     }
 
     public togglePasswordVisibility(): void {
