@@ -105,6 +105,10 @@ export class FormInstance {
         }
     }
 
+    public containsMacroPages(): boolean {
+        return this.form.pages.some((page) => page.id === 'object-action-form-page-macro');
+    }
+
     public setPossibleValue(property: string, value: FormFieldValue<any>): void {
         this.possibleValues.set(property, value);
         EventService.getInstance().publish(
