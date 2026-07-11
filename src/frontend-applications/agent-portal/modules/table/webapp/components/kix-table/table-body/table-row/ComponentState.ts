@@ -17,7 +17,6 @@ export class ComponentState extends AbstractComponentState {
         public row: Row = null,
         public children: Row[] = [],
         public open: boolean = false,
-        public selected: boolean = false,
         public selectable: boolean = true,
         public show: boolean = false,
         public rowClasses: string[] = [],

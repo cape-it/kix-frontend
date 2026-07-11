@@ -1,0 +1,12 @@
+<td class="check">
+   <div>
+      <if(state.selectable)>
+         <input
+            type="checkbox"
+            on-click("changeSelect")
+            checked=state.selected
+            aria-label=(state.translations["Translatable#Select entry"])
+         >
+      </if>
+   </div>
+</td>

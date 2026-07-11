@@ -38,6 +38,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     private bindingIds: string[] = [];
 
+    private selected: boolean;
+
     public onCreate(input: any): void {
         super.onCreate(input, 'kix-table/table-body/table-row');
         this.state = new ComponentState();
@@ -55,12 +57,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
             this.bindingIds = [];
             this.bindingIds.push(
-                this.state.row.addBinding('selected', (selected: boolean) => this.state.selected = selected)
-            );
-            this.bindingIds.push(
                 this.state.row.addBinding('canBeSelected', (selectable: boolean) => this.state.selectable = selectable)
             );
-            this.state.selected = this.state.row.isSelected();
+            this.selected = this.state.row.isSelected();
             this.state.selectable = this.state.row.isSelectable();
             this.state.open = this.state.row.isExpanded();
             this.state.children = this.state.row.getChildren();
@@ -111,7 +110,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         }
 
         this.state.translations = await TranslationService.createTranslationObject([
-            'Translatable#Select entry', 'Translatable#Toggle row', 'Translatable#Open with Enter'
+            'Translatable#Toggle row', 'Translatable#Open with Enter'
         ]);
     }
 
@@ -168,12 +167,17 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         }
     }
 
-    public changeSelect(event: any): void {
-        event.stopPropagation();
-        event.preventDefault();
+    public updateSelected(selected: boolean, event: any): void {
+        this.selected = selected;
+    }
 
-        this.state.selected = !this.state.selected;
-        this.state.row.select(this.state.selected);
+    public changeSelect(selected: boolean, event: any): void {
+        this.selected = selected;
+        this.state.row.select(this.selected);
+    }
+
+    public getSelected(): boolean {
+        return this.selected;
     }
 
     public getColumns(): Column[] {
@@ -237,7 +241,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         if (object) {
             try {
                 objectText = await LabelService.getInstance().getObjectText(object);
-            } catch {}
+            } catch { }
         }
         if (objectText) {
             this.state.title = objectText;
@@ -316,11 +320,11 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         }
 
         EventService.getInstance().publish(
-                TableEvent.ROW_CLICKED,
-                new TableEventData(
-                    this.state.row.getTable().getTableId(), this.state.row.getRowId(), null, this.state.row.getTable()
-                )
-            );
+            TableEvent.ROW_CLICKED,
+            new TableEventData(
+                this.state.row.getTable().getTableId(), this.state.row.getRowId(), null, this.state.row.getTable()
+            )
+        );
     }
 }
 
