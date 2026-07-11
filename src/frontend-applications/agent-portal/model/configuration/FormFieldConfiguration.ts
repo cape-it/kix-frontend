@@ -76,7 +76,6 @@ export class FormFieldConfiguration implements IConfiguration {
         this.showLabel = BrowserUtil.isBooleanTrue(showLabel);
         this.asStructure = BrowserUtil.isBooleanTrue(asStructure);
         this.draggableFields = BrowserUtil.isBooleanTrue(draggableFields);
-
     }
 
     public static getPropertyName(property: string): string {

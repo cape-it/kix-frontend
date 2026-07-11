@@ -109,14 +109,21 @@ export class TicketObjectFormValueMapper extends ObjectFormValueMapper<Ticket> {
         field: FormFieldConfiguration, ticket: Ticket, parentFormValue?: ObjectFormValue
     ): Promise<ObjectFormValue> {
         let formValue: ObjectFormValue;
+
         if (field.property === 'USE_REFERENCED_ATTACHMENTS') {
-            if (field.defaultValue?.value) {
-                const context = ContextService.getInstance().getActiveContext();
-                context?.setAdditionalInformation('USE_REFERENCED_ATTACHMENTS', true);
-            }
+            const value = field.defaultValue?.value;
+
+            const explicitlyDisabled =
+                value === false ||
+                value === 0 ||
+                value === '0';
+
+            const context = ContextService.getInstance().getActiveContext();
+            context?.setAdditionalInformation('USE_REFERENCED_ATTACHMENTS', !explicitlyDisabled);
         } else {
             formValue = await super.mapFormField(field, ticket, parentFormValue);
         }
+
         return formValue;
     }
 
