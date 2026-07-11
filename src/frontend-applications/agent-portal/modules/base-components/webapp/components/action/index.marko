@@ -9,25 +9,27 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 <button
     type="button"
     class=[
-        "btn",
+        "btn border-0",
         `${input.inExpansion ? "w-100" : "p-0"}`,
         {
-            "disabled border-0": !state.canRunAction || state.lockRunAction,
+            disabled: !state.canRunAction || state.lockRunAction,
         },
     ]
     title=state.text
     aria-label=state.text
     on-click("doAction")
-    key=state.key>
+    key=state.key
+>
     <div
         key=state.key + "-actiondiv"
         class=[
-            "action d-flex align-items-center overflow-hidden p-1",
+            "action d-flex align-items-center overflow-hidden p-1 pe-2",
             {
                 disabled: !state.canRunAction || state.lockRunAction,
             },
-        ]>
-        <icon icon=(state.action.icon)/>
+        ]
+    >
+        <icon icon=state.action.icon/>
         <if(state.displayText)>
             <span class="ms-2 text text-nowrap text-truncate">
                 ${state.text}
