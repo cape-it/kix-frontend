@@ -290,7 +290,7 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
 
     private setHeadingLevel(): void {
         const widget = document.getElementById('widget-' + this.state.instanceId + this.state.componentId);
-        const widgetContent = widget.closest('.widget-content');
+        const widgetContent = widget?.closest('.widget-content');
         if (widgetContent) {
             const parentWidget = widgetContent.parentElement.querySelector('h2, h3');
             const headingLevel = parentWidget?.tagName;

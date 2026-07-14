@@ -22,25 +22,24 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         >
             <@headercontent>
                 <if(state.showTabScrollers)>
-                    <div
+                    <button
+                        type="button"
+                        aria-label="scroll tabs to the left"
                         on-click("scrollTabs", true)
-                        class="px-3 d-grid align-content-center"
+                        class="px-1 mx-2 d-grid align-content-center scrollTabs"
                     >
                         <span class="fa fa-caret-left"/>
-                    </div>
+                    </button>
                 </if>
-                <ul class="tab-list" key="tab-list">
+                <ul class="tab-list" key="tab-list" role="tablist">
                     <for|tab| of=state.tabWidgets>
                         <li
-                            title=component.getTitle(tab)
-                            aria-label=component.getTitle(tab)
                             class={
                                 active: component.isActiveTab(tab.instanceId),
                             }
-                            tabindex="0"
+                            role="tab"
                             on-click("tabClicked", tab)
                         >
-                            // not yet clickable with keyboard
                             <if(component.getIcon(tab))>
                                 <icon
                                     icon=component.getIcon(tab)
@@ -52,18 +51,26 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             } 
                             role=(component.isActiveTab(tab.instanceId) ? "heading" : null)
                             aria-level=(component.isActiveTab(tab.instanceId) ? "3" : null)>
-                                ${component.getTitle(tab)}
+                                <button
+                                    type="button"
+                                    title=component.getTitle(tab)
+                                    aria-label=component.getTitle(tab)
+                                    on-click("tabClicked", tab)>
+                                    ${component.getTitle(tab)}
+                                </button>
                             </span>
                         </li>
                     </for>
                 </ul>
                 <if(state.showTabScrollers)>
-                    <div
+                    <button
+                        type="button"
+                        aria-label="scroll tabs to the right"
                         on-click("scrollTabs", false)
-                        class="px-3 d-grid align-content-center"
+                        class="px-1 mx-2 d-grid align-content-center scrollTabs"
                     >
                         <span class="fa fa-caret-right"/>
-                    </div>
+                    </button>
                 </if>
             </@headercontent>
             <@content>
@@ -76,6 +83,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             "show-sidebar": state.showSidebar,
                         },
                     ]
+                    role="tabpanel"
                 >
                     <div class="tab-content">
                         <if(state.activeTab)>

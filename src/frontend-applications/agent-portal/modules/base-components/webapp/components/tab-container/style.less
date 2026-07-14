@@ -84,7 +84,35 @@
 
                         >span:not(.icon) {
                             .shorten-text();
+
+                            >button {
+                                .shorten-text();
+
+                                background-color: transparent;
+                                color: inherit;
+                                font-weight: inherit;
+                                width: 100%;
+                                text-align: start;
+
+                                &:focus-visible {
+                                    outline: 0;
+                                }
+                            }
                         }
+                        
+                        &:focus-within:has(button:focus-visible) {
+                            outline: @focus-outline;
+                            outline-offset: -0.2rem;
+                        }
+                    }
+                }
+
+                >.scrollTabs {
+                    color: inherit;
+                    background-color: transparent;
+
+                    &:focus-visible {
+                        outline-offset: -0.2rem;
                     }
                 }
             }
