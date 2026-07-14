@@ -8,8 +8,19 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <if(state.show)>
-    <div on-click("labelClicked")>
-        <a.focus-outline.m-1.ps-1 href="/tickets?new" title="">
+    <div
+        title=state.title
+        aria-label=state.title
+        role="button"
+        tabindex=0
+        on-click("labelClicked")
+        on-keydown("labelClicked")
+    >
+        <a.focus-outline.m-1.ps-1
+            href="/tickets?new"
+            title=state.title
+            tabindex=-1
+        >
             <translation-string pattern="Translatable#New Ticket"/>
         </a>
     </div>

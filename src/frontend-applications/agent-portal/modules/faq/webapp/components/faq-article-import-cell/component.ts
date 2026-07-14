@@ -38,8 +38,13 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public async importClicked(event: any): Promise<void> {
+        if (event.key && event.key !== 'Enter') {
+            return;
+        }
+
         event.stopPropagation();
         event.preventDefault();
+
         CKEditorService.getInstance().getActiveEditor()?.disableFocusListener();
         setTimeout(async () => {
             await FAQArticleHandler.publishFAQArticleAsHTMLWithAttachments(this.faqArticle.ID);

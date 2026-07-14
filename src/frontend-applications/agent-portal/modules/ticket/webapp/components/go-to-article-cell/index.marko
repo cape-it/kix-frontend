@@ -8,7 +8,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <if(state.isActive)>
-    <button.go-to-btn on-click("goToArticleClicked")>
+    <button.go-to-btn
+        type="button"
+        title=state.title
+        aria-label=state.title
+        on-click("goToArticleClicked")
+        on-keydown("goToArticleClicked")
+    >
         <div.go-to-article>
             <icon icon="kix-icon-open-right"/>
             <span>

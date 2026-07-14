@@ -17,6 +17,7 @@ import { CRUD } from '../../../../../../../server/model/rest/CRUD';
 import { Report } from '../../../model/Report';
 import { ReportDefinitionDialogUtil } from '../../core/ReportDefinitionDialogUtil';
 import { ValidObject } from '../../../../valid/model/ValidObject';
+import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
 
@@ -51,6 +52,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public labelClicked(event: any): void {
+        if (event.key && event.key !== 'Enter') {
+            return;
+        }
         event.stopPropagation();
         event.preventDefault();
         ReportDefinitionDialogUtil.openCreateReportDialog(this.reportDefinition);
@@ -63,6 +67,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
+        this.state.title = await TranslationService.translate('Translatable#Create Report');
     }
 }
 

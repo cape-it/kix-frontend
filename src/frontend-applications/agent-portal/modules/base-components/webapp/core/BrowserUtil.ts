@@ -229,8 +229,10 @@ export class BrowserUtil {
     }
 
     public static scrollIntoViewIfNeeded(element: any): void {
-        const scrollIntoView = require('scroll-into-view-if-needed');
-        scrollIntoView(element, { behavior: 'smooth', scrollMode: 'if-needed' });
+        if (element) {
+            const scrollIntoView = require('scroll-into-view-if-needed');
+            scrollIntoView(element, { behavior: 'smooth', scrollMode: 'if-needed' });
+        }
     }
 
     public static focusFirstFocusableChildElement(element: any): void {

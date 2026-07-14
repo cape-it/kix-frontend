@@ -15,6 +15,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             aria-label=state.label.tooltip
             aria-description=input.ariaText
             on-click("labelClicked")
+            on-keydown("labelClicked")
         >
             <div class=[
                 "label-item",
@@ -35,7 +36,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         </span>
                         <if(state.label.additionalText)>
                             <span>
-                                <translation-string pattern=state.label.additionalText/>
+                                <translation-string pattern=state.label
+                                    .additionalText/>
                             </span>
                         </if>
                     </if>
@@ -49,7 +51,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     </else>
                 </if>
                 <if(state.label.modalDescriptor)>
-                    <info-modal-tray modalDescriptor=state.label.modalDescriptor/>
+                    <info-modal-tray modalDescriptor=state.label
+                        .modalDescriptor/>
                 </if>
                 <else-if(state.label.infoOverlay)>
                     <overlay-icon
@@ -68,9 +71,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 <if(input.removeLabels)>
                     <span
                         on-click("removeLabel")
+                        on-keydown("removeLabel")
                         class="kix-icon-close label-item-remove"
                         role="button"
-                        aria-label=(state.translations["Translatable#remove label"])
+                        aria-label=(
+                            state.translations["Translatable#remove label"]
+                        )
                     />
                 </if>
             </div>
@@ -117,7 +123,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     </else>
                 </if>
                 <if(state.label.modalDescriptor)>
-                    <info-modal-tray modalDescriptor=state.label.modalDescriptor/>
+                    <info-modal-tray modalDescriptor=state.label
+                        .modalDescriptor/>
                 </if>
                 <else-if(state.label.infoOverlay)>
                     <overlay-icon
@@ -138,7 +145,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         on-click("removeLabel")
                         class="kix-icon-close label-item-remove"
                         role="button"
-                        aria-label=(state.translations["Translatable#remove label"])
+                        aria-label=(
+                            state.translations["Translatable#remove label"]
+                        )
                     />
                 </if>
             </div>

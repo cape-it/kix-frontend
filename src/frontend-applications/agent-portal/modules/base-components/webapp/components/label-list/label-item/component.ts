@@ -61,6 +61,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public labelClicked(event: any): void {
+        if (event.key && event.key !== 'Enter') {
+            return;
+        }
         if (this.state.showToggle) {
             this.state.toggled = !this.state.toggled;
             event.stopPropagation();
@@ -72,6 +75,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public removeLabel(event: any): void {
+        if (event.key && event.key !== 'Enter') {
+            return;
+        }
         event.stopPropagation();
         event.preventDefault();
         (this as any).emit('removeLabel', this.state.label, event);

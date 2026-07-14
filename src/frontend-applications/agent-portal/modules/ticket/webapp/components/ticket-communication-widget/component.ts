@@ -155,11 +155,12 @@ export class Component extends AbstractMarkoComponent<ComponentState, TicketDeta
     }
 
     private handleScrollToArticle(data: any): void {
-        if (!isNaN(Number(data.articleId))) {
-            const component = (this as any).getComponent('article-' + Number(data.articleId));
+        const articleId = Number(data.articleId);
+        if (!isNaN(articleId)) {
+            const component = (this as any).getComponent('article-' + articleId);
             if (component) {
                 component.scrollToArticle();
-                component.toggleArticleCompactView(true);
+                EventService.getInstance().publish('TOGGLE_ARTICLE', { articleId, expanded: true });
             }
         }
     }

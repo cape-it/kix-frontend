@@ -9,10 +9,9 @@
 
 import { ComponentState } from './ComponentState';
 import { AbstractMarkoComponent } from '../../../../../modules/base-components/webapp/core/AbstractMarkoComponent';
-import { ContextService } from '../../../../../modules/base-components/webapp/core/ContextService';
-import { KIXObjectType } from '../../../../../model/kix/KIXObjectType';
 import { EventService } from '../../../../base-components/webapp/core/EventService';
 import { TicketUIEvent } from '../../../model/TicketUIEvent';
+import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
 
@@ -31,6 +30,10 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public goToArticleClicked(event: any): void {
+        if (event.key && event.key !== 'Enter') {
+            return;
+        }
+
         event.stopPropagation();
         event.preventDefault();
 
@@ -46,6 +49,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
+        this.state.title = await TranslationService.translate('Translatable#Scroll to article');
     }
 }
 

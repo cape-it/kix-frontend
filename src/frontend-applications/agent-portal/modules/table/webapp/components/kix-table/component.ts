@@ -83,18 +83,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                         if (row) {
                             row.expand(true);
                             EventService.getInstance().publish(TableEvent.REFRESH, this.state.table.getTableId());
-                            let element: any = document.getElementById(row.getRowId());
-                            if (element) {
-                                let top = 0;
-                                if (element.offsetParent) {
-                                    do {
-                                        top += element.offsetTop;
-                                        element = element.offsetParent;
-                                    } while (element !== null);
-                                }
-
-                                window.scroll(0, top);
-                            }
+                            BrowserUtil.scrollIntoViewIfNeeded(document.getElementById(row.getRowId()));
                         }
                     }
                 }

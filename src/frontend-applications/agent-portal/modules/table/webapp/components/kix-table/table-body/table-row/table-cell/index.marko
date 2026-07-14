@@ -8,7 +8,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 <if(input.cell)>
     <td
-        class=["content-cell", state.stateClasses]
+        class=[
+            "content-cell",
+            state.stateClasses,
+            {
+                "no-row-route": state.noLink,
+            },
+        ]
         style=(
             typeof input.level === "number"
                 ? `padding-left: ${input.level + 0.5}rem`
