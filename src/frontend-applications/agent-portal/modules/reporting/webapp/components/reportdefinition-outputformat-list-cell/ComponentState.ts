@@ -13,4 +13,5 @@ import { Label } from '../../../../base-components/webapp/core/Label';
 export class ComponentState extends AbstractComponentState {
 
     public cellLabels: Label[] = [];
+    public ariaTexts: Map<string, string> = new Map();
 }

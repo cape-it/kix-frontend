@@ -11,7 +11,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <div.my-1>
         <span.label-list-cell>
             <for|label| of=state.cellLabels>
-                <label-item label=label removeLabels=false interactable=true on-labelClicked("labelClicked")/>
+                <label-item
+                    label=label
+                    removeLabels=false
+                    interactable=true
+                    ariaText=component.getAriaText(label)
+                    on-labelClicked("labelClicked")
+                />
             </for>
         </span>
     </div>

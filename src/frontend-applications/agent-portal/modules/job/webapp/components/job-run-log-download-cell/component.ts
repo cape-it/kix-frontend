@@ -43,18 +43,22 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
+        this.state.title = await TranslationService.translate('Translatable#Download log');
     }
 
     private async update(jobRun: JobRun): Promise<void> {
         this.jobRun = null;
         if (jobRun && jobRun instanceof JobRun) {
             this.jobRun = jobRun;
-            this.state.title = await TranslationService.translate('Translatable#Download log');
             this.state.show = true;
         }
     }
 
     public async downloadLog(event: any): Promise<void> {
+        if (event.key && event.key !== 'Enter') {
+            return;
+        }
+
         event.stopPropagation();
         event.preventDefault();
 

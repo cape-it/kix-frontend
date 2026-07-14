@@ -274,7 +274,11 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     private isInteractiveTarget(el?: HTMLElement | null): boolean {
         if (!el) return false;
-        return !!el.closest('a,button,input,textarea,select,[contenteditable="true"],.no-row-route,.toggle');
+        const selectors = [
+            'td a', 'td button', 'td [role="button"]', 'td input', 'td textarea', 'td select',
+            'td [contenteditable="true"]', 'td.no-row-route', 'td.toggle'
+        ];
+        return !!el.closest(selectors.join(','));
     }
 
     private shouldOpenObjectInNewTab(event: MouseEvent): boolean {

@@ -50,7 +50,8 @@ export class LogFileTableFactory extends TableFactory {
             this.getDefaultColumnConfiguration(LogFileProperty.MODIFIY_TIME),
             new DefaultColumnConfiguration(
                 null, null, null, LogFileProperty.CONTENT, false, true, true, false, undefined,
-                false, false, false, DataType.STRING, false, 'system-logfile-view-cell', 'Translatable#View'
+                false, false, false, DataType.STRING, false, 'system-logfile-view-cell', 'Translatable#View',
+                undefined, undefined, undefined, undefined, undefined, true
             )
         ];
 
