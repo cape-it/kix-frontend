@@ -81,9 +81,11 @@ async function routeToLoginPage(req: FastifyRequest, reply: FastifyReply): Promi
             const url = req.query['redirectUrl'];
             const redirectUrl = url ? decodeURIComponent(url) : '/';
 
+            const userLang = await APIUtil.getPageLanguage(req);
+
             const favIcon = await APIUtil.getIcon('agent-portal-icon');
             const logo = await APIUtil.getIcon('agent-portal-logo');
-            const pageTitle = await APIUtil.getPageTitle('Welcome to KIX');
+            const pageTitle = await APIUtil.getPageTitle('Welcome to KIX', userLang);
 
             const error = !!req.query['error'];
 
@@ -99,7 +101,7 @@ async function routeToLoginPage(req: FastifyRequest, reply: FastifyReply): Promi
                 application: 'agent-portal',
                 imprintLink, redirectUrl, favIcon, logo,
                 mfaConfig, pwResetEnabled, pwResetState, error, baseRoute,
-                authMethods, pageTitle
+                authMethods, pageTitle, userLang
             });
         } catch (error) {
             console.error(error);

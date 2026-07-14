@@ -49,6 +49,8 @@ async function handleRoute(req: FastifyRequest, reply: FastifyReply): Promise<an
 
     const favIcon = await APIUtil.getIcon('agent-portal-icon');
 
+    const userLang = await APIUtil.getPageLanguage(req, token);
+
     const templatePath = path.join('..', '..', 'modules', 'agent-portal', 'webapp', 'application');
     const template = require(templatePath).default;
 
@@ -65,7 +67,8 @@ async function handleRoute(req: FastifyRequest, reply: FastifyReply): Promise<an
         mainMenu,
         releaseInfo,
         baseRoute,
-        application: 'agent-portal'
+        application: 'agent-portal',
+        userLang
     });
 }
 
