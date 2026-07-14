@@ -12,11 +12,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <translation-string pattern="Translatable#Your rating"/>:
     </span>
     <div.star-list>
-        <span class=component.getIcon(1) on-mouseover("setCurrentRating", 1) on-click("vote", 1)/>
-        <span class=component.getIcon(2) on-mouseover("setCurrentRating", 2) on-click("vote", 2)/>
-        <span class=component.getIcon(3) on-mouseover("setCurrentRating", 3) on-click("vote", 3)/>
-        <span class=component.getIcon(4) on-mouseover("setCurrentRating", 4) on-click("vote", 4)/>
-        <span class=component.getIcon(5) on-mouseover("setCurrentRating", 5) on-click("vote", 5)/>
+        <button type="button" key=state.Id class=component.getIcon(1) aria-label=`1 ${state.translations["Translatable#out of 5 stars"]}` on-focus("setCurrentRating", 1) on-mouseover("setCurrentRating", 1) on-click("vote", 1)/>
+        <button type="button" class=component.getIcon(2) aria-label=`2 ${state.translations["Translatable#out of 5 stars"]}` on-focus("setCurrentRating", 2) on-mouseover("setCurrentRating", 2) on-click("vote", 2)/>
+        <button type="button" class=component.getIcon(3) aria-label=`3 ${state.translations["Translatable#out of 5 stars"]}` on-focus("setCurrentRating", 3) on-mouseover("setCurrentRating", 3) on-click("vote", 3)/>
+        <button type="button" class=component.getIcon(4) aria-label=`4 ${state.translations["Translatable#out of 5 stars"]}` on-focus("setCurrentRating", 4) on-mouseover("setCurrentRating", 4) on-click("vote", 4)/>
+        <button type="button" class=component.getIcon(5) aria-label=`5 ${state.translations["Translatable#out of 5 stars"]}` on-focus("setCurrentRating", 5) on-mouseover("setCurrentRating", 5) on-click("vote", 5)/>
     </div>
     <span.vote-footer>
         (<b><translation-string pattern="Translatable#Overall"/>:</b>

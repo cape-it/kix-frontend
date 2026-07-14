@@ -22,12 +22,14 @@ import { OverlayType } from '../../../../../modules/base-components/webapp/core/
 import { StringContent } from '../../../../../modules/base-components/webapp/core/StringContent';
 import { AbstractMarkoComponent } from '../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { AgentService } from '../../../../user/webapp/core/AgentService';
+import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
 
 export class Component extends AbstractMarkoComponent<ComponentState> {
 
     private faqArticle: FAQArticle;
     public rating: number = 0;
     public voteCount: number = 0;
+    public sourceElement: HTMLElement;
 
     public onCreate(input: any): void {
         super.onCreate(input);
@@ -37,6 +39,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     public onInput(input: any): void {
         super.onInput(input);
         this.faqArticle = input.faqArticle;
+        this.sourceElement = input.sourceElement as HTMLElement;
         if (this.faqArticle?.Rating) {
             this.rating = BrowserUtil.round(this.faqArticle.Rating);
         }
@@ -47,6 +50,12 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
+
+        this.state.translations = await TranslationService.createTranslationObject([
+            'Translatable#out of 5 stars'
+        ]);
+
+        (this as any).getEl(this.state.Id)?.focus();
     }
 
     public setCurrentRating(rating: number): void {
@@ -87,6 +96,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                 });
 
             await this.context.getObject(KIXObjectType.FAQ_ARTICLE, true);
+            this.sourceElement?.focus();
         }
     }
 
