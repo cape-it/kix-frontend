@@ -898,7 +898,7 @@
 │  ├─ publisher: Dylan Piercey
 │  ├─ email: dpiercey@ebay.com
 │  └─ path: node_modules/@marko/babel-utils
-├─ @marko/compiler@5.41.1
+├─ @marko/compiler@5.41.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ publisher: Dylan Piercey
@@ -911,7 +911,7 @@
 │  ├─ email: dpiercey@ebay.com
 │  ├─ path: node_modules/@marko/fastify
 │  └─ licenseFile: node_modules/@marko/fastify/LICENSE
-├─ @marko/runtime-tags@6.3.6
+├─ @marko/runtime-tags@6.3.9
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ path: node_modules/@marko/runtime-tags
@@ -2747,7 +2747,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.389
+├─ electron-to-chromium@1.5.392
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -5617,7 +5617,7 @@
 │  ├─ url: http://blog.izs.me/
 │  ├─ path: node_modules/wrappy
 │  └─ licenseFile: node_modules/wrappy/LICENSE
-├─ ws@8.21.0
+├─ ws@8.21.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/websockets/ws
 │  ├─ publisher: Einar Otto Stangvik
