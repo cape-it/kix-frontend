@@ -8,11 +8,26 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <if(state.prepared && state.selectedValue)>
-    <div class="new-object-dropdown-container">
+    <div
+        class=[
+            "new-object-dropdown-container",
+            {
+                active:state.contextMenu
+            }
+        ]>
         <span
+            key=`${state.tagPrefix}-btn`
             on-click("valueClicked", state.selectedValue)
+            on-keydown("pressedByKey", state.selectedValue)
             class="selected-value"
             role="button"
+            tabindex="0"
+            aria-haspopup="listbox"
+            aria-description=(state.translations[state.description])
+            aria-expanded=state.contextMenu
+            aria-owns=`${state.tagPrefix}-list`
+            aria-controls=`${state.tagPrefix}-list`
+            aria-activedescendant=""
         >
             <if(state.values.length)>
                 <i class="fa fa-ellipsis-v dropdown-button" aria-hidden="true"/>
@@ -20,13 +35,20 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             <span>${state.selectedValue[1]}</span>
             <i class="fa fa-plus" aria-hidden="true"/>
         </span>
-        <ul>
+        <ul
+            id=`${state.tagPrefix}-list`
+            key=`${state.tagPrefix}-list`
+            tabindex="-1"
+            role="listbox">
             <for|value| of=state.values>
                 <li
+                    id=value[0]
                     class={
                         active: value[0] === state.selectedValue[0],
                     }
                     on-click("valueClicked", value)
+                    on-keydown("pressedByKey", value)
+                    role="option"
                 >
                     ${value[1]}
                 </li>

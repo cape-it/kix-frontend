@@ -71,10 +71,6 @@
                                 vertical-align: middle;
                                 height: max-content;
                                 width: max-content;
-
-                                &:focus-visible {
-                                    outline: @focus-outline;
-                                }
                             }
                         }
                     }
@@ -91,10 +87,6 @@
                             &.with-sortable:not(.filter-is-shown) {
                                 >div {
                                     cursor: pointer;
-
-                                    &:focus-visible {
-                                        outline: @focus-outline;
-                                    }
                                 }
 
                                 &:not(.filter-hovered) {
@@ -165,10 +157,6 @@
                                     color: @primary-3;
                                     border: 1px solid @primary-3;
                                     background-color: @secondary-6;
-                                }
-
-                                &:focus-visible {
-                                    outline: @focus-outline;
                                 }
                             }
                         }
@@ -330,7 +318,7 @@
 
                                 >.check {
                                     >div {
-                                        background-color: @primary-4; 
+                                        background-color: @primary-4;
                                     }
                                 }
 
@@ -412,10 +400,6 @@
                             >input {
                                 height: max-content;
                                 width: max-content;
-
-                                &:focus-visible {
-                                    outline: @focus-outline;
-                                }
                             }
                         }
                     }
@@ -442,7 +426,6 @@
                             }
 
                             &:focus-visible {
-                                outline: @focus-outline;
                                 outline-offset: -3px;
                             }
                         }

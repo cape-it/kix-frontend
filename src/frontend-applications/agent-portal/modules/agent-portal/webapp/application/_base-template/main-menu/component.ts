@@ -90,7 +90,8 @@ class Component extends AbstractMarkoComponent {
 
         this.state.translations = await TranslationService.createTranslationObject([
             ...primaryEntries.map((e) => e.text),
-            ...secondaryEntries.map((e) => e.text)
+            ...secondaryEntries.map((e) => e.text),
+            'Translatable#Open Menu:'
         ]);
     }
 

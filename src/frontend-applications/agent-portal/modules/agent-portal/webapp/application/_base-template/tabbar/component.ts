@@ -202,6 +202,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public async closeAllTabs(event: any): Promise<void> {
+        if (event?.key && event?.key !== 'Enter') {
+            return;
+        }
         event.stopPropagation();
         event.preventDefault();
 
@@ -263,7 +266,10 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         }
     }
 
-    public scrollTabs(left: boolean): void {
+    public scrollTabs(left: boolean, event: any): void {
+        if (event?.key && event?.key !== 'Enter') {
+            return;
+        }
         const element: HTMLElement = (this as any).getEl('tabbar-tab-content');
         if (element) {
             if (left) {
@@ -333,6 +339,23 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public onInput(input: any): void {
         super.onInput(input);
+    }
+
+    public async tabByKey(tab: ContextTab, event: any): Promise<void> {
+        if (event?.key === 'Enter') {
+            if (event?.target?.classList.contains('refreshTab')) {
+                await this.refreshTab(tab, event);
+            }
+            else if (event?.target?.classList.contains('closeTab')) {
+                await this.closeTab(tab, event);
+            }
+            else {
+                await this.tabClicked(tab, event);
+            }
+        }
+        else if (event?.key === ' ') {
+            await this.tabDblClicked(tab);
+        }
     }
 }
 

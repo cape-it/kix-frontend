@@ -115,7 +115,11 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         }
     }
 
-    public async actionClicked(action: ToolbarAction): Promise<void> {
+    public async actionClicked(action: ToolbarAction, event: any): Promise<void> {
+        if (event?.key && event?.key !== 'Enter') {
+            return;
+        }
+
         const actions = await ActionFactory.getInstance().generateActions(
             [action.actionId], action.actionData, this.contextInstanceId
         );
@@ -127,12 +131,20 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         }
     }
 
-    public showCalendar(): void {
-        ContextService.getInstance().setActiveContext('calendar');
-    }
-
-    public showKanban(): void {
-        ContextService.getInstance().setActiveContext('kanban');
+    public showAction(contextId: string, event: any): void {
+        if (
+            (
+                event?.key
+                && event?.key !== 'Enter'
+            )
+            || (
+                contextId !== 'calendar'
+                && contextId !== 'kanban'
+            )
+        ) {
+            return;
+        }
+        ContextService.getInstance().setActiveContext(contextId);
     }
 
     public onInput(input: any): void {

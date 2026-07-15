@@ -1,5 +1,5 @@
 <!--
-Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
 --
 This software comes with ABSOLUTELY NO WARRANTY. For details, see
 the enclosed file LICENSE for license information (GPL3). If you
@@ -10,11 +10,26 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 <if(state.prepared)>
     <div
         title=(state.translations["Translatable#My Queues"])
-        class="bookmark-dropdown-container"
+        class=[
+            "bookmark-dropdown-container",
+            {
+                "active":state.contextMenu
+            }
+        ]
         aria-label=(state.translations["Translatable#My Queues"])
         role="button"
+        tabindex="0"
+        aria-description=(state.translations[state.description])
+        aria-expanded=state.contextMenu
+        aria-controls=`${state.tagPrefix}-list`
+        aria-owns=`${state.tagPrefix}-list`
+        aria-haspopup="listbox"
+        aria-activedescendant=""
+        on-click("openMyTeams")
+        on-keypress("openMyTeams")
+        key=`${state.tagPrefix}-btn`
     >
-        <div class="action-icon" on-click("openMyTeams")>
+        <div class="action-icon" >
             <icon icon="kix-icon-ticket"/>
         </div>
         <div class="action-text">
@@ -28,9 +43,20 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             </if>
             <else>${state.queues.length}</else>
         </div>
-        <ul>
+        <ul
+            id=`${state.tagPrefix}-list`
+            key=`${state.tagPrefix}-list`
+            role="listbox"
+            tabindex="-1"
+        >
             <for|queue| of=state.queues>
-                <li on-click("queueClicked", queue) class="ms-3">
+                <li
+                    id=`myqueue-${queue.queueId}`
+                    on-click("queueClicked", queue)
+                    on-keydown("queueClicked", queue)
+                    aria-label=queue.name
+                    role="option"
+                    class="ms-3">
                     <icon icon=queue.icon/>
                     <translation-string pattern=queue.name/>
                     (${queue.ticketCount})

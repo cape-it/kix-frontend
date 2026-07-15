@@ -7,17 +7,19 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 
-<div class="kix-toolbar">
+<div class="kix-toolbar" role="toolbar">
     <div class="toolbar-group">
         <my-teams/>
         <personal-bookmarks/>
         <if(state.showTicketActions)>
             <div
                 title=(state.translations["Translatable#Personal Kanban Board"])
-                on-click("showKanban")
+                on-click("showAction", 'kanban')
+                on-keydown("showAction", 'kanban')
                 aria-label=(
                     state.translations["Translatable#Personal Kanban Board"]
                 )
+                tabindex="0"
                 role="button"
             >
                 <div class="action-icon">
@@ -41,10 +43,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 title=(
                     state.translations["Translatable#Personal Ticket Calendar"]
                 )
-                on-click("showCalendar")
+                on-click("showAction", "calendar")
+                on-keydown("showAction", "calendar")
                 aria-label=(
                     state.translations["Translatable#Personal Ticket Calendar"]
                 )
+                tabindex="0"
                 role="button"
             >
                 <div class="action-icon">
@@ -73,8 +77,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     <div
                         title=action.title
                         on-click("actionClicked", action)
+                        on-keydown("actionClicked", action)
                         aria-label=action.title
                         role="button"
+                        tabindex="0"
                     >
                         <div class="action-icon">
                             <icon icon=action.icon showUnknown/>

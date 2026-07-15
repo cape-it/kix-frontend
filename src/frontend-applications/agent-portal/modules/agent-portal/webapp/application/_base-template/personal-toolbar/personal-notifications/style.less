@@ -35,7 +35,8 @@
         display: none;
     }
 
-    &:hover {
+    &:hover,
+    &.active {
         width: 3rem;
         background-color: @secondary-6;
         color: @secondary-0;
@@ -131,6 +132,10 @@
                         &:hover {
                             background-color: @secondary-3;
                             color: @secondary-0;
+                        }
+
+                        &[aria-selected="true"] {
+                            outline: @focus-outline;
                         }
 
                         .notification-title {
