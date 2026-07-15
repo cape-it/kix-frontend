@@ -74,7 +74,7 @@ export class MailFilterLabelProvider extends LabelProvider<MailFilter> {
                 displayValue = mailFilter.Name;
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue);
+                displayValue = await super.getDisplayText(mailFilter, property, displayValue, translatable);
         }
 
         if (translatable && displayValue) {

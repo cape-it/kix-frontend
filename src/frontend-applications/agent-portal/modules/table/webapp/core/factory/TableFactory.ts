@@ -151,6 +151,12 @@ export abstract class TableFactory {
                     undefined, undefined, undefined, 'label-list-cell-content', undefined, false
                 );
                 break;
+            case KIXObjectProperty.OBJECT_ID:
+                config = new DefaultColumnConfiguration(
+                    undefined, undefined, undefined, property, true, false, true, false, 41, true, false,
+                    undefined, undefined, undefined, undefined, undefined, false
+                );
+                break;
             default:
                 config = new DefaultColumnConfiguration(
                     undefined, undefined, undefined, property, true, false, true, false, 150, true, true,

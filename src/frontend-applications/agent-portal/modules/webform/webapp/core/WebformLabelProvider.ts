@@ -196,7 +196,7 @@ export class WebformLabelProvider extends LabelProvider {
         if (existingValue) {
             displayValue = existingValue[1];
         } else {
-            displayValue = await this.getPropertyValueDisplayText(property, webform[property], translatable);
+            displayValue = await super.getDisplayText(webform, property, webform[property], translatable);
         }
 
         if (displayValue) {

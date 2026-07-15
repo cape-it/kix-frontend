@@ -57,7 +57,7 @@ export class TicketPriorityLabelProvider extends LabelProvider<TicketPriority> {
                 displayValue = ticketPriority.Name;
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue, translatable);
+                displayValue = await super.getDisplayText(ticketPriority, property, displayValue, translatable);
         }
 
         if (displayValue) {

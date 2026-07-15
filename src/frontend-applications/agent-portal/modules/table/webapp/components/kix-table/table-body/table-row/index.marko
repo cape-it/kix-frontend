@@ -38,7 +38,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     cell=component.getCell(column.getColumnId())
                     column=column
                     height=input.height
-                    level=(index === 0 && input.level > 0 ? input.level : null)
+                    level=(
+                        component.shouldConsiderLevel(index) && input.level > 0
+                            ? input.level
+                            : null
+                    )
                 />
             </for>
             <td class="column-spacer"/>

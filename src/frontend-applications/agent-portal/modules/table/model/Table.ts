@@ -56,6 +56,7 @@ export class Table implements Table {
     private columns: Column[] = [];
     private contentProvider: ITableContentProvider;
     private columnConfigurations: IColumnConfiguration[];
+    private preAdditionalColumnConfigurations: IColumnConfiguration[] = [];
     private additionalColumnConfigurations: IColumnConfiguration[] = [];
 
     private filterValue: string;
@@ -195,6 +196,12 @@ export class Table implements Table {
             }
 
             this.columns = [];
+            if (this.preAdditionalColumnConfigurations) {
+                for (const c of this.preAdditionalColumnConfigurations) {
+                    await this.createColumn(c);
+                }
+            }
+
             if (this.columnConfigurations) {
                 for (const c of this.columnConfigurations) {
                     await this.createColumn(c);
@@ -450,7 +457,7 @@ export class Table implements Table {
         return row;
     }
 
-    private async createColumn(columnConfiguration: IColumnConfiguration): Promise<Column> {
+    private async createColumn(columnConfiguration: IColumnConfiguration, atFront?: boolean): Promise<Column> {
         let column;
 
         let canCreate: boolean = false;
@@ -473,7 +480,11 @@ export class Table implements Table {
                 );
             }
             column = new Column(this, columnConfiguration);
-            this.columns.push(column);
+            if (atFront) {
+                this.columns.unshift(column);
+            } else {
+                this.columns.push(column);
+            }
             EventService.getInstance().publish(TableEvent.COLUMN_CREATED, { tableId: this.getTableId() });
         }
 
@@ -643,17 +654,27 @@ export class Table implements Table {
         this.removeColumns(this.additionalColumnConfigurations.map((c) => c.id));
     }
 
-    public async addAdditionalColumns(additionalColumnConfigs: IColumnConfiguration[]): Promise<void> {
+    public async addAdditionalColumns(
+        additionalColumnConfigs: IColumnConfiguration[], atFront?: boolean
+    ): Promise<void> {
         if (!this.initialized) {
-            if (!this.additionalColumnConfigurations) {
-                this.additionalColumnConfigurations = [...additionalColumnConfigs];
+            if (atFront) {
+                if (!this.preAdditionalColumnConfigurations) {
+                    this.preAdditionalColumnConfigurations = [...additionalColumnConfigs];
+                } else {
+                    this.preAdditionalColumnConfigurations.unshift(...additionalColumnConfigs);
+                }
             } else {
-                this.additionalColumnConfigurations.push(...additionalColumnConfigs);
+                if (!this.additionalColumnConfigurations) {
+                    this.additionalColumnConfigurations = [...additionalColumnConfigs];
+                } else {
+                    this.additionalColumnConfigurations.push(...additionalColumnConfigs);
+                }
             }
         } else {
             for (const c of additionalColumnConfigs) {
                 if (!this.hasColumn(c.property)) {
-                    await this.createColumn(c);
+                    await this.createColumn(c, atFront);
                     this.updateRowValues();
                 }
             }

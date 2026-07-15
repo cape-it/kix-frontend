@@ -112,6 +112,9 @@ export class LabelProvider<T = any> implements ILabelProvider<T> {
             case KIXObjectProperty.LINKS:
                 displayValue = 'Translatable#Links';
                 break;
+            case KIXObjectProperty.OBJECT_ID:
+                displayValue = 'Translatable#ID';
+                break;
             default:
                 const dfName = KIXObjectService.getDynamicFieldName(property);
                 if (dfName) {
@@ -205,6 +208,12 @@ export class LabelProvider<T = any> implements ILabelProvider<T> {
                 }
             }
         } else {
+            if (
+                property === KIXObjectProperty.OBJECT_ID &&
+                object && typeof object.getIdPropertyName === 'function'
+            ) {
+                return object[object.getIdPropertyName()] || object.ObjectId || object.ID;
+            }
             return this.getPropertyValueDisplayText(property, object[property], translatable);
         }
 

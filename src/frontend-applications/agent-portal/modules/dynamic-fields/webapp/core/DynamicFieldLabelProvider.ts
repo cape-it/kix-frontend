@@ -78,7 +78,7 @@ export class DynamicFieldLabelProvider extends LabelProvider<DynamicField> {
                 }
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue, translatable);
+                displayValue = await super.getDisplayText(dynamicField, property, displayValue, translatable);
         }
 
         if (displayValue) {
