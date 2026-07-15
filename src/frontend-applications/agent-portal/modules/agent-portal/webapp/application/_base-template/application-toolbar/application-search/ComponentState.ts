@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -7,15 +7,17 @@
  * --
  */
 
-import { AbstractComponentState } from '../../../../../../base-components/webapp/core/AbstractComponentState';
+import { ContextMenuStateComponentState } from '../../../../../../base-components/webapp/core/ContextMenuStateComponentState';
 import { ObjectIcon } from '../../../../../../icon/model/ObjectIcon';
 
-export class ComponentState extends AbstractComponentState {
+export class ComponentState extends ContextMenuStateComponentState {
 
     public constructor(
         public values: Array<[string, string, string | ObjectIcon]> = [],
         public canShow: boolean = false,
-        public title: string = 'Search menu'
+        public title: string = 'Translatable#Search menu',
+        public tagPrefix: string = 'complexSearch',
+        public description: string = 'Translatable#This button has a submenu that can be opened or closed using the spacebar. You can navigate within the submenu using the arrow keys. Pressing Enter executes the selected item from the submenu.'
     ) {
         super();
     }

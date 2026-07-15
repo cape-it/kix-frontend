@@ -18,6 +18,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             on-click("searchInputClicked")
             on-keydown("keyDown")
             key="searchObjectInput"/>
-        <span.kix-icon-search.search-button on-click("searchClicked")/>
+        <span
+            class="kix-icon-search search-button"
+            role="button"
+            aria-label="Search"
+            title="Search"
+            tabindex="0"
+            on-click("searchClicked")
+            on-keydown("searchClicked")
+        />
     </div>
 </if>

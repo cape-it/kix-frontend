@@ -7,123 +7,144 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 
-<div
-    class="tabbar"
-    role="region"
-    aria-label=(state.translations["Translatable#Tab bar"])
->
-    <if(input.isMobile)>
-        <div
-            on-click("closeAllTabs")
-            class=[
-                "tab-closeall",
-                {
-                    blocked: state.blocked,
-                },
-            ]
-            role="button"
-        >
-            <translation-string pattern="Close all open tabs"/>
-            <span class="fa fa-times"/>
-        </div>
-    </if>
+<nav
+    aria-label=(state.translations["Translatable#Tab bar"])>
     <div
-        on-click("scrollTabs", true)
-        class=[
-            "tab-scroll left",
-            {
-                blocked: state.blocked,
-            },
-        ]
-        role="button"
-        aria-label=(state.translations["Translatable#Scroll tabs to the left"])
+        class="tabbar"
+        role="tablist"
     >
-        <span class="fa fa-caret-left"/>
-    </div>
-    <div key="tabbar-tab-content" class="tab-content">
-        <for|tab| of=state.contextTabs>
+        <if(input.isMobile)>
             <div
-                draggable="true"
-                role="button"
-                key=tab.contextInstanceId
-                active=tab.active
-                title=tab.displayText
-                aria-label=tab.displayText
-                on-click("tabClicked", tab)
-                on-dblclick("tabDblClicked", tab)
-                on-dragstart("drag", tab)
-                on-dragover("dragOver", tab)
-                on-drop("drop", tab)
-                on-auxclick("closeTabWithMMB", tab)
-                data-instanceid=tab.contextInstanceId
-                data-contexttype=tab.contextDescriptor
-                    ? tab.contextDescriptor.contextType
-                    : ""
-                data-contextmode=tab.contextDescriptor
-                    ? tab.contextDescriptor.contextMode
-                    : ""
-                data-objectid=tab.objectid
-                data-contextid=tab.contextDescriptor
-                    ? tab.contextDescriptor.contextId
-                    : ""
+                on-click("closeAllTabs")
                 class=[
-                    "tab",
+                    "tab-closeall",
                     {
                         blocked: state.blocked,
-                        drag:
-                            state.dragOverInstanceId === tab.contextInstanceId,
                     },
                 ]
+                tabindex="0"
+                role="button"
             >
-                <div class="tab-icon-container">
-                    <if(tab.refresh)>
-                        <span
-                            on-click("refreshTab", tab)
-                            class="kix-icon-arrow-refresh"
-                        />
-                    </if>
-                    <if(tab.pinned)><span class="fa fa-thumbtack"/></if>
-                    <icon icon=tab.icon/>
-                </div>
-                <span
-                    class="display-text"
-                    role=tab.active ? "heading" : null
-                    aria-level=tab.active ? "1" : null
-                >
-                    ${tab.displayText}
-                </span>
-                <if(!state.blocked)>
-                    <span on-click("closeTab", tab) class="fa fa-times"/>
-                </if>
+                <translation-string pattern="Close all open tabs"/>
+                <span class="fa fa-times"/>
             </div>
-        </for>
-    </div>
-    <div
-        on-click("scrollTabs", false)
-        class=[
-            "tab-scroll right",
-            {
-                blocked: state.blocked,
-            },
-        ]
-        role="button"
-        aria-label=(state.translations["Translatable#Scroll tabs to the right"])
-    >
-        <span class="fa fa-caret-right"/>
-    </div>
-    <if(!input.isMobile)>
+        </if>
         <div
-            on-click("closeAllTabs")
+            on-click("scrollTabs", true)
+            on-keypress("scrollTabs", true)
             class=[
-                "tab-closeall",
+                "tab-scroll left",
                 {
                     blocked: state.blocked,
                 },
             ]
             role="button"
-            aria-label=(state.translations["Translatable#Close all open tabs"])
+            tabindex="0"
+            aria-label=(state.translations["Translatable#Scroll tabs to the left"])
         >
-            <span class="fa fa-times"/>
+            <span class="fa fa-caret-left"/>
         </div>
-    </if>
-</div>
+        <div key="tabbar-tab-content" class="tab-content" role="tabpanel">
+            <for|tab| of=state.contextTabs>
+                <div
+                    draggable="true"
+                    role="tab"
+                    tabindex="0"
+                    aria-selected=tab.active
+                    key=tab.contextInstanceId
+                    active=tab.active
+                    title=tab.displayText
+                    aria-label=tab.displayText
+                    on-click("tabClicked", tab)
+                    on-keydown("tabByKey", tab)
+                    on-dblclick("tabDblClicked", tab)
+                    on-dragstart("drag", tab)
+                    on-dragover("dragOver", tab)
+                    on-drop("drop", tab)
+                    on-auxclick("closeTabWithMMB", tab)
+                    data-instanceid=tab.contextInstanceId
+                    data-contexttype=tab.contextDescriptor
+                        ? tab.contextDescriptor.contextType
+                        : ""
+                    data-contextmode=tab.contextDescriptor
+                        ? tab.contextDescriptor.contextMode
+                        : ""
+                    data-objectid=tab.objectid
+                    data-contextid=tab.contextDescriptor
+                        ? tab.contextDescriptor.contextId
+                        : ""
+                    class=[
+                        "tab",
+                        {
+                            blocked: state.blocked,
+                            drag:
+                                state.dragOverInstanceId === tab.contextInstanceId,
+                        },
+                    ]
+                >
+                    <div class="tab-icon-container">
+                        <if(tab.refresh)>
+                            <span
+                                on-click("refreshTab", tab)
+                                tabindex="0"
+                                role="button"
+                                aria-label="Refresh Tab"
+                                class="refreshTab kix-icon-arrow-refresh"
+                            />
+                        </if>
+                        <if(tab.pinned)><span class="fa fa-thumbtack"/></if>
+                        <icon icon=tab.icon/>
+                    </div>
+                    <span
+                        class="display-text"
+                        role=tab.active ? "heading" : null
+                        aria-level=tab.active ? "1" : null
+                    >
+                        ${tab.displayText}
+                    </span>
+                    <if(!state.blocked)>
+                        <span
+                            on-click("closeTab", tab)
+                            class="closeTab fa fa-times"
+                            tabindex="0"
+                            aria-label="Close Tab"
+                            role="button"
+                        />
+                    </if>
+                </div>
+            </for>
+        </div>
+        <div
+            on-click("scrollTabs", false)
+            on-keypress("scrollTabs", false)
+            class=[
+                "tab-scroll right",
+                {
+                    blocked: state.blocked,
+                },
+            ]
+            tabindex="0"
+            role="button"
+            aria-label=(state.translations["Translatable#Scroll tabs to the right"])
+        >
+            <span class="fa fa-caret-right"/>
+        </div>
+        <if(!input.isMobile)>
+            <div
+                on-click("closeAllTabs")
+                on-keypress("closeAllTabs")
+                class=[
+                    "tab-closeall",
+                    {
+                        blocked: state.blocked,
+                    },
+                ]
+                tabindex="0"
+                role="button"
+                aria-label=(state.translations["Translatable#Close all open tabs"])
+            >
+                <span class="fa fa-times"/>
+            </div>
+        </if>
+    </div>
+</nav>

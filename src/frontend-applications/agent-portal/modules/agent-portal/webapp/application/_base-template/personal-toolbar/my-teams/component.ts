@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -8,7 +8,7 @@
  */
 
 import { KIXStyle } from '../../../../../../base-components/model/KIXStyle';
-import { AbstractMarkoComponent } from '../../../../../../base-components/webapp/core/AbstractMarkoComponent';
+import { ContextMenuStateComponent } from '../../../../../../base-components/webapp/core/ContextMenuStateComponent';
 import { ContextService } from '../../../../../../base-components/webapp/core/ContextService';
 import { TicketContext } from '../../../../../../ticket/webapp/core';
 import { TranslationService } from '../../../../../../translation/webapp/core/TranslationService';
@@ -16,7 +16,7 @@ import { ComponentState } from './ComponentState';
 import { MyTeamsEventHandler } from './MyTeamsEventHandler';
 import { QueueInformation } from './QueueInformation';
 
-class Component extends AbstractMarkoComponent<ComponentState> {
+class Component extends ContextMenuStateComponent<ComponentState> {
 
     private myTeamsEventHandler: MyTeamsEventHandler;
 
@@ -29,14 +29,14 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         await super.onMount();
 
         this.state.translations = await TranslationService.createTranslationObject([
-            'Translatable#My Queues'
+            'Translatable#My Queues', this.state.description
         ]);
 
         this.myTeamsEventHandler = new MyTeamsEventHandler(
             (queueInformation: QueueInformation[]) => {
                 this.state.prepared = false;
                 this.state.queues = queueInformation;
-                setTimeout(() => this.state.prepared = true, 50);
+                setTimeout(() => this.initNavigation(false), 50);
             }
         );
 
@@ -57,18 +57,32 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         context.setQueue(queueInfo.queueId);
     }
 
-    public async openMyTeams(): Promise<void> {
+    public async openMyTeams(event: any): Promise<void> {
+        if (event?.key && event?.key !== 'Enter') {
+            return;
+        }
         const context = await ContextService.getInstance().setActiveContext(TicketContext.CONTEXT_ID) as TicketContext;
-        context.setQueue(0);
+        if (event?.target?.ariaActiveDescendantElement) {
+            const id = Number(event.target.ariaActiveDescendantElement.id.replace('myqueue-', ''));
+            event.target.setAttribute('aria-activedescendant', '');
+            context.setQueue(id);
+        }
+        else {
+            context.setQueue(0);
+        }
     }
 
     private resizeHandling(): void {
         this.state.isMobile = Boolean(window.innerWidth <= KIXStyle.MOBILE_BREAKPOINT);
     }
 
-
     public onInput(input: any): void {
         super.onInput(input);
+    }
+
+    public async initNavigation(emptyOnEnter?: boolean): Promise<void> {
+        this.state.prepared = true;
+        super.initNavigation(emptyOnEnter);
     }
 }
 

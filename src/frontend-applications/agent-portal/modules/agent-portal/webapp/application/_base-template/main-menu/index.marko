@@ -8,9 +8,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <if(!state.isMobile || state.showMobile)>
-    <div class=(
-        state.isMobile ? "mobile-main-menu-container" : "main-menu-container"
-    ) role="navigation">
+    <nav
+        class=(
+            state.isMobile ? "mobile-main-menu-container" : "main-menu-container"
+        )
+        aria-label="Main Menu"
+    >
         <if(!state.loading)>
             <ul class=[
                 "menu main-menu",
@@ -23,6 +26,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         <li
                             key=menuEntry.text
                             title=(state.translations[menuEntry.text])
+                            aria-label=`${(state.translations['Translatable#Open Menu:'])} ${(state.translations[menuEntry.text])}`
                             class={
                                 active: menuEntry.active,
                             }
@@ -46,6 +50,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         <li
                             key=menuEntry.text
                             title=(state.translations[menuEntry.text])
+                            aria-label=`${(state.translations['Translatable#Open Menu:'])} ${(state.translations[menuEntry.text])}`
                             class={
                                 active: menuEntry.active,
                             }
@@ -64,5 +69,5 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 </div>
             </if>
         </if>
-    </div>
+    </nav>
 </if>

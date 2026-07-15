@@ -7,7 +7,6 @@
  * --
  */
 
-import { AbstractMarkoComponent } from '../../../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { ComponentContent } from '../../../../../../base-components/webapp/core/ComponentContent';
 import { OverlayService } from '../../../../../../base-components/webapp/core/OverlayService';
 import { OverlayType } from '../../../../../../base-components/webapp/core/OverlayType';
@@ -22,8 +21,10 @@ import { DateTimeUtil } from '../../../../../../base-components/webapp/core/Date
 import { SortUtil } from '../../../../../../../model/SortUtil';
 import { DataType } from '../../../../../../../model/DataType';
 import { SortOrder } from '../../../../../../../model/SortOrder';
+import { ContextMenuStateComponent } from '../../../../../../base-components/webapp/core/ContextMenuStateComponent';
+import { Notification } from '../../../../../../notification/model/Notification';
 
-class Component extends AbstractMarkoComponent<ComponentState> {
+class Component extends ContextMenuStateComponent<ComponentState> {
 
     private createTimes: Map<string, string> = new Map();
 
@@ -37,12 +38,14 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
         this.createTimes = new Map();
         this.state.translations = await TranslationService.createTranslationObject([
-            'Translatable#Notifications'
+            'Translatable#Notifications', this.state.description
         ]);
 
         this.prepareNotifications();
 
         super.registerEventSubscriber(this.prepareNotifications, [PortalNotificationEvent.NOTIFICATION_PUSHED]);
+
+        super.initNavigation();
     }
 
     public onDestroy(): void {
@@ -132,6 +135,40 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public onInput(input: any): void {
         super.onInput(input);
+    }
+
+    public async pressedKey(event: any): Promise<void> {
+        if (
+            event?.key === 'Enter'
+            && event?.target?.ariaActiveDescendantElement
+        ) {
+            const object = event.target.ariaActiveDescendantElement.id.split('-');
+            event.target.setAttribute('aria-activedescendant', '');
+            const group = this.state.notifications.find((n) => n[0] === object[1]);
+            if (group) {
+                const notification: PortalNotification = group[1].find((n) => n.id === object[2]);
+                this.notificationClicked(notification, event);
+            }
+        }
+        else if (
+            (
+                event?.key === 'Backspace'
+                || event?.key === 'Delete'
+            )
+        ) {
+            const id = event.target.ariaActiveDescendantElement.id;
+            const element = event.target as HTMLElement;
+            const remove = element.querySelector(`#${id} .notification-remove`);
+            if (remove) {
+                const object = id.split('-');
+                event.target.setAttribute('aria-activedescendant', '');
+                const group = this.state.notifications.find((n) => n[0] === object[1]);
+                if (group) {
+                    const notification: PortalNotification = group[1].find((n) => n.id === object[2]);
+                    this.removeNotification(notification, event);
+                }
+            }
+        }
     }
 }
 

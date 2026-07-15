@@ -50,6 +50,10 @@ div.tabbar {
                 color: lighten(@secondary-0, 30);
             }
 
+            &:focus-visible {
+                outline-offset: -0.2rem;
+            }
+
             div.tab-icon-container {
                 display: grid;
                 grid-auto-flow: column;
@@ -144,6 +148,9 @@ div.tabbar {
             &:hover {
                 background-color: darken(@secondary-3, 20%);
             }
+            &:focus-visible {
+                outline-offset: -0.2rem;
+            }
         }
 
         div.tab-closeall {
@@ -158,6 +165,10 @@ div.tabbar {
 
             &:hover {
                 background-color: darken(@secondary-3, 20%);
+            }
+
+            &:focus-visible {
+                outline-offset: -0.2rem;
             }
         }
 

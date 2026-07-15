@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -8,14 +8,14 @@
  */
 
 import { Bookmark } from '../../../../../../../model/Bookmark';
-import { AbstractMarkoComponent } from '../../../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { ActionFactory } from '../../../../../../base-components/webapp/core/ActionFactory';
 import { SessionAPIClient } from '../../../../../../../api-client/session/Session';
 import { BookmarkService } from '../../../../../../base-components/webapp/core/BookmarkService';
 import { TranslationService } from '../../../../../../translation/webapp/core/TranslationService';
+import { ContextMenuStateComponent } from '../../../../../../base-components/webapp/core/ContextMenuStateComponent';
 import { ComponentState } from './ComponentState';
 
-class Component extends AbstractMarkoComponent<ComponentState> {
+class Component extends ContextMenuStateComponent<ComponentState> {
 
     private bookmarks: Bookmark[] = [];
 
@@ -28,7 +28,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         await super.onMount();
         this.bookmarks = [];
         this.state.translations = await TranslationService.createTranslationObject([
-            'Translatable#Favorites'
+            'Translatable#Favorites', this.state.description
         ]);
 
         BookmarkService.getInstance().registerListener({
@@ -37,7 +37,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         });
 
         await this.bookmarksChanged();
-
+        super.initNavigation(false);
     }
 
     public onDestroy(): void {
@@ -73,6 +73,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async bookmarkClicked(bookmark: Bookmark): Promise<void> {
         if (bookmark) {
+            this.state.contextMenu = false;
             const actions = await ActionFactory.getInstance().generateActions(
                 [bookmark.actionId], bookmark.actionData
             );
@@ -85,6 +86,20 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         }
     }
 
+    public async bookmarkByKey(event: any): Promise<void> {
+        if (
+            event?.key === 'Enter'
+            && event?.target?.ariaActiveDescendantElement
+        ) {
+            const title = event.target.ariaActiveDescendantElement.id.replace('bookmark-', '');
+            event.target.setAttribute('aria-activedescendant', '');
+            const bookmark: Bookmark = this.bookmarks.find((b) => b.title === title);
+            if (bookmark) {
+                await this.bookmarkClicked(bookmark);
+            }
+        }
+    }
+
     public getBookmarks(group: string): Bookmark[] {
         return this.bookmarks.filter((b) => b.group === group);
     }
@@ -92,6 +107,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     public onInput(input: any): void {
         super.onInput(input);
     }
+
 }
 
 module.exports = Component;
