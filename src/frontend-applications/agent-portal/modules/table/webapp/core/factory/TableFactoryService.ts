@@ -28,6 +28,8 @@ import { UIComponentPermission } from '../../../../../model/UIComponentPermissio
 import { CRUD } from '../../../../../../../server/model/rest/CRUD';
 import { TableEvent } from '../../../model/TableEvent';
 import { TableEventData } from '../../../model/TableEventData';
+import { AdminContext } from '../../../../admin/webapp/core/AdminContext';
+import { SysConfigService } from '../../../../sysconfig/webapp/core';
 
 export class TableFactoryService {
 
@@ -179,6 +181,16 @@ export class TableFactoryService {
                         table.addAdditionalColumns(
                             [factory.getDefaultColumnConfiguration(KIXObjectProperty.OBJECT_TAGS)]
                         );
+                    }
+
+                    if (context instanceof AdminContext) {
+                        const agentPortalConfig = await SysConfigService.getInstance().getPortalConfiguration()
+                            .catch(() => null);
+                        if (agentPortalConfig?.showIdColumnInAdminTables !== false) {
+                            table.addAdditionalColumns(
+                                [factory.getDefaultColumnConfiguration(KIXObjectProperty.OBJECT_ID)], true
+                            );
+                        }
                     }
                 }
 

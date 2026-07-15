@@ -64,7 +64,7 @@ export class TicketHistoryLabelProvider extends LabelProvider<TicketHistory> {
                 displayValue = await DateTimeUtil.getLocalDateTimeString(displayValue, undefined, undefined, true);
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue, translatable);
+                displayValue = await super.getDisplayText(historyEntry, property, displayValue, translatable);
         }
 
         if (displayValue) {

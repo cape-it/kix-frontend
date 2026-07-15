@@ -31,6 +31,7 @@ import { ComponentState } from './ComponentState';
 import { LabelService } from '../../../../../../base-components/webapp/core/LabelService';
 import { ServiceRegistry } from '../../../../../../base-components/webapp/core/ServiceRegistry';
 import { IKIXObjectService } from '../../../../../../base-components/webapp/core/IKIXObjectService';
+import { KIXObjectProperty } from '../../../../../../../model/kix/KIXObjectProperty';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
 
@@ -294,7 +295,6 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         window.open(url, '_blank');
     }
 
-
     public rowClicked(event: any): void {
         if (this.hasActiveTextSelection()) {
             return;
@@ -329,6 +329,12 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 this.state.row.getTable().getTableId(), this.state.row.getRowId(), null, this.state.row.getTable()
             )
         );
+    }
+
+    public shouldConsiderLevel(index): boolean {
+        const fistColumnId = this.getColumns()[0].getColumnId();
+        return fistColumnId !== KIXObjectProperty.OBJECT_ID && index === 0 ||
+            fistColumnId === KIXObjectProperty.OBJECT_ID && index === 1;
     }
 }
 

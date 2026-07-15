@@ -82,7 +82,7 @@ export class ImportExportTemplateLabelProvider extends LabelProvider<ImportExpor
                 }
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue);
+                displayValue = await super.getDisplayText(template, property, displayValue, translatable);
         }
 
         if (translatable && displayValue) {
