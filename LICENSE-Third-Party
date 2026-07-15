@@ -1895,7 +1895,7 @@
 │  ├─ publisher: Holepunch
 │  ├─ path: node_modules/bare-addon-resolve
 │  └─ licenseFile: node_modules/bare-addon-resolve/LICENSE
-├─ bare-module-resolve@1.12.2
+├─ bare-module-resolve@1.12.3
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/holepunchto/bare-module-resolve
 │  ├─ publisher: Holepunch
