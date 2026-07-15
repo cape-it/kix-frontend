@@ -7,7 +7,17 @@
  * --
  */
 
+.welcome-focus-outline() {
+    outline: @focus-outline;
+}
+
 .release-dashboard {
+
+    button:focus-visible,
+    a:focus-visible {
+        .welcome-focus-outline();
+    }
+
     .slider-widget {
         padding: 2rem 2rem 2rem;
         display: grid;
@@ -32,11 +42,16 @@
                 height: .75rem;
                 cursor: pointer;
 
-                &:hover {
+                &:hover,
+                &:focus-visible {
                     background-color: @primary-0;
                 }
 
                 &.active {
+                    background-color: @primary-2;
+                }
+
+                &.active:focus-visible {
                     background-color: @primary-2;
                 }
             }
@@ -78,8 +93,14 @@
                     cursor: pointer;
                 }
 
-                &:hover {
+                &:hover,
+                &:focus-visible {
                     color: @primary-0;
+                }
+
+                &:focus-visible {
+                    outline: @focus-outline;
+                    outline-offset: -4px;
                 }
             }
 
@@ -128,7 +149,8 @@
                         >button:first-child {
                             .button-color(@primary-1, @secondary-6, @primary-1, @primary-1);
 
-                            &:hover:not(:disabled) {
+                            &:hover:not(:disabled),
+                            &:focus-visible:not(:disabled) {
                                 background-color: @secondary-6;
 
                                 >[class^="kix-icon-"],
@@ -141,7 +163,8 @@
                         >button:last-child {
                             .button-color(@primary-3, @secondary-6, @primary-3, @primary-3);
 
-                            &:hover:not(:disabled) {
+                            &:hover:not(:disabled),
+                            &:focus-visible:not(:disabled) {
                                 background-color: @secondary-6;
 
                                 >[class^="kix-icon-"],
@@ -163,5 +186,15 @@
 
     &>#release-information-title {
         color: @primary-0;
+    }
+
+    a {
+        display: inline-block;
+        text-decoration: none;
+    }
+
+    a:hover,
+    a:focus-visible {
+        text-decoration: none;
     }
 }

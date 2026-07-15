@@ -16,12 +16,15 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             <div class="slider-menu">
                 <for|sliderElement, index| of=state.sliderList>
                     <button
+                        type="button"
+                        key="slider-menu-button-" + index
                         class={
                             active: index === state.activeSliderIndex,
                         }
                         title=(state.translations[sliderElement.title])
                         aria-label=(state.translations[sliderElement.title])
-                        on-click("showSlider", index)
+                        on-click("showSliderFromMenu", index)
+                        on-keydown("sliderMenuButtonKeydown", index)
                     />
                 </for>
             </div>
@@ -45,6 +48,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             <div class="slider-block">
                 <if(state.activeSliderIndex !== 0)>
                     <button
+                        type="button"
+                        key="slider-previous-button"
                         title=(state.translations["Translatable#previous"])
                         aria-label=(state.translations["Translatable#previous"])
                         on-click("previousSlider")
@@ -148,6 +153,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         state.activeSliderIndex < state.sliderList.length - 1,
                 )>
                     <button
+                        type="button"
+                        key="slider-next-button"
                         title=(state.translations["Translatable#next"])
                         aria-label=(state.translations["Translatable#next"])
                         on-click("nextSlider")
