@@ -37,6 +37,7 @@ export class PrimaryOrganisationFormValue extends SelectObjectFormValue<number> 
     public async initFormValue(): Promise<void> {
         // set possible values before super call
         this.possibleValues = this.object?.OrganisationIDs;
+        this.initialState.set('possibleValues', this.possibleValues);
 
         await super.initFormValue();
 
@@ -47,6 +48,7 @@ export class PrimaryOrganisationFormValue extends SelectObjectFormValue<number> 
                 if (!this.value && this.possibleValues?.length) {
                     await this.setFormValue(this.possibleValues[0], true);
                 }
+                this.initialState.set('possibleValues', this.possibleValues);
                 await this.loadSelectedValues();
             }
         );
@@ -58,7 +60,6 @@ export class PrimaryOrganisationFormValue extends SelectObjectFormValue<number> 
         }
         super.destroy();
     }
-
 
     public async loadSelectableValues(allowAll: boolean = true): Promise<void> {
         // prevent loading of all organisation
