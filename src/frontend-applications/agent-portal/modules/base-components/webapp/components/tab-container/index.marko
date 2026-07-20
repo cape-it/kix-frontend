@@ -11,13 +11,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <div key=state.componentId class="tab-container">
         <widget
             contextInstanceId=input.contextInstanceId
-            instanceId="tab-widget"
+            instanceId=input.containerId || "tab-widget"
             minimizable=state.minimizable
             contentActions=state.contentActions
             title=state.activeTabTitle
             customGridTemplateColumnsStyle="grid-template-columns: 3rem auto 3rem;"
             customGridTemplateColumnsStyleMinimized="grid-template-columns: auto;"
-            startAsMinimized=state.startAsMinimized
             on-minimizedChanged("minimizedChanged")
         >
             <@headercontent>
@@ -46,16 +45,27 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     showUnknown=false
                                 />
                             </if>
-                            <span class={
-                                "no-icon": !component.getIcon(tab),
-                            } 
-                            role=(component.isActiveTab(tab.instanceId) ? "heading" : null)
-                            aria-level=(component.isActiveTab(tab.instanceId) ? "3" : null)>
+                            <span
+                                class={
+                                    "no-icon": !component.getIcon(tab),
+                                }
+                                role=(
+                                    component.isActiveTab(tab.instanceId)
+                                        ? "heading"
+                                        : null
+                                )
+                                aria-level=(
+                                    component.isActiveTab(tab.instanceId)
+                                        ? "3"
+                                        : null
+                                )
+                            >
                                 <button
                                     type="button"
                                     title=component.getTitle(tab)
                                     aria-label=component.getTitle(tab)
-                                    on-click("tabClicked", tab)>
+                                    on-click("tabClicked", tab)
+                                >
                                     ${component.getTitle(tab)}
                                 </button>
                             </span>

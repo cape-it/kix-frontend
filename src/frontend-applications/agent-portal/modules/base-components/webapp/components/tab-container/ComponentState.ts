@@ -26,7 +26,6 @@ export class ComponentState extends AbstractComponentState {
         public contentActions: IAction[] = [],
         public prepared: boolean = false,
         public showTabScrollers: boolean = true,
-        public startAsMinimized: boolean = false,
     ) {
         super();
     }
