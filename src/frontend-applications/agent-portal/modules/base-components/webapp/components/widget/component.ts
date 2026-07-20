@@ -74,23 +74,18 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
             this.state.widgetType = WidgetService.getInstance().getWidgetType(this.state.instanceId, this.context);
         }
 
-        // set before config (prevent await delay)
-        if (this.state.widgetType === WidgetType.SIDEBAR) {
-            this.state.minimized = !this.context?.isSidebarWidgetOpen(this.state.instanceId);
-        }
-
         if (!this.state.widgetConfiguration) {
             const config = await this.context?.getWidgetConfiguration(this.state.instanceId);
             this.state.widgetConfiguration = config;
         }
 
-        if (this.state.widgetType !== WidgetType.SIDEBAR && this.state.widgetConfiguration) {
+        if (this.state.widgetConfiguration) {
             this.state.minimized = this.state.widgetConfiguration?.minimized;
         }
 
         const storedMinimized = ClientStorageService.getOption(this.minimizeInstanceId);
         if (typeof storedMinimized !== 'undefined' && storedMinimized !== null) {
-            this.state.minimized = storedMinimized === 'true';
+            this.state.minimized = BrowserUtil.isBooleanTrue(storedMinimized);
         }
         if (this.state.minimized) {
             (this as any).emit('minimizedChanged', this.state.minimized);
@@ -108,7 +103,7 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
             },
             [TabContainerEvent.CHANGE_TITLE]
         );
-        if (this.startAsMinimized) {
+        if (this.startAsMinimized && !this.state.minimized) {
             await this.minimizeWidget(true, null);
             this.setWidgetClasses(['minimized']);
         }
@@ -162,23 +157,18 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
             ) {
                 this.state.minimized = !this.state.minimized;
                 (this as any).emit('minimizedChanged', this.state.minimized);
-                if (this.state.widgetType === WidgetType.SIDEBAR) {
-                    this.context?.toggleSidebarWidget(this.state.instanceId);
-                }
             }
 
-            if (this.state.minimized) {
-                ClientStorageService.setOption(this.minimizeInstanceId, this.state.minimized.toString());
-            } else {
+            if (!this.state.minimized) {
                 setTimeout(() => {
                     const element = (this as any).getEl('widget-content');
                     if (element) {
                         BrowserUtil.scrollIntoViewIfNeeded(element);
                     }
                 }, 100);
-
-                ClientStorageService.deleteState(this.minimizeInstanceId);
             }
+
+            ClientStorageService.setOption(this.minimizeInstanceId, this.state.minimized.toString());
         }
     }
 

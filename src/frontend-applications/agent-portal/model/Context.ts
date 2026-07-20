@@ -41,6 +41,7 @@ import { KIXObjectSpecificLoadingOptions } from './KIXObjectSpecificLoadingOptio
 import { WidgetService } from '../modules/base-components/webapp/core/WidgetService';
 import { LoadingOptionsUtil } from './LoadingOptionsUtil';
 import { ApplicationEvent } from '../modules/base-components/webapp/core/ApplicationEvent';
+import { BrowserUtil } from '../modules/base-components/webapp/core/BrowserUtil';
 
 export abstract class Context {
 
@@ -48,7 +49,6 @@ export abstract class Context {
 
     public explorerMinimizedStates: Map<string, boolean> = new Map();
     public explorerBarExpanded: boolean = true;
-    public openSidebarWidgets: string[] = [];
 
     public contextId: string;
 
@@ -322,23 +322,6 @@ export abstract class Context {
 
     public setConfiguration(configuration: ContextConfiguration): void {
         this.configuration = configuration;
-        this.openSidebarWidgets = [
-            ...this.configuration.explorer.map((s) => s.instanceId),
-            ...this.configuration.sidebars.map((s) => s.instanceId)
-        ];
-        if (this.openSidebarWidgets.length) {
-            this.filterSidebarWidgetsByPreference();
-        }
-    }
-
-    private filterSidebarWidgetsByPreference(left: boolean = false): void {
-        const opendedSidebarsOption = ClientStorageService.getOption(`${this.configuration.id}-context-open-sidebar-widgets`);
-        if (opendedSidebarsOption || opendedSidebarsOption === '') {
-            const shownSidebarsInPreference = opendedSidebarsOption.split('###');
-            this.openSidebarWidgets = this.openSidebarWidgets.filter(
-                (s) => shownSidebarsInPreference.some((sP) => sP === s)
-            );
-        }
     }
 
     public setAdditionalInformation(key: string, value: any): void {
@@ -471,7 +454,13 @@ export abstract class Context {
         let sidebarsLeft = this.configuration.explorer;
 
         if (show && sidebarsLeft) {
-            sidebarsLeft = sidebarsLeft.filter((sb) => this.openSidebarWidgets.some((s) => sb.instanceId === s));
+            sidebarsLeft = sidebarsLeft.filter((sb) => {
+                const storedMinimized = ClientStorageService.getOption(`${sb.instanceId}-minimized`);
+                if (typeof storedMinimized !== 'undefined' && storedMinimized !== null) {
+                    return !BrowserUtil.isBooleanTrue(storedMinimized);
+                }
+                return !sb.configuration.minimized;
+            });
         }
 
         const allowedWidgets = await this.filterAllowedWidgets(sidebarsLeft);
@@ -482,7 +471,13 @@ export abstract class Context {
         let sidebarsRight = this.configuration.sidebars;
 
         if (show && sidebarsRight) {
-            sidebarsRight = sidebarsRight.filter((sb) => this.openSidebarWidgets.some((s) => sb.instanceId === s));
+            sidebarsRight = sidebarsRight.filter((sb) => {
+                const storedMinimized = ClientStorageService.getOption(`${sb.instanceId}-minimized`);
+                if (typeof storedMinimized !== 'undefined' && storedMinimized !== null) {
+                    return !BrowserUtil.isBooleanTrue(storedMinimized);
+                }
+                return !sb.configuration.minimized;
+            });
         }
 
         const allowedWidgets = await this.filterAllowedWidgets(sidebarsRight);
@@ -564,35 +559,6 @@ export abstract class Context {
         });
 
         return widgets;
-    }
-
-    public toggleSidebarWidget(instanceId: string): void {
-        if (instanceId) {
-            let sidebar = this.configuration.sidebars.find((s) => s.instanceId === instanceId);
-            if (!sidebar) {
-                sidebar = this.configuration.explorer.find((s) => s.instanceId === instanceId);
-            }
-            if (sidebar) {
-                const index = this.openSidebarWidgets.findIndex((s) => s === instanceId);
-                if (index !== -1) {
-                    this.openSidebarWidgets.splice(index, 1);
-                } else {
-                    this.openSidebarWidgets.push(instanceId);
-                }
-                this.setShownSidebarPreference();
-            }
-        }
-    }
-
-    private setShownSidebarPreference(): void {
-        ClientStorageService.setOption(
-            `${this.configuration.id}-context-open-sidebar-widgets`,
-            this.openSidebarWidgets ? this.openSidebarWidgets.map((s) => s).join('###') : ''
-        );
-    }
-
-    public isSidebarWidgetOpen(instanceId: string): boolean {
-        return this.openSidebarWidgets.some((s) => s === instanceId);
     }
 
     public toggleSidebar(open: boolean = false, left: boolean = false, setOption: boolean = true): void {
