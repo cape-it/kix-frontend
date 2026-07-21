@@ -115,7 +115,7 @@ export class CKEditor5 {
                             if (!describedby || !describedby.match(/-error/)) {
                                 this.editorContentElement.setAttribute(
                                     'aria-describedby',
-                                    `${describedby ? describedby + ' ' : ''}${input.labelId}-error`
+                                    `${describedby ? describedby + ' ' : ''}${input.labelId}-error ${input.labelId}-field-description`
                                 );
                             }
                             this.editorContentElement.setAttribute('aria-details', `${input.labelId}-description`);

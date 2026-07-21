@@ -25,10 +25,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             readonly=state.field.readonly
             disabled=state.field.readonly
             aria-labelledby=input.labelId
-            aria-describedby=`${input.labelId}-error`
+            aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
             aria-invalid=state.invalid ? "true" : "false"
             on-blur("focusLost")
-            on-input("valueChanged")>
+            on-input("valueChanged")
+        >
         <if(state.isPasswordInit)>
             <div on-click("togglePasswordVisible") class="input-group-text">
                 <i class=[

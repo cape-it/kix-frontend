@@ -11,9 +11,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <div
         class="article-body form-control p-0"
         aria-labelledby=input.labelId
-        aria-describedby=`${input.labelId}-error`
+        aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
         aria-details=`${input.labelId}-description`
-        aria-invalid=state.isInvalid ? "true" : "false">
+        aria-invalid=state.isInvalid ? "true" : "false"
+    >
         <${state.editorTemplate}
             key=state.editorId
             on-focusLost("valueChanged")
@@ -23,6 +24,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             invalid=state.isInvalid
             labelId=input.labelId
             useReadonlyStyle=state.readonly
-            externallyUpdated=state.externallyUpdated/>
+            externallyUpdated=state.externallyUpdated
+        />
     </div>
 </if>

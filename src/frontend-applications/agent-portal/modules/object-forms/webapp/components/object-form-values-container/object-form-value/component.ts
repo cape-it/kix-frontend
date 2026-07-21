@@ -75,7 +75,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     public async onMount(): Promise<void> {
         await super.onMount();
         this.state.translations = await TranslationService.createTranslationObject([
-            'Translatable#Edit Field'
+            'Translatable#Edit Field', 'Translatable#Hint_Button_Description'
         ]);
         super.registerEventSubscriber(
             function (data: ObjectFormEventData): void {

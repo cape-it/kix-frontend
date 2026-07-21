@@ -23,10 +23,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         data-bs-target=`#${state.checklistId}-content`
                         aria-expanded="true"
                         aria-controls=`${state.checklistId}-content`
-                        aria-describedby=`${input.labelId}-error`
+                        aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
                         aria-details=`${input.labelId}-description`
                         aria-invalid=state.isInvalid ? "true" : "false"
-                        class="accordion-button">
+                        class="accordion-button"
+                    >
                         <div class="progress w-100">
                             <div
                                 role="progressbar"
@@ -39,26 +40,27 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                         "Translatable#checklist progress"
                                     ]
                                 )
-                                class="progress-bar">
+                                class="progress-bar"
+                            >
                                 ${state.progressValue}%
                             </div>
                         </div>
-                        <span class="ms-2 me-2">
-                            ${state.progressText}
-                        </span>
+                        <span class="ms-2 me-2">${state.progressText}</span>
                     </button>
                 </h2>
                 <div
                     id=`${state.checklistId}-content`
                     aria-labelledby=input.labelId
                     data-bs-parent=`#${state.checklistId}`
-                    class="accordion-collapse collapse show">
+                    class="accordion-collapse collapse show"
+                >
                     <div class="accordion-body">
                         <for|item| of=state.value>
                             <checklist-form-item
                                 item=item
                                 readonly=state.readonly
-                                on-itemValueChanged("itemValueChanged")/>
+                                on-itemValueChanged("itemValueChanged")
+                            />
                         </for>
                     </div>
                 </div>

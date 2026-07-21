@@ -20,7 +20,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         draggable=state.draggable
         on-dragstart("handleDragStart")
         on-dragend("handleDragEnd")
-        id=state.field.instanceId>
+        id=state.field.instanceId
+    >
         <div class=[
             "field-label",
             {
@@ -28,22 +29,31 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             },
         ]>
             <span
-                id=(state.field.instanceId + "-label")
+                id=state.field.instanceId + "-label"
                 title=state.label
-                class="label-text">
+                class="label-text"
+            >
                 <if(state.field.required && state.field.showLabel)>
-                    <span class="required-field">
-                        *
-                    </span>
+                    <span class="required-field">*</span>
                 </if>
-                <if(state.field.showLabel)>
-                    ${state.label}
-                </if>
+                <if(state.field.showLabel)>${state.label}</if>
             </span>
         </div>
         <div class="field-icon">
             <if(state.hint)>
-                <overlay-icon isHint content=state.hint title=state.label/>
+                <overlay-icon
+                    isHint
+                    content=state.hint
+                    title=state.label
+                    description=(
+                        state.translations[
+                            "Translatable#Hint_Button_Description"
+                        ]
+                    )
+                />
+                <span id=`${state.labelId}-field-description` class="d-none">
+                    <translation-string pattern=state.hint/>
+                </span>
             </if>
         </div>
         <div
@@ -55,7 +65,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 state.errorMessages && state.errorMessages.length
                     ? "true"
                     : "false"
-            )>
+            )
+        >
             <if(!state.field.empty && !state.field.asStructure)>
                 <${component.getInputComponent()} ...{
                     field: state.field,
@@ -73,7 +84,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <if(state.errorMessages && state.errorMessages.length)>
             <div
                 class="validation-errors"
-                id=`${state.field.instanceId}-label-error`>
+                id=`${state.field.instanceId}-label-error`
+            >
                 <for|error, index| of=state.errorMessages>
                     <span>
                         <translation-string pattern=error/>
@@ -84,7 +96,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         </if>
         <if(
             component.hasChildren() &&
-            (!state.field.empty || state.field.asStructure)
+                (!state.field.empty || state.field.asStructure),
         )>
             <span class="minimize-icon-container">
                 <if(state.minimized)>
@@ -92,8 +104,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 </if>
                 <else>
                     <span on-click("minimize") class="kix-icon-triangle-up">
-                        <span class="path1"/>
-                        <span class="path2"/>
+                        <span class="path1"/><span class="path2"/>
                     </span>
                 </else>
             </span>
@@ -105,10 +116,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 </if>
                 <if(state.canDraggable)>
                     <div
-                        title=state.translations["Translatable#Sort"]
+                        title=(state.translations["Translatable#Sort"])
                         on-mouseenter("setDraggable", true)
                         on-mouseleave("setDraggable", false)
-                        class="form-control-button button-without-text drag-button">
+                        class="form-control-button button-without-text drag-button"
+                    >
                         <span class="kix-icon-sort-up"/>
                         <span class="kix-icon-sort-down"/>
                     </div>
@@ -118,8 +130,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     </div>
     <if(
         !state.minimized &&
-        (!state.field.empty || state.field.asStructure) &&
-        component.hasChildren()
+            (!state.field.empty || state.field.asStructure) &&
+            component.hasChildren(),
     )>
         <div class="sub-field-container">
             <field-container
@@ -127,7 +139,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 fields=state.field.children
                 formId=state.formId
                 additionalFieldControlsNeeded=input.additionalFieldControlsNeeded
-                draggable=state.field.draggableFields/>
+                draggable=state.field.draggableFields
+            />
         </div>
     </if>
 </if>

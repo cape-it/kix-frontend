@@ -885,6 +885,9 @@ msgstr ""
 msgid "Dashboard Refresh Interval (Minutes)"
 msgstr "Intervalle de rafraîchissement du tableau de bord (minutes)"
 
+msgid "Dashboard_Search_Hint"
+msgstr "Ouvre une superposition contenant des informations supplémentaires sur la recherche."
+
 msgid "Data Source"
 msgstr "Source des données"
 
@@ -2585,6 +2588,9 @@ msgstr "Cacher"
 msgid "Hint"
 msgstr "Indice"
 
+msgid "Hint_Button_Description"
+msgstr "Ouvre une superposition contenant un texte d'indication pour ce champ de saisie."
+
 msgid "History"
 msgstr "L'histoire"
 
@@ -3618,7 +3624,7 @@ msgstr "Fin du plan"
 msgid "Plan: {0} - {1}"
 msgstr "Plan : {0} - {1}"
 
-msgid "Please enter a search term for a organisation."
+msgid "Please enter a search term for an organisation."
 msgstr "Veuillez saisir un terme de recherche pour une organisation."
 
 msgid "Please enter a search term."
