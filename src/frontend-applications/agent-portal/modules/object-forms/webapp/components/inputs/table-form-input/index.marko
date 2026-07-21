@@ -14,13 +14,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             readonly: state.readonly,
         },
     ]>
-
         <div
             class="df-table-input-container table-container"
             aria-labelledby=input.labelId
-            aria-describedby=`${input.labelId}-error`
+            aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
             aria-details=`${input.labelId}-description`
-            aria-invalid=state.isInvalid ? "true" : "false">
+            aria-invalid=state.isInvalid ? "true" : "false"
+        >
             <table class=[
                 "table table-striped",
                 {
@@ -30,9 +30,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 <thead>
                     <tr>
                         <for|col| of=state.columns>
-                            <th scope="col">
-                                ${col}
-                            </th>
+                            <th scope="col">${col}</th>
                         </for>
                         <if(state.hasAction && !state.readonly)>
                             <th scope="col">
@@ -56,7 +54,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                                 rowIndex,
                                                 colIndex,
                                             )
-                                            class="form-control">
+                                            class="form-control"
+                                        >
                                     </td>
                                 </for>
                                 <if(state.hasAction && !state.readonly)>
@@ -70,7 +69,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                                     ]
                                                 )
                                                 on-click("tableRowAdded")
-                                                class="button btn btn-sm btn-outline-secondary me-1">
+                                                class="button btn btn-sm btn-outline-secondary me-1"
+                                            >
                                                 <i class="fas fa-plus-circle"/>
                                             </button>
                                         </if>
@@ -86,7 +86,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                                     "tableRowRemoved",
                                                     rowIndex,
                                                 )
-                                                class="button btn btn-sm btn-outline-secondary">
+                                                class="button btn btn-sm btn-outline-secondary"
+                                            >
                                                 <i class="fas fa-minus-circle"/>
                                             </button>
                                         </if>

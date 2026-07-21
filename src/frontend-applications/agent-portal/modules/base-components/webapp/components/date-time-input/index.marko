@@ -22,7 +22,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 type="date"
                 placeholder=state.placeholder
                 aria-labelledby=input.labelId
-                aria-describedby=`${input.labelId}-error`
+                aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
                 aria-invalid=state.invalid ? "true" : "false"
                 required
                 readonly=state.field.readonly
@@ -30,7 +30,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 min=state.minDate
                 max=state.maxDate
                 on-change("dateChanged")
-                on-blur("focusLost")>
+                on-blur("focusLost")
+            >
         </if>
         <if(state.inputType === "DATE_TIME" || state.inputType === "TIME")>
             <input
@@ -45,13 +46,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 type="time"
                 placeholder=state.placeholder
                 aria-labelledby=input.labelId
-                aria-describedby=`${input.labelId}-error`
+                aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
                 aria-invalid=state.invalid ? "true" : "false"
                 required
                 readonly=state.field.readonly
                 disabled=state.field.readonly
                 on-change("timeChanged")
-                on-blur("focusLost")>
+                on-blur("focusLost")
+            >
         </if>
     </span>
 </if>

@@ -16,9 +16,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
       class="form-control"
       autocomplete=state.autocompleteProperty
       aria-labelledby=input.labelId
-      aria-describedby=`${input.labelId}-error`
+      aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
       aria-details=`${input.labelId}-description`
-      aria-invalid=(state.isInvalid ? "true" : "false")>
+      aria-invalid=state.isInvalid ? "true" : "false"
+   >
    <if(state.isPassword)>
       <button
          aria-label=(
@@ -26,7 +27,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
          )
          aria-pressed=state.isPasswordVisible.toString()
          on-click("togglePasswordVisible")
-         class="p-2 toggle">
+         class="p-2 toggle"
+      >
          <i class=[
             "far",
             {

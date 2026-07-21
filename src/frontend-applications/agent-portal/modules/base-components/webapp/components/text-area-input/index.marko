@@ -22,17 +22,18 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             maxlength=state.field.maxLength
             placeholder=state.placeholder
             aria-labelledby=input.labelId
-            aria-describedby=`${input.labelId}-error`
-            aria-invalid=(state.invalid ? "true" : "false")
+            aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
+            aria-invalid=state.invalid ? "true" : "false"
             readonly=state.field.readonly
             on-blur("focusLost")
-            on-change("valueChanged")>${state.currentValue}</textarea>
+            on-change("valueChanged")
+        >${state.currentValue}</textarea>
     </if>
     <else>
         <span no-update>
-            <textarea
-                key=state.field.instanceId
-                class="input-style">${state.currentValue}</textarea>
+            <textarea key=state.field.instanceId class="input-style">${
+                state.currentValue
+            }</textarea>
         </span>
     </else>
 </if>

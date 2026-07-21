@@ -9,6 +9,7 @@
 
 import { ComponentState } from './ComponentState';
 import { FormInputComponent } from '../../../../../modules/base-components/webapp/core/FormInputComponent';
+import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
 
 class Component extends FormInputComponent<any, ComponentState> {
 

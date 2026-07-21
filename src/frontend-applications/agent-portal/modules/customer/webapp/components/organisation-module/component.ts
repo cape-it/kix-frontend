@@ -30,7 +30,7 @@ class Component extends AbstractMarkoComponent<ComponentState, OrganisationConte
         ]);
 
         this.state.placeholder = await TranslationService.translate(
-            'Translatable#Please enter a search term for a organisation.'
+            'Translatable#Please enter a search term for an organisation.'
         );
         this.state.filterValue = this.context.filterValue;
     }

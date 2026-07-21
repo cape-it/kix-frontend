@@ -374,7 +374,8 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                         'aria-label': 'Rich text editor',
                         'aria-multiline': 'true',
                         'aria-labelledby': `${this.input.labelId}`,
-                        'aria-describedby': `${this.input.labelId}-error ${this.state.editorId}-accessibility-help-hint`,
+                        // tslint:disable:max-line-length
+                        'aria-describedby': `${this.input.labelId}-error ${this.input.labelId}-field-description ${this.state.editorId}-accessibility-help-hint`,
                         'aria-details': `${this.input.labelId}-description`,
                         'aria-invalid': this.input.invalid ? 'true' : 'false'
                     },

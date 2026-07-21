@@ -11,7 +11,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <form-list
         placeholder=state.placeholder
         labelId=input.labelId
-        aria-describedby=`${input.labelId}-error`
+        aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
         aria-invalid=state.invalid ? "true" : "false"
         searchCallback=state.searchCallback
         autoCompleteConfiguration=(
@@ -20,11 +20,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         on-focusLost("focusLost")
         on-nodesChanged("nodesChanged")
         invalid=state.invalid
-        readonly=(state.field.readonly)
+        readonly=state.field.readonly
         multiselect=state.multiselect
         treeId=state.treeId
         freeText=!state.possibleValuesOnly && state.freeText
-        filterByTree=state.filterByTree/>
+        filterByTree=state.filterByTree
+    />
 </if>
 <else>
     <loading-spinner/>

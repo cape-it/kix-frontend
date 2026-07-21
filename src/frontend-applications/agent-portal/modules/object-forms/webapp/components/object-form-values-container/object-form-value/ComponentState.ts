@@ -32,7 +32,7 @@ export class ComponentState extends AbstractComponentState {
         public isEmpty: boolean = false,
         public configReadOnly: boolean = false,
         public displayNone: boolean = false,
-        public prepared: boolean = false
+        public prepared: boolean = false,
     ) {
         super();
     }

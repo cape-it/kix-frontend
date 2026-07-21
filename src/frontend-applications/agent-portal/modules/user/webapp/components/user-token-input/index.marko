@@ -15,12 +15,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             readonly
             disabled
             aria-labelledby=input.labelId
-            aria-describedby=`${input.labelId}-error`
+            aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
             aria-details=`${input.labelId}-description`
-            class="input-style">
+            class="input-style"
+        >
         <button
             on-click("generateNewToken")
-            class="kix-button form-button file-upload-button">
+            class="kix-button form-button file-upload-button"
+        >
             <translation-string pattern="Translatable#Generate New Token"/>
         </button>
     </div>

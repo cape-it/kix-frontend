@@ -892,6 +892,9 @@ msgstr ""
 msgid "Dashboard Refresh Interval (Minutes)"
 msgstr ""
 
+msgid "Dashboard_Search_Hint"
+msgstr "Opens an overlay with additional information for the search."
+
 msgid "Data Source"
 msgstr ""
 
@@ -2969,6 +2972,9 @@ msgstr ""
 msgid "Hint"
 msgstr ""
 
+msgid "Hint_Button_Description"
+msgstr "Opens an overlay with a hint text for this input field."
+
 msgid "History"
 msgstr ""
 
@@ -3994,7 +4000,7 @@ msgstr ""
 msgid "Plan: {0} - {1}"
 msgstr ""
 
-msgid "Please enter a search term for a organisation."
+msgid "Please enter a search term for an organisation."
 msgstr ""
 
 msgid "Please enter a search term."

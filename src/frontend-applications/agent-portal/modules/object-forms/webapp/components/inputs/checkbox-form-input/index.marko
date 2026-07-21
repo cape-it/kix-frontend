@@ -14,10 +14,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             checked=state.value
             disabled=state.readonly
             on-click("valueChanged")
-            aria-describedby=`${input.labelId}-error`
+            aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
             aria-details=`${input.labelId}-description`
             aria-invalid=state.isInvalid ? "true" : "false"
             class="form-check-input"
-            id="flexSwitchCheckDefault">
+            id="flexSwitchCheckDefault"
+        >
     </div>
 </div>

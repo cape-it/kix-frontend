@@ -20,28 +20,41 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             "d-none": state.displayNone,
          },
       ]>
-         <label
-            id=state.labelId
-            class="form-label d-flex align-items-center m-0 mb-1 text-truncate">
+         <div class="d-flex align-items-center m-0 mb-1">
             <add-remove-form-value-control
                formValue=input.formValue
-               key="control-" + input.formValue.instanceId/>
+               key="control-" + input.formValue.instanceId
+            />
             <if(state.isConfigContext)>
                <button
                   type="button"
                   class="btn btn-sm btn-light text-black me-3"
                   aria-label=(state.translations["Translatable#Edit Field"])
                   title=(state.translations["Translatable#Edit Field"])
-                  on-click("editField")>
+                  on-click("editField")
+               >
                   <i class="fa-regular fa-pen-to-square"/>
                </button>
             </if>
-            ${state.label}
-            <if(state.required)>
-               *
-            </if>
+            <label
+               id=state.labelId
+               class="form-label d-flex align-items-center m-0 text-truncate"
+            >
+               ${state.label}
+               <if(state.required)>*</if>
+            </label>
             <if(state.hint)>
-               <overlay-icon isHint content=state.hint title=state.label/>
+               <overlay-icon
+                  isHint
+                  content=state.hint
+                  title=state.label
+                  description=(
+                     state.translations["Translatable#Hint_Button_Description"]
+                  )
+               />
+               <span id=`${state.labelId}-field-description` class="d-none">
+                  <translation-string pattern=state.hint/>
+               </span>
             </if>
             <if(state.isConfigContext)>
                <if(!state.enabled)>
@@ -60,22 +73,22 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                   </span>
                </if>
                <if(state.configReadOnly)>
-                  <span class="badge text-bg-secondary mx-2">
-                     Readonly
-                  </span>
+                  <span class="badge text-bg-secondary mx-2">Readonly</span>
                </if>
             </if>
-         </label>
+         </div>
          <if(state.formValue.description)>
             <div
                class="alert alert-light"
                role="alert"
-               id=`${state.labelId}-description`>
+               id=`${state.labelId}-description`
+            >
                <iframe-content
                   html=state.formValue.description
                   style="min-height: unset;"
                   useKIXStyle
-                  calculateHeight/>
+                  calculateHeight
+               />
             </div>
          </if>
          <div
@@ -89,35 +102,39 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                },
             ]
             key=`${state.elementId}-input-container`
-            aria-invalid=(state.validationErrors.length ? "true" : "false")>
+            aria-invalid=state.validationErrors.length ? "true" : "false"
+         >
             <if(state.isConfigContext && state.isEmpty)/>
             <else-if(!state.formValue["COUNT_CONTAINER"])>
                <if(state.inputTemplate)>
                   <${state.inputTemplate}
                      formValue=input.formValue
                      labelId=state.labelId
-                     contextInstanceId=input.contextInstanceId/>
+                     contextInstanceId=input.contextInstanceId
+                  />
                </if>
                <else-if(input.formValue.inputComponentId === "no-input")/>
                <else>
                   <text-form-input
                      formValue=input.formValue
                      labelId=state.labelId
-                     contextInstanceId=input.contextInstanceId/>
+                     contextInstanceId=input.contextInstanceId
+                  />
                </else>
             </else-if>
          </div>
       </div>
       <if(
          !state.displayNone &&
-         !state.formValue.readonly &&
-         Array.isArray(state.formValue.actions) &&
-         state.formValue.actions.length > 0
+            !state.formValue.readonly &&
+            Array.isArray(state.formValue.actions) &&
+            state.formValue.actions.length > 0,
       )>
          <actions-container
             actions=state.formValue.actions
             isSelectInput=state.formValue.inputComponentId ===
-            "select-form-input"/>
+            "select-form-input"
+         />
       </if>
       <if(state.validationErrors.length)>
          <div
@@ -127,11 +144,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                   "d-none": state.displayNone,
                },
             ]
-            id=`${state.labelId}-error`>
+            id=`${state.labelId}-error`
+         >
             <for|validationError| of=state.validationErrors>
-               <span class="text-danger">
-                  ${validationError.message}
-               </span>
+               <span class="text-danger">${validationError.message}</span>
             </for>
          </div>
       </if>
@@ -140,7 +156,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             formValues=state.formValues
             parent=input.formValue
             contextInstanceId=input.contextInstanceId
-            formLayout=input.formLayout/>
+            formLayout=input.formLayout
+         />
       </if>
    </div>
 </if>

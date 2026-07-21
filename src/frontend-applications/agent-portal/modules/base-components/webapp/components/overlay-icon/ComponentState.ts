@@ -12,7 +12,8 @@ import { AbstractComponentState } from '../../core/AbstractComponentState';
 export class ComponentState extends AbstractComponentState {
 
     public constructor(
-        public show: boolean = false
+        public show: boolean = false,
+        public defaultDescription: string = 'Translatable#Opens an overlay'
     ) {
         super();
     }
