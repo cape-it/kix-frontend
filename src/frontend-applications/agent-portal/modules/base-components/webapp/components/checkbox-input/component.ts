@@ -44,6 +44,12 @@ class Component extends FormInputComponent<any, ComponentState> {
         super.provideValue(this.state.checked);
     }
 
+    public preventDefault(event: KeyboardEvent): void {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+        }
+    }
+
     public onDestroy(): void {
         super.onDestroy();
     }

@@ -60,8 +60,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             type="button"
             on-click("run")
             title=(state.translations["Translatable#Start Import"])
-            disabled=!state.canRun
-            class="kix-button submit-button">
+            class=["kix-button submit-button", {disabled: !state.canRun}]>
             <span class="kix-icon-import" aria-hidden="true"/>
             <translation-string pattern="Translatable#Start Import"/>
         </button>

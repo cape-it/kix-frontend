@@ -8,11 +8,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <div.linkable-objects-form-button-container>
-    <button.kix-button.form-blank-submit-button
+    <button
         type="button"
+        class=["kix-button form-blank-submit-button", {disabled: !state.canSearch}]
         on-click("executeSearch")
-        title=state.translations["Translatable#Start search"]
-        disabled=!state.canSearch>
+        title=state.translations["Translatable#Start search"]>
         <span.kix-icon-search aria-hidden="true"/>
         <translation-string pattern="Translatable#Start search"/>
     </button>

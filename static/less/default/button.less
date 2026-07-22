@@ -31,7 +31,7 @@
         }
     }
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled, .disabled) {
         background-color: darken(@button-bg-color, 10%);
         border-color: darken(@border-color, 10%);
 
@@ -43,7 +43,8 @@
         }
     }
 
-    &:disabled {
+    &:disabled,
+    &.disabled {
         background-color: @secondary-6;
         color: @secondary-2;
         border-color: @secondary-2;
@@ -67,7 +68,7 @@ button.kix-button {
     .button-color();
     .font-size-normal();
 
-    &:not(:disabled) {
+    &:not(:disabled, .disabled) {
         cursor: pointer;
     }
 
@@ -77,7 +78,7 @@ button.kix-button {
     border: 1px solid;
     position: relative;
 
-    &:not(:disabled) {
+    &:not(:disabled, .disabled) {
         .shadow-1;
     }
 
@@ -129,7 +130,7 @@ button.kix-button {
     &.submit-button {
         .button-color(@primary-6, @secondary-6, @primary-6, @secondary-0);
 
-        &:hover:not(:disabled) {
+        &:hover:not(:disabled, .disabled) {
             background-color: @secondary-6;
 
             >[class^="kix-icon-"],
@@ -142,7 +143,7 @@ button.kix-button {
     &.cancel-button {
         .button-color(@tertiary-0, @secondary-6, @tertiary-0, @secondary-0);
 
-        &:hover:not(:disabled) {
+        &:hover:not(:disabled, .disabled) {
             background-color: @secondary-6;
 
             >[class^="kix-icon-"],
@@ -155,7 +156,7 @@ button.kix-button {
     &.form-button {
         .button-color(@primary-2, @secondary-4, @secondary-3, @secondary-0, @primary-2);
 
-        &:hover:not(:disabled) {
+        &:hover:not(:disabled, .disabled) {
             color: @secondary-0;
         }
     }
@@ -181,7 +182,7 @@ button.kix-button {
     &.form-blank-button {
         .button-color(@primary-2, @secondary-6, @secondary-3, @secondary-0, @primary-2);
 
-        &:hover:not(:disabled) {
+        &:hover:not(:disabled, .disabled) {
             background-color: @secondary-6;
             color: @secondary-0;
         }
@@ -190,7 +191,7 @@ button.kix-button {
     &.form-blank-cancel-button {
         .button-color(@tertiary-0, @secondary-6, @secondary-3, @secondary-0, @tertiary-0);
 
-        &:hover:not(:disabled) {
+        &:hover:not(:disabled, .disabled) {
             background-color: @secondary-6;
             color: @secondary-0;
         }
@@ -199,7 +200,7 @@ button.kix-button {
     &.form-blank-submit-button {
         .button-color(@primary-6, @secondary-6, @secondary-3, @secondary-0, @primary-6);
 
-        &:hover:not(:disabled) {
+        &:hover:not(:disabled, .disabled) {
             background-color: @secondary-6;
             color: @secondary-0;
         }
@@ -208,7 +209,7 @@ button.kix-button {
     &.special-button {
         .button-color(@primary-6, @primary-6, @secondary-6, @secondary-6, @primary-6);
 
-        &:hover:not(:disabled) {
+        &:hover:not(:disabled, .disabled) {
 
             >[class^="kix-icon-"],
             >[class*=" kix-icon-"] {
