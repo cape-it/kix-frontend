@@ -645,6 +645,9 @@ msgstr "Geschlossen am"
 msgid "Code"
 msgstr "Code"
 
+msgid "Collapse"
+msgstr "Einklappen"
+
 msgid "Collapse All"
 msgstr "Alle einklappen"
 
@@ -1353,6 +1356,9 @@ msgstr "Vorhandene Verknüpfungen ({0})"
 
 msgid "Exit KIX without asking"
 msgstr "KIX ohne Rückfrage verlassen"
+
+msgid "Expand"
+msgstr "Erweitern"
 
 msgid "Expand All"
 msgstr "Alle ausklappen"

@@ -623,6 +623,9 @@ msgstr "Fermé à"
 msgid "Code"
 msgstr "Code"
 
+msgid "Collapse"
+msgstr "Réduire"
+
 msgid "Collapse All"
 msgstr "Réduire tout"
 
@@ -1332,6 +1335,9 @@ msgstr "Liens existants ({0})"
 
 msgid "Exit KIX without asking"
 msgstr "Quitter KIX sans demander"
+
+msgid "Expand"
+msgstr "Développer"
 
 msgid "Expand All"
 msgstr "Tout développer"
