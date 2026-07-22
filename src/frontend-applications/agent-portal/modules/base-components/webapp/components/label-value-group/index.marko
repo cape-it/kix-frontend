@@ -74,12 +74,30 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             },
                         ]/>
                         <if(component.groupIsMinimized(index))>
-                            <span class="kix-icon-sort-down as-button"/>
+                            <button
+                                type="button"
+                                class="kix-icon-sort-down as-button bg-transparent"
+                                title=(
+                                    state.translations["Translatable#Expand"]
+                                )
+                                aria-label=(
+                                    state.translations["Translatable#Expand"]
+                                )
+                            />
                         </if>
                         <else>
-                            <span class="kix-icon-triangle-up as-button">
+                            <button
+                                type="button"
+                                class="kix-icon-triangle-up as-button bg-transparent"
+                                title=(
+                                    state.translations["Translatable#Collapse"]
+                                )
+                                aria-label=(
+                                    state.translations["Translatable#Collapse"]
+                                )
+                            >
                                 <span class="path1"/><span class="path2"/>
-                            </span>
+                            </button>
                         </else>
                     </div>
                 </if>

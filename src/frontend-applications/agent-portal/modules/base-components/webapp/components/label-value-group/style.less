@@ -83,4 +83,13 @@
             }
         }
     }
+
+    & button:focus-visible {
+        outline: @focus-outline;
+        outline-offset: 2px;
+    }
+
+    & button:focus:not(:focus-visible) {
+        outline: none;
+    }
 }

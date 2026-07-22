@@ -631,6 +631,9 @@ msgstr ""
 msgid "Code"
 msgstr ""
 
+msgid "Collapse"
+msgstr ""
+
 msgid "Collapse All"
 msgstr ""
 
@@ -1333,6 +1336,9 @@ msgid "Existing Links ({0})"
 msgstr ""
 
 msgid "Exit KIX without asking"
+msgstr ""
+
+msgid "Expand"
 msgstr ""
 
 msgid "Expand All"
