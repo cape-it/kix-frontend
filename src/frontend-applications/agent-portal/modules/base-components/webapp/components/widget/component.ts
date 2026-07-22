@@ -16,6 +16,7 @@ import { ActionFactory } from '../../core/ActionFactory';
 import { BrowserUtil } from '../../core/BrowserUtil';
 import { ClientStorageService } from '../../core/ClientStorageService';
 import { IAction } from '../../core/IAction';
+import { PlaceholderService } from '../../core/PlaceholderService';
 import { TabContainerEvent } from '../../core/TabContainerEvent';
 import { TabContainerEventData } from '../../core/TabContainerEventData';
 import { ComponentState } from './ComponentState';
@@ -61,7 +62,17 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
     }
 
     private async setTitle(title: string): Promise<void> {
-        this.state.title = await TranslationService.translate(title);
+        const hasPlaceholders = PlaceholderService.getInstance().extractPlaceholders(title);
+        if (hasPlaceholders?.length) {
+            const object = await this.context?.getObject();
+            const translatedTitle = await TranslationService.translate(title);
+            const titleWithPlaceholder = await PlaceholderService.getInstance().replacePlaceholders(
+                translatedTitle, object
+            );
+            this.state.title = titleWithPlaceholder;
+        } else {
+            this.state.title = await TranslationService.translate(title);
+        }
     }
 
     public async onMount(): Promise<void> {
