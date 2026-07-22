@@ -14,3 +14,11 @@
     grid-column: 2;
     position: absolute;
 }
+
+.form-list-input-container:focus-within:has(.selected-nodes:focus-visible) {
+    outline: @focus-outline;
+}
+
+.selected-nodes:focus-visible {
+    outline: 0;
+}

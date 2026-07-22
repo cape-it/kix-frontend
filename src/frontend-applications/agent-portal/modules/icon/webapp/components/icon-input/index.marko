@@ -8,35 +8,41 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <div class="container-fluid">
-    <ul class="nav nav-tabs">
+    <ul class="nav nav-tabs" role="tablist">
         <if(state.libraryEnabled)>
-            <li class="nav-item" on-click("switchMode")>
-                <a
-                    class=[
-                        "nav-link",
-                        {
-                            active: !state.fileUpload,
-                        },
-                    ]
-                    aria-current="page"
-                    href="#"
+            <li class="nav-item" role="presentation">
+                <button
+                    type="button"
+                    id="library-tab" + state.componentId
+                    class="nav-link active"
+                    role="tab"
+                    data-bs-toggle="tab"
+                    data-bs-target="#library" + state.componentId
+                    aria-controls="library" + state.componentId
+                    aria-selected="true"
                 >
                     <translation-string pattern="Translatable#Library"/>
-                </a>
+                </button>
             </li>
         </if>
-        <li class="nav-item" on-click("switchMode")>
-            <a
+        <li class="nav-item" role="presentation">
+            <button
+                type="button"
+                id="file-tab" + state.componentId
                 class=[
-                    "nav-link",
-                    {
-                        active: state.fileUpload,
-                    },
-                ]
-                href="#"
+                        "nav-link",
+                        {
+                            active: !state.libraryEnabled,
+                        },
+                    ]
+                role="tab"
+                data-bs-toggle="tab"
+                data-bs-target="#file" + state.componentId
+                aria-controls="file" + state.componentId
+                aria-selected="false"
             >
                 <translation-string pattern="Translatable#File Upload"/>
-            </a>
+            </button>
         </li>
     </ul>
 
@@ -44,13 +50,15 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <div class="col-3 icon-preview d-flex align-items-center justify-content-center">
             <icon icon=state.icon/>
         </div>
-        <div class="col-9">
-            <if(state.fileUpload)>
-                <icon-file-chooser on-iconChanged("iconChanged")/>
+        <div class="col-9 tab-content">
+            <if(state.libraryEnabled)>
+                <div id="library" + state.componentId class="tab-pane active" role="tabpanel" aria-labelledby="library-tab" + state.componentId>
+                    <icon-library-chooser on-iconChanged("iconChanged")/>
+                </div>
             </if>
-            <else>
-                <icon-library-chooser on-iconChanged("iconChanged")/>
-            </else>
+            <div id="file" + state.componentId class=["tab-pane",{"active": !state.libraryEnabled}] role="tabpanel" aria-labelledby="file-tab" + state.componentId>
+                <icon-file-chooser on-iconChanged("iconChanged")/>
+            </div>
         </div>
     </div>
 </div>

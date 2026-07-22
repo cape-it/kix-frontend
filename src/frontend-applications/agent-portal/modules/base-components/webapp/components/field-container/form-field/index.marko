@@ -100,12 +100,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         )>
             <span class="minimize-icon-container">
                 <if(state.minimized)>
-                    <span on-click("minimize") class="kix-icon-sort-down"/>
+                    <button type="button" on-click("minimize") class="kix-icon-sort-down" aria-label="expand"/>
                 </if>
                 <else>
-                    <span on-click("minimize") class="kix-icon-triangle-up">
-                        <span class="path1"/><span class="path2"/>
-                    </span>
+                    <button type="button" on-click("minimize") class="kix-icon-triangle-up" aria-label="collapse">
+                        <span class="path1"/>
+                        <span class="path2"/>
+                    </button>
                 </else>
             </span>
         </if>

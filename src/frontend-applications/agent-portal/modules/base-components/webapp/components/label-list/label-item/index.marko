@@ -10,6 +10,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 <if(state.prepared && state.label)>
     <if(input.interactable)>
         <button
+            type="button"
             class=["label-item-container", "interactable", state.label.classes]
             title=state.label.tooltip
             aria-label=state.label.tooltip
@@ -69,11 +70,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     </for>
                 </if>
                 <if(input.removeLabels)>
-                    <span
+                    <button
+                        type="button"
                         on-click("removeLabel")
                         on-keydown("removeLabel")
                         class="kix-icon-close label-item-remove"
-                        role="button"
                         aria-label=(
                             state.translations["Translatable#remove label"]
                         )
@@ -85,8 +86,6 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <else>
         <span
             class=["label-item-container", state.label.classes]
-            title=state.label.tooltip
-            aria-label=state.label.tooltip
             on-click("labelClicked")
         >
             <div class=[
@@ -141,10 +140,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     </for>
                 </if>
                 <if(input.removeLabels)>
-                    <span
+                    <button
+                        type="button"
                         on-click("removeLabel")
                         class="kix-icon-close label-item-remove"
-                        role="button"
                         aria-label=(
                             state.translations["Translatable#remove label"]
                         )

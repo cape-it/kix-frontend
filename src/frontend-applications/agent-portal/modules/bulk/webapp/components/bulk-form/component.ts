@@ -169,28 +169,30 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public async run(): Promise<void> {
-        const objectName = await LabelService.getInstance().getObjectName(this.state.bulkManager?.objectType, true);
+        if (this.state.canRun) {
+            const objectName = await LabelService.getInstance().getObjectName(this.state.bulkManager?.objectType, true);
 
-        let validationResult = await this.state.bulkManager?.validate();
-        const linkValidationResult = await this.state.linkManager?.validate();
-        validationResult = [...validationResult, ...linkValidationResult];
+            let validationResult = await this.state.bulkManager?.validate();
+            const linkValidationResult = await this.state.linkManager?.validate();
+            validationResult = [...validationResult, ...linkValidationResult];
 
-        if (validationResult.some((r) => r.severity === ValidationSeverity.ERROR)) {
-            this.showValidationError(validationResult.filter((r) => r.severity === ValidationSeverity.ERROR));
-        } else {
-            const objects = this.state.bulkManager?.selectedObjects;
-            const editableValues = await this.state.bulkManager?.getEditableValues();
+            if (validationResult.some((r) => r.severity === ValidationSeverity.ERROR)) {
+                this.showValidationError(validationResult.filter((r) => r.severity === ValidationSeverity.ERROR));
+            } else {
+                const objects = this.state.bulkManager?.selectedObjects;
+                const editableValues = await this.state.bulkManager?.getEditableValues();
 
-            const title = await TranslationService.translate('Translatable#Execute now?');
-            const question = await TranslationService.translate(
-                'Translatable#You will edit {0} attributes for {1} {2}. Execute now?',
-                [editableValues.length, objects.length, objectName]
-            );
-            BrowserUtil.openConfirmOverlay(
-                title,
-                question,
-                this.runBulkManager.bind(this)
-            );
+                const title = await TranslationService.translate('Translatable#Execute now?');
+                const question = await TranslationService.translate(
+                    'Translatable#You will edit {0} attributes for {1} {2}. Execute now?',
+                    [editableValues.length, objects.length, objectName]
+                );
+                BrowserUtil.openConfirmOverlay(
+                    title,
+                    question,
+                    this.runBulkManager.bind(this)
+                );
+            }
         }
     }
 
