@@ -9,15 +9,16 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
 <if(
     input.draggable &&
-    state.fields.length > 1 &&
-    state.dragStartInstanceId &&
-    state.dragStartIndex !== 0
+        state.fields.length > 1 &&
+        state.dragStartInstanceId &&
+        state.dragStartIndex !== 0,
 )>
     <div.field-drop-zone
         on-drop("handleDrop", 0)
         on-dragover("allowDrop")
         on-dragenter("handleDragEnter")
-        on-dragleave("handleDragLeave")/>
+        on-dragleave("handleDragLeave")
+    />
 </if>
 <for|field, index| of=state.fields>
     <if(field.visible)>
@@ -27,53 +28,66 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             formId=input.formId
             additionalFieldControlsNeeded=input.additionalFieldControlsNeeded
             draggable=(input.draggable && state.fields.length > 1)
+            contextInstanceId=(
+                input.contextInstanceId || component.contextInstanceId
+            )
             key=field.instanceId
             on-dragStart("dragStart")
-            on-dragEnd("dragEnd")>
+            on-dragEnd("dragEnd")
+        >
             <@additionalFieldControls>
                 <if(input.additionalFieldControlsNeeded)>
                     <if(component.canAdd(field))>
                         <button.kix-button.form-control-button.button-without-text
                             type="button"
-                            title=state.translations["Translatable#Add"]
-                            aria-label=state.translations["Translatable#Add"]
-                            on-click("addField", field)>
+                            title=(state.translations["Translatable#Add"])
+                            aria-label=(state.translations["Translatable#Add"])
+                            on-click("addField", field)
+                        >
                             <span.kix-icon-plus-blank/>
                         </button>
                     </if>
-                    <else>
-                        <span/>
-                    </else>
+                    <else><span/></else>
                     <if(component.canRemove(field))>
                         <button.kix-button.form-control-button.button-without-text
                             type="button"
-                            title=state.translations["Translatable#Delete"]
-                            aria-label=state.translations["Translatable#Delete"]
-                            on-click("removeField", field)>
+                            title=(state.translations["Translatable#Delete"])
+                            aria-label=(
+                                state.translations["Translatable#Delete"]
+                            )
+                            on-click("removeField", field)
+                        >
                             <span.kix-icon-minus/>
                         </button>
                     </if>
-                    <else>
-                        <span/>
-                    </else>
+                    <else><span/></else>
                 </if>
             </@additionalFieldControls>
         </form-field>
         <if(
             input.draggable &&
-            state.fields.length > 1 &&
-            state.dragStartInstanceId &&
-            state.dragStartIndex !== index &&
-            state.dragStartIndex !== index + 1
+                state.fields.length > 1 &&
+                state.dragStartInstanceId &&
+                state.dragStartIndex !== index &&
+                state.dragStartIndex !== index + 1,
         )>
             <div.field-drop-zone
                 on-drop("handleDrop", index + 1)
                 on-dragover("allowDrop")
                 on-dragenter("handleDragEnter")
-                on-dragleave("handleDragLeave")/>
+                on-dragleave("handleDragLeave")
+            />
         </if>
-        <if(field.countSeparatorString && field.countMax && field.countMax > 1 && state.fields[index+1] && state.fields[index+1].id === field.id)>
-            <p.field-separator><translation-string pattern=field.countSeparatorString/></p>
+        <if(
+            field.countSeparatorString &&
+                field.countMax &&
+                field.countMax > 1 &&
+                state.fields[index + 1] &&
+                state.fields[index + 1].id === field.id,
+        )>
+            <p.field-separator>
+                <translation-string pattern=field.countSeparatorString/>
+            </p>
         </if>
     </if>
 </for>

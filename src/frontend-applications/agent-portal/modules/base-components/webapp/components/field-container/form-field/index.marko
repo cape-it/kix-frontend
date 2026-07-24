@@ -73,6 +73,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     fieldId: state.field.property,
                     formId: state.formId,
                     labelId: state.field.instanceId + "-label",
+                    contextInstanceId:
+                        input.contextInstanceId || component.contextInstanceId,
                 }/>
             </if>
             <else>
@@ -100,12 +102,21 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         )>
             <span class="minimize-icon-container">
                 <if(state.minimized)>
-                    <button type="button" on-click("minimize") class="kix-icon-sort-down" aria-label="expand"/>
+                    <button
+                        type="button"
+                        on-click("minimize")
+                        class="kix-icon-sort-down"
+                        aria-label="expand"
+                    />
                 </if>
                 <else>
-                    <button type="button" on-click("minimize") class="kix-icon-triangle-up" aria-label="collapse">
-                        <span class="path1"/>
-                        <span class="path2"/>
+                    <button
+                        type="button"
+                        on-click("minimize")
+                        class="kix-icon-triangle-up"
+                        aria-label="collapse"
+                    >
+                        <span class="path1"/><span class="path2"/>
                     </button>
                 </else>
             </span>
@@ -141,6 +152,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 formId=state.formId
                 additionalFieldControlsNeeded=input.additionalFieldControlsNeeded
                 draggable=state.field.draggableFields
+                contextInstanceId=(
+                    input.contextInstanceId || component.contextInstanceId
+                )
             />
         </div>
     </if>

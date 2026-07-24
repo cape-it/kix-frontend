@@ -37,7 +37,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     <for|group| of=page.groups>
                         <if(page.groups.length > 1 || page.showSingleGroup)>
                             <widget
-                                contextInstanceId=input.contextInstanceId
+                                contextInstanceId=(
+                                    input.contextInstanceId ||
+                                    component.contextInstanceId
+                                )
                                 instanceId="form-group"
                                 minimizeInstanceId="form-group-" + group.id
                                 title=group.name
@@ -53,6 +56,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                         formId=state.formId
                                         additionalFieldControlsNeeded=state.additionalFieldControlsNeeded
                                         draggable=group.draggableFields
+                                        contextInstanceId=(
+                                            input.contextInstanceId ||
+                                            component.contextInstanceId
+                                        )
                                     />
                                 </@content>
                             </widget>
@@ -68,6 +75,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 formId=state.formId
                                 additionalFieldControlsNeeded=state.additionalFieldControlsNeeded
                                 draggable=group.draggableFields
+                                contextInstanceId=(
+                                    input.contextInstanceId ||
+                                    component.contextInstanceId
+                                )
                             />
                         </else>
                     </for>
