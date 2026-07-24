@@ -898,12 +898,13 @@
 │  ├─ publisher: Dylan Piercey
 │  ├─ email: dpiercey@ebay.com
 │  └─ path: node_modules/@marko/babel-utils
-├─ @marko/compiler@5.41.3
+├─ @marko/compiler@5.41.4
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ publisher: Dylan Piercey
 │  ├─ email: dpiercey@ebay.com
-│  └─ path: node_modules/@marko/compiler
+│  ├─ path: node_modules/@marko/compiler
+│  └─ licenseFile: node_modules/@marko/compiler/LICENSE
 ├─ @marko/fastify@1.1.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/fastify
@@ -911,11 +912,11 @@
 │  ├─ email: dpiercey@ebay.com
 │  ├─ path: node_modules/@marko/fastify
 │  └─ licenseFile: node_modules/@marko/fastify/LICENSE
-├─ @marko/runtime-tags@6.3.16
+├─ @marko/runtime-tags@6.3.20
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ path: node_modules/@marko/runtime-tags
-│  └─ licenseFile: node_modules/@marko/runtime-tags/README.md
+│  └─ licenseFile: node_modules/@marko/runtime-tags/LICENSE
 ├─ @pinojs/redact@0.4.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/pinojs/redact
@@ -1914,7 +1915,7 @@
 │  ├─ email: t.jameson.little@gmail.com
 │  ├─ path: node_modules/base64-js
 │  └─ licenseFile: node_modules/base64-js/LICENSE
-├─ baseline-browser-mapping@2.11.0
+├─ baseline-browser-mapping@2.11.1
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/web-platform-dx/baseline-browser-mapping
 │  ├─ path: node_modules/baseline-browser-mapping
@@ -1962,7 +1963,7 @@
 │  ├─ url: http://juliangruber.com
 │  ├─ path: node_modules/brace-expansion
 │  └─ licenseFile: node_modules/@fastify/static/node_modules/brace-expansion/LICENSE
-├─ brace-expansion@5.0.7
+├─ brace-expansion@5.0.8
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/juliangruber/brace-expansion
 │  ├─ path: node_modules/brace-expansion
@@ -2129,7 +2130,7 @@
 │  ├─ email: dfcreative@gmail.com
 │  ├─ path: node_modules/color-name
 │  └─ licenseFile: node_modules/color-name/LICENSE
-├─ color-name@2.1.0
+├─ color-name@2.1.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/colorjs/color-name
 │  ├─ publisher: Dmitry Iv
@@ -2754,7 +2755,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.395
+├─ electron-to-chromium@1.5.396
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -3767,7 +3768,7 @@
 │  ├─ repository: https://github.com/Leaflet/Leaflet
 │  ├─ path: node_modules/leaflet
 │  └─ licenseFile: node_modules/leaflet/LICENSE
-├─ less@4.7.0
+├─ less@4.8.0
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/less/less.js
 │  ├─ publisher: Alexis Sellier
@@ -3944,13 +3945,13 @@
 │  ├─ email: pnidem@gmail.com
 │  ├─ path: node_modules/marko-loader
 │  └─ licenseFile: node_modules/marko-loader/LICENSE
-├─ marko@5.39.25
+├─ marko@5.39.27
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ publisher: Patrick Steele-Idem
 │  ├─ email: pnidem@gmail.com
 │  ├─ path: node_modules/marko
-│  └─ licenseFile: node_modules/marko/README.md
+│  └─ licenseFile: node_modules/marko/LICENSE
 ├─ math-intrinsics@1.1.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/es-shims/math-intrinsics
@@ -3972,7 +3973,7 @@
 │  ├─ publisher: Mozilla Developer Network
 │  ├─ path: node_modules/mdn-data
 │  └─ licenseFile: node_modules/mdn-data/LICENSE
-├─ mdurl@2.0.0
+├─ mdurl@2.1.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/markdown-it/mdurl
 │  ├─ path: node_modules/mdurl
@@ -4516,7 +4517,7 @@
 │  ├─ repository: https://github.com/prosemirror/prosemirror-transform
 │  ├─ path: node_modules/prosemirror-transform
 │  └─ licenseFile: node_modules/prosemirror-transform/LICENSE
-├─ prosemirror-view@1.42.1
+├─ prosemirror-view@1.42.2
 │  ├─ licenses: MIT
 │  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-view
 │  ├─ path: node_modules/prosemirror-view
