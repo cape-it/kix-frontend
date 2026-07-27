@@ -55,6 +55,12 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
 
     public formContext: FormContext = FormContext.NEW;
 
+    private _hasCircularReference: boolean;
+
+    public get hasCircularReference(): boolean {
+        return this._hasCircularReference;
+    }
+
     public constructor(public objectFormHandler: ObjectFormHandler) {
         const extensions = ObjectFormRegistry.getInstance().getObjectFormValueMapperExtensions();
 
@@ -232,6 +238,13 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
 
     @MessureExecutionPerformance('Form')
     protected async mapFormConfiguration(): Promise<void> {
+        const fields = this.form?.pages?.flatMap((p) => p.groups.flatMap((g) => g.formFields || []));
+        this._hasCircularReference = FormConfigurationUtil.hasDependencyCycle(fields);
+
+        if (this._hasCircularReference) {
+            console.error('The configured form contains field dependencies with circular references.');
+        }
+
         if (Array.isArray(this.form?.pages)) {
             const pages = this.form?.pages?.filter((p) => Array.isArray(p.groups)) || [];
             for (const p of pages) {

@@ -22,6 +22,7 @@ import { ValidationResult } from '../../../base-components/webapp/core/Validatio
 import { ValidationSeverity } from '../../../base-components/webapp/core/ValidationSeverity';
 import { DynamicFieldValue } from '../../../dynamic-fields/model/DynamicFieldValue';
 import { TranslationService } from '../../../translation/webapp/core/TranslationService';
+import { FormConfigurationUtil } from '../../webapp/core/FormConfigurationUtil';
 import { ObjectFormRegistry } from '../../webapp/core/ObjectFormRegistry';
 import { FormValueBinding } from '../FormValueBinding';
 import { FormValueProperty } from '../FormValueProperty';
@@ -300,6 +301,23 @@ export class ObjectFormValue<T = any> {
         }
 
         this.hint = await TranslationService.translate(field.hint);
+
+        this.initFieldDependencies(field);
+    }
+
+    protected initFieldDependencies(field: FormFieldConfiguration): void {
+        if (!this.objectValueMapper.hasCircularReference && field.fieldDependencies?.length) {
+            field.fieldDependencies.forEach((p) => {
+                const formValue = this.objectValueMapper.findFormValue(p);
+                if (formValue) {
+                    formValue.addPropertyBinding(FormValueProperty.VALUE, (v) => this.dependencyValueChanged(v));
+                }
+            });
+        }
+    }
+
+    public dependencyValueChanged(formValue: ObjectFormValue): void {
+        return;
     }
 
     protected async setDefaultValue(field: FormFieldConfiguration): Promise<void> {

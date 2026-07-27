@@ -128,13 +128,11 @@
                 "--no-timeouts",
                 "--reporter",
                 "spec",
-                "configFile=mocha.json",
                 "--require source-map-support/register",
                 " --full-trace",
                 "--no-experimental-strip-types",
                 "--exit",
-                "src/**/*.test.ts",
-                "tests/**/*.test.ts"
+                "src/**/*.test.ts"
             ],
             "env": {
                 "NODE_ENV": "test",

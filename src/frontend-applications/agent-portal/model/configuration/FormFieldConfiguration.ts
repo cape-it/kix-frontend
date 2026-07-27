@@ -55,7 +55,8 @@ export class FormFieldConfiguration implements IConfiguration {
         public translateLabel: boolean = true,
         public valid: boolean = true,
         public countSeparatorString: string = null,
-        public description?: string
+        public description?: string,
+        public fieldDependencies: string[] = []
     ) {
         this.instanceId = existingFieldId ? existingFieldId : null;
 
