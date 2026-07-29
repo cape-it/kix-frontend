@@ -22,6 +22,7 @@ import {
     moveIntoNewParagraph,
     applyLastUsedMarks,
     sanitizeTextmoduleHtml,
+    sanitizeKixPlaceholderTextStyles,
     embedImageSrcIntoWrapper,
     repairImageSrcFromDataAttr,
     isLikelyImageUrl,
@@ -45,7 +46,8 @@ import {
     syncHighlightLikeNormalMark,
     findLinkRangeFromDomAnchor,
     moveCursorAfterRemovedLink,
-    isEmptyTiptapHtml
+    isEmptyTiptapHtml,
+    prepareHtmlWithPreservedJobWhitespace
 } from '../../static/utils/helpers';
 import { TiptapEditorService } from '../../core/TipTapEditorService';
 import { EventService } from '../../../../base-components/webapp/core/EventService';
@@ -231,6 +233,22 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         const comp = this;
         (window as any).__currentEditor = (): any => comp.editor;
 
+        const isJobContext = (): boolean => {
+            try {
+                const contextId = String(
+                    comp.context?.getConfiguration?.()?.id || ''
+                );
+
+                const route =
+                    `${window.location.pathname || ''}${window.location.hash || ''}`;
+
+                return /job/i.test(contextId) ||
+                    /(?:^|[\/#])jobs?(?:[\/?#]|$)/i.test(route);
+            } catch {
+                return false;
+            }
+        };
+
         const getPreparedEditorHtml = (): string => {
             if (!comp.editor) {
                 return '';
@@ -244,24 +262,46 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             let preparedHtml = rawHtml;
 
             try {
-                preparedHtml = prepareHtmlForEmail(rawHtml);
+                preparedHtml = prepareHtmlWithPreservedJobWhitespace(
+                    rawHtml,
+                    isJobContext(),
+                    prepareHtmlForEmail
+                );
             } catch (error) {
-                console.warn('[TT] prepareHtmlForEmail failed, using raw editor HTML', error);
+                console.warn(
+                    '[TT] prepareHtmlForEmail failed, using raw editor HTML',
+                    error
+                );
                 preparedHtml = rawHtml;
             }
 
-            const preparedImgCount = (preparedHtml.match(/<img\b/gi) || []).length;
+            const preparedImgCount =
+                (preparedHtml.match(/<img\b/gi) || []).length;
 
-            if (preparedImgCount < rawImgCount) {
-                console.warn('[TT] IMAGES DROPPED by prepareHtmlForEmail -> falling back to raw', {
-                    rawImgCount,
-                    preparedImgCount,
-                });
+            const imagesWereDropped =
+                preparedImgCount < rawImgCount;
 
-                return isEmptyEditorValue(rawHtml) ? '' : rawHtml;
+            if (imagesWereDropped) {
+                console.warn(
+                    '[TT] IMAGES DROPPED by prepareHtmlForEmail -> falling back to raw',
+                    {
+                        rawImgCount,
+                        preparedImgCount,
+                    }
+                );
             }
 
-            return isEmptyEditorValue(preparedHtml) ? '' : preparedHtml;
+            const finalHtml =
+                imagesWereDropped
+                    ? rawHtml
+                    : preparedHtml;
+
+            const sanitizedHtml =
+                sanitizeKixPlaceholderTextStyles(finalHtml);
+
+            return isEmptyEditorValue(sanitizedHtml)
+                ? ''
+                : sanitizedHtml;
         };
 
         mountElement.innerHTML = '';
@@ -367,6 +407,9 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                 content: content || '<p></p>',
                 editable: !comp.readOnly,
                 editorProps: {
+                    transformPastedHTML: (html: string): string =>
+                        sanitizeKixPlaceholderTextStyles(html),
+
                     attributes: {
                         class: 'tiptap-editor-body',
                         style: 'overflow-x: scroll;',

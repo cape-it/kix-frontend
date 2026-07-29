@@ -316,6 +316,318 @@ export function sanitizeTextmoduleHtml(html: string): string {
     }
 }
 
+interface KixPlaceholderTextNode {
+    node: Text;
+    from: number;
+    to: number;
+}
+
+interface KixPlaceholderTypography {
+    fontFamily: string | null;
+    fontSize: string | null;
+    color: string | null;
+}
+
+function getKixPlaceholderTextIndex(
+    root: HTMLElement,
+): { text: string; nodes: KixPlaceholderTextNode[] } {
+    let text = '';
+    const nodes: KixPlaceholderTextNode[] = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+
+    let current = walker.nextNode();
+
+    while (current) {
+        const value = current.nodeValue || '';
+
+        if (value) {
+            const from = text.length;
+            text += value;
+            nodes.push({
+                node: current as Text,
+                from,
+                to: text.length,
+            });
+        }
+
+        current = walker.nextNode();
+    }
+
+    return { text, nodes };
+}
+
+function resolveKixPlaceholderPosition(
+    nodes: KixPlaceholderTextNode[],
+    position: number,
+    endPosition: boolean,
+): { node: Text; offset: number } | null {
+    const candidates = endPosition ? [...nodes].reverse() : nodes;
+    const entry = candidates.find((candidate) =>
+        endPosition
+            ? candidate.from < position && position <= candidate.to
+            : candidate.from <= position && position < candidate.to
+    );
+
+    return entry
+        ? {
+            node: entry.node,
+            offset: position - entry.from,
+        }
+        : null;
+}
+
+function getExplicitKixPlaceholderTypography(
+    node: Text,
+    root: HTMLElement,
+): KixPlaceholderTypography {
+    const typography: KixPlaceholderTypography = {
+        fontFamily: null,
+        fontSize: null,
+        color: null,
+    };
+
+    let element = node.parentElement;
+
+    while (element) {
+        if (!typography.fontFamily) {
+            typography.fontFamily =
+                element.style.fontFamily?.trim() ||
+                (
+                    element.tagName.toLowerCase() === 'font'
+                        ? element.getAttribute('face')?.trim() || null
+                        : null
+                );
+        }
+
+        if (!typography.fontSize) {
+            typography.fontSize = element.style.fontSize?.trim() || null;
+        }
+
+        if (!typography.color) {
+            typography.color =
+                element.style.color?.trim() ||
+                (
+                    element.tagName.toLowerCase() === 'font'
+                        ? element.getAttribute('color')?.trim() || null
+                        : null
+                );
+        }
+
+        if (
+            typography.fontFamily &&
+            typography.fontSize &&
+            typography.color
+        ) {
+            break;
+        }
+
+        if (element === root) {
+            break;
+        }
+
+        element = element.parentElement;
+    }
+
+    return typography;
+}
+
+function getKixPlaceholderTypography(
+    root: HTMLElement,
+    nodes: KixPlaceholderTextNode[],
+    from: number,
+    to: number,
+): KixPlaceholderTypography {
+    const typography: KixPlaceholderTypography = {
+        fontFamily: null,
+        fontSize: null,
+        color: null,
+    };
+
+    const affectedNodes = nodes.filter(
+        (entry) => entry.from < to && entry.to > from,
+    );
+
+    for (const entry of affectedNodes) {
+        const current = getExplicitKixPlaceholderTypography(
+            entry.node,
+            root,
+        );
+
+        typography.fontFamily =
+            typography.fontFamily || current.fontFamily;
+        typography.fontSize =
+            typography.fontSize || current.fontSize;
+        typography.color =
+            typography.color || current.color;
+
+        if (
+            typography.fontFamily &&
+            typography.fontSize &&
+            typography.color
+        ) {
+            break;
+        }
+    }
+
+    return typography;
+}
+
+function collectKixPlaceholderWrappers(
+    root: HTMLElement,
+    nodes: KixPlaceholderTextNode[],
+    from: number,
+    to: number,
+): HTMLElement[] {
+    const wrappers = new Set<HTMLElement>();
+
+    nodes
+        .filter((entry) => entry.from < to && entry.to > from)
+        .forEach((entry) => {
+            let element = entry.node.parentElement;
+
+            while (element && element !== root) {
+                wrappers.add(element);
+                element = element.parentElement;
+            }
+        });
+
+    return Array.from(wrappers);
+}
+
+function removeEmptyKixPlaceholderWrapper(node: Node): void {
+    if (!(node instanceof HTMLElement)) {
+        return;
+    }
+
+    const hasContentNode = !!node.querySelector(
+        'img, br, hr, table, video, audio, iframe',
+    );
+
+    if (!(node.textContent || '') && !hasContentNode) {
+        node.remove();
+    }
+}
+
+function sanitizeKixPlaceholderRange(
+    root: HTMLElement,
+    from: number,
+    to: number,
+    placeholder: string,
+): void {
+    const index = getKixPlaceholderTextIndex(root);
+    const start = resolveKixPlaceholderPosition(index.nodes, from, false);
+    const end = resolveKixPlaceholderPosition(index.nodes, to, true);
+
+    if (!start || !end) {
+        return;
+    }
+
+    const typography = getKixPlaceholderTypography(
+        root,
+        index.nodes,
+        from,
+        to,
+    );
+
+    const placeholderIsSplit = start.node !== end.node;
+
+    if (!placeholderIsSplit && typography.fontFamily) {
+        return;
+    }
+
+    const wrappers = collectKixPlaceholderWrappers(
+        root,
+        index.nodes,
+        from,
+        to,
+    );
+
+    const range = document.createRange();
+    range.setStart(start.node, start.offset);
+    range.setEnd(end.node, end.offset);
+
+    if (range.toString() !== placeholder) {
+        return;
+    }
+
+    range.deleteContents();
+
+    const replacement = document.createElement('span');
+    replacement.textContent = placeholder;
+
+    replacement.style.fontFamily =
+        typography.fontFamily || 'Arial';
+
+    if (typography.fontSize) {
+        replacement.style.fontSize = typography.fontSize;
+    }
+
+    if (typography.color) {
+        replacement.style.color = typography.color;
+    }
+
+    range.insertNode(replacement);
+
+    wrappers
+        .reverse()
+        .forEach(removeEmptyKixPlaceholderWrapper);
+
+    root.normalize();
+}
+
+function sanitizeKixPlaceholdersInBlock(root: HTMLElement): void {
+    const index = getKixPlaceholderTextIndex(root);
+    const pattern = /<KIX_[^<>\s]+>/gi;
+    const matches: Array<{ from: number; to: number; value: string }> = [];
+
+    let match: RegExpExecArray | null;
+
+    while ((match = pattern.exec(index.text)) !== null) {
+        matches.push({
+            from: match.index,
+            to: match.index + match[0].length,
+            value: match[0],
+        });
+    }
+
+    matches
+        .sort((first, second) => second.from - first.from)
+        .forEach((placeholderMatch) => {
+            sanitizeKixPlaceholderRange(
+                root,
+                placeholderMatch.from,
+                placeholderMatch.to,
+                placeholderMatch.value,
+            );
+        });
+}
+
+export function sanitizeKixPlaceholderTextStyles(html: string): string {
+    if (!html || !/KIX_/i.test(html)) {
+        return html;
+    }
+
+    try {
+        const container = document.createElement('div');
+        container.innerHTML = html;
+
+        const blockSelector =
+            'p, h1, h2, h3, h4, h5, h6, li, td, th, blockquote, pre';
+
+        const blocks = Array.from(
+            container.querySelectorAll<HTMLElement>(blockSelector),
+        ).filter((block) => !block.querySelector(blockSelector));
+
+        (blocks.length ? blocks : [container]).forEach(
+            sanitizeKixPlaceholdersInBlock,
+        );
+
+        return container.innerHTML;
+    } catch {
+        return html;
+    }
+}
+
 export function embedImageSrcIntoWrapper(html: string): string {
     if (!html) return html;
 
@@ -958,4 +1270,41 @@ export function removeEmptyQuotedParagraphs(ed: any): void {
     } catch {
         // noop
     }
+}
+
+export function prepareHtmlWithPreservedJobWhitespace(
+    html: string,
+    isJobContext: boolean,
+    prepareHtml: (value: string) => string
+): string {
+    if (!isJobContext) {
+        return prepareHtml(html);
+    }
+
+    const replacements: Array<[string, string]> = [];
+
+    const protectedHtml = html.replace(
+        /(<span\b[^>]*>)([ \t]+)(<\/span>)/gi,
+        (
+            _match: string,
+            openingTag: string,
+            whitespace: string,
+            closingTag: string
+        ): string => {
+            const token =
+                `KIXJOBWHITESPACE${replacements.length}TOKEN`;
+
+            replacements.push([token, whitespace]);
+
+            return `${openingTag}${token}${closingTag}`;
+        }
+    );
+
+    let preparedHtml = prepareHtml(protectedHtml);
+
+    replacements.forEach(([token, whitespace]) => {
+        preparedHtml = preparedHtml.split(token).join(whitespace);
+    });
+
+    return preparedHtml;
 }
