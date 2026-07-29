@@ -21,6 +21,7 @@ import { KIXModulesService } from '../../../../../modules/base-components/webapp
 import { ToastContent } from '../../../../../modules/base-components/webapp/core/ToastContent';
 import { ObjectIcon } from '../../../../icon/model/ObjectIcon';
 import { AbstractMarkoComponent } from '../../core/AbstractMarkoComponent';
+import { BrowserUtil } from '../../core/BrowserUtil';
 
 class OverlayComponent extends AbstractMarkoComponent {
 
@@ -33,6 +34,12 @@ class OverlayComponent extends AbstractMarkoComponent {
     private position: [number, number] = null;
     private keepShow = true;
     private clickListener: any;
+    private keyDownListener: any;
+    private mouseMoveListener: any;
+    private mouseUpListener: any;
+    private focusOnCloseElement: Element;
+
+    private translations;
 
     public onCreate(input: any): void {
         super.onCreate(input, 'overlay');
@@ -40,11 +47,17 @@ class OverlayComponent extends AbstractMarkoComponent {
     }
 
     public async onMount(): Promise<void> {
-        super.onMount();
+        await super.onMount();
 
-        this.state.translations = await TranslationService.createTranslationObject([
-            'Translatable#Close Overlay'
+        this.keyDownListener = this.keyDown.bind(this);
+        this.mouseMoveListener = this.mouseMove.bind(this);
+        this.mouseUpListener = this.mouseUp.bind(this);
+
+        // remember the translations (see closeOverlay)
+        this.translations = await TranslationService.createTranslationObject([
+            'Translatable#Close Overlay', 'Translatable#Overlay section'
         ]);
+        this.state.translations = this.translations;
 
         OverlayService.getInstance().registerOverlayComponentListener(this.openOverlay.bind(this));
 
@@ -54,9 +67,6 @@ class OverlayComponent extends AbstractMarkoComponent {
         else {
             WidgetService.getInstance().setWidgetType(this.state.overlayInstanceId, WidgetType.OVERLAY);
         }
-
-        document.addEventListener('mousemove', this.mouseMove.bind(this), false);
-        document.addEventListener('mouseup', this.mouseUp.bind(this), false);
 
         super.registerEventSubscriber(this.closeOverlay, [ApplicationEvent.CLOSE_OVERLAY]);
     }
@@ -79,22 +89,31 @@ class OverlayComponent extends AbstractMarkoComponent {
         type: OverlayType, widgetInstanceId: string, content: ComponentContent<T>, title: string,
         icon: string | ObjectIcon, closeButton: boolean, position: [number, number],
         newListenerId: string, large: boolean, autoSize: boolean, toastTimeoutMillis: number = 2000,
-        autoClose: boolean = true
+        autoClose: boolean = true, focusOnCloseElement?: HTMLElement
     ): void {
         if (this.currentListenerId) {
             this.closeOverlay();
         }
+        if (this.toastTimeout) {
+            clearTimeout(this.toastTimeout);
+            this.toastTimeout = null;
+        }
+        this.focusOnCloseElement = focusOnCloseElement || document.activeElement;
         this.state.show = false;
         this.keepShow = false;
         if (autoClose) {
             this.clickListener = (event: any): void => {
-                if (!this.keepShow && !this.showShield() && event.button === 0) {
+                if (this.state.show && !this.keepShow && !this.showShield() && event.button === 0) {
                     this.closeOverlay();
                 }
                 this.keepShow = false;
             };
             document.addEventListener('click', this.clickListener, false);
         }
+
+        document.addEventListener('mousemove', this.mouseMoveListener, false);
+        document.addEventListener('mouseup', this.mouseUpListener, false);
+        document.addEventListener('keydown', this.keyDownListener, false);
 
         setTimeout(async () => {
             this.state.title = title;
@@ -165,8 +184,12 @@ class OverlayComponent extends AbstractMarkoComponent {
                 this.toastTimeout = setTimeout(() => {
                     const button = (this as any).getEl('close-button');
                     if (button) {
-                        button.focus();
+                        button.focus({ focusVisible: true });
                     }
+                }, 100);
+            } else {
+                this.toastTimeout = setTimeout(() => {
+                    BrowserUtil.focusFirstFocusableChildElement((this as any).getEl('overlay'), true);
                 }, 100);
             }
 
@@ -191,12 +214,14 @@ class OverlayComponent extends AbstractMarkoComponent {
     }
 
     private closeOverlay(): void {
-        this.state.show = false;
         document.removeEventListener('click', this.clickListener, false);
-        document.removeEventListener('mouseup', this.mouseUp.bind(this), false);
-        document.removeEventListener('mousemove', this.mouseMove.bind(this), false);
+        document.removeEventListener('mouseup', this.mouseUpListener, false);
+        document.removeEventListener('mousemove', this.mouseMoveListener, false);
+        document.removeEventListener('keydown', this.keyDownListener, false);
+
         if (this.toastTimeout) {
             clearTimeout(this.toastTimeout);
+            this.toastTimeout = null;
         }
         if (this.currentListenerId) {
             OverlayService.getInstance().overlayClosed(this.currentListenerId);
@@ -205,7 +230,14 @@ class OverlayComponent extends AbstractMarkoComponent {
         if (this.state.actions) {
             this.context.widgetService.unregisterActions(this.state.overlayInstanceId);
         }
+        if (this.focusOnCloseElement instanceof HTMLElement) {
+            if (this.focusOnCloseElement !== document.activeElement) {
+                (this.focusOnCloseElement as any).focus({ focusVisible: true });
+            }
+            this.focusOnCloseElement = null;
+        }
         this.state = new ComponentState();
+        this.state.translations = this.translations;
     }
 
     private setOverlayPosition(): void {
@@ -356,32 +388,34 @@ class OverlayComponent extends AbstractMarkoComponent {
     }
 
     public mouseMove(event: any): void {
-        const overlay = (this as any).getEl('overlay');
-        if (overlay) {
-            if (this.startMoveOffset) {
-                if (this.startMoveOffset[0] !== event.pageX) {
-                    const gap = event.pageX - this.startMoveOffset[0];
-                    this.startMoveOffset[0] = event.pageX;
-                    this.position[0] = Number(overlay.style.left.replace('px', '')) + gap;
-                    overlay.style.left = this.position[0] + 'px';
+        if (this.state.show) {
+            const overlay = (this as any).getEl('overlay');
+            if (overlay) {
+                if (this.startMoveOffset) {
+                    if (this.startMoveOffset[0] !== event.pageX) {
+                        const gap = event.pageX - this.startMoveOffset[0];
+                        this.startMoveOffset[0] = event.pageX;
+                        this.position[0] = Number(overlay.style.left.replace('px', '')) + gap;
+                        overlay.style.left = this.position[0] + 'px';
+                    }
+                    if (this.startMoveOffset[1] !== event.pageY) {
+                        const gap = event.pageY - this.startMoveOffset[1];
+                        this.startMoveOffset[1] = event.pageY;
+                        this.position[1] = Number(overlay.style.top.replace('px', '')) + gap;
+                        overlay.style.top = this.position[1] + 'px';
+                    }
                 }
-                if (this.startMoveOffset[1] !== event.pageY) {
-                    const gap = event.pageY - this.startMoveOffset[1];
-                    this.startMoveOffset[1] = event.pageY;
-                    this.position[1] = Number(overlay.style.top.replace('px', '')) + gap;
-                    overlay.style.top = this.position[1] + 'px';
-                }
-            }
-            if (this.startResizeOffset) {
-                if (this.startResizeOffset[0] !== event.pageX) {
-                    const gap = event.pageX - this.startResizeOffset[0];
-                    this.startResizeOffset[0] = event.pageX;
-                    overlay.style.width = (overlay.offsetWidth + gap) + 'px';
-                }
-                if (this.startResizeOffset[1] !== event.pageY) {
-                    const gap = event.pageY - this.startResizeOffset[1];
-                    this.startResizeOffset[1] = event.pageY;
-                    overlay.style.height = (overlay.offsetHeight + gap) + 'px';
+                if (this.startResizeOffset) {
+                    if (this.startResizeOffset[0] !== event.pageX) {
+                        const gap = event.pageX - this.startResizeOffset[0];
+                        this.startResizeOffset[0] = event.pageX;
+                        overlay.style.width = (overlay.offsetWidth + gap) + 'px';
+                    }
+                    if (this.startResizeOffset[1] !== event.pageY) {
+                        const gap = event.pageY - this.startResizeOffset[1];
+                        this.startResizeOffset[1] = event.pageY;
+                        overlay.style.height = (overlay.offsetHeight + gap) + 'px';
+                    }
                 }
             }
         }
@@ -397,15 +431,19 @@ class OverlayComponent extends AbstractMarkoComponent {
     }
 
     private async mouseUp(): Promise<void> {
-        if (this.startResizeOffset || this.startMoveOffset) {
+        if (this.state.show && (this.startResizeOffset || this.startMoveOffset)) {
             this.startResizeOffset = null;
             this.startMoveOffset = null;
             document.body.classList.remove('no-select');
         }
     }
 
-    public onInput(input: any): void {
-        super.onInput(input);
+    public keyDown(event): void {
+        if (this.state.show && event.key === 'Escape') {
+            event.stopPropagation();
+            event.preventDefault();
+            this.closeOverlay();
+        }
     }
 }
 

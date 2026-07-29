@@ -31,7 +31,7 @@ export class OverlayService {
         <T extends KIXObject>(
             type: OverlayType, instanceId: string, content: IWidgetContent<T>, title: string, icon: string | ObjectIcon,
             closeButton: boolean, position: [number, number], listenerId: string, large: boolean, autoSize?: boolean,
-            toastTimeoutMillis?: number, autoClose?: boolean
+            toastTimeoutMillis?: number, autoClose?: boolean, focusOnCloseElement?: HTMLElement
         ) => void;
 
     public registerOverlayComponentListener(
@@ -40,7 +40,7 @@ export class OverlayService {
                 type: OverlayType, instanceId: string, content: IWidgetContent<T>, title: string,
                 icon: string | ObjectIcon, closeButton: boolean, position: [number, number],
                 listenerId: string, large: boolean, autoSize?: boolean,
-                toastTimeoutMillis?: number, autoClose?: boolean
+                toastTimeoutMillis?: number, autoClose?: boolean, focusOnCloseElement?: HTMLElement
             ) => void
     ): void {
         this.overlayComponentListener = listener;
@@ -57,12 +57,13 @@ export class OverlayService {
     public openOverlay<T extends KIXObject>(
         type: OverlayType, instanceId: string, content: IWidgetContent<T>, title: string, icon?: string | ObjectIcon,
         closeButton: boolean = false, position?: [number, number], listenerId?: string, large?: boolean,
-        autoSize?: boolean, toastTimeoutMillis?: number, autoClose: boolean = true
+        autoSize?: boolean, toastTimeoutMillis?: number, autoClose: boolean = true,
+        focusOnCloseElement?: HTMLElement
     ): void {
         if (this.overlayComponentListener) {
             this.overlayComponentListener(
                 type, instanceId, content, title, icon, closeButton, position, listenerId,
-                large, autoSize, toastTimeoutMillis, autoClose
+                large, autoSize, toastTimeoutMillis, autoClose, focusOnCloseElement
             );
         }
     }

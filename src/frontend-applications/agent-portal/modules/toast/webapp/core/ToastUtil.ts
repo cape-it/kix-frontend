@@ -8,6 +8,7 @@
  */
 
 import { IdService } from '../../../../model/IdService';
+import { BrowserUtil } from '../../../base-components/webapp/core/BrowserUtil';
 import { KIXModulesService } from '../../../base-components/webapp/core/KIXModulesService';
 import { ModalSettings } from '../../model/ModalSettings';
 
@@ -42,6 +43,7 @@ export class ToastUtil {
     private static showToast(toastId: string, toastData: any = {}): void {
         const toastArea = document.getElementById('kix-toast-area');
         if (toastArea) {
+            const focusOnCloseElement = document.activeElement;
             const template = KIXModulesService.getComponentTemplate(toastId);
 
             // create always new one with different id
@@ -56,13 +58,22 @@ export class ToastUtil {
             const toastElement = document.getElementById(toastData.domToastId);
             toastElement.addEventListener('hidden.bs.toast', (event) => {
                 toastElement?.remove();
+                if (focusOnCloseElement instanceof HTMLElement) {
+                    if (focusOnCloseElement !== document.activeElement) {
+                        (focusOnCloseElement as any).focus({ focusVisible: true });
+                    }
+                }
             });
+            if (toastId === 'refresh-app-toast') {
+                BrowserUtil.focusFirstFocusableChildElement(toastElement);
+            }
         }
     }
 
     public static showConfirmModal(modalSettings: ModalSettings): void {
         const toastArea = document.getElementById('kix-toast-area');
         if (toastArea) {
+            const focusOnCloseElement = document.activeElement;
             const confirmModalId = 'confirm-modal';
 
             let templateModal = null;
@@ -97,6 +108,13 @@ export class ToastUtil {
             templateModal.show();
 
             modalElement = document.getElementById(confirmModalId);
+            modalElement?.addEventListener('hidden.bs.modal', (event) => {
+                if (focusOnCloseElement instanceof HTMLElement) {
+                    if (focusOnCloseElement !== document.activeElement) {
+                        (focusOnCloseElement as any).focus({ focusVisible: true });
+                    }
+                }
+            });
         }
     }
 

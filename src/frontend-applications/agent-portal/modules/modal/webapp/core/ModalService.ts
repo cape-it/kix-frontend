@@ -19,6 +19,7 @@ export class ModalService {
     ): void {
         const modalArea = document.getElementById('kix-modal-area');
         if (modalArea) {
+            const focusOnCloseElement = document.activeElement;
             const template = KIXModulesService.getComponentTemplate(componentId);
             const content = template?.default?.renderSync(componentData || {});
             content.appendTo(modalArea);
@@ -32,16 +33,18 @@ export class ModalService {
                 if (hideCallback) {
                     hideCallback();
                 }
+                if (focusOnCloseElement instanceof HTMLElement) {
+                    if (focusOnCloseElement !== document.activeElement) {
+                        (focusOnCloseElement as any).focus({ focusVisible: true });
+                    }
+                }
             });
         }
     }
 
     public static closeModal(modalHTMLElementId: string): void {
-        const modalArea = document.getElementById('kix-modal-area');
-        if (modalArea) {
-            const templateModal = new bootstrap.Modal('#' + modalHTMLElementId, {});
-            templateModal?.hide();
-        }
+        const templateModal = new bootstrap.Modal('#' + modalHTMLElementId, {});
+        templateModal?.hide();
     }
 
 }

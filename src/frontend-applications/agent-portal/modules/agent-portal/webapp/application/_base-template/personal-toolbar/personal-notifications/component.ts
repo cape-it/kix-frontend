@@ -22,7 +22,6 @@ import { SortUtil } from '../../../../../../../model/SortUtil';
 import { DataType } from '../../../../../../../model/DataType';
 import { SortOrder } from '../../../../../../../model/SortOrder';
 import { ContextMenuStateComponent } from '../../../../../../base-components/webapp/core/ContextMenuStateComponent';
-import { Notification } from '../../../../../../notification/model/Notification';
 
 class Component extends ContextMenuStateComponent<ComponentState> {
 
@@ -98,6 +97,7 @@ class Component extends ContextMenuStateComponent<ComponentState> {
         if (notification.callback) {
             notification.callback(notification);
         } else {
+            const root = (this as any).getEl();
             OverlayService.getInstance().openOverlay(
                 OverlayType.INFO, 'notification-overlay', new ComponentContent('notification-info', { notification }),
                 notification.title, notification.icon, false,
@@ -105,7 +105,8 @@ class Component extends ContextMenuStateComponent<ComponentState> {
                     event?.target?.getBoundingClientRect().left + BrowserUtil.getBrowserFontsize() || 0,
                     event?.target?.getBoundingClientRect().top || 0
                 ],
-                null, false
+                null, false, undefined, undefined, undefined,
+                root
             );
         }
     }

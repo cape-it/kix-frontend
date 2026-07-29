@@ -10,13 +10,21 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 <if(state.show && component.showShield())>
     <div class="shield overlay-shield"/>
 </if>
-<div key=state.overlayId class="overlay" aria-live="polite">
+<section
+    key=state.overlayId
+    class="overlay"
+    aria-live="polite"
+    aria-atomic="true"
+    aria-label=(state.translations["Translatable#Overlay section"])
+>
     <if(state.show)>
         <div
             class=["overlay-content", state.overlayClass]
             on-click("overlayClicked")
             on-mousedown("overlayClicked")
-            key="overlay">
+            key="overlay"
+            aria-label=state.title
+        >
             <widget
                 contextInstanceId=input.contextInstanceId
                 instanceId=state.overlayInstanceId
@@ -25,35 +33,37 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 closable=component.hasClosable()
                 on-closeWidget("closeOverlay")
                 on-headerMousedown("startMove")
-                icon=state.icon>
+                icon=state.icon
+            >
                 <@content>
-                    <if(component.isComponentContent())>
-                        <div>
+                    <div>
+                        <if(component.isComponentContent())>
                             <${component.getTemplate()}
                                 ...state.content.getComponentData()
-                                on-closeOverlay("closeOverlay")/>
-                        </div>
-                    </if>
-                    <else>
-                        <div>
+                                on-closeOverlay("closeOverlay")
+                            />
+                        </if>
+                        <else>
                             <if(component.isHint())>
                                 <textarea
                                     key="hint-overlay"
                                     id="hint-overlay"
                                     rows=2
                                     readonly
-                                    disabled>${state.value}</textarea>
+                                    disabled
+                                >${state.value}</textarea>
                             </if>
                             <else>${state.value}</else>
-                        </div>
-                    </else>
+                        </else>
+                    </div>
                     <if(state.hasCloseButton)>
                         <button
                             key="close-button"
                             type="button"
                             on-click("closeOverlay")
                             title=(state.translations["Close Overlay"])
-                            class="kix-button message-button">
+                            class="kix-button message-button"
+                        >
                             <span class="kix-icon-check" aria-hidden="true"/>
                             <translation-string pattern="Translatable#Close Overlay"/>
                         </button>
@@ -68,4 +78,4 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             </widget>
         </div>
     </if>
-</div>
+</section>
