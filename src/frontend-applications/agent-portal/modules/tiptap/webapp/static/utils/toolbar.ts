@@ -171,8 +171,8 @@ export function createToolbar(editor: any): HTMLDivElement {
         let h = (raw ?? '').toString();
         h = h.replace(/<!--[\s\S]*?-->/g, '');
         h = h.replace(/<\/?(?:tbody|thead|tfoot)\b[^>]*>/gi, '');
-        h = h.replace(/>\s+</g, '><');
-        h = h.replace(/&nbsp;/g, ' ');
+        h = h.replace(/>\s*[\r\n]\s*</g, '><');
+        h = h.replace(/<span\b[^>]*>([ \t]+)<\/span>/gi, '$1');
         return h.trim();
     }
 
@@ -1608,7 +1608,9 @@ export function createToolbar(editor: any): HTMLDivElement {
                     if (!sourceTextarea) return;
                     const safeHtml = sanitizeHtmlForTiptap(sourceTextarea.value);
                     withContentCheckDisabled(editor, () => {
-                        editor.commands.setContent(safeHtml, true);
+                        editor.commands.setContent(safeHtml, true, {
+                            preserveWhitespace: 'full',
+                        });
                     });
                 };
 
