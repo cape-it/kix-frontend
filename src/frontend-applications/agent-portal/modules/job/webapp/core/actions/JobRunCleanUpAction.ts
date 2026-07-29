@@ -32,6 +32,7 @@ export class JobRunCleanUpAction extends AbstractAction<Table> {
         if (this.canRun()) {
             const modalArea = document.getElementById('kix-modal-area');
             if (modalArea) {
+                const focusOnCloseElement = document.activeElement;
                 const template = KIXModulesService.getComponentTemplate('job-run-cleanup-days-overlay');
                 const content = template?.default?.renderSync({});
                 content.appendTo(modalArea);
@@ -42,6 +43,11 @@ export class JobRunCleanUpAction extends AbstractAction<Table> {
                 const modalElement = document.getElementById('job-run-cleanup-modal');
                 modalElement.addEventListener('hidden.bs.modal', (event) => {
                     modalElement?.remove();
+                    if (focusOnCloseElement instanceof HTMLElement) {
+                        if (focusOnCloseElement !== document.activeElement) {
+                            (focusOnCloseElement as any).focus({ focusVisible: true });
+                        }
+                    }
                 });
             }
 

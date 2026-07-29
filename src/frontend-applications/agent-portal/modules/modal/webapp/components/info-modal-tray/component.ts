@@ -48,6 +48,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
         const modalArea = document.getElementById('kix-modal-area');
         if (modalArea) {
+            const focusOnCloseElement = document.activeElement;
             const template = KIXModulesService.getComponentTemplate('info-modal');
             const content = template?.default?.renderSync({ modalDescriptor: this.modalDescriptor });
             content.appendTo(modalArea);
@@ -58,6 +59,11 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             const modalElement = document.getElementById('info-modal');
             modalElement.addEventListener('hidden.bs.modal', (event) => {
                 modalElement?.remove();
+                if (focusOnCloseElement instanceof HTMLElement) {
+                    if (focusOnCloseElement !== document.activeElement) {
+                        (focusOnCloseElement as any).focus({ focusVisible: true });
+                    }
+                }
             });
         }
     }

@@ -41,6 +41,7 @@ export class ObjectLinkModalAction extends AbstractAction {
     public openLinksModal(): void {
         const modalArea = document.getElementById('kix-modal-area');
         if (modalArea) {
+            const focusOnCloseElement = document.activeElement;
             const template = KIXModulesService.getComponentTemplate('object-links-modal');
             const content = template?.default?.renderSync({});
             content.appendTo(modalArea);
@@ -51,6 +52,11 @@ export class ObjectLinkModalAction extends AbstractAction {
             const modalElement = document.getElementById('object-links-modal');
             modalElement.addEventListener('hidden.bs.modal', (event) => {
                 modalElement?.remove();
+                if (focusOnCloseElement instanceof HTMLElement) {
+                    if (focusOnCloseElement !== document.activeElement) {
+                        (focusOnCloseElement as any).focus({ focusVisible: true });
+                    }
+                }
             });
         }
     }

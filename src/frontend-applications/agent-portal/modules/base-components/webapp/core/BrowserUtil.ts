@@ -235,7 +235,7 @@ export class BrowserUtil {
         }
     }
 
-    public static focusFirstFocusableChildElement(element: any): void {
+    public static focusFirstFocusableChildElement(element: any, withFocusVisible: boolean = false): void {
         if (element) {
             const focusableElements: any[] = Array.from(element
                 .querySelectorAll('button, input, textarea, select, [tabindex], [contenteditable], [role="button"]'))
@@ -244,7 +244,7 @@ export class BrowserUtil {
                     element.offsetParent && (element.tabIndex > -1 || element.contentEditable === 'true')
                 );
             if (focusableElements && focusableElements[0]) {
-                focusableElements[0].focus();
+                focusableElements[0].focus(withFocusVisible ? { focusVisible: true } : undefined);
             }
         }
     }
