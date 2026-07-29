@@ -32,13 +32,15 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public onInput(input: any): void {
         super.onInput(input);
+
+        this.isLarge = BrowserUtil.isBooleanTrue(input.isLarge ?? true);
+
         if ((!this.state.table && input.table) || this.isTableChanged(input.table)) {
             if (this.state.table && this.isTableChanged(input.table)) {
                 this.state.table.destroy();
             }
             this.state.table = input.table;
             this.init(input.table);
-            this.isLarge = input.isLarge;
         }
     }
 
@@ -149,7 +151,11 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 const footer = document.querySelector('.footer-wrapper') as HTMLElement;
                 if (footer) {
                     const footerRect = footer.getBoundingClientRect();
-                    bottomLimit = footerRect.top;
+
+                    bottomLimit = Math.min(
+                        viewportHeight,
+                        footerRect.top
+                    );
                 }
 
                 const bottomGap = 16;
@@ -194,7 +200,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             }
         }
 
-        maxheight = isNaN(maxheight) ? maxHeightByDisplayLimit : Math.max(maxheight, maxHeightByDisplayLimit);
+        maxheight = Number.isFinite(maxheight)
+            ? maxheight
+            : maxHeightByDisplayLimit;
 
         if (maxheight > 0) {
             this.state.tableStyle = `height: auto; max-height: ${maxheight}px;`;
