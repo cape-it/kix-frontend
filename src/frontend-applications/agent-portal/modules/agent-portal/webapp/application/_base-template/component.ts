@@ -24,6 +24,7 @@ import { MobileShowEvent } from '../../../model/MobileShowEvent';
 import { MobileShowEventData } from '../../../model/MobileShowEventData';
 import { KIXStyle } from '../../../../base-components/model/KIXStyle';
 import { TranslationRepository } from '../../../../translation/webapp/core/TranslationRepository';
+import { BrowserUtil } from '../../../../base-components/webapp/core/BrowserUtil';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
 
@@ -62,6 +63,13 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
         console.debug(`mount base template: ${end - start} ms.`);
         console.groupEnd();
+
+        // scroll element into view if needed and focused by tab
+        document.addEventListener('focusin', (event) => {
+            if (event?.target instanceof HTMLElement && event.target.matches(':focus-visible')) {
+                BrowserUtil.scrollIntoViewIfNeeded(event.target, { inline: 'start' });
+            }
+        });
     }
 
     public onDestroy(): void {

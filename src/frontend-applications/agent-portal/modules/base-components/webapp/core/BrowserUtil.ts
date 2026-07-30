@@ -228,10 +228,10 @@ export class BrowserUtil {
         return blob;
     }
 
-    public static scrollIntoViewIfNeeded(element: any): void {
+    public static scrollIntoViewIfNeeded(element: any, options: object = {}): void {
         if (element) {
             const scrollIntoView = require('scroll-into-view-if-needed');
-            scrollIntoView(element, { behavior: 'smooth', scrollMode: 'if-needed' });
+            scrollIntoView(element, { behavior: 'smooth', scrollMode: 'if-needed', ...options });
         }
     }
 
