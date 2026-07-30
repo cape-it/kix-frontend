@@ -27,7 +27,7 @@
     },
     "author": "KIX Service Software GmbH",
     "dependencies": {
-        "@babel/preset-env": "^7.28.5",
+        "@babel/preset-env": "7.28.5",
         "@fastify/accepts": "^4.3.0",
         "@fastify/auth": "^4.6.1",
         "@fastify/cookie": "^9.4.0",
@@ -116,10 +116,10 @@
         "winston-daily-rotate-file": "^4.5.5"
     },
     "devDependencies": {
-        "@babel/cli": "^7.28.3",
-        "@babel/core": "^7.28.5",
-        "@babel/node": "^7.28.0",
-        "@babel/preset-typescript": "^7.28.5",
+        "@babel/cli": "7.28.3",
+        "@babel/core": "7.28.5",
+        "@babel/node": "7.28.0",
+        "@babel/preset-typescript": "7.28.5",
         "@istanbuljs/nyc-config-typescript": "^1.0.2",
         "@types/chai": "^5.2.3",
         "@types/chai-as-promised": "^8.0.2",
