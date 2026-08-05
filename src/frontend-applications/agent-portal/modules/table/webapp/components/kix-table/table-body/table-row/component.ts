@@ -37,9 +37,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     private observer: IntersectionObserver;
 
-    private bindingIds: string[] = [];
+    private selected: boolean = false;
 
-    private selected: boolean;
+    private bindingIds: string[] = [];
 
     public onCreate(input: any): void {
         super.onCreate(input, 'kix-table/table-body/table-row');
@@ -77,6 +77,14 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 function (data: TableEventData, eventId: string, subscriberId?: string): void {
                     if (data?.tableId !== this.state.row.getTable().getTableId()) return;
 
+                    if (
+                        eventId === TableEvent.ROW_SELECTION_CHANGED &&
+                        data?.rowId === this.state.row.getRowId()
+                    ) {
+                        this.selected = this.state.row.isSelected();
+                        return;
+                    }
+
                     if (data?.rowId === this.state.row.getRowId()) {
                         if (eventId === TableEvent.ROW_TOGGLED) {
                             this.state.open = this.state.row.isExpanded();
@@ -101,7 +109,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                     TableEvent.ROW_TOGGLED,
                     TableEvent.ROW_VALUE_STATE_CHANGED,
                     TableEvent.ROW_VALUE_CHANGED,
-                    TableEvent.TOGGLE_ROWS
+                    TableEvent.TOGGLE_ROWS,
+                    TableEvent.ROW_SELECTION_CHANGED
                 ]
             );
 
@@ -168,13 +177,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         }
     }
 
-    public updateSelected(selected: boolean, event: any): void {
-        this.selected = selected;
-    }
-
     public changeSelect(selected: boolean, event: any): void {
         this.selected = selected;
-        this.state.row.select(this.selected);
     }
 
     public getSelected(): boolean {
