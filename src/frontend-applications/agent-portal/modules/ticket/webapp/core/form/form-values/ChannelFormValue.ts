@@ -20,10 +20,8 @@ import { IEventSubscriber } from '../../../../../base-components/webapp/core/IEv
 import { KIXObjectService } from '../../../../../base-components/webapp/core/KIXObjectService';
 import { DynamicFormFieldOption } from '../../../../../dynamic-fields/webapp/core';
 import { FormConfigurationObject } from '../../../../../object-forms/model/FormConfigurationObject';
-import { FormValueProperty } from '../../../../../object-forms/model/FormValueProperty';
 import { DynamicFieldObjectFormValue } from '../../../../../object-forms/model/FormValues/DynamicFieldObjectFormValue';
 import { ObjectFormValue } from '../../../../../object-forms/model/FormValues/ObjectFormValue';
-import { RichTextFormValue } from '../../../../../object-forms/model/FormValues/RichTextFormValue';
 import { SelectObjectFormValue } from '../../../../../object-forms/model/FormValues/SelectObjectFormValue';
 import { ObjectFormEvent } from '../../../../../object-forms/model/ObjectFormEvent';
 import { ObjectFormEventData } from '../../../../../object-forms/model/ObjectFormEventData';
@@ -33,10 +31,12 @@ import { ArticleLoadingOptions } from '../../../../model/ArticleLoadingOptions';
 import { ArticleProperty } from '../../../../model/ArticleProperty';
 import { Channel } from '../../../../model/Channel';
 import { ArticleAttachmentFormValue } from './ArticleAttachmentFormValue';
+import { BodyFormValue } from './BodyFormValue';
 import { CustomerVisibleFormValue } from './CustomerVisibleFormValue';
 import { EncryptIfPossibleFormValue } from './EncryptIfPossibleFormValue';
 import { IncomingTimeFormValue } from './IncomingTimeFormValue';
 import { RecipientFormValue } from './RecipientFormValue';
+import { SubjectFormValue } from './SubjectFormValue';
 
 export class ChannelFormValue extends SelectObjectFormValue<number> {
 
@@ -130,7 +130,7 @@ export class ChannelFormValue extends SelectObjectFormValue<number> {
 
     public async initFormValue(): Promise<void> {
         await super.initFormValue();
-        this.initChannelValue();
+        await this.initChannelValue();
     }
 
     private async initChannelValue(): Promise<void> {
@@ -154,6 +154,14 @@ export class ChannelFormValue extends SelectObjectFormValue<number> {
                 }
             }
         }
+
+        const initPromises = [];
+        for (const fv of this.formValues) {
+            if (fv.property !== KIXObjectProperty.DYNAMIC_FIELDS) {
+                initPromises.push(fv.initFormValue());
+            }
+        }
+        await Promise.all(initPromises);
     }
 
     public async postInitFormValue(): Promise<void> {
@@ -162,7 +170,15 @@ export class ChannelFormValue extends SelectObjectFormValue<number> {
         });
 
         this.valueInitialized = true;
-        this.loadSelectableValues();
+        await this.loadSelectableValues();
+
+        const initPromises = [];
+        for (const fv of this.formValues) {
+            if (fv.property !== KIXObjectProperty.DYNAMIC_FIELDS) {
+                initPromises.push(fv.postInitFormValue());
+            }
+        }
+        await Promise.all(initPromises);
     }
 
     public async loadSelectableValues(allowAll?: boolean): Promise<void> {
@@ -320,11 +336,11 @@ export class ChannelFormValue extends SelectObjectFormValue<number> {
                 formValue = new CustomerVisibleFormValue(property, article, this.objectValueMapper, this);
                 break;
             case ArticleProperty.SUBJECT:
-                formValue = new ObjectFormValue(property, article, this.objectValueMapper, this);
+                formValue = new SubjectFormValue(property, article, this.objectValueMapper, this);
                 formValue.required = true;
                 break;
             case ArticleProperty.BODY:
-                formValue = new RichTextFormValue(
+                formValue = new BodyFormValue(
                     property, article, this.objectValueMapper, this,
                     [new AutocompleteOption(KIXObjectType.TEXT_MODULE, '::')]
                 );
@@ -348,11 +364,6 @@ export class ChannelFormValue extends SelectObjectFormValue<number> {
             formValue.visible = true;
             formValue.isControlledByParent = true;
 
-            // subject and body are always required (if enabled)
-            if (formValue.property === ArticleProperty.SUBJECT || formValue.property === ArticleProperty.BODY) {
-                formValue.required = true;
-            }
-
             // initial not visible (formActions should show them)
             if (
                 !this.objectValueMapper?.objectFormHandler?.configurationMode &&
@@ -370,13 +381,6 @@ export class ChannelFormValue extends SelectObjectFormValue<number> {
     }
 
     protected async setChannelFields(channelId: number, byInit?: boolean): Promise<void> {
-        const allFields = [
-            ArticleProperty.CUSTOMER_VISIBLE,
-            ArticleProperty.TO, ArticleProperty.CC, ArticleProperty.BCC,
-            ArticleProperty.SUBJECT, ArticleProperty.BODY, ArticleProperty.ATTACHMENTS,
-            ArticleProperty.ENCRYPT_IF_POSSIBLE
-        ];
-
         const dfFormValue = this.formValues.find((fv) => fv.property === KIXObjectProperty.DYNAMIC_FIELDS);
 
         if (channelId || this.objectValueMapper.objectFormHandler.configurationMode) {
@@ -384,34 +388,8 @@ export class ChannelFormValue extends SelectObjectFormValue<number> {
                 .catch((): Channel[] => []);
             const channel = Array.isArray(channels) && channels.length ? channels[0] : null;
 
-            const articleUpdateID = this.context?.getAdditionalInformation('ARTICLE_UPDATE_ID');
-
-            const noteFields = [
-                ArticleProperty.CUSTOMER_VISIBLE, ArticleProperty.SUBJECT,
-                ArticleProperty.BODY, ArticleProperty.ATTACHMENTS
-            ];
-
-            const mailFields = [
-                ArticleProperty.CUSTOMER_VISIBLE,
-                ArticleProperty.TO, ArticleProperty.CC, ArticleProperty.BCC,
-                ArticleProperty.SUBJECT, ArticleProperty.BODY, ArticleProperty.ATTACHMENTS
-            ];
-
-            if (articleUpdateID) {
-                noteFields.push(ArticleProperty.INCOMING_TIME);
-                mailFields.push(ArticleProperty.INCOMING_TIME);
-            } else {
-                // add encrypt field for new article, not on article update
-                mailFields.push(ArticleProperty.ENCRYPT_IF_POSSIBLE);
-            }
-
             let submitPattern = 'Translatable#Save';
-            if (channel?.Name === 'note') {
-                await this.disableChannelFormValues(allFields.filter((p) => !noteFields.includes(p)), byInit);
-                await this.enableChannelFormValues(channel.Name, noteFields);
-            } else if (channel?.Name === 'email') {
-                await this.disableChannelFormValues(allFields.filter((p) => !mailFields.includes(p)), byInit);
-                await this.enableChannelFormValues(channel.Name, mailFields, byInit);
+            if (channel?.Name === 'email') {
                 submitPattern = 'Translatable#Send';
             }
 
@@ -421,94 +399,27 @@ export class ChannelFormValue extends SelectObjectFormValue<number> {
 
             // handle enable only on channel switch
             if (dfFormValue?.formValues && !byInit) {
-                for (const fv of dfFormValue.formValues.filter((fv) => fv.fieldId)) {
-                    if (fv['COUNT_CONTAINER']) {
-                        fv.isConfigurable = fv.formValues?.length > 0;
-                    } else {
-                        fv.isConfigurable = true;
+                const enablePromises = [];
+                for (const fv of this.formValues) {
+                    for (const fv of dfFormValue.formValues.filter((fv) => fv.fieldId)) {
+                        if (fv['COUNT_CONTAINER']) {
+                            fv.isConfigurable = fv.formValues?.length > 0;
+                        } else {
+                            fv.isConfigurable = true;
+                        }
+                        enablePromises.push(fv.enable());
                     }
-                    await fv.enable();
                 }
+                await Promise.all(enablePromises);
             }
         } else {
-            this.disableChannelFormValues(allFields);
             if (dfFormValue?.formValues) {
+                const disablePromises = [];
                 for (const fv of dfFormValue.formValues) {
-                    await fv.disable();
                     fv.isConfigurable = false;
+                    disablePromises.push(fv.disable());
                 }
-            }
-        }
-    }
-
-    // TODO: new ChannelFormValue for configuration => competitive requirements for dialog use and designer
-    protected async enableChannelFormValues(
-        channelName: string, properties: ArticleProperty[], byInit?: boolean
-    ): Promise<void> {
-        for (const property of properties) {
-            const formValue = this.formValues.find((fv) => fv.property === property);
-
-            const isEdit = this.objectValueMapper.formContext === FormContext.EDIT;
-
-            if (formValue) {
-
-                // use default if given
-                if (!formValue.value && formValue.defaultValue) {
-                    await formValue.setFormValue(formValue.defaultValue);
-                }
-
-                if (property === ArticleProperty.TO && isEdit) {
-                    formValue.visible = true;
-                    formValue.setNewInitialState(FormValueProperty.VISIBLE, true);
-                    formValue.setNewInitialState(FormValueProperty.ENABLED, true);
-                }
-
-                if (property === ArticleProperty.CC) {
-                    const toValue = this.formValues.find((fv) => fv.property === ArticleProperty.TO);
-                    const canShow = ((!toValue?.enabled || !toValue.visible) && !isEdit) ||
-                        formValue?.value ||
-                        this.objectValueMapper?.objectFormHandler?.configurationMode ||
-                        (byInit && formValue.visible);
-                    formValue.visible = canShow;
-                }
-
-                if (property === ArticleProperty.BCC) {
-                    const toValue = this.formValues.find((fv) => fv.property === ArticleProperty.TO);
-                    const canShow = formValue?.value ||
-                        this.objectValueMapper?.objectFormHandler?.configurationMode ||
-                        (byInit && formValue.visible);
-                    formValue.visible = canShow;
-                }
-
-                await formValue.enable();
-
-                // make sure relevant properties are always required
-                if (!this.objectValueMapper?.objectFormHandler?.configurationMode) {
-                    if (formValue.property === ArticleProperty.TO && isEdit && !formValue.required && channelName) {
-                        formValue.required = channelName === 'email' && this.visible;
-                    }
-
-                    if (formValue.property === ArticleProperty.SUBJECT || formValue.property === ArticleProperty.BODY) {
-                        formValue.required = true;
-                    }
-                }
-
-                if (formValue.fieldId) {
-                    formValue.isConfigurable = true;
-                }
-            }
-        }
-    }
-
-    protected async disableChannelFormValues(properties: ArticleProperty[], byInit?: boolean): Promise<void> {
-        for (const property of properties) {
-            const formValue = this.formValues.find((fv) => fv.property === property);
-
-            if (formValue) {
-                await formValue.disable(!byInit);
-                formValue.setNewInitialState(FormValueProperty.VISIBLE, false);
-                formValue.setNewInitialState(FormValueProperty.ENABLED, false);
-                formValue.isConfigurable = false;
+                await Promise.all(disablePromises);
             }
         }
     }
