@@ -4173,7 +4173,7 @@
 │  ├─ repository: https://github.com/jshttp/negotiator
 │  ├─ path: node_modules/negotiator
 │  └─ licenseFile: node_modules/compression/node_modules/negotiator/LICENSE
-├─ node-releases@2.0.52
+├─ node-releases@2.0.53
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/chicoxyzzy/node-releases
 │  ├─ publisher: Sergey Rubanov
@@ -4430,7 +4430,7 @@
 │  ├─ repository: https://github.com/postcss/postcss-selector-parser
 │  ├─ path: node_modules/postcss-selector-parser
 │  └─ licenseFile: node_modules/postcss-selector-parser/LICENSE-MIT
-├─ postcss@8.5.25
+├─ postcss@8.5.26
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/postcss/postcss
 │  ├─ publisher: Andrey Sitnik
