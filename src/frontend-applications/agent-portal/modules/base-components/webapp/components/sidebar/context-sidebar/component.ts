@@ -151,9 +151,21 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         this.emitSidebarState();
         (this as any).setStateDirty('showSidebarArea');
 
+        this.restoreSidebarToggleFocus();
+
         if (!this.state.isLeft && this.state.showSidebarArea && !this.state.sidebars?.length) {
             this.scheduleRightSidebarRetry();
         }
+    }
+
+    private restoreSidebarToggleFocus(): void {
+        const toggleButtonId = `${this.state.componentId}-togglesidebar`;
+
+        window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => {
+                document.getElementById(toggleButtonId)?.focus();
+            });
+        });
     }
 
     public async getSidebarTemplate(instanceId: string): Promise<any> {

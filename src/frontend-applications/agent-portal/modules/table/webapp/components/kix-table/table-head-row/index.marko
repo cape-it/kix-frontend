@@ -7,13 +7,21 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 
-<tr class={
-    "fist-column-fixed": component.firstColumnIsFixed()
-} style=("height: " + component.getHeaderHeight())>
+<tr
+    class={
+        "fist-column-fixed": component.firstColumnIsFixed(),
+    }
+    style="height: " + component.getHeaderHeight()
+>
     <if(component.isSelectable())>
         <th.check scope="col">
             <div>
-                <input type="checkbox" on-click("selectionChanged") key="allCheck" aria-label=state.translations["Translatable#Select all"]/>
+                <input
+                    type="checkbox"
+                    on-click("selectionChanged")
+                    key="allCheck"
+                    aria-label=(state.translations["Translatable#Select all"])
+                >
             </div>
         </th>
     </if>

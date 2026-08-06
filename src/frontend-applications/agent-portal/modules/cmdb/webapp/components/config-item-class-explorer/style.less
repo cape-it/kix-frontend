@@ -8,21 +8,31 @@
  */
 
 .ci-category-explorer {
-    >.widget-content {
-        >.filter {
-            >input[type="text"] {
-                margin: 0;
-            }
+    .filter {
+        >input[type="text"] {
+            margin: 0;
+        }
+    }
+
+    .show-all {
+        color: #0a7cb3;
+        display: inline-block;
+        width: fit-content;
+        justify-self: start;
+        border: 0;
+        background: transparent;
+        text-align: left;
+        font: inherit;
+
+        &:focus-visible {
+            outline: @focus-outline;
+            outline-offset: -2px;
         }
 
-        >.show-all {
-            color: #0a7cb3;
-
-            &:hover,
-            &.active {
-                cursor: pointer;
-                font-weight: bold;
-            }
+        &:hover,
+        &.active {
+            cursor: pointer;
+            font-weight: bold;
         }
     }
 }

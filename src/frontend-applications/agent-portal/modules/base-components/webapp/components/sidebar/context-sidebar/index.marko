@@ -14,6 +14,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 )>
     <if(!state.isMobile)>
         <button
+            type="button"
+            id=state.componentId + "-togglesidebar"
             key=state.componentId + "-togglesidebar"
             on-click("toggleSidebarArea")
             title=(
@@ -26,6 +28,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     ? state.translations["Translatable#Close Sidebar"]
                     : state.translations["Translatable#Open Sidebar"]
             )
+            aria-expanded=state.showSidebarArea
+            aria-controls=state.componentId + "-sidebar-container"
             class="sidebar-toggle"
         >
             <if(state.isLeft)>
@@ -52,6 +56,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     </if>
 
     <div
+        id=state.componentId + "-sidebar-container"
         key=state.componentId + "-sidebar-container"
         class="sidebar-widgets-container"
     >
