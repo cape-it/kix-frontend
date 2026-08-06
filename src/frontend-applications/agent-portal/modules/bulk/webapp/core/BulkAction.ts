@@ -59,6 +59,7 @@ export class BulkAction extends AbstractAction<Table> {
     private async openDialog(selectedObjects: KIXObject[]): Promise<void> {
         const context = await ContextService.getInstance().setActiveContext(BulkDialogContext.CONTEXT_ID);
         if (context) {
+            context.deleteObjectLists();
             context.setObjectList(this.objectType, selectedObjects);
         }
     }

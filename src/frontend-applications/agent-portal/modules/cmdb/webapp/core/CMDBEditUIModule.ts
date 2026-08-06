@@ -36,7 +36,7 @@ export class UIModule implements IUIModule {
         await this.registerContexts();
         this.registerActions();
 
-        BulkService.getInstance().registerBulkManager(new ConfigItemBulkManager());
+        BulkService.getInstance().registerBulkManagerClass(KIXObjectType.CONFIG_ITEM, ConfigItemBulkManager);
     }
 
     public async registerExtensions(): Promise<void> {

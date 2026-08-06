@@ -12,12 +12,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         contextInstanceId=input.contextInstanceId
         instanceId=state.instanceId
         title=state.title
-        icon=state.icon>
+        icon=state.icon
+    >
         <@content>
-            <if(state.bulkManager)>
+            <if(state.prepared && state.bulkManager)>
                 <form autocomplete="off" class="form">
-                    <bulk-form bulkManager=state.bulkManager/>
-                    ${" "}
+                    <bulk-form bulkManager=state.bulkManager key="bulk-form"/>
                 </form>
             </if>
         </@content>
