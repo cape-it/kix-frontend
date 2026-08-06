@@ -8,16 +8,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <div class="bulk-form">
-    <if(state.bulkManager)>
+    <if(state.prepared && state.bulkManager)>
         <h3 class="mt-3 fw-bold">
             <translation-string pattern="Translatable#Properties"/>
         </h3>
-        <if(state.prepared)>
-            <dynamic-form-field-container
-                manager=state.bulkManager
-                key=state.componentId
-            />
-        </if>
+        <dynamic-form-field-container
+            manager=state.bulkManager
+            key=state.componentId
+        />
         <if(state.linkManager)>
             <h3 class="mt-3 fw-bold">
                 <translation-string pattern="Translatable#Links"/>
@@ -61,7 +59,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     type="button"
                     on-click("run")
                     title=(state.translations["Translatable#Execute now"])
-                    class=["kix-button submit-button", {disabled: !state.canRun}]
+                    class=[
+                        "kix-button submit-button",
+                        { disabled: !state.canRun },
+                    ]
                     aria-disabled=state.canRun ? "false" : "true"
                 >
                     <span class="kix-icon-edit" aria-hidden="true"/>

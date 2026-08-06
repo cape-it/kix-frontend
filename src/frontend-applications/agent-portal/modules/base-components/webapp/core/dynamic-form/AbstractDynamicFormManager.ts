@@ -45,7 +45,7 @@ export abstract class AbstractDynamicFormManager implements IDynamicFormManager 
     public additionalObjectTypes: Array<KIXObjectType | string> = [];
 
     protected values: ObjectPropertyValue[] = [];
-    private defaultValues: ObjectPropertyValue[] = [];
+    protected defaultValues: ObjectPropertyValue[] = [];
 
     protected listeners: Map<string, () => void> = new Map();
 
