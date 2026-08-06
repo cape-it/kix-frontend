@@ -7,18 +7,23 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 
-<ul
-    tabindex=state.tabIndex
+<div
     key=state.treeId
-    style=state.treeStyle
-    on-click("handleClick")
-    class="form-list-tree"
->
-    <for|node| of=state.nodes>
-        <form-list-tree-node
-            treeId=state.treeId
-            node=node
-            treeHandler=input.treeHandler
-        />
-    </for>
-</ul>
+    id=state.treeId
+    role="listbox"
+    tabindex=state.tabIndex
+    on-click("handleClick")>
+    <ul
+        style=state.treeStyle
+        class="form-list-tree"
+        role="presentation"
+    >
+        <for|node| of=state.nodes>
+            <form-list-tree-node
+                focusField=state.focusField
+                treeId=state.treeId
+                node=node
+            />
+        </for>
+    </ul>
+</div>

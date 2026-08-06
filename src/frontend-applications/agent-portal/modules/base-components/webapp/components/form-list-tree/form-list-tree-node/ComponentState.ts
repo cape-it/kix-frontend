@@ -14,7 +14,8 @@ export class ComponentState extends AbstractComponentState {
 
     public constructor(
         public node: TreeNode,
-        public nodeId: string = null
+        public nodeId: string = null,
+        public description: string = 'Translatable#This list entry contains additional information that can be accessed by using the Tab key.'
     ) {
         super();
     }

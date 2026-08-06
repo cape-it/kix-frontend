@@ -96,13 +96,18 @@ export class TreeHandler {
                         event.preventDefault();
                         event.stopPropagation();
                     }
-                    // TODO: changed (allow also de-select), because spacebar (below) currently not usable
+
                     this.selectNavigationNode();
-                    this.finishListener.forEach((l) => l());
+                    // TODO: changed, because enter would closed on multiselect currently not usefull
+                    if (!this.multiselect) {
+                        this.finishListener.forEach((l) => l());
+                    }
                     break;
-                // case ' ': // TODO: currently deactivated (filter also gets space => new search triggered)
-                //     this.selectNavigationNode();
-                //     break;
+                case ' ': // TODO: currently deactivated (filter also gets space => new search triggered)
+                    if (!this.multiselect) {
+                        this.selectNavigationNode();
+                    }
+                    break;
                 case 'Escape':
                     this.finishListener.forEach((l) => l());
                     if (event.preventDefault && event.stopPropagation) {

@@ -14,6 +14,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             type="checkbox"
             key="selectAllCheckbox"
             on-change("selectAll")
+            on-keydown("pressedKey")
         >
         <span on-click("toggleSelectAllCheckbox")>
             <translation-string pattern="Translatable#Select all"/>
@@ -22,6 +23,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <button.kix-button.submit-button
         type="button"
         on-click("submit")
+        on-keydown("pressedKey")
+        key="submitDropdown"
         title=(state.translations["Translatable#Submit"])
     >
         <span.kix-icon-check aria-hidden="true"/>

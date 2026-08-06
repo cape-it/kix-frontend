@@ -23,6 +23,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public onInput(input: any): void {
         super.onInput(input);
+        this.state.listId = input?.listId;
         this.treeHandler = TreeService.getInstance().getTreeHandler(input.treeId);
     }
 
@@ -92,6 +93,29 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         event.stopPropagation();
         event.preventDefault();
         (this as any).emit('submit');
+    }
+
+    public pressedKey(event: KeyboardEvent): void {
+        const checkBox = (this as any).getEl('selectAllCheckbox');
+        const submit = (this as any).getEl('submitDropdown');
+        if (event?.key === 'Enter') {
+            if (checkBox === event.target) {
+                this.toggleSelectAllCheckbox(event);
+            }
+            else if (submit === event.target) {
+                this.submit(event);
+            }
+        }
+        else if (event?.key === 'Tab') {
+            const parent = document.getElementById(this.state.listId);
+            if (
+                parent
+                && submit === event.target
+            ) {
+                parent.focus();
+                this.submit(event);
+            }
+        }
     }
 
 }

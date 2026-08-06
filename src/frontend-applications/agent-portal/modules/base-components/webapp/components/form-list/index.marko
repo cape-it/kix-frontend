@@ -7,7 +7,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 
-<div key=state.listId on-click("setKeepExpanded") class="form-list tab-target">
+<div
+    key=state.listId
+    on-click("setKeepExpanded")
+    class="form-list tab-target"
+    >
     <if(input.loading)>
         <loading-spinner/>
     </if>
@@ -27,16 +31,19 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             >
                 <div
                     tabindex="0"
-                    on-focus("focus")
-                    on-keydown("keydown")
-                    key="form-list-selected-nodes-" + state.listId
+                    on-click("focus")
+                    on-keydown("pressedKey")
+                    key="form-list-selected-nodes"
+                    id="form-list-selected-nodes-" + state.listId
                     title=state.placeholder
                     aria-labelledby=input.labelId
                     aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
                     aria-label=input.label
-                    aria-invalid=state.invalid ? "true" : "false"
-                    class="selected-nodes"
-                >
+                    aria-invalid=(state.invalid ? "true" : "false")
+                    aria-owns=state.treeId
+                    aria-expanded=state.expanded
+                    aria-haspopup="listbox"
+                    class="selected-nodes">
                     <dropdown-selected-nodes-list
                         treeId=state.treeId
                         canRemoveNode=state.removeNodes
@@ -64,16 +71,18 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         treeId=state.treeId
                         freeText=input.freeText
                         labelId=input.labelId
-                        filterByTree=input.filterByTree
                         key="form-list-input-" + state.listId
+                        filterByTree=input.filterByTree
                     />
                     <form-list-tree
                         key=state.treeId
                         treeId=state.treeId
                         tabIndex=-1
+                        focusField=state.focusField
                     />
                     <if(state.multiselect && !input.hideSubmitButton)>
                         <dropdown-button-bar
+                            listId="form-list-selected-nodes-" + state.listId
                             treeId=state.treeId
                             on-submit("submitClicked")
                             key="buttonbar" + state.listId

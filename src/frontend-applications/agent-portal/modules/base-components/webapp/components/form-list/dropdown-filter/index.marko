@@ -13,12 +13,17 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         state.autocompleteConfiguration,
 )>
     <input
-        type="text"
+        type="search"
+        role="searchbox"
+        aria-controls=input.treeId
+        aria-activedescendant=""
         placeholder=state.placeholder
         aria-label=state.placeholder
         aria-labelledby=input.labelId
         aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
         value=state.filterValue
+        aria-autocomplete="list"
+        id="form-list-input-" + input.treeId
         key="form-list-input"
         on-keyup("keyup")
         on-keydown("keydown")

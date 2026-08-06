@@ -30,6 +30,7 @@ export class ComponentState extends AbstractComponentState {
         public removeOnClose: boolean = false,
         public multiselect: boolean = false,
         public actions: FormInputAction[] = [],
+        public focusField: string = ''
     ) {
         super();
     }
