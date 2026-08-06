@@ -7,6 +7,12 @@
  * --
  */
 
+.main-menu-container {
+    a:focus-visible {
+        outline: @focus-outline;
+    }
+}
+
 // "mobile"
 @media only screen and (max-width: @mobile-breakpoint) {
     .mobile-main-menu-container {
@@ -162,6 +168,4 @@
             }
         }
     }
-
-
 }

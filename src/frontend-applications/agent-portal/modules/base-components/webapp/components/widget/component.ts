@@ -285,6 +285,45 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
         return this.state.widgetType === WidgetType.SIDEBAR;
     }
 
+    public keepHeaderFilterFocus(event: KeyboardEvent): void {
+        const target = event.target as HTMLElement;
+
+        if (
+            event.key !== 'Enter'
+            || target?.tagName !== 'INPUT'
+        ) {
+            return;
+        }
+
+        const widgetId =
+            'widget-' + this.state.instanceId + this.state.componentId;
+
+        const restoreFocus = (): void => {
+            const widget = document.getElementById(widgetId);
+            const input = widget?.querySelector(
+                '.widget-filter input'
+            ) as HTMLInputElement;
+
+            const activeElement = document.activeElement;
+
+            if (
+                input
+                && (
+                    activeElement === document.body
+                    || activeElement === document.documentElement
+                    || !activeElement?.isConnected
+                    || activeElement === input
+                )
+            ) {
+                input.focus();
+            }
+        };
+
+        [0, 100, 300, 600].forEach((delay) => {
+            window.setTimeout(restoreFocus, delay);
+        });
+    }
+
     private prepareActions(actions: IAction[] = []): void {
         this.state.actions = [...actions, ...this.additionalActions || []];
     }

@@ -35,6 +35,11 @@
                 box-sizing: border-box;
                 border-radius: @border-radius;
             }
+
+            >button:focus-visible {
+                outline: @focus-outline;
+                outline-offset: -2px;
+            }
         }
 
         >.node-value {
@@ -45,6 +50,12 @@
             grid-gap: @tree-column-gap;
             align-items: center;
             height: 1.5rem;
+            margin-bottom: .5rem;
+
+            &:focus-visible {
+                outline: @focus-outline;
+                outline-offset: -2px;
+            }
 
             [class^="kix-icon-"],
             [class*=" kix-icon-"] {
@@ -100,7 +111,7 @@
             }
 
             >.node-value {
-                color: @secondary-1
+                color: @secondary-1;
             }
         }
 

@@ -81,11 +81,17 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     </h2>
                 </else>
             </div>
+
             <if(input.headercontent)>
                 <${input.headercontent}/>
             </if>
+
             <if(input.headerfilter)>
-                <div class="widget-filter" on-click("doNotChangeMinimize")>
+                <div
+                    class="widget-filter"
+                    on-click("doNotChangeMinimize")
+                    on-keydown("keepHeaderFilterFocus")
+                >
                     <${input.headerfilter}/>
                 </div>
             </if>
@@ -98,45 +104,50 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 displayText=component.getWidgetTypeActionDisplaySetting()
                 on-actionListClicked("doNotChangeMinimize")
             />
+
             <if(state.minimizable)>
                 <span class="minimize-icon-wrapper">
-                    <if(state.minimized)>
-                        <button
-                            type="button"
-                            class="kix-icon-sort-down as-button"
-                            title=(
-                                state.translations["Translatable#Expand widget"]
-                            )
-                            aria-label=(
-                                state.translations["Translatable#Expand widget"]
-                            )
-                            on-click("minimizeWidgetForce")
-                        />
-                    </if>
-                    <else>
-                        <button
-                            type="button"
-                            class="kix-icon-triangle-up as-button"
-                            title=(
-                                state.translations[
-                                    "Translatable#Collapse widget"
-                                ]
-                            )
-                            aria-label=(
-                                state.translations[
-                                    "Translatable#Collapse widget"
-                                ]
-                            )
-                            on-click("minimizeWidgetForce")
-                        >
+                    <button
+                        type="button"
+                        key="widget-minimize-button"
+                        class=[
+                            state.minimized
+                                ? "kix-icon-sort-down"
+                                : "kix-icon-triangle-up",
+                            "as-button",
+                        ]
+                        title=(
+                            state.minimized
+                                ? state.translations[
+                                      "Translatable#Expand widget"
+                                  ]
+                                : state.translations[
+                                      "Translatable#Collapse widget"
+                                  ]
+                        )
+                        aria-label=(
+                            state.minimized
+                                ? state.translations[
+                                      "Translatable#Expand widget"
+                                  ]
+                                : state.translations[
+                                      "Translatable#Collapse widget"
+                                  ]
+                        )
+                        aria-expanded=!state.minimized
+                        on-click("minimizeWidgetForce")
+                    >
+                        <if(!state.minimized)>
                             <span class="path1"/><span class="path2"/>
-                        </button>
-                    </else>
+                        </if>
+                    </button>
                 </span>
             </if>
+
             <if(state.closable)>
                 <span class="close-icon-wrapper">
                     <button
+                        type="button"
                         class="kix-icon-close as-button"
                         title=(state.translations["Translatable#Close widget"])
                         aria-label=(
@@ -148,6 +159,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             </if>
         </span>
     </div>
+
     <if(input.preserveContentOnMinimize)>
         <div
             key="widget-content"
@@ -171,6 +183,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     </div>
                 </if>
             </if>
+
             <if(input.content)>
                 <${
                     component.isSidebarWidget() ? "div" : null
@@ -180,6 +193,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             </if>
         </div>
     </if>
+
     <else>
         <if(!state.minimized)>
             <div key="widget-content" class="widget-content">
@@ -199,6 +213,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         </div>
                     </if>
                 </if>
+
                 <if(input.content)>
                     <${
                         component.isSidebarWidget() ? "div" : null

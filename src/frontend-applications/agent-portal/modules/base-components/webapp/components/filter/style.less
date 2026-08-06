@@ -83,6 +83,11 @@
         box-sizing: border-box;
         padding: 0 5px;
         color: @default-dark-font-color;
+
+        &:focus-visible {
+            outline: @focus-outline;
+            outline-offset: -2px;
+        }
     }
 
     >button.icon {

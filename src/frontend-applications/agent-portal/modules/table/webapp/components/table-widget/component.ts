@@ -238,9 +238,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             },
             objectListChanged: async (objectType: KIXObjectType | string): Promise<void> => {
                 if (isContextDependent && objectType === this.objectType) {
-                    this.state.loading = true;
                     await this.reloadTable(settings);
-                    setTimeout(() => this.state.loading = false, 50);
                 }
             },
             sidebarRightToggled: (): void => { return; },
@@ -282,7 +280,11 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             }
         }
 
-        await this.prepare();
+        if (this.state.table) {
+            await this.state.table.reload();
+        } else {
+            await this.prepare();
+        }
     }
 
     private async prepareFormDependency(): Promise<void> {
