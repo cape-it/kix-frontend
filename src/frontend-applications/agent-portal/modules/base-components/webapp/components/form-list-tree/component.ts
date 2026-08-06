@@ -19,6 +19,7 @@ class TreeComponent {
     public onCreate(input: any): void {
         this.state = new ComponentState();
         this.state.treeId = input.treeId;
+        this.state.focusField = input.focusField;
     }
 
     public onInput(input: any): void {

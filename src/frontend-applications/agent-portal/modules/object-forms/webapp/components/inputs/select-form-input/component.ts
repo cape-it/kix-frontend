@@ -40,6 +40,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         this.state.searchPlaceholder = await TranslationService.translate('Translatable#search ...');
         this.state.hasFilter = this.formValue.isAutoComplete || this.formValue.hasFilter;
         this.state.prepared = true;
+        this.state.noFilter = this.state.hasFilter ? false : true;
 
         setTimeout(() => {
             const element = (this as any).getEl(this.state.searchValueKey + '-keylistener');

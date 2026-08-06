@@ -9,7 +9,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
 <div class="dropdown" id=`id_${state.searchValueKey}`>
    <div
-      role="button"
+      role="combobox"
       ...state.dropdownAttributes
       tabindex="0"
       aria-labelledby=input.labelId
@@ -17,7 +17,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
       aria-details=`${input.labelId}-description`
       aria-invalid=state.isInvalid ? "true" : "false"
       aria-haspopup="listbox"
-      aria-owns=`id_${state.searchValueKey}-list`
+      aria-owns=state.treeId
       on-keydown("keydownOnSelectInput")
       on-click("inputClicked")
       class="select-input-row"
@@ -75,6 +75,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                            on-click("removeValue", node)
                            class="ms-2 fas fa-times"
                            role="button"
+                           tabindex="0"
                            aria-label=(
                               state.translations["Translatable#Remove node"]
                            )
@@ -110,44 +111,54 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
       aria-labelledby=`id_${state.searchValueKey}`
       class="select-input-list dropdown-menu w-100 pt-0 pb-0"
    >
-      <if(state.hasFilter)>
-         <div
-            key=state.searchValueKey + "-keylistener"
-            class="dropdown-item sticky-top bg-white"
+      <div
+         key=state.searchValueKey + "-keylistener"
+         class="dropdown-item sticky-top bg-white"
+      >
+         <input
+            type="search"
+            autocomplete="off"
+            aria-label="Search"
+            role="searchbox"
+            aria-controls=state.treeId
+            aria-autocomplete="list"
+            aria-activedescendant=""
+            aria-expanded="true"
+            placeholder=state.searchPlaceholder
+            key=state.searchValueKey
+            id=state.searchValueKey
+            on-keyup("searchValueChanged")
+            on-keydown("keydown")
+            no-update
+            readonly=(state.noFilter)
+            class=[
+               "form-control",
+               "mt-1",
+               {
+                  "noFilter":(state.noFilter)
+               }
+            ]
          >
-            <input
-               type="search"
-               autocomplete="off"
-               aria-label="Search"
-               role="combobox"
-               aria-controls=`id_${state.searchValueKey}-list`
-               aria-autocomplete="list"
-               aria-activedescendant=`id_${state.searchValueKey}-list`
-               placeholder=state.searchPlaceholder
-               key=state.searchValueKey
-               on-keyup("searchValueChanged")
-               on-keydown("keydown")
-               no-update
-               class="form-control mt-1"
-            >
+         <if(state.hasFilter)>
             <if(state.autoComplete && state.noResult)>
                <div class="mt-2 ms-2 fst-italic text-secondary">
                   ${state.autoCompleteHint}
                </div>
             </if>
-         </div>
-      </if>
+         </if>
+      </div>
       <if(state.searchLoading || state.readonly)>
          <loading-spinner/>
       </if>
       <else-if(state.treeId)>
          <div
             class="ms-3 mt-2"
-            id=`id_${state.searchValueKey}-list`
-            role="listbox"
-            tabindex="-1"
          >
-            <form-list-tree key=state.treeId treeId=state.treeId tabIndex="-1"/>
+            <form-list-tree
+               key=state.treeId
+               treeId=state.treeId
+               focusField=state.searchValueKey
+               tabIndex="-1"/>
          </div>
          <if(state.multiselect)>
             <div class="ps-3 pt-2 border-top dropdown-buttons">

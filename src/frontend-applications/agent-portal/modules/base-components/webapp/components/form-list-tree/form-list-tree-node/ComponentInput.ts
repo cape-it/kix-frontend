@@ -15,6 +15,8 @@ export class ComponentInput {
 
     public treeId: string;
 
+    public focusField: string;
+
     public treeHandler: TreeHandler;
 
 }

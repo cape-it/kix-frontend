@@ -7,4 +7,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 
-<i class="fa-solid fa-circle-info" on-click("openModal")/>
+<i
+    role="button"
+    aria-label=input.modalDescriptor?.title
+    class="fa-solid fa-circle-info"
+    tabindex="0"
+    on-click("openModal")
+    on-keydown("openModal")/>

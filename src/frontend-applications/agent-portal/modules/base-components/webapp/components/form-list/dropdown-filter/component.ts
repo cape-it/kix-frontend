@@ -82,28 +82,33 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
         const isFilterInput = filterInput && document.activeElement === filterInput;
 
-        if (isFilterInput && !this.navigationKeyPressed(event.key)) {
-            this.stopEvent(event);
-            const value = event.target.value;
-            if (this.state.autocompleteConfiguration
-                && typeof value !== 'undefined'
-                && this.state.searchCallback
+        if (isFilterInput) {
+            if (!this.navigationKeyPressed(event.key)) {
+                this.stopEvent(event);
+                const value = event.target.value;
+                if (this.state.autocompleteConfiguration
+                    && typeof value !== 'undefined'
+                    && this.state.searchCallback
+                ) {
+                    this.state.filterValue = value;
+                    this.startSearch();
+                } else {
+                    this.state.filterValue = value;
+                    this.handler.filter(this.state.filterValue);
+                }
+            } else if (
+                event.key === 'ArrowUp'
+                || event.key === 'ArrowDown'
             ) {
-                this.state.filterValue = value;
-                this.startSearch();
-            } else {
-                this.state.filterValue = value;
-                this.handler.filter(this.state.filterValue);
+                if (hiddenInput) {
+                    hiddenInput.focus();
+                }
+            } else if (event.key === ' ' && this.state.filterValue && this.state.filterValue !== '') {
+                this.stopEvent(event);
+                this.state.filterValue = this.state.filterValue + ' ';
+            } else if (event.key === 'a' && event.ctrlKey) {
+                this.stopEvent(event);
             }
-        } else if (isFilterInput && event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-            if (hiddenInput) {
-                hiddenInput.focus();
-            }
-        } else if (isFilterInput && event.code === 'Space' && this.state.filterValue && this.state.filterValue !== '') {
-            this.stopEvent(event);
-            this.state.filterValue = this.state.filterValue + ' ';
-        } else if (isFilterInput && event.key === 'a' && event.ctrlKey) {
-            this.stopEvent(event);
         }
 
         if (event.ctrlKey) {

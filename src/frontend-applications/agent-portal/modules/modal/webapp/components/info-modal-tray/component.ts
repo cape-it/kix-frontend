@@ -36,6 +36,10 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public openModal(event: any): void {
+        if (event?.key && event?.key !== 'Enter') {
+            return;
+        }
+
         event.stopPropagation();
         event.preventDefault();
 
