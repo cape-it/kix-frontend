@@ -901,7 +901,7 @@
 │  ├─ publisher: Dylan Piercey
 │  ├─ email: dpiercey@ebay.com
 │  └─ path: node_modules/@marko/babel-utils
-├─ @marko/compiler@5.41.15
+├─ @marko/compiler@5.41.16
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ publisher: Dylan Piercey
@@ -915,7 +915,7 @@
 │  ├─ email: dpiercey@ebay.com
 │  ├─ path: node_modules/@marko/fastify
 │  └─ licenseFile: node_modules/@marko/fastify/LICENSE
-├─ @marko/runtime-tags@6.3.31
+├─ @marko/runtime-tags@6.3.32
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ path: node_modules/@marko/runtime-tags
@@ -2268,7 +2268,7 @@
 │  ├─ publisher: Luca Ban - Mesqueeb
 │  ├─ path: node_modules/copy-anything
 │  └─ licenseFile: node_modules/copy-anything/LICENSE
-├─ core-js-compat@3.49.0
+├─ core-js-compat@3.50.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/zloirock/core-js
 │  ├─ publisher: Denis Pushkarev
@@ -2765,7 +2765,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.401
+├─ electron-to-chromium@1.5.402
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -4485,9 +4485,9 @@
 │  ├─ repository: https://github.com/prosemirror/prosemirror-collab
 │  ├─ path: node_modules/prosemirror-collab
 │  └─ licenseFile: node_modules/prosemirror-collab/LICENSE
-├─ prosemirror-commands@1.7.1
+├─ prosemirror-commands@1.7.2
 │  ├─ licenses: MIT
-│  ├─ repository: https://github.com/prosemirror/prosemirror-commands
+│  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-commands
 │  ├─ path: node_modules/prosemirror-commands
 │  └─ licenseFile: node_modules/prosemirror-commands/LICENSE
 ├─ prosemirror-dropcursor@1.8.3
@@ -5300,7 +5300,7 @@
 │  ├─ email: joris@jorisvanderwel.com
 │  ├─ path: node_modules/symbol-tree
 │  └─ licenseFile: node_modules/symbol-tree/LICENSE
-├─ terser@5.49.1
+├─ terser@5.49.2
 │  ├─ licenses: BSD-2-Clause
 │  ├─ repository: https://github.com/terser/terser
 │  ├─ publisher: Mihai Bazon
