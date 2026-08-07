@@ -901,7 +901,7 @@
 │  ├─ publisher: Dylan Piercey
 │  ├─ email: dpiercey@ebay.com
 │  └─ path: node_modules/@marko/babel-utils
-├─ @marko/compiler@5.41.16
+├─ @marko/compiler@5.41.17
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ publisher: Dylan Piercey
@@ -915,7 +915,7 @@
 │  ├─ email: dpiercey@ebay.com
 │  ├─ path: node_modules/@marko/fastify
 │  └─ licenseFile: node_modules/@marko/fastify/LICENSE
-├─ @marko/runtime-tags@6.3.32
+├─ @marko/runtime-tags@6.3.33
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ path: node_modules/@marko/runtime-tags
@@ -3969,7 +3969,7 @@
 │  ├─ email: pnidem@gmail.com
 │  ├─ path: node_modules/marko-loader
 │  └─ licenseFile: node_modules/marko-loader/LICENSE
-├─ marko@5.39.30
+├─ marko@5.39.31
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ publisher: Patrick Steele-Idem
@@ -5521,11 +5521,11 @@
 │  ├─ email: opensrc@ryanzim.com
 │  ├─ path: node_modules/universalify
 │  └─ licenseFile: node_modules/universalify/LICENSE
-├─ update-browserslist-db@1.2.3
+├─ update-browserslist-db@1.3.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/browserslist/update-db
 │  ├─ publisher: Andrey Sitnik
-│  ├─ email: andrey@sitnik.ru
+│  ├─ email: andrey@sitnik.es
 │  ├─ path: node_modules/update-browserslist-db
 │  └─ licenseFile: node_modules/update-browserslist-db/LICENSE
 ├─ uri-js@4.4.1
