@@ -121,6 +121,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         }, 500);
     }
 
+    // eslint-disable-next-line max-lines-per-function
     private setTableHeight(): void {
         const tableConfiguration = this.state.table?.getTableConfiguration();
 
@@ -200,7 +201,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             }
         }
 
-        maxheight = Number.isFinite(maxheight)
+        maxheight = Number.isFinite(maxheight) && maxheight < maxHeightByDisplayLimit
             ? maxheight
             : maxHeightByDisplayLimit;
 
