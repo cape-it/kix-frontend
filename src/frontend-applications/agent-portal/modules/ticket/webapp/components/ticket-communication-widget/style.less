@@ -40,26 +40,6 @@
         position: sticky;
         top: 0;
         z-index: 10;
-
-        .expand-action,
-        .read-action {
-            display: grid;
-            grid-template-columns: max-content auto;
-            gap: @margin-small;
-            align-content: center;
-            align-items: center;
-            cursor: pointer;
-            justify-self: end;
-
-            span {
-                font-size: 1.25rem;
-            }
-        }
-
-        .read-action:not(.active) {
-            cursor: auto;
-            color: @secondary-1;
-        }
     }
 
 }
@@ -69,20 +49,33 @@
     flex-direction: row;
     justify-content: end;
 
-    &>i {
-        padding: 0.5rem 1rem;
-        color: @secondary-0;
+    >button {
+        background-color: transparent;
+        color: inherit;
 
-        &:hover {
-            color: black;
+        &.active {
+            cursor: default;
+            color: @secondary-1;
         }
-    }
 
-    &>i.selected {
-        color: @primary-0;
+        >i {
+            padding: 0.5rem 1rem;
+        }
 
-        &:hover {
-            color: black;
+        &:not(.active)>i {
+            color: @secondary-0;
+
+            &:hover {
+                color: black;
+            }
+        }
+
+        >i.selected {
+            color: @primary-0;
+
+            &:hover {
+                color: black;
+            }
         }
     }
 }

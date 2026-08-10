@@ -6,11 +6,10 @@ the enclosed file LICENSE for license information (GPL3). If you
 did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
-
-<i
-    role="button"
-    aria-label=input.modalDescriptor?.title
-    class="fa-solid fa-circle-info"
-    tabindex="0"
+<button
+    type="button"
+    class="info-modal-btn"
     on-click("openModal")
-    on-keydown("openModal")/>
+    aria-label="open info modal">
+    <i class="fa-solid fa-circle-info"/>
+</button>

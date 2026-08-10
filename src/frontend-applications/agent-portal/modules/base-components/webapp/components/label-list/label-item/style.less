@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -17,7 +17,11 @@
         margin-right: @margin-small;
     }
 
-    >.label-item {
+    &:focus-within:has(.interactable:focus-visible) {
+        outline: @focus-outline;
+    }
+
+    .label-item {
         display: grid;
         grid-auto-flow: column;
         align-items: center;
@@ -31,6 +35,13 @@
 
         &.toggled {
             border: 1px solid @secondary-7;
+        }
+
+        &:hover {
+            background-color: @secondary-2;
+            >button {
+                background-color: @secondary-2;
+            }
         }
 
         span:first-child[class^="kix-icon-"],
@@ -56,16 +67,9 @@
 }
 
 .interactable {
-    margin: 3px 0px 3px 0px;
-    color: inherit;
-    font-weight: inherit;
     cursor: pointer;
 
-    &:focus,
-    &:hover {
-        >.label-item {
-            background-color: @secondary-2 !important;
-            color: black;
-        }
+    &:focus-visible {
+        outline: none;
     }
 }
