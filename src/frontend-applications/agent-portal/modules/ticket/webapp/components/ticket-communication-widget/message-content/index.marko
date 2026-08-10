@@ -74,7 +74,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 </macro>
 
 <macro name="article-header">
-    <div
+    <button
+        type="button"
         class=[
             "header",
             {
@@ -87,7 +88,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             articleCountNumber=input.articleCountNumber
             fromDisplayName=state.fromDisplayName
             on-actionListClicked("doNotToggleArticle")/>
-    </div>
+    </button>
 </macro>
 
 <macro name="article-footer">

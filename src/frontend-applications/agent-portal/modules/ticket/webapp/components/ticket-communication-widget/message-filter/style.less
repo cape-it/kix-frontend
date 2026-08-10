@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -7,79 +7,28 @@
  * --
  */
 
-.message-filter-container {
-   display: grid;
-   grid-auto-flow: column;
-   align-content: center;
-   align-items: center;
-   grid-auto-columns: max-content;
-   grid-template-columns: .5fr 1fr;
-   gap: @margin-default;
-
-   .static-filter {
-      display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: max-content;
-      gap: 1.5rem;
-      justify-content: end;
-
-      .filter-action {
-         display: flex;
-         align-items: center;
-         flex-direction: row;
-
-         >[type="checkbox"] {
-            position: relative;
-            left: 15px;
-            top: -4px;
-            z-index: 0;
-            -webkit-appearance: none;
-         }
-
-         .date-filter-label {
-            margin-right: 0.3rem;
-            margin-left: 0.1rem;
-
-            &:hover {
-               cursor: pointer;
-            }
-
-            &.selected {
-               font-weight: bold;
-            }
-         }
-
-
-         label {
-            .shorten-text();
-         }
-
-         .date-input {
-            max-width: 9rem;
-         }
-
-         >[type="checkbox"]+label::before {
-            width: 15px;
-            height: 15px;
-            border-radius: 5px;
-            border: 2px solid @secondary-0;
-            display: block;
-            content: "";
-            float: left;
-            margin-right: 5px;
-            z-index: 5;
-            position: relative;
-         }
-
-         >[type="checkbox"]:checked+label::before {
-            box-shadow: inset 0px 0px 0px 3px @secondary-2;
-            background-color: @secondary-0;
-         }
-      }
-   }
-}
-
 .fulltext {
    display: inline-grid;
    grid-template-columns: max-content max-content;
+
+   >input[type="search"]::-webkit-search-cancel-button,
+   >input[type="search"]::-webkit-search-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+      display: none;
+   }
+}
+
+.btn-until {
+   background-color: transparent;
+   color: inherit;
+   border: 0;
+}
+
+.form-check-input[type="checkbox"] {
+   &:focus {
+      border: none;
+      box-shadow: none;
+      outline: @focus-outline;
+   }
 }

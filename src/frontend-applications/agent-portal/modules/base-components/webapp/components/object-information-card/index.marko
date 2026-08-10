@@ -66,19 +66,22 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                               "me-2": groupIndex === row.values.length - 1,
                            },
                         ]
-                        style=component.getLargestWidthFactor(group)>
+                        style=component.getLargestWidthFactor(group)
+                     >
                         <for|info| of=group>
                            <if(info.componentId)>
                               <div>
                                  <div
                                     title=info.preparedText
-                                    style=info.textStyle>
+                                    style=info.textStyle
+                                 >
                                     ${info.preparedText}
                                  </div>
                                  <div class="component-value">
                                     <link-target
                                        routingConfiguration=info.routingConfiguration
-                                       objectId=info.routingObjectId>
+                                       objectId=info.routingObjectId
+                                    >
                                        <@content>
                                           <${
                                              component.getTemplate(
@@ -86,7 +89,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                              )
                                           }
                                              ...info.componentData
-                                             object=state.object/>
+                                             object=state.object
+                                          />
                                        </@content>
                                     </link-target>
                                  </div>
@@ -94,7 +98,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                            </if>
                            <else-if(
                               typeof info.preparedText === "string" &&
-                              info.preparedText?.trim().length > 0
+                                 info.preparedText?.trim().length > 0,
                            )>
                               <div class=[
                                  "info-value",
@@ -104,27 +108,31 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                               ]>
                                  <div
                                     style=info.iconStyle
-                                    title=info.preparedText>
+                                    title=info.preparedText
+                                 >
                                     <icon icon=info.icon/>
                                  </div>
                                  <span
                                     style=info.textStyle
-                                    title=info.preparedText>
+                                    title=info.preparedText
+                                 >
                                     <if(info.routingConfiguration)>
                                        <link-target
                                           routingConfiguration=info.routingConfiguration
-                                          objectId=info.routingObjectId>
+                                          objectId=info.routingObjectId
+                                       >
                                           <@content>
                                              <show-text info=info/>
                                           </@content>
                                        </link-target>
                                     </if>
                                     <else-if(
-                                       info.linkSrc && info.preparedLinkSrc
+                                       info.linkSrc && info.preparedLinkSrc,
                                     )>
                                        <a
                                           href=info.preparedLinkSrc
-                                          target="_blank">
+                                          target="_blank"
+                                       >
                                           <show-text info=info/>
                                        </a>
                                     </else-if>

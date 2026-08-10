@@ -9,7 +9,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
 <if(state.displayText)>
     <div class="object-avatar-label">
-        <div class="object-avatar-icon">
+        <div class="object-avatar-icon" aria-hidden="true">
             <icon icon=state.icon/>
         </div>
         <div
@@ -25,16 +25,16 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             style=input.textStyle
             title=state.displayText
             class="object-avatar-text"
-            dir=(state.rtl ? "rtl" : "ltr")
+            dir=state.rtl ? "rtl" : "ltr"
         >
             ${state.displayText}
             <if(state.overlay)>
                 <overlay-icon
-                    title=(state.overlay.Title)
-                    icon=(state.overlay.Icon)
-                    content=(state.overlay.Content)
-                    isHint=(state.overlay.IsHint)
-                    isCustom=(state.overlay.IsCustom)
+                    title=state.overlay.Title
+                    icon=state.overlay.Icon
+                    content=state.overlay.Content
+                    isHint=state.overlay.IsHint
+                    isCustom=state.overlay.IsCustom
                     data={
                         object: state.overlay.Data,
                         properties: state.overlay.Data.Properties,

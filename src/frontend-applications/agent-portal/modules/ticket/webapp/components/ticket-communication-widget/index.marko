@@ -17,39 +17,33 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             <div class="communication-header d-flex flex-row flex-wrap justify-content-between align-items-center px-2 py-2">
                 <message-filter key="article-filter" label=state.translations["Translatable#Search communication history"]/>
                 <div class="icons-wrapper">
-                    <i
-                        title=(state.translations["Translatable#Read all"])
-                        class=[
-                            "fas fa-check-double",
-                            {
-                                active: state.activeUnreadAction,
-                            },
-                        ]
+                    <button
+                        type="button"
                         on-click("readAll")
-                        tabindex="0"
-                        role="button"
-                        aria-label=(
-                            state.translations["Translatable#Read all"]
-                        )/>
-                    <i
-                        title=(state.translations["Translatable#Collapse all"])
+                        class=[
+                            {
+                                "active": !state.activeUnreadAction
+                            }
+                        ]
+                        title=(state.translations["Translatable#Read all"])
+                        aria-label=(state.translations["Translatable#Read all"])
+                        aria-disabled=state.activeUnreadAction ? "false" : "true">
+                        <i.fas.fa-check-double/>
+                    </button>
+                    <button
+                        type="button"
                         on-click("collapseAll")
-                        class="fas fa-angle-double-up"/>
-                    <i
-                        title=(
-                            state.translations[
-                                "Translatable#Change sort direction"
-                            ]
-                        )
+                        title=(state.translations["Translatable#Collapse all"])
+                        aria-label=(state.translations["Translatable#Collapse all"])>
+                        <i.fas.fa-angle-double-up/>
+                    </button>
+                    <button
+                        type="button"
                         on-click("changeSortDirection")
-                        class="fas fa-sort"
-                        tabindex="0"
-                        role="button"
-                        aria-label=(
-                            state.translations[
-                                "Translatable#Change sort direction"
-                            ]
-                        )/>
+                        title=(state.translations["Translatable#Change sort direction"])
+                        aria-label=(state.translations["Translatable#Change sort direction"])>
+                        <i.fas.fa-sort/>
+                    </button>
                 </div>
             </div>
             <div class="communication-list">
@@ -77,3 +71,4 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         </div>
     </@content>
 </widget>
+
