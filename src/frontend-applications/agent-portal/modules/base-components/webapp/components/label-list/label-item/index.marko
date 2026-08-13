@@ -54,10 +54,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 </if>
                             </if>
                             <else>
-                                <span id=state.labelId class="label-text">
-                                    <if(input.nonWrappedLabel)>
-                                        ${state.label.text}
-                                    </if>
+                                <span class="label-text">
+                                    $!{state.label.text}
                                 </span>
                                 <if(state.label.additionalText)>
                                     <span>${state.label.additionalText}</span>
@@ -128,9 +126,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         </if>
                     </if>
                     <else>
-                        <span id=state.labelId class="label-text">
-                            <if(input.nonWrappedLabel)>${state.label.text}</if>
-                        </span>
+                        <span class="label-text">$!{state.label.text}</span>
                         <if(state.label.additionalText)>
                             <span>${state.label.additionalText}</span>
                         </if>
