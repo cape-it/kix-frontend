@@ -21,6 +21,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         on-dragstart("handleDragStart")
         on-dragend("handleDragEnd")
         id=state.field.instanceId
+        aria-invalid=(
+            state.errorMessages && state.errorMessages.length ? "true" : "false"
+        )
+        role="group"
+        aria-labelledby=`${state.field.instanceId}-label ${state.field.instanceId}-label-error ${state.field.instanceId}-label-field-description`
     >
         <div class=[
             "field-label",
@@ -28,7 +33,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 "no-label": !state.label || !state.field.showLabel,
             },
         ]>
-            <span
+            <label
                 id=state.field.instanceId + "-label"
                 title=state.label
                 class="label-text"
@@ -37,7 +42,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     <span class="required-field">*</span>
                 </if>
                 <if(state.field.showLabel)>${state.label}</if>
-            </span>
+            </label>
         </div>
         <div class="field-icon">
             <if(state.hint)>
@@ -51,7 +56,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         ]
                     )
                 />
-                <span id=`${state.labelId}-field-description` class="d-none">
+                <span
+                    id=`${state.field.instanceId}-label-field-description`
+                    class="d-none"
+                >
                     <translation-string pattern=state.hint/>
                 </span>
             </if>

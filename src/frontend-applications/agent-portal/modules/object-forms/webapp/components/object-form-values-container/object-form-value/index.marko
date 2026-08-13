@@ -20,9 +20,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             "d-none": state.displayNone,
          },
       ]>
-         <div class="d-flex align-items-center m-0 mb-1">
+         <div
+            class="d-flex align-items-center m-0 mb-1"
+            key=`${state.elementId}-input-count-container`
+         >
             <add-remove-form-value-control
                formValue=input.formValue
+               labelId=state.labelId
+               valid=state.valid
                key="control-" + input.formValue.instanceId
             />
             <if(state.isConfigContext)>
@@ -102,7 +107,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                },
             ]
             key=`${state.elementId}-input-container`
-            aria-invalid=state.validationErrors.length ? "true" : "false"
+            aria-invalid=!input.formValue.valid ? "true" : "false"
+            role="group"
+            aria-labelledby=`${state.labelId} ${state.labelId}-error ${state.labelId}-field-description`
          >
             <if(state.isConfigContext && state.isEmpty)/>
             <else-if(!state.formValue["COUNT_CONTAINER"])>
