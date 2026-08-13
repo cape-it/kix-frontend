@@ -11,11 +11,12 @@
 @message-padding: 0.75rem;
 
 .message-shadow() {
-   box-shadow: 1px 1px 3px 1px fade(@shadow-color, 90%);
+   box-shadow: 1px 1px 3px 1px~"color-mix(in srgb, @{shadow-color} 90%, transparent)";
 }
 
 .unread-shadow() {
-   box-shadow: 1px 1px 4px 2px fade(darken(@shadow-color, 50%), 90%);
+   @fadeColor: ~"color-mix(in srgb, @{shadow-color}, #000 25%)";
+   box-shadow: 1px 1px 4px 2px~"color-mix(in srgb, @{fadeColor} 90%, transparent)";
 }
 
 .message-content-container.compact-view-message-content-container {

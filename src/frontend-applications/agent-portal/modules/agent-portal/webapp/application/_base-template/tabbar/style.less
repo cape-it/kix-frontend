@@ -42,12 +42,12 @@ div.tabbar {
 
             &.drag {
                 border: 1px solid @primary-6;
-                background-color: lighten(@primary-6, 20);
+                background-color:~"color-mix(in srgb, @{primary-6}, #fff 20%)";
             }
 
             &.blocked {
-                background-color: lighten(@secondary-3, 30);
-                color: lighten(@secondary-0, 30);
+                background-color:~"color-mix(in srgb, @{secondary-3}, #fff 30%)";
+                color:~"color-mix(in srgb, @{secondary-0}, #fff 30%)";
             }
 
             &:focus-visible {
@@ -146,8 +146,9 @@ div.tabbar {
             }
 
             &:hover {
-                background-color: darken(@secondary-3, 20%);
+                background-color:~"color-mix(in srgb, @{secondary-3}, #000 20%)";
             }
+
             &:focus-visible {
                 outline-offset: -0.2rem;
             }
@@ -164,7 +165,7 @@ div.tabbar {
             cursor: pointer;
 
             &:hover {
-                background-color: darken(@secondary-3, 20%);
+                background-color:~"color-mix(in srgb, @{secondary-3}, #000 20%)";
             }
 
             &:focus-visible {

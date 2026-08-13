@@ -18,6 +18,8 @@ import { KIXModulesService } from '../../../base-components/webapp/core/KIXModul
 import { NotificationService } from '../../../notification/webapp/core';
 import { PortalNotificationService } from '../../../portal-notification/webapp/core/PortalNotificationService';
 import { SysConfigService } from '../../../sysconfig/webapp/core';
+import { PersonalSettingsProperty } from '../../../user/model/PersonalSettingsProperty';
+import { AgentService } from '../../../user/webapp/core/AgentService';
 
 export class AgentPortalService {
 
@@ -82,6 +84,29 @@ export class AgentPortalService {
             || KIXModulesService.getComponentTemplate('editor');
 
         return editorTemplate;
+    }
+
+    public static async isHighContrastEnabled(): Promise<boolean> {
+        const highContrastPreference = await AgentService.getInstance().getUserPreference(
+            PersonalSettingsProperty.HIGH_CONTRAST
+        ).catch(() => null);
+
+        const isPreferenceSet = BrowserUtil.isBooleanTrue(highContrastPreference?.Value);
+
+        const isPrefersContrast = window.matchMedia('(prefers-contrast: more)').matches;
+
+        return isPreferenceSet || isPrefersContrast;
+    }
+
+    public static async setHighContrast(active: boolean): Promise<void> {
+        await AgentService.getInstance().setPreferences([
+            [PersonalSettingsProperty.HIGH_CONTRAST, active]
+        ]).catch(() => null);
+
+        if (active) {
+            const htmlTag = document.documentElement;
+            htmlTag.dataset.bsTheme = 'high-contrast';
+        }
     }
 
 }

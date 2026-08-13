@@ -21,25 +21,25 @@
 
     &:focus {
         // focus style like input fields
-        border-color: darken(@secondary-3, 20%);
+        border-color:~"color-mix(in srgb, @{secondary-3}, #000 20%)";
         background-color: @secondary-4;
         color: @secondary-7;
 
         >[class^="kix-icon-"],
         >[class*=" kix-icon-"] {
-            border-color: darken(@secondary-3, 20%);
+            border-color:~"color-mix(in srgb, @{secondary-3}, #000 20%)";
         }
     }
 
     &:hover:not(:disabled, .disabled) {
-        background-color: darken(@button-bg-color, 10%);
-        border-color: darken(@border-color, 10%);
+        background-color:~"color-mix(in srgb, @{button-bg-color}, #000 10%)";
+        border-color:~"color-mix(in srgb, @{border-color}, #000 10%)";
 
         >[class^="kix-icon-"],
         >[class*=" kix-icon-"] {
-            background-color: darken(@button-icon-bg-color, 10%);
-            color: darken(@button-icon-color, 10%);
-            border-color: darken(@border-color, 10%);
+            background-color:~"color-mix(in srgb, @{button-icon-bg-color}, #000 10%)";
+            color:~"color-mix(in srgb, @{button-icon-color}, #000 10%)";
+            border-color:~"color-mix(in srgb, @{border-color}, #000 10%)";
         }
     }
 
@@ -135,7 +135,7 @@ button.kix-button {
 
             >[class^="kix-icon-"],
             >[class*=" kix-icon-"] {
-                color: fade(@secondary-6, 70%);
+                color:~"color-mix(in srgb, @{secondary-6} 70%, transparent)";
             }
         }
     }
@@ -148,7 +148,7 @@ button.kix-button {
 
             >[class^="kix-icon-"],
             >[class*=" kix-icon-"] {
-                color: fade(@secondary-6, 70%);
+                color:~"color-mix(in srgb, @{secondary-6} 70%, transparent)";
             }
         }
     }
@@ -222,5 +222,86 @@ button.kix-button {
 
     &::-moz-focus-inner {
         border: none;
+    }
+}
+
+// Bootstrap Buttons
+.btn {
+    color: black;
+
+    &:hover {
+        color: @secondary-3;
+    }
+
+    &.btn-outline-danger {
+        border-color: @tertiary-0;
+
+        &:hover {
+            background-color: @tertiary-0;
+            border-color: @tertiary-0;
+        }
+    }
+
+    &.btn-outline-success {
+        border-color: @primary-6;
+
+        &:hover {
+            background-color: @primary-6;
+            border-color: @primary-6;
+        }
+    }
+
+    &.btn-outline-warn {
+        border-color: @tertiary-1;
+
+        &:hover {
+            background-color: @tertiary-1;
+            border-color: @tertiary-1;
+        }
+    }
+
+    &.btn-outline-secondary {
+        border-color: @secondary-0;
+
+        &:hover {
+            background-color: @secondary-0;
+            border-color: @secondary-0;
+        }
+    }
+}
+
+.btn-label-mixin {
+    .btn-sm>& {
+        left: -8px;
+        padding: 2px 6px;
+    }
+
+    position: relative;
+    left: -12px;
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 3px 0 0 3px;
+}
+
+.btn-label {
+
+    &-success {
+        .btn-label-mixin();
+        background-color: @primary-6;
+    }
+
+    &-danger {
+        .btn-label-mixin();
+        background-color: @tertiary-0;
+    }
+
+    &-warn {
+        .btn-label-mixin();
+        background-color: @tertiary-1;
+    }
+
+    &-secondary {
+        .btn-label-mixin();
+        background-color: @secondary-0;
     }
 }
