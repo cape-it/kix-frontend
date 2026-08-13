@@ -12,22 +12,35 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
       <button
          type="button"
          on-click("addValue")
+         aria-labelledby=input.labelId
+         aria-describedby=`${input.labelId}-add-field ${input.labelId}-error`
+         aria-invalid=!input.valid ? "true" : "false"
          class=[
             "btn btn-sm btn-outline-secondary",
             {
                "me-1": state.canRemove,
                "me-2": !state.canRemove,
             },
-         ]>
+         ]
+      >
          <i class="fas fa-plus-circle"/>
+         <span class="d-none" id=`${input.labelId}-add-field`>
+            <translation-string pattern="Translatable#Add field"/>
+         </span>
       </button>
    </if>
    <if(state.canRemove)>
       <button
          type="button"
          on-click("removeValue")
-         class="btn btn-sm btn-outline-secondary me-2">
+         class="btn btn-sm btn-outline-secondary me-2"
+         aria-labelledby=input.labelId
+         aria-describedby=`${input.labelId}-remove-field`
+      >
          <i class="fas fa-minus-circle"/>
+         <span class="d-none" id=`${input.labelId}-remove-field`>
+            <translation-string pattern="Translatable#Remove field"/>
+         </span>
       </button>
    </if>
 </if>
