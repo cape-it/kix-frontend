@@ -21,7 +21,7 @@ export class ComponentState extends AbstractComponentState {
         public prepared: boolean = false,
         public field: DynamicField = null,
         public dfValue: DynamicFieldValue = null,
-        public textareaIds: string[] = []
+        public textareaValues: string[] = []
     ) {
         super();
     }

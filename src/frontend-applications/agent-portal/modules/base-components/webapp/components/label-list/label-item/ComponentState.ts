@@ -15,8 +15,7 @@ export class ComponentState extends AbstractComponentState {
     public constructor(
         public toggled: boolean = false,
         public showToggle: boolean = true,
-        public label: Label = null,
-        public labelId: string = ''
+        public label: Label = null
     ) {
         super();
     }
