@@ -538,7 +538,9 @@ export class ObjectFormHandler {
                     (
                         fieldOder.fieldProperty.match(/DynamicFields\./) &&
                         ifv.property === 'Value' && ifv['dfName'] &&
-                        fieldOder.fieldProperty === `${KIXObjectProperty.DYNAMIC_FIELDS}.${ifv['dfName']}`
+                        fieldOder.fieldProperty === `${KIXObjectProperty.DYNAMIC_FIELDS}.${ifv['dfName']}` &&
+                        // do not use the CountableFormValue, except no child value is shown ("currentCount" = 0)
+                        (!(ifv instanceof DynamicFieldCountableFormValue) || !ifv.formValues?.length)
                     ) || ifv.property === fieldOder.fieldProperty
                 );
 

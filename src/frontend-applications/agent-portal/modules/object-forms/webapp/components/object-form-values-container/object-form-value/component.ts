@@ -85,8 +85,12 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                         const element = (this as any).getEl();
                         if (element) {
                             BrowserUtil.scrollIntoViewIfNeeded(element);
-                            const inputContainerElement = (this as any).getEl(`${this.state.elementId}-input-container`);
-                            BrowserUtil.focusFirstFocusableChildElement(inputContainerElement || element);
+                            // if CountableFormValue is given, then actual formValue is not visible (currentCount = 0)
+                            // then try to focus addField button
+                            const inputContainerElement = !(data?.formValue instanceof DynamicFieldCountableFormValue) ?
+                                (this as any).getEl(`${this.state.elementId}-input-container`) :
+                                (this as any).getEl(`${this.state.elementId}-input-count-container`);
+                            BrowserUtil.focusFirstFocusableChildElement(inputContainerElement || element, true);
                         }
                     }, 25);
                 }
