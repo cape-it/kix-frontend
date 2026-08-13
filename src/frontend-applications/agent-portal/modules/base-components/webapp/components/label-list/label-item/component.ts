@@ -11,11 +11,8 @@ import { ComponentState } from './ComponentState';
 import { AbstractMarkoComponent } from '../../../../../../modules/base-components/webapp/core/AbstractMarkoComponent';
 import { TranslationService } from '../../../../../translation/webapp/core/TranslationService';
 import { BrowserUtil } from '../../../core/BrowserUtil';
-import { IdService } from '../../../../../../model/IdService';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
-
-    private nonWrappedLabel: boolean = false;
 
     public onCreate(input: any): void {
         super.onCreate(input);
@@ -25,39 +22,47 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     public onInput(input: any): void {
         super.onInput(input);
 
+        this.prepareShowToggle(input);
+
+        this.prepareTranslations(input);
+
+        this.prepareTextLabel(input);
+
+        this.state.prepared = true;
+    }
+
+    private prepareShowToggle(input: any): void {
         this.state.showToggle = typeof input.showToggle !== 'undefined' ? input.showToggle : false;
         if (this.state.showToggle) {
             this.state.toggled = typeof input.toggle !== 'undefined' ? input.toggle : false;
         } else {
             this.state.toggled = false;
         }
+    }
 
+    private async prepareTranslations(input: any): Promise<void> {
+        if (input.removeLabels) {
+            this.state.translations = await TranslationService.createTranslationObject([
+                'Translatable#remove label'
+            ]);
+        }
+    }
+
+    private async prepareTextLabel(input: any): Promise<void> {
         this.state.label = input.label;
-        this.state.labelId = IdService.generateDateBasedId(this.state.label?.id?.toString() || '');
-        this.nonWrappedLabel = input.nonWrappedLabel || false;
-        this.updateLabel();
+        await this.state.label.init();
+
+        if (!input.translatable) {
+            this.state.label.text = BrowserUtil.prepareItemHTML(this.state.label.text, input.prepareHyperlinks);
+        }
     }
 
     public async onMount(): Promise<void> {
         await super.onMount();
-        await this.updateLabel();
     }
 
     public onDestroy(): void {
         super.onDestroy();
-    }
-
-    private async updateLabel(): Promise<void> {
-        await this.state.label.init();
-        this.state.prepared = true;
-        if (!this.nonWrappedLabel) {
-            setTimeout(() => {
-                this.getLabelValue();
-            }, 50);
-        }
-        this.state.translations = await TranslationService.createTranslationObject([
-            'Translatable#remove label'
-        ]);
     }
 
     public labelClicked(event: any): void {
@@ -81,10 +86,6 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         event.stopPropagation();
         event.preventDefault();
         (this as any).emit('removeLabel', this.state.label, event);
-    }
-
-    public getLabelValue(): void {
-        BrowserUtil.wrapLinksAndEmailsAndAppendToElement(this.state.labelId, this.state.label.text);
     }
 }
 

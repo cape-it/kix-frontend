@@ -34,6 +34,7 @@ export class BrowserUtil {
     private static userColors: Map<number, string> = new Map();
 
     public static readonly URL_REGEX = /(https?|ftps?|sftp):\/\/[^\s]+/;
+    private static readonly HYPERLINK_REGEX = /((https?:\/\/[^\s]+)|(mailto:[^\s]+)|([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}))/g;
 
     private static frameIntervals: Map<string, ReturnType<typeof setInterval>> = new Map();
 
@@ -496,52 +497,51 @@ export class BrowserUtil {
         }
     }
 
-    public static wrapLinksAndEmailsAndAppendToElement(
-        id: string, text: string
-    ): void {
-        const parent = document.getElementById(id);
-        if (!parent) {
-            console.error('No parent element');
-            return;
-        }
-        parent.innerHTML = '';
-        const regex = /((https?:\/\/[^\s]+)|(mailto:[^\s]+)|([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}))/g;
-
+    public static prepareItemHTML(
+        text: string, prepareHyperlinks: boolean = true
+    ): string {
+        const dummyElement = document.createElement('div');
         let lastIndex = 0;
-        let match;
+        if (prepareHyperlinks) {
+            let match;
+            while ((match = BrowserUtil.HYPERLINK_REGEX.exec(text)) !== null) {
+                const matchText = match[0];
+                const matchIndex = match.index;
 
-        while ((match = regex.exec(text)) !== null) {
-            const matchText = match[0];
-            const matchIndex = match.index;
+                if (lastIndex < matchIndex) {
+                    const plainText = text.slice(lastIndex, matchIndex);
+                    dummyElement.appendChild(document.createTextNode(plainText));
+                }
 
-            if (lastIndex < matchIndex) {
-                const plainText = text.slice(lastIndex, matchIndex);
-                parent.appendChild(document.createTextNode(plainText));
+                const anchorElement: HTMLAnchorElement = this.prepareAnchorElement(matchText);
+
+                dummyElement.appendChild(anchorElement);
+                lastIndex = match.lastIndex;
             }
-
-            let linkEl: HTMLAnchorElement;
-
-            if (matchText.startsWith('http')) {
-                linkEl = document.createElement('a');
-                linkEl.href = matchText;
-                linkEl.target = '_blank';
-                linkEl.rel = 'noopener noreferrer';
-                linkEl.textContent = matchText;
-                linkEl.className = 'link-opacity-50-hover';
-            } else if (matchText.includes('@')) {
-                linkEl = document.createElement('a');
-                linkEl.href = matchText.startsWith('mailto:') ? matchText : `mailto:${matchText}`;
-                linkEl.textContent = matchText.replace(/^mailto:/, '');
-                linkEl.className = 'link-opacity-50-hover';
-            }
-
-            parent.appendChild(linkEl);
-            lastIndex = regex.lastIndex;
         }
 
         if (lastIndex < text.length) {
-            parent.appendChild(document.createTextNode(text.slice(lastIndex)));
+            dummyElement.appendChild(document.createTextNode(text.slice(lastIndex)));
         }
+
+        return dummyElement.innerHTML;
+    }
+
+    private static prepareAnchorElement(matchText: string): HTMLAnchorElement {
+        const anchorElement: HTMLAnchorElement = document.createElement('a');
+        anchorElement.className = 'link-opacity-50-hover';
+
+        if (matchText.startsWith('http')) {
+            anchorElement.href = matchText;
+            anchorElement.target = '_blank';
+            anchorElement.rel = 'noopener noreferrer';
+            anchorElement.textContent = matchText;
+        } else if (matchText.includes('@')) {
+            anchorElement.href = matchText.startsWith('mailto:') ? matchText : `mailto:${matchText}`;
+            anchorElement.textContent = matchText.replace(/^mailto:/, '');
+        }
+
+        return anchorElement;
     }
 
     public static cleanupHTML(htmlDocument: Document): void {
