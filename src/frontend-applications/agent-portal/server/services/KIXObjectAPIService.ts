@@ -656,9 +656,15 @@ export abstract class KIXObjectAPIService implements IKIXObjectService {
                         break;
                     case SearchOperator.WITHIN_THE_LAST:
                         if (c.value) {
+                            let preparedValue;
+                            if (Array.isArray(c.value)) {
+                                preparedValue = '-' + c.value[0] + c.value[1];
+                            }
+                            else {
+                                preparedValue = '-' + c.value;
+                            }
                             prepareCriteria.push(new FilterCriteria(
-                                c.property, SearchOperator.GREATER_THAN_OR_EQUAL, c.type, c.filterType, '-' +
-                                c.value[0] + c.value[1]
+                                c.property, SearchOperator.GREATER_THAN_OR_EQUAL, c.type, c.filterType, preparedValue
                             ));
                             prepareCriteria.push(new FilterCriteria(
                                 c.property, SearchOperator.LESS_THAN_OR_EQUAL, c.type, c.filterType, '+0s' // now
@@ -667,12 +673,18 @@ export abstract class KIXObjectAPIService implements IKIXObjectService {
                         break;
                     case SearchOperator.WITHIN_THE_NEXT:
                         if (c.value) {
+                            let preparedValue;
+                            if (Array.isArray(c.value)) {
+                                preparedValue = '+' + c.value[0] + c.value[1];
+                            }
+                            else {
+                                preparedValue = '+' + c.value;
+                            }
                             prepareCriteria.push(new FilterCriteria(
                                 c.property, SearchOperator.GREATER_THAN_OR_EQUAL, c.type, c.filterType, '+0s' // now
                             ));
                             prepareCriteria.push(new FilterCriteria(
-                                c.property, SearchOperator.LESS_THAN_OR_EQUAL, c.type, c.filterType, '+' +
-                                c.value[0] + c.value[1]
+                                c.property, SearchOperator.LESS_THAN_OR_EQUAL, c.type, c.filterType, preparedValue
                             ));
                         }
                         break;
@@ -740,33 +752,57 @@ export abstract class KIXObjectAPIService implements IKIXObjectService {
                         break;
                     case SearchOperator.LESS_THAN_AGO:
                         if (c.value) {
+                            let preparedValue;
+                            if (Array.isArray(c.value)) {
+                                preparedValue = '-' + c.value[0] + c.value[1];
+                            }
+                            else {
+                                preparedValue = '-' + c.value;
+                            }
                             prepareCriteria.push(new FilterCriteria(
-                                c.property, SearchOperator.GREATER_THAN, c.type, c.filterType, '-' +
-                                c.value[0] + c.value[1]
+                                c.property, SearchOperator.GREATER_THAN, c.type, c.filterType, preparedValue
                             ));
                         }
                         break;
                     case SearchOperator.MORE_THAN_AGO:
                         if (c.value) {
+                            let preparedValue;
+                            if (Array.isArray(c.value)) {
+                                preparedValue = '-' + c.value[0] + c.value[1];
+                            }
+                            else {
+                                preparedValue = '-' + c.value;
+                            }
                             prepareCriteria.push(new FilterCriteria(
-                                c.property, SearchOperator.LESS_THAN, c.type, c.filterType, '-' +
-                                c.value[0] + c.value[1]
+                                c.property, SearchOperator.LESS_THAN, c.type, c.filterType, preparedValue
                             ));
                         }
                         break;
                     case SearchOperator.IN_LESS_THAN:
                         if (c.value) {
+                            let preparedValue;
+                            if (Array.isArray(c.value)) {
+                                preparedValue = '+' + c.value[0] + c.value[1];
+                            }
+                            else {
+                                preparedValue = '+' + c.value;
+                            }
                             prepareCriteria.push(new FilterCriteria(
-                                c.property, SearchOperator.LESS_THAN, c.type, c.filterType, '+' +
-                                c.value[0] + c.value[1]
+                                c.property, SearchOperator.LESS_THAN, c.type, c.filterType, preparedValue
                             ));
                         }
                         break;
                     case SearchOperator.IN_MORE_THAN:
                         if (c.value) {
+                            let preparedValue;
+                            if (Array.isArray(c.value)) {
+                                preparedValue = '+' + c.value[0] + c.value[1];
+                            }
+                            else {
+                                preparedValue = '+' + c.value;
+                            }
                             prepareCriteria.push(new FilterCriteria(
-                                c.property, SearchOperator.GREATER_THAN, c.type, c.filterType, '+' +
-                                c.value[0] + c.value[1]
+                                c.property, SearchOperator.GREATER_THAN, c.type, c.filterType, preparedValue
                             ));
                         }
                         break;

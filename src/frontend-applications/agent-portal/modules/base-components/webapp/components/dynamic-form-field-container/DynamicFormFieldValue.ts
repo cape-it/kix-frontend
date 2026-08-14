@@ -499,6 +499,7 @@ export class DynamicFormFieldValue {
                     if (parts.length === 3) {
                         this.relativeTimeValue = parts[0];
                         this.relativeTimeUnit = parts[1];
+                        this.setValue([parts[0], parts[1]]);
                     }
                 }
                 const node = TreeUtil.findNode(this.relativeTimeUnitTreeHandler.getTree(), this.relativeTimeUnit);
