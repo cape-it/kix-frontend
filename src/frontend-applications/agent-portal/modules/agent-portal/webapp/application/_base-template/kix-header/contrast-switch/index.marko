@@ -1,0 +1,27 @@
+<!--
+Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+--
+This software comes with ABSOLUTELY NO WARRANTY. For details, see
+the enclosed file LICENSE for license information (GPL3). If you
+did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
+--
+-->
+
+<div
+    class="form-check form-switch"
+    on-click("onClick")
+    title=(state.translations["Translatable#High Contrast"])
+    aria-label=(state.translations["Translatable#High Contrast"])
+    style="margin-right: 1.3rem; margin-left: 1.3rem;"
+>
+    <input
+        class="form-check-input"
+        type="checkbox"
+        role="switch"
+        id="high-contrast-switch"
+        checked=state.checked
+    >
+    <label class="form-check-label" for="high-contrast-switch">
+        <translation-string pattern="Translatable#High Contrast"/>
+    </label>
+</div>

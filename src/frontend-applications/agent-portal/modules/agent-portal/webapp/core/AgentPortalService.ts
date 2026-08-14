@@ -7,6 +7,7 @@
  * --
  */
 
+import { appendFileSync } from 'fs';
 import { SessionAPIClient } from '../../../../api-client/session/Session';
 import { AgentPortalConfiguration } from '../../../../model/configuration/AgentPortalConfiguration';
 import { IKIXModuleExtension } from '../../../../model/IKIXModuleExtension';
@@ -33,6 +34,11 @@ export class AgentPortalService {
         await this.checkAuthentication();
 
         ClientStorageService.checkLocalStorage();
+
+        const loginHighContrast = BrowserUtil.isBooleanTrue(ClientStorageService.getOption('login-high-contrast'));
+        if (loginHighContrast || await AgentPortalService.isHighContrastEnabled()) {
+            await AgentPortalService.setHighContrast(true);
+        }
 
         await ContextService.getInstance().initialize();
         PortalNotificationService.getInstance();
@@ -103,10 +109,8 @@ export class AgentPortalService {
             [PersonalSettingsProperty.HIGH_CONTRAST, active]
         ]).catch(() => null);
 
-        if (active) {
-            const htmlTag = document.documentElement;
-            htmlTag.dataset.bsTheme = 'high-contrast';
-        }
+        const htmlTag = document.documentElement;
+        htmlTag.dataset.bsTheme = active ? 'high-contrast' : 'kix';
     }
 
 }
