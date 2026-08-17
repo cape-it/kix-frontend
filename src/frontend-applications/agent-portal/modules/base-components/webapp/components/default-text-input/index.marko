@@ -31,7 +31,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             on-input("valueChanged")
         >
         <if(state.isPasswordInit)>
-            <div on-click("togglePasswordVisible") class="input-group-text">
+            <button type="button" on-click("togglePasswordVisible") class="input-group-text show-pw-button" aria-label=state.translations["Translatable#Show password"] aria-pressed=state.isPasswordVisible ? "true" : "false">
                 <i class=[
                     "far",
                     {
@@ -39,7 +39,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         "fa-eye-slash": !state.isPasswordVisible,
                     },
                 ]/>
-            </div>
+            </button>
         </if>
     </div>
 </if>
