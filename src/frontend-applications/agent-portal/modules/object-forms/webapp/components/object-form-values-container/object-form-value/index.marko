@@ -82,20 +82,6 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                </if>
             </if>
          </div>
-         <if(state.formValue.description)>
-            <div
-               class="alert alert-light"
-               role="alert"
-               id=`${state.labelId}-description`
-            >
-               <iframe-content
-                  html=state.formValue.description
-                  style="min-height: unset;"
-                  useKIXStyle
-                  calculateHeight
-               />
-            </div>
-         </if>
          <div
             class=[
                "m-0 p-0",
@@ -130,6 +116,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                </else>
             </else-if>
          </div>
+         <if(state.formValue.description)>
+            <div class="ms-2 mt-1" id=`${state.labelId}-description`>$!{state.formValue.description}</div>
+         </if>
       </div>
       <if(
          !state.displayNone &&
