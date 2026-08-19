@@ -664,7 +664,18 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                     },
 
                     handleDOMEvents: {
-                        beforeinput: (_view: any, _ev: Event): boolean => {
+                        beforeinput: (view: any, ev: Event): boolean => {
+                            const inputEvent = ev as InputEvent;
+
+                            if (
+                                view.composing ||
+                                inputEvent.isComposing ||
+                                inputEvent.inputType === 'insertCompositionText' ||
+                                inputEvent.inputType === 'insertFromComposition'
+                            ) {
+                                return false;
+                            }
+
                             const { state } = comp.editor;
                             const $from = state.selection.$from;
                             const isTB = !!$from?.parent?.isTextblock;
@@ -1014,6 +1025,10 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         });
 
         editor.on('selectionUpdate', (): void => {
+            if (editor.view?.composing) {
+                return;
+            }
+
             syncHighlightLikeNormalMark(editor);
             syncLastTypographyFromSelection(editor, defaultFontFamily, defaultFontSize);
             applyDefaultsIntoEmptyBlock(editor);
