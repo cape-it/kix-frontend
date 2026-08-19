@@ -463,7 +463,7 @@ export class TicketAPIService extends KIXObjectAPIService {
             }
         }
 
-        article.Body = await this.prepareArticleBody(token, article.Body);
+        article.Body = await ArticleViewUtil.prepareArticleBody(article.Body);
 
         article.ContentType = 'text/html; charset=utf-8';
         article.MimeType = 'text/html';
@@ -741,23 +741,6 @@ export class TicketAPIService extends KIXObjectAPIService {
             objectClass = SenderType;
         }
         return objectClass;
-    }
-
-    private async prepareArticleBody(token: string, body: string): Promise<string> {
-        const beToken = ConfigurationService.getBackendAPIToken();
-        let config = await SysConfigService.getInstance().getSysConfigOptionValue(
-            beToken, 'agent-portal-configuration'
-        ).catch(() => null);
-        if (config) {
-            config = JSON.parse(config);
-            if (config?.editorType === 'ckeditor5' && body) {
-                body = Article.MAIL_STYLE + body;
-                body = await ArticleViewUtil.replaceInlineStyle(body, true);
-                const cleanHTML = HTMLUtil.sanitizeContent(body, false, true);
-                body = cleanHTML?.content || body;
-            }
-        }
-        return body;
     }
 
 }

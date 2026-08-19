@@ -1,3 +1,4 @@
+/* eslint-disable max-lines-per-function */
 /**
  * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
  * --
@@ -22,6 +23,8 @@ import { MacroActionType } from '../model/MacroActionType';
 import { MacroType } from '../model/MacroType';
 import { MacroProperty } from '../model/MacroProperty';
 import { MacroAction } from '../model/MacroAction';
+import juice from 'juice';
+import { ArticleViewUtil } from '../../ticket/server/ArticleViewUtil';
 
 export class MacroAPIService extends KIXObjectAPIService {
 
@@ -297,6 +300,10 @@ export class MacroAPIService extends KIXObjectAPIService {
 
             const subMacroId = await this.createOrUpdateMacro(token, requestId, macro, update);
             action.Parameters['ElseMacroID'] = subMacroId;
+        }
+
+        if (action.Parameters['Body']) {
+            action.Parameters['Body'] = await ArticleViewUtil.prepareArticleBody(action.Parameters['Body']);
         }
 
         const actionId = await super.executeUpdateOrCreateRequest(

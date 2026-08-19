@@ -247,6 +247,23 @@ export class ArticleViewUtil {
         return body;
     }
 
+    public static async prepareArticleBody(body: string): Promise<string> {
+        const beToken = ConfigurationService.getBackendAPIToken();
+        let config = await SysConfigService.getInstance().getSysConfigOptionValue(
+            beToken, 'agent-portal-configuration'
+        ).catch(() => null);
+        if (config) {
+            config = JSON.parse(config);
+            if (config?.editorType === 'ckeditor5' && body) {
+                body = Article.MAIL_STYLE + body;
+                body = await ArticleViewUtil.replaceInlineStyle(body, true);
+                const cleanHTML = HTMLUtil.sanitizeContent(body, false, true);
+                body = cleanHTML?.content || body;
+            }
+        }
+        return body;
+    }
+
     public static async replaceInlineStyle(content: string, create: boolean = false): Promise<string> {
         let error = '';
         try {
