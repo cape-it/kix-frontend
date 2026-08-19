@@ -36,7 +36,7 @@
                 box-sizing: border-box;
 
                 &.active {
-                    background:~"color-mix(in srgb, @{primary-2} 80%, #000)";
+                    background:~"color-mix(in srgb, @{primary-2}, #000 20%)";
                 }
 
                 &:focus-within {
@@ -44,7 +44,7 @@
                 }
 
                 &:not(.active):hover {
-                    background:~"color-mix(in srgb, @{primary-2} 90%, #000)";
+                    background:~"color-mix(in srgb, @{primary-2}, #000 10%)";
                 }
 
                 >a {
@@ -111,7 +111,7 @@
                 }
 
                 &:not(.active):hover {
-                    background:~"color-mix(in srgb, @{secondary-3} 90%, #000)";
+                    background:~"color-mix(in srgb, @{secondary-3}, #000 10%)";
                 }
 
                 a {
