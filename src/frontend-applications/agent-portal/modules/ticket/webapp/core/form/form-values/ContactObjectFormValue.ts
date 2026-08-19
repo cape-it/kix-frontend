@@ -1,3 +1,4 @@
+/* eslint-disable max-lines-per-function */
 /**
  * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
  * --
@@ -8,6 +9,7 @@
  */
 
 import { AutoCompleteConfiguration } from '../../../../../../model/configuration/AutoCompleteConfiguration';
+import { FormContext } from '../../../../../../model/configuration/FormContext';
 import { FormFieldConfiguration } from '../../../../../../model/configuration/FormFieldConfiguration';
 import { DataType } from '../../../../../../model/DataType';
 import { FilterCriteria } from '../../../../../../model/FilterCriteria';
@@ -158,7 +160,9 @@ export class ContactObjectFormValue extends SelectObjectFormValue<string | numbe
         let initialContactId = context.getAdditionalInformation(TicketProperty.CONTACT_ID);
         if (!initialContactId) {
             const contact = context.getAdditionalInformation(KIXObjectType.CONTACT);
-            initialContactId = contact?.ID;
+            initialContactId = this.objectValueMapper.formContext === FormContext.NEW
+                ? this.defaultValue || contact?.ID
+                : contact?.ID;
         }
 
         if (init && this.empty) {
