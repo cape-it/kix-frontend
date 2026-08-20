@@ -11,7 +11,6 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     aria-label=(state.translations["Translatable#Tab bar"])>
     <div
         class="tabbar"
-        role="tablist"
     >
         <if(input.isMobile)>
             <div
@@ -44,7 +43,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         >
             <span class="fa fa-caret-left"/>
         </div>
-        <div key="tabbar-tab-content" class="tab-content" role="tabpanel">
+        <div key="tabbar-tab-content" class="tab-content" role="tablist">
             <for|tab| of=state.contextTabs>
                 <div
                     draggable="true"
