@@ -11,37 +11,60 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     contextInstanceId=input.contextInstanceId
     instanceId=state.instanceId
     title=state.widgetTitle
-    contentActions=state.actions>
+    contentActions=state.actions
+>
     <@content>
         <div class="communication-container" id=state.topId>
             <div class="communication-header d-flex flex-row flex-wrap justify-content-between align-items-center px-2 py-2">
-                <message-filter key="article-filter" label=state.translations["Translatable#Search communication history"]/>
+                <message-filter
+                    key="article-filter"
+                    label=(
+                        state.translations[
+                            "Translatable#Search communication history"
+                        ]
+                    )
+                />
                 <div class="icons-wrapper">
                     <button
                         type="button"
                         on-click("readAll")
                         class=[
                             {
-                                "active": !state.activeUnreadAction
-                            }
+                                active: !state.activeUnreadAction,
+                            },
                         ]
                         title=(state.translations["Translatable#Read all"])
                         aria-label=(state.translations["Translatable#Read all"])
-                        aria-disabled=state.activeUnreadAction ? "false" : "true">
+                        aria-disabled=(
+                            state.activeUnreadAction ? "false" : "true"
+                        )
+                    >
                         <i.fas.fa-check-double/>
                     </button>
                     <button
                         type="button"
                         on-click("collapseAll")
                         title=(state.translations["Translatable#Collapse all"])
-                        aria-label=(state.translations["Translatable#Collapse all"])>
+                        aria-label=(
+                            state.translations["Translatable#Collapse all"]
+                        )
+                    >
                         <i.fas.fa-angle-double-up/>
                     </button>
                     <button
                         type="button"
                         on-click("changeSortDirection")
-                        title=(state.translations["Translatable#Change sort direction"])
-                        aria-label=(state.translations["Translatable#Change sort direction"])>
+                        title=(
+                            state.translations[
+                                "Translatable#Change sort direction"
+                            ]
+                        )
+                        aria-label=(
+                            state.translations[
+                                "Translatable#Change sort direction"
+                            ]
+                        )
+                    >
                         <i.fas.fa-sort/>
                     </button>
                 </div>
@@ -57,18 +80,19 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 articleId,
                             )
                             key="article-" + articleId
-                            informationConfig=state.informationConfig/>
+                            informationConfig=state.informationConfig
+                        />
                     </for>
                 </if>
                 <button
                     id=`goToTop_${state.topId}`
                     title=(state.translations["Translatable#Go to top"])
                     on-click("scrollToTop")
-                    class="top">
+                    class=["top", { "d-none": !state.showTop }]
+                >
                     <i class="fa fa-arrow-up move-up"/>
                 </button>
             </div>
         </div>
     </@content>
 </widget>
-

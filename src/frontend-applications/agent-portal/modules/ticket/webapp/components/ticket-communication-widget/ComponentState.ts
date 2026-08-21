@@ -22,7 +22,8 @@ export class ComponentState extends WidgetComponentState {
         public activeUnreadAction: boolean = false,
         public collapseAll: boolean = false,
         public informationConfig: ObjectInformationCardConfiguration = null,
-        public topId: string = IdService.generateDateBasedId('communication-top')
+        public topId: string = IdService.generateDateBasedId('communication-top'),
+        public showTop: boolean = false
     ) {
         super();
     }

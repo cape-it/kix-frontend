@@ -29,6 +29,7 @@ export class Component extends AbstractMarkoComponent<ComponentState, TicketDeta
     private communicationConfig: TicketCommunicationConfiguration;
     private articleIds: number[];
     private resizeObserver: ResizeObserver;
+    private interSectionObserver: IntersectionObserver;
 
     public onCreate(input: any): void {
         super.onCreate(input, 'ticket-communication-widget');
@@ -80,6 +81,8 @@ export class Component extends AbstractMarkoComponent<ComponentState, TicketDeta
         this.initListener();
 
         await this.setArticleIDs();
+
+        this.prepareIntersectionObserver();
     }
 
     private initListener(): void {
@@ -110,6 +113,35 @@ export class Component extends AbstractMarkoComponent<ComponentState, TicketDeta
         super.onDestroy();
         this.resizeObserver?.disconnect();
         this.context.unregisterListener('communication-widget');
+
+        this.interSectionObserver?.disconnect();
+    }
+
+    private prepareIntersectionObserver(): void {
+        if (!this.state.showTop && this.supportsIntersectionObserver()) {
+            const row = document.getElementById(this.state.topId);
+            if (row) {
+                if (this.interSectionObserver) {
+                    this.interSectionObserver.disconnect();
+                }
+                this.interSectionObserver = new IntersectionObserver(
+                    this.intersectionCallback.bind(this), { threshold: 0.1 }
+                );
+                this.interSectionObserver.observe(row);
+            }
+        } else {
+            this.state.showTop = true;
+        }
+    }
+
+    private supportsIntersectionObserver(): boolean {
+        return 'IntersectionObserver' in global
+            && 'IntersectionObserverEntry' in global
+            && 'intersectionRatio' in IntersectionObserverEntry.prototype;
+    }
+
+    private intersectionCallback(entries, observer): void {
+        entries.forEach((entry) => this.state.showTop = entry.isIntersecting && entry.intersectionRatio > 0);
     }
 
     private async setArticleIDs(): Promise<void> {
