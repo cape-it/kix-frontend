@@ -22,12 +22,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             class="selected-value"
             role="button"
             tabindex="0"
-            aria-haspopup="listbox"
+            aria-haspopup="menu"
             aria-description=(state.translations[state.description])
-            aria-expanded=state.contextMenu
+            aria-expanded=state.contextMenu ? "true" : "false"
             aria-owns=`${state.tagPrefix}-list`
             aria-controls=`${state.tagPrefix}-list`
-            aria-activedescendant=""
         >
             <if(state.values.length)>
                 <i class="fa fa-ellipsis-v dropdown-button" aria-hidden="true"/>
@@ -39,7 +38,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             id=`${state.tagPrefix}-list`
             key=`${state.tagPrefix}-list`
             tabindex="-1"
-            role="listbox">
+            role="menu"
+            aria-activedescendant="">
             <for|value| of=state.values>
                 <li
                     id=value[0]
@@ -48,7 +48,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     }
                     on-click("valueClicked", value)
                     on-keydown("pressedByKey", value)
-                    role="option"
+                    role="menuitem"
                 >
                     ${value[1]}
                 </li>

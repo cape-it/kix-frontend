@@ -62,9 +62,10 @@ class Component extends ContextMenuStateComponent<ComponentState> {
             return;
         }
         const context = await ContextService.getInstance().setActiveContext(TicketContext.CONTEXT_ID) as TicketContext;
-        if (event?.target?.ariaActiveDescendantElement) {
-            const id = Number(event.target.ariaActiveDescendantElement.id.replace('myqueue-', ''));
-            event.target.setAttribute('aria-activedescendant', '');
+        const menu: HTMLElement = (this as any).getEl(`${this.state.tagPrefix}-list`);
+        if (menu?.ariaActiveDescendantElement) {
+            const id = Number(menu.ariaActiveDescendantElement.id.replace('myqueue-', ''));
+            menu.setAttribute('aria-activedescendant', '');
             context.setQueue(id);
         }
         else {

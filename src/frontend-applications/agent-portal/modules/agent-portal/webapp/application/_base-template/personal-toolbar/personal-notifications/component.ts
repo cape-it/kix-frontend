@@ -139,12 +139,13 @@ class Component extends ContextMenuStateComponent<ComponentState> {
     }
 
     public async pressedKey(event: any): Promise<void> {
+        const menu: HTMLElement = (this as any).getEl(`${this.state.tagPrefix}-list`);
         if (
             event?.key === 'Enter'
-            && event?.target?.ariaActiveDescendantElement
+            && menu?.ariaActiveDescendantElement
         ) {
-            const object = event.target.ariaActiveDescendantElement.id.split('-');
-            event.target.setAttribute('aria-activedescendant', '');
+            const object = menu.ariaActiveDescendantElement.id.split('-');
+            menu.setAttribute('aria-activedescendant', '');
             const group = this.state.notifications.find((n) => n[0] === object[1]);
             if (group) {
                 const notification: PortalNotification = group[1].find((n) => n.id === object[2]);
@@ -157,12 +158,11 @@ class Component extends ContextMenuStateComponent<ComponentState> {
                 || event?.key === 'Delete'
             )
         ) {
-            const id = event.target.ariaActiveDescendantElement.id;
-            const element = event.target as HTMLElement;
-            const remove = element.querySelector(`#${id} .notification-remove`);
+            const id = menu.ariaActiveDescendantElement.id;
+            const remove = menu.querySelector(`#${id} .notification-remove`);
             if (remove) {
                 const object = id.split('-');
-                event.target.setAttribute('aria-activedescendant', '');
+                menu.setAttribute('aria-activedescendant', '');
                 const group = this.state.notifications.find((n) => n[0] === object[1]);
                 if (group) {
                     const notification: PortalNotification = group[1].find((n) => n.id === object[2]);

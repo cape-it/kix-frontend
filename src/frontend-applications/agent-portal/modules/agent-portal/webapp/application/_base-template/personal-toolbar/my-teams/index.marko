@@ -20,11 +20,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         role="button"
         tabindex="0"
         aria-description=(state.translations[state.description])
-        aria-expanded=state.contextMenu
+        aria-expanded=state.contextMenu ? "true" : "false"
         aria-controls=`${state.tagPrefix}-list`
         aria-owns=`${state.tagPrefix}-list`
-        aria-haspopup="listbox"
-        aria-activedescendant=""
+        aria-haspopup="menu"
         on-click("openMyTeams")
         on-keypress("openMyTeams")
         key=`${state.tagPrefix}-btn`
@@ -46,7 +45,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <ul
             id=`${state.tagPrefix}-list`
             key=`${state.tagPrefix}-list`
-            role="listbox"
+            role="menu"
+            aria-activedescendant=""
             tabindex="-1"
         >
             <for|queue| of=state.queues>
@@ -55,7 +55,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     on-click("queueClicked", queue)
                     on-keydown("queueClicked", queue)
                     aria-label=queue.name
-                    role="option"
+                    role="menuitem"
                     class="ms-3">
                     <icon icon=queue.icon/>
                     <translation-string pattern=queue.name/>

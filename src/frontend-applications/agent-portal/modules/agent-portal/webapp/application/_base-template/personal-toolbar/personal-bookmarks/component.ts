@@ -87,12 +87,13 @@ class Component extends ContextMenuStateComponent<ComponentState> {
     }
 
     public async bookmarkByKey(event: any): Promise<void> {
+        const menu: HTMLElement = (this as any).getEl(`${this.state.tagPrefix}-list`);
         if (
             event?.key === 'Enter'
-            && event?.target?.ariaActiveDescendantElement
+            && menu?.ariaActiveDescendantElement
         ) {
-            const title = event.target.ariaActiveDescendantElement.id.replace('bookmark-', '');
-            event.target.setAttribute('aria-activedescendant', '');
+            const title = menu.ariaActiveDescendantElement.id.replace('bookmark-', '');
+            menu.setAttribute('aria-activedescendant', '');
             const bookmark: Bookmark = this.bookmarks.find((b) => b.title === title);
             if (bookmark) {
                 await this.bookmarkClicked(bookmark);
