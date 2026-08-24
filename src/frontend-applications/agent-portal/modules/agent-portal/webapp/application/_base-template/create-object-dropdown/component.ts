@@ -69,9 +69,10 @@ class Component extends ContextMenuStateComponent<ComponentState> {
 
     public async pressedByKey(value: [string, string, string | ObjectIcon], event: any): Promise<void> {
         if (event?.key === 'Enter') {
-            if (event.target.ariaActiveDescendantElement) {
+            const menu: HTMLElement = (this as any).getEl(`${this.state.tagPrefix}-list`);
+            if (menu?.ariaActiveDescendantElement) {
                 const selectedValue = this.values.find(
-                    (val) => val[0] === event.target.ariaActiveDescendantElement.id
+                    (val) => val[0] === menu.ariaActiveDescendantElement.id
                 );
                 await this.valueClicked(selectedValue, event);
             }

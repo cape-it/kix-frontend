@@ -18,6 +18,7 @@ export abstract class ContextMenuStateComponent<CS extends ContextMenuStateCompo
     private options: any;
     private position: number = 0;
     private elButton: HTMLElement;
+    private elMenu: HTMLElement;
 
     public onCreate(input: any, eventSubscriberPrefix: string = ''): void {
         super.onCreate(input, eventSubscriberPrefix);
@@ -27,6 +28,9 @@ export abstract class ContextMenuStateComponent<CS extends ContextMenuStateCompo
         }
         if (typeof this.navigation !== 'function') {
             this.navigation = ContextMenuStateComponent.prototype.navigation.bind(this);
+        }
+        if (typeof this.getMenuElement !== 'function') {
+            this.getMenuElement = ContextMenuStateComponent.prototype.getMenuElement.bind(this);
         }
         if (typeof this.getButtonElement !== 'function') {
             this.getButtonElement = ContextMenuStateComponent.prototype.getButtonElement.bind(this);
@@ -55,8 +59,14 @@ export abstract class ContextMenuStateComponent<CS extends ContextMenuStateCompo
     protected async initNavigation(emptyOnEnter: boolean = true): Promise<void>{
         if (this.state?.tagPrefix) {
 
+            const menuElement = await BrowserUtil.retry(
+                this.getMenuElement.bind(this), [], 20, 250
+            );
+            if (menuElement) {
+                this.elMenu = menuElement;
+            }
             const buttonElement = await BrowserUtil.retry(
-                this.getButtonElement.bind(this), [], 20,250
+                this.getButtonElement.bind(this), [], 20, 250
             );
             if (buttonElement) {
                 this.elButton = buttonElement;
@@ -88,9 +98,19 @@ export abstract class ContextMenuStateComponent<CS extends ContextMenuStateCompo
         return buttonElement;
     }
 
+    private async getMenuElement(): Promise<HTMLElement> {
+        const menuElement: HTMLElement = (this as any).getEl(`${this.state.tagPrefix}-list`);
+
+        if (!menuElement) {
+            throw Error('no menu element');
+        }
+
+        return menuElement;
+    }
+
     private navigation(emptyOnEnter: boolean, event: any): void {
         const listElement: HTMLElement = (this as any).getEl(`${this.state.tagPrefix}-list`);
-        this.options = listElement.querySelectorAll('[role="option"]');
+        this.options = listElement?.querySelectorAll('[role="menuitem"]');
 
         if (
             isNaN(this.position)
@@ -142,7 +162,7 @@ export abstract class ContextMenuStateComponent<CS extends ContextMenuStateCompo
         if ( event.key === 'Enter' && !emptyOnEnter ) {
             return;
         }
-        this.elButton.setAttribute('aria-activedescendant', value);
+        this.elMenu.setAttribute('aria-activedescendant', value);
     }
 
 }

@@ -49,15 +49,16 @@ class Component extends ContextMenuStateComponent<ComponentState> {
         ContextService.getInstance().setActiveContext(value[0]);
     }
     public valueByKey(event: any): void {
+        const menu: HTMLElement = (this as any).getEl(`${this.state.tagPrefix}-list`);
         if (
             event?.key === 'Enter'
-            && event?.target?.ariaActiveDescendantElement
+            && menu?.ariaActiveDescendantElement
         ) {
-            const contextId = event.target.ariaActiveDescendantElement.id.replace('appSearch-', '');
+            const contextId = menu.ariaActiveDescendantElement.id.replace('appSearch-', '');
             const value = this.state.values.find(
                 (v) => v[0] === contextId
             );
-            event.target.setAttribute('aria-activedescendant', '');
+            menu.setAttribute('aria-activedescendant', '');
             if (value) {
                 this.valueClicked(value, event);
             }
