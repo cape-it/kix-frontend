@@ -29,30 +29,39 @@ import { APIHeader } from '../APIHeader';
 
 import { routeConfiguration } from '../../routes/FastifyAuthentication';
 import { PromiseQueue } from './PromiseQueue';
+import { loadContextConfigurationSchema, loadContextConfigurationsSchema, loadStoredContextsSchema, removeStoredContextSchema, storeContextSchema } from './ContextSchema';
+import { rebuildConfigSchema } from '../config/ConfigSchema';
 
+// eslint-disable-next-line max-lines-per-function
 async function routes(fastify: FastifyInstance, options): Promise<void> {
     fastify.get(
-        '/context/:contextId/configuration', routeConfiguration(fastify),
+        '/context/:contextId/configuration',
+        { ...routeConfiguration(fastify), schema: loadContextConfigurationSchema },
         loadContextConfiguration
     );
     fastify.get(
-        '/context/configurations', routeConfiguration(fastify),
+        '/context/configurations',
+        { ...routeConfiguration(fastify), schema: loadContextConfigurationsSchema },
         loadContextConfigurations
     );
     fastify.post(
-        '/context/configurations', routeConfiguration(fastify),
+        '/context/configurations',
+        { ...routeConfiguration(fastify), schema: rebuildConfigSchema },
         rebuildConfiguration
     );
     fastify.get(
-        '/context/store', routeConfiguration(fastify),
+        '/context/store',
+        { ...routeConfiguration(fastify), schema: loadStoredContextsSchema },
         loadStoredContexts
     );
     fastify.post(
-        '/context/store', routeConfiguration(fastify),
+        '/context/store',
+        { ...routeConfiguration(fastify), schema: storeContextSchema },
         storeContext
     );
     fastify.delete(
-        '/context/store/:instanceId', routeConfiguration(fastify),
+        '/context/store/:instanceId',
+        { ...routeConfiguration(fastify), schema: removeStoredContextSchema },
         removeStoredContext
     );
 }

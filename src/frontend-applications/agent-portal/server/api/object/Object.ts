@@ -13,16 +13,41 @@ import { KIXObjectServiceRegistry } from '../../services/KIXObjectServiceRegistr
 import { LoggingService } from '../../../../../server/services/LoggingService';
 import { KIXObjectLoadingOptions } from '../../../model/KIXObjectLoadingOptions';
 import { KIXObjectSpecificLoadingOptions } from '../../../model/KIXObjectSpecificLoadingOptions';
-
 import { routeConfiguration } from '../../routes/FastifyAuthentication';
+import { commitObjectSchema, createObjectSchema, deleteObjectSchema, loadDisplayValueSchema, loadObjectsSchema, updateObjectSchema } from './ObjectSchema';
 
+// eslint-disable-next-line max-lines-per-function
 async function routes(fastify: FastifyInstance, options): Promise<void> {
-    fastify.get('/object/:objectType/:objectIds?', routeConfiguration(fastify), loadObjects);
-    fastify.post('/object/:objectType', routeConfiguration(fastify), createObject);
-    fastify.post('/object/:objectType/commit', routeConfiguration(fastify), commitObject);
-    fastify.patch('/object/:objectType/:objectId', routeConfiguration(fastify), updateObject);
-    fastify.delete('/object/:objectType/:objectId', routeConfiguration(fastify), deleteObject);
-    fastify.get('/object/:objectType/:objectId/displayvalue', routeConfiguration(fastify), loadDisplayValue);
+    fastify.get(
+        '/object/:objectType/:objectIds?',
+        { ...routeConfiguration(fastify), schema: loadObjectsSchema },
+        loadObjects
+    );
+    fastify.post(
+        '/object/:objectType',
+        { ...routeConfiguration(fastify), schema: createObjectSchema },
+        createObject
+    );
+    fastify.post(
+        '/object/:objectType/commit',
+        { ...routeConfiguration(fastify), schema: commitObjectSchema },
+        commitObject
+    );
+    fastify.patch(
+        '/object/:objectType/:objectId',
+        { ...routeConfiguration(fastify), schema: updateObjectSchema },
+        updateObject
+    );
+    fastify.delete(
+        '/object/:objectType/:objectId',
+        { ...routeConfiguration(fastify), schema: deleteObjectSchema },
+        deleteObject
+    );
+    fastify.get(
+        '/object/:objectType/:objectId/displayvalue',
+        { ...routeConfiguration(fastify), schema: loadDisplayValueSchema },
+        loadDisplayValue
+    );
 }
 
 // eslint-disable-next-line max-lines-per-function

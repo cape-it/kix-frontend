@@ -11,9 +11,10 @@ import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { ConfigurationBuilder } from './ConfigurationBuilder';
 
 import { routeConfiguration } from '../../routes/FastifyAuthentication';
+import { rebuildConfigSchema } from './ConfigSchema';
 
 async function routes(fastify: FastifyInstance, options): Promise<void> {
-    fastify.post('/config', routeConfiguration(fastify), rebuildConfiguration);
+    fastify.post('/config', { ...routeConfiguration(fastify), schema: rebuildConfigSchema }, rebuildConfiguration);
 }
 
 async function rebuildConfiguration(req: FastifyRequest, reply: FastifyReply): Promise<void> {

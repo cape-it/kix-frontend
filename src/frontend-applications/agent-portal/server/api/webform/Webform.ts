@@ -12,11 +12,12 @@ import { APIUtil } from '../APIUtil';
 import { WebformService } from '../../../modules/webform/server/WebformService';
 import { UserService } from '../../../modules/user/server/UserService';
 import { routeConfiguration } from '../../routes/FastifyAuthentication';
+import { deleteWebformSchema, loadWebformsSchema, saveWebformSchema } from './WebformSchema';
 
 async function routes(fastify: FastifyInstance, options): Promise<void> {
-    fastify.get('/webforms', routeConfiguration(fastify), loadWebforms);
-    fastify.post('/webforms', routeConfiguration(fastify), saveWebform);
-    fastify.post('/webforms/:webformId', routeConfiguration(fastify), deleteWebform);
+    fastify.get('/webforms', routeConfiguration(fastify, { schema: loadWebformsSchema }), loadWebforms);
+    fastify.post('/webforms', routeConfiguration(fastify, { schema: saveWebformSchema }), saveWebform);
+    fastify.post('/webforms/:webformId', routeConfiguration(fastify, { schema: deleteWebformSchema }), deleteWebform);
 }
 
 async function loadWebforms(req: FastifyRequest, reply: FastifyReply): Promise<void> {

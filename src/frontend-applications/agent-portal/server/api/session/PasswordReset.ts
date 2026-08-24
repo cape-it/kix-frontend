@@ -10,9 +10,10 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { AuthenticationService } from '../../../../../server/services/AuthenticationService';
 import { PasswordResetRequest } from '../../../modules/user/model/PasswordResetRequest';
+import { resetPasswordSchema } from './PasswordResetSchema';
 
 async function routes(fastify: FastifyInstance, options): Promise<void> {
-    fastify.post('/password-reset', resetPassword);
+    fastify.post('/password-reset', { schema: resetPasswordSchema }, resetPassword);
 }
 
 async function resetPassword(req: FastifyRequest, reply: FastifyReply): Promise<void> {

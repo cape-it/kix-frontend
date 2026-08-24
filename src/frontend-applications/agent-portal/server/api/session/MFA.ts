@@ -10,10 +10,11 @@
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { MFAService } from '../../../modules/multifactor-authentication/server/MFAService';
 import { MFAUserRequest } from '../../../modules/multifactor-authentication/model/MFAUserRequest';
+import { checkForMFASchema, loadMFAConfigsSchema } from './MFASchema';
 
 async function routes(fastify: FastifyInstance, options): Promise<void> {
-    fastify.get('/session/mfa', checkForMFA);
-    fastify.get('/session/mfa/configs', loadMFAConfigs);
+    fastify.get('/session/mfa', { schema: checkForMFASchema }, checkForMFA);
+    fastify.get('/session/mfa/configs', { schema: loadMFAConfigsSchema }, loadMFAConfigs);
 }
 
 async function checkForMFA(req: FastifyRequest, reply: FastifyReply): Promise<void> {

@@ -16,7 +16,9 @@ import { CheckUtil } from '../../../model/CheckUtil';
 import { ArticleViewUtil } from '../../../modules/ticket/server/ArticleViewUtil';
 import path from 'path';
 import { routeConfiguration } from '../../routes/FastifyAuthentication';
+import { loadArticleZipAttachmentSchema, setArticleSeenFlagSchema } from './TicketSchema';
 
+// eslint-disable-next-line max-lines-per-function
 async function routes(fastify: FastifyInstance, options): Promise<void> {
     const articleAttachmentOpts: RouteShorthandOptions = {
         schema: {
@@ -29,13 +31,25 @@ async function routes(fastify: FastifyInstance, options): Promise<void> {
             }
         }
     };
-    fastify.get('/tickets/:ticketId/articles/:articleId', getArticlePage);
     fastify.get(
-        '/tickets/:ticketId/articles/:articleId/:attachmentIds', routeConfiguration(fastify, articleAttachmentOpts),
+        '/tickets/:ticketId/articles/:articleId',
+        getArticlePage
+    );
+    fastify.get(
+        '/tickets/:ticketId/articles/:articleId/:attachmentIds',
+        routeConfiguration(fastify, articleAttachmentOpts),
         loadArticleAttachments
     );
-    fastify.get('/tickets/:ticketId/articles/:articleId/zip', routeConfiguration(fastify), loadArticleZipAttachment);
-    fastify.post('/tickets/:ticketId/articles/:articleId/seen', routeConfiguration(fastify), setArticleSeenFlag);
+    fastify.get(
+        '/tickets/:ticketId/articles/:articleId/zip',
+        routeConfiguration(fastify, { schema: loadArticleZipAttachmentSchema }),
+        loadArticleZipAttachment
+    );
+    fastify.post(
+        '/tickets/:ticketId/articles/:articleId/seen',
+        routeConfiguration(fastify, { schema: setArticleSeenFlagSchema }),
+        setArticleSeenFlag
+    );
 }
 
 async function getArticlePage(req: FastifyRequest, reply: FastifyReply): Promise<void> {
