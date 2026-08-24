@@ -255,6 +255,35 @@ export class ArticleViewUtil {
         return body;
     }
 
+    public static async prepareArticleBody(body: string, application?: string): Promise<string> {
+        const configurationId = application?.toLowerCase() === 'ssp'
+            ? 'self-service-portal-configuration'
+            : 'agent-portal-configuration';
+
+        let config = await SysConfigService.getInstance().getSysConfigOptionValue(
+            ConfigurationService.getBackendAPIToken(), configurationId
+        ).catch(() => null);
+
+        let editorType = 'ckeditor5';
+        if (config) {
+            config = JSON.parse(config);
+            editorType = config?.editorType?.toLowerCase() || editorType;
+
+            if (!['tiptap', 'ckeditor5'].includes(editorType)) {
+                editorType = 'ckeditor5';
+            }
+        }
+
+        if (editorType === 'ckeditor5' && body) {
+            body = Article.MAIL_STYLE + body;
+            body = await this.replaceInlineStyle(body, true);
+            const cleanHTML = HTMLUtil.sanitizeContent(body, false, true);
+            body = cleanHTML?.content || body;
+        }
+
+        return body;
+    }
+
     public static async replaceInlineStyle(content: string, create: boolean = false): Promise<string> {
         let error = '';
         try {
