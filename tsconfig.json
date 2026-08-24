@@ -23,7 +23,8 @@
     "noImplicitAny": false,
     "outDir": "dist",
     "rootDir": "src",
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "skipLibCheck": true
   },
   "types": [
     "node"
