@@ -161,7 +161,9 @@ async function loadDisplayValue(req: FastifyRequest, reply: FastifyReply): Promi
 }
 
 async function commitObject(req: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const { token, profileRequestId, relevantOrganisationId } = APIUtil.getRequestData(req);
+    const {
+        token, profileRequestId, relevantOrganisationId, application
+    } = APIUtil.getRequestData(req);
     const { objectType } = req.params as any;
     const { object } = req.body as any;
 
@@ -170,7 +172,9 @@ async function commitObject(req: FastifyRequest, reply: FastifyReply): Promise<v
 
     const service = KIXObjectServiceRegistry.getServiceInstance(objectType);
     if (service) {
-        const id = await service.commitObject(token, profileRequestId, object, relevantOrganisationId);
+        const id = await service.commitObject(
+            token, profileRequestId, object, relevantOrganisationId, application
+        );
         result = { id };
     } else {
         const errorMessage = 'No API service registered for object type ' + objectType;

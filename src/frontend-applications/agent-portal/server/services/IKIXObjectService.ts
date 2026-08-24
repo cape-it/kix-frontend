@@ -40,7 +40,8 @@ export interface IKIXObjectService {
     ): Promise<Error[]>;
 
     commitObject(
-        token: string, clientRequestId: string, object: KIXObject, relevantOrganisationId: number
+        token: string, clientRequestId: string, object: KIXObject, relevantOrganisationId: number,
+        application?: string
     ): Promise<number | string>;
 
     loadDisplayValue(

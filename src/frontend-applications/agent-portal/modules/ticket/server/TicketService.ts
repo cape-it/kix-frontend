@@ -44,9 +44,6 @@ import { ObjectResponse } from '../../../server/services/ObjectResponse';
 import { Counter } from '../../user/model/Counter';
 import { FileService } from '../../file/server/FileService';
 import { ArticleViewUtil } from './ArticleViewUtil';
-import { HTMLUtil } from '../../../model/HTMLUtil';
-import { ConfigurationService } from '../../../../../server/services/ConfigurationService';
-
 
 export class TicketAPIService extends KIXObjectAPIService {
 
@@ -370,7 +367,8 @@ export class TicketAPIService extends KIXObjectAPIService {
     }
 
     public async commitObject(
-        token: string, clientRequestId: string, ticket: Ticket, relevantOrganisationId: number
+        token: string, clientRequestId: string, ticket: Ticket, relevantOrganisationId: number,
+        application?: string
     ): Promise<number | string> {
 
         const content = { Ticket: ticket };
@@ -382,7 +380,7 @@ export class TicketAPIService extends KIXObjectAPIService {
         if (ticket.Articles?.length) {
             const articlePromises = [];
             for (const article of ticket.Articles) {
-                articlePromises.push(this.prepareArticle(token, ticket, article));
+                articlePromises.push(this.prepareArticle(token, ticket, article, application));
             }
 
             await Promise.all(articlePromises);
@@ -425,7 +423,9 @@ export class TicketAPIService extends KIXObjectAPIService {
         return response[TicketProperty.TICKET_ID];
     }
 
-    private async prepareArticle(token: string, ticket: Ticket, article: Article): Promise<void> {
+    private async prepareArticle(
+        token: string, ticket: Ticket, article: Article, application?: string
+    ): Promise<void> {
         if (!article.SenderTypeID) {
             article.SenderTypeID = 1;
         }
@@ -459,7 +459,7 @@ export class TicketAPIService extends KIXObjectAPIService {
             }
         }
 
-        article.Body = await this.prepareArticleBody(token, article.Body);
+        article.Body = await ArticleViewUtil.prepareArticleBody(article.Body, application);
 
         article.ContentType = 'text/html; charset=utf-8';
         article.MimeType = 'text/html';
@@ -737,23 +737,6 @@ export class TicketAPIService extends KIXObjectAPIService {
             objectClass = SenderType;
         }
         return objectClass;
-    }
-
-    private async prepareArticleBody(token: string, body: string): Promise<string> {
-        const beToken = ConfigurationService.getBackendAPIToken();
-        let config = await SysConfigService.getInstance().getSysConfigOptionValue(
-            beToken, 'agent-portal-configuration'
-        ).catch(() => null);
-        if (config) {
-            config = JSON.parse(config);
-            if (config?.editorType === 'ckeditor5' && body) {
-                body = Article.MAIL_STYLE + body;
-                body = await ArticleViewUtil.replaceInlineStyle(body, true);
-                const cleanHTML = HTMLUtil.sanitizeContent(body, false, true);
-                body = cleanHTML?.content || body;
-            }
-        }
-        return body;
     }
 
 }
