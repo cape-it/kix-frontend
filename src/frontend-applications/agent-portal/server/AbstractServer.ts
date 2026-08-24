@@ -87,6 +87,8 @@ export abstract class AbstractServer implements IServer {
 
         fastify.register(require('@fastify/accepts'));
 
+        await fastify.register(require('./fastify-plugins/openapi'));
+
         fastify.addHook('onRoute', (routeOption) => {
             LoggingService.getInstance().info(`[${this.serverPrefix}-SERVER] Route added - ${routeOption.method} ${routeOption.url}`);
         });
@@ -123,6 +125,7 @@ export abstract class AbstractServer implements IServer {
         this.registerRoutes(fastify);
 
         await this.registerPlugins(fastify);
+
         return fastify;
     }
 

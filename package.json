@@ -40,6 +40,7 @@
         "@lasso/marko-taglib": "^2.0.6",
         "@marko/babel-utils": "6.6.3",
         "@marko/fastify": "^1.1.1",
+        "@scalar/fastify-api-reference": "^1.61.0",
         "@tiptap/core": "3.19.0",
         "@tiptap/extension-bold": "3.19.0",
         "@tiptap/extension-bubble-menu": "3.19.0",
