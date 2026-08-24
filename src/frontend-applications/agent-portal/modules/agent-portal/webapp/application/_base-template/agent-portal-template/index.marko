@@ -14,13 +14,15 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             <tabbar/>
         </if>
     </div>
-    <div active=state.activeMobile === 1 class="main-menu-wrapper">
+    <div class=["main-menu-wrapper", {
+        active: state.activeMobile === 1 
+    }]>
         <main-menu/>
     </div>
 </if>
-<div
-    active=state.activeMobile === 2
-    class="sidebar-left-wrapper"
+<div class=["sidebar-left-wrapper", {
+        active: state.activeMobile === 2
+    }]
     style="max-width: 29.5rem">
     <sidebar isLeft/>
 </div>
@@ -28,8 +30,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <router-outlet id="base-router"/>
 </div>
 <div
-    active=state.activeMobile === 3
-    class="sidebar-right-wrapper"
+    class=["sidebar-right-wrapper", {
+        active: state.activeMobile === 3
+    }]
     style="max-width: 29.5rem">
     <sidebar/>
 </div>
@@ -41,7 +44,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <overlay/>
     <if(state.isMobile)>
         <if(state.activeMobile === 4)>
-            <div active class="mobile-toolbar-wrapper">
+            <div class="mobile-toolbar-wrapper active">
                 <div class="application-toolbar-wrapper">
                     <application-toolbar/>
                 </div>

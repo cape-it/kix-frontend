@@ -51,7 +51,6 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     tabindex="0"
                     aria-selected=tab.active
                     key=tab.contextInstanceId
-                    active=tab.active
                     title=tab.displayText
                     aria-label=tab.displayText
                     on-click("tabClicked", tab)
@@ -76,8 +75,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         "tab",
                         {
                             blocked: state.blocked,
-                            drag:
-                                state.dragOverInstanceId === tab.contextInstanceId,
+                            drag: state.dragOverInstanceId === tab.contextInstanceId,
+                            active: tab.active,
                         },
                     ]
                 >
