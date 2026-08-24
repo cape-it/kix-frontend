@@ -201,9 +201,12 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             }
         }
 
-        maxheight = Number.isFinite(maxheight) && maxheight < maxHeightByDisplayLimit
-            ? maxheight
-            : maxHeightByDisplayLimit;
+        maxheight = displayLimit > 0
+            ? maxHeightByDisplayLimit
+            : Number.isFinite(maxheight) && maxheight < maxHeightByDisplayLimit
+                ? maxheight
+                : maxHeightByDisplayLimit;
+
 
         if (maxheight > 0) {
             this.state.tableStyle = `height: auto; max-height: ${maxheight}px;`;
