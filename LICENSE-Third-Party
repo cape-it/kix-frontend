@@ -937,6 +937,76 @@
 │  ├─ repository: https://github.com/remirror/remirror
 │  ├─ path: node_modules/@remirror/core-constants
 │  └─ licenseFile: node_modules/@remirror/core-constants/LICENSE
+├─ @scalar/client-side-rendering@0.3.9
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/scalar/scalar
+│  ├─ publisher: Scalar
+│  ├─ url: https://github.com/scalar
+│  ├─ path: node_modules/@scalar/client-side-rendering
+│  └─ licenseFile: node_modules/@scalar/client-side-rendering/LICENSE
+├─ @scalar/fastify-api-reference@1.66.1
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/scalar/scalar
+│  ├─ publisher: Scalar
+│  ├─ url: https://github.com/scalar
+│  ├─ path: node_modules/@scalar/fastify-api-reference
+│  └─ licenseFile: node_modules/@scalar/fastify-api-reference/LICENSE
+├─ @scalar/helpers@0.11.1
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/scalar/scalar
+│  ├─ publisher: Scalar
+│  ├─ url: https://github.com/scalar
+│  ├─ path: node_modules/@scalar/helpers
+│  └─ licenseFile: node_modules/@scalar/helpers/LICENSE
+├─ @scalar/json-magic@0.13.2
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/scalar/scalar
+│  ├─ publisher: Scalar
+│  ├─ url: https://github.com/scalar
+│  ├─ path: node_modules/@scalar/json-magic
+│  └─ licenseFile: node_modules/@scalar/json-magic/LICENSE
+├─ @scalar/openapi-parser@0.28.16
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/scalar/scalar
+│  ├─ publisher: Scalar
+│  ├─ url: https://github.com/scalar
+│  ├─ path: node_modules/@scalar/openapi-parser
+│  └─ licenseFile: node_modules/@scalar/openapi-parser/LICENSE
+├─ @scalar/openapi-types@0.9.5
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/scalar/scalar
+│  ├─ publisher: Scalar
+│  ├─ url: https://github.com/scalar
+│  ├─ path: node_modules/@scalar/openapi-types
+│  └─ licenseFile: node_modules/@scalar/openapi-types/README.md
+├─ @scalar/openapi-upgrader@0.2.15
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/scalar/scalar
+│  ├─ publisher: Scalar
+│  ├─ url: https://github.com/scalar
+│  ├─ path: node_modules/@scalar/openapi-upgrader
+│  └─ licenseFile: node_modules/@scalar/openapi-upgrader/LICENSE
+├─ @scalar/schemas@0.8.3
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/scalar/scalar
+│  ├─ publisher: Scalar
+│  ├─ url: https://github.com/scalar
+│  ├─ path: node_modules/@scalar/schemas
+│  └─ licenseFile: node_modules/@scalar/schemas/README.md
+├─ @scalar/types@0.18.2
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/scalar/scalar
+│  ├─ publisher: Scalar
+│  ├─ url: https://github.com/scalar
+│  ├─ path: node_modules/@scalar/types
+│  └─ licenseFile: node_modules/@scalar/types/LICENSE
+├─ @scalar/validation@0.6.3
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/scalar/scalar
+│  ├─ publisher: Scalar
+│  ├─ url: https://github.com/scalar
+│  ├─ path: node_modules/@scalar/validation
+│  └─ licenseFile: node_modules/@scalar/validation/LICENSE
 ├─ @so-ric/colorspace@1.1.6
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/so-ric/colorspace
@@ -1403,24 +1473,30 @@
 │  ├─ url: http://n8.io/
 │  ├─ path: node_modules/agent-base
 │  └─ licenseFile: node_modules/http-proxy-agent/node_modules/agent-base/LICENSE
+├─ ajv-draft-04@1.0.0
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/ajv-validator/ajv-draft-04
+│  ├─ publisher: Evgeny Poberezkin
+│  ├─ path: node_modules/ajv-draft-04
+│  └─ licenseFile: node_modules/ajv-draft-04/LICENSE
 ├─ ajv-formats@2.1.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ajv-validator/ajv-formats
 │  ├─ publisher: Evgeny Poberezkin
 │  ├─ path: node_modules/ajv-formats
-│  └─ licenseFile: node_modules/ajv-formats/LICENSE
+│  └─ licenseFile: node_modules/@fastify/ajv-compiler/node_modules/ajv-formats/LICENSE
 ├─ ajv-formats@3.0.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ajv-validator/ajv-formats
 │  ├─ publisher: Evgeny Poberezkin
 │  ├─ path: node_modules/ajv-formats
-│  └─ licenseFile: node_modules/fast-json-stringify/node_modules/ajv-formats/LICENSE
+│  └─ licenseFile: node_modules/ajv-formats/LICENSE
 ├─ ajv@8.20.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ajv-validator/ajv
 │  ├─ publisher: Evgeny Poberezkin
 │  ├─ path: node_modules/ajv
-│  └─ licenseFile: node_modules/@fastify/ajv-compiler/node_modules/ajv/LICENSE
+│  └─ licenseFile: node_modules/ajv/LICENSE
 ├─ ansi-colors@4.1.3
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/doowb/ansi-colors
@@ -3020,7 +3096,7 @@
 │  ├─ email: vince.legoff@gmail.com
 │  ├─ url: https://github.com/zekth
 │  ├─ path: node_modules/fast-uri
-│  └─ licenseFile: node_modules/fast-uri/LICENSE
+│  └─ licenseFile: node_modules/@fastify/ajv-compiler/node_modules/fast-uri/LICENSE
 ├─ fast-uri@3.1.6
 │  ├─ licenses: BSD-3-Clause
 │  ├─ repository: https://github.com/fastify/fast-uri
@@ -3028,7 +3104,7 @@
 │  ├─ email: vince.legoff@gmail.com
 │  ├─ url: https://github.com/zekth
 │  ├─ path: node_modules/fast-uri
-│  └─ licenseFile: node_modules/@fastify/ajv-compiler/node_modules/ajv/node_modules/fast-uri/LICENSE
+│  └─ licenseFile: node_modules/fast-uri/LICENSE
 ├─ fastest-levenshtein@1.0.16
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/ka-weihe/fastest-levenshtein
@@ -3208,6 +3284,13 @@
 │  ├─ email: ljharb@gmail.com
 │  ├─ path: node_modules/get-proto
 │  └─ licenseFile: node_modules/get-proto/LICENSE
+├─ github-slugger@2.0.0
+│  ├─ licenses: ISC
+│  ├─ repository: https://github.com/Flet/github-slugger
+│  ├─ publisher: Dan Flettre
+│  ├─ email: flettre@gmail.com
+│  ├─ path: node_modules/github-slugger
+│  └─ licenseFile: node_modules/github-slugger/LICENSE
 ├─ glob@10.5.0
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/isaacs/node-glob
@@ -3653,7 +3736,7 @@
 │  ├─ repository: https://github.com/epoberezkin/json-schema-traverse
 │  ├─ publisher: Evgeny Poberezkin
 │  ├─ path: node_modules/json-schema-traverse
-│  └─ licenseFile: node_modules/@fastify/ajv-compiler/node_modules/json-schema-traverse/LICENSE
+│  └─ licenseFile: node_modules/json-schema-traverse/LICENSE
 ├─ json5@0.5.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/aseemk/json5
@@ -3682,6 +3765,13 @@
 │  ├─ email: jprichardson@gmail.com
 │  ├─ path: node_modules/jsonfile
 │  └─ licenseFile: node_modules/jsonfile/LICENSE
+├─ jsonpointer@5.0.1
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/janl/node-jsonpointer
+│  ├─ publisher: Jan Lehnardt
+│  ├─ email: jan@apache.org
+│  ├─ path: node_modules/jsonpointer
+│  └─ licenseFile: node_modules/jsonpointer/LICENSE.md
 ├─ jsonwebtoken@9.0.3
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/auth0/node-jsonwebtoken
@@ -3799,6 +3889,14 @@
 │  ├─ email: self@cloudhead.net
 │  ├─ path: node_modules/less
 │  └─ licenseFile: node_modules/less/README.md
+├─ leven@4.1.0
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/sindresorhus/leven
+│  ├─ publisher: Sindre Sorhus
+│  ├─ email: sindresorhus@gmail.com
+│  ├─ url: https://sindresorhus.com
+│  ├─ path: node_modules/leven
+│  └─ licenseFile: node_modules/leven/license
 ├─ light-my-request@5.14.0
 │  ├─ licenses: BSD-3-Clause
 │  ├─ repository: https://github.com/fastify/light-my-request
@@ -4148,6 +4246,13 @@
 │  ├─ publisher: Andrey Sitnik
 │  ├─ email: andrey@sitnik.ru
 │  ├─ path: node_modules/nanoid
+│  └─ licenseFile: node_modules/juice/node_modules/nanoid/LICENSE
+├─ nanoid@5.1.16
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/ai/nanoid
+│  ├─ publisher: Andrey Sitnik
+│  ├─ email: andrey@sitnik.es
+│  ├─ path: node_modules/nanoid
 │  └─ licenseFile: node_modules/nanoid/LICENSE
 ├─ needle@2.9.1
 │  ├─ licenses: MIT
@@ -4379,6 +4484,11 @@
 │  ├─ url: https://blog.izs.me
 │  ├─ path: node_modules/path-scurry
 │  └─ licenseFile: node_modules/path-scurry/LICENSE.md
+├─ pathe@2.0.3
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/unjs/pathe
+│  ├─ path: node_modules/pathe
+│  └─ licenseFile: node_modules/pathe/LICENSE
 ├─ picocolors@1.1.1
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/alexeyraspopov/picocolors
@@ -5300,6 +5410,14 @@
 │  ├─ email: joris@jorisvanderwel.com
 │  ├─ path: node_modules/symbol-tree
 │  └─ licenseFile: node_modules/symbol-tree/LICENSE
+├─ tagged-tag@1.0.0
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/sindresorhus/tagged-tag
+│  ├─ publisher: Sindre Sorhus
+│  ├─ email: sindresorhus@gmail.com
+│  ├─ url: https://sindresorhus.com
+│  ├─ path: node_modules/tagged-tag
+│  └─ licenseFile: node_modules/tagged-tag/license
 ├─ terser@5.50.0
 │  ├─ licenses: BSD-2-Clause
 │  ├─ repository: https://github.com/terser/terser
@@ -5443,6 +5561,14 @@
 │  ├─ url: http://alogicalparadox.com
 │  ├─ path: node_modules/type-detect
 │  └─ licenseFile: node_modules/type-detect/README.md
+├─ type-fest@5.8.0
+│  ├─ licenses: (MIT OR CC0-1.0)
+│  ├─ repository: https://github.com/sindresorhus/type-fest
+│  ├─ publisher: Sindre Sorhus
+│  ├─ email: sindresorhus@gmail.com
+│  ├─ url: https://sindresorhus.com
+│  ├─ path: node_modules/type-fest
+│  └─ licenseFile: node_modules/type-fest/license-cc0
 ├─ type-is@1.6.18
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/jshttp/type-is
@@ -5736,11 +5862,18 @@
 │  ├─ url: http://blog.izs.me/
 │  ├─ path: node_modules/yallist
 │  └─ licenseFile: node_modules/yallist/LICENSE
-└─ yaml@2.9.0
-   ├─ licenses: ISC
-   ├─ repository: https://github.com/eemeli/yaml
-   ├─ publisher: Eemeli Aro
-   ├─ email: eemeli@gmail.com
-   ├─ path: node_modules/yaml
-   └─ licenseFile: node_modules/yaml/LICENSE
+├─ yaml@2.9.0
+│  ├─ licenses: ISC
+│  ├─ repository: https://github.com/eemeli/yaml
+│  ├─ publisher: Eemeli Aro
+│  ├─ email: eemeli@gmail.com
+│  ├─ path: node_modules/yaml
+│  └─ licenseFile: node_modules/yaml/LICENSE
+└─ zod@4.4.3
+   ├─ licenses: MIT
+   ├─ repository: https://github.com/colinhacks/zod
+   ├─ publisher: Colin McDonnell
+   ├─ email: zod@colinhacks.com
+   ├─ path: node_modules/zod
+   └─ licenseFile: node_modules/zod/LICENSE
 
