@@ -28,7 +28,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     ? state.translations["Translatable#Close Sidebar"]
                     : state.translations["Translatable#Open Sidebar"]
             )
-            aria-expanded=state.showSidebarArea
+            aria-expanded=state.showSidebarArea ? "true" : "false"
             aria-controls=state.componentId + "-sidebar-container"
             class="sidebar-toggle"
         >

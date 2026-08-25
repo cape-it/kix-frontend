@@ -42,7 +42,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             aria-label=state.node.label
             aria-selected=`${!!state.node.selected}`
             aria-disabled=`${!state.node.selectable}`
-            aria-expanded=state.node.expanded
+            aria-expanded=state.node.expanded ? "true" : "false"
             aria-description=state.node.modalDescriptor || state.node.overlay ? (state.translations[state.description]) : ''
         >
             <icon icon=state.node.icon showUnknown/>

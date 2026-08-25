@@ -134,7 +134,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                       "Translatable#Collapse widget"
                                   ]
                         )
-                        aria-expanded=!state.minimized
+                        aria-expanded=(!state.minimized) ? "true" : "false"
                         on-click("minimizeWidgetForce")
                     >
                         <if(!state.minimized)>

@@ -41,7 +41,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     aria-label=input.label
                     aria-invalid=(state.invalid ? "true" : "false")
                     aria-owns=state.treeId
-                    aria-expanded=state.expanded
+                    aria-expanded=state.expanded ? "true" : "false"
                     aria-haspopup="listbox"
                     class="selected-nodes">
                     <dropdown-selected-nodes-list
