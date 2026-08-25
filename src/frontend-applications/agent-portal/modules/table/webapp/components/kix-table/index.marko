@@ -9,19 +9,19 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
 <div
     style=state.tableStyle
-    key=(
-        state.table ? state.table.getTableId() + "table-container" : "no-table"
-    )
+    key=state.table ? state.table.getTableId() + "table-container" : "no-table"
     on-scroll("onScroll")
-    class="table-container">
+    class="table-container"
+>
     <if(state.table)>
         <table class="kix-table" aria-label=input.title>
             <thead>
-                <table-head-row table=input.table/>
+                <table-head-row table=state.table/>
             </thead>
             <table-body
                 table=input.table
-                key=input.table.getTableId() + "table-body"/>
+                key=state.table.getTableId() + "table-body"
+            />
             <if(state.showLoadingShield)>
                 <div class="table-shield">
                     <loading-spinner/>

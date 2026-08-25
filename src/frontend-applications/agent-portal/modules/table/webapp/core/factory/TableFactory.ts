@@ -25,7 +25,7 @@ import { KIXObjectLoadingOptions } from '../../../../../model/KIXObjectLoadingOp
 import { ContextService } from '../../../../base-components/webapp/core/ContextService';
 import { DefaultDepColumnConfiguration } from '../../../model/DefaultDepColumnConfiguration';
 import { AgentService } from '../../../../user/webapp/core/AgentService';
-import { BrowserUtil } from '../../../../base-components/webapp/core/BrowserUtil';
+import { AdditionalContextInformation } from '../../../../base-components/webapp/core/AdditionalContextInformation';
 
 export abstract class TableFactory {
 
@@ -54,7 +54,7 @@ export abstract class TableFactory {
         this.prepareDepColumns(tableColumns);
 
         const context = contextInstanceId ? ContextService.getInstance().getContext(contextInstanceId) : null;
-        const dependency = context?.getAdditionalInformation('OBJECT_DEPENDENCY');
+        const dependency = context?.getAdditionalInformation(AdditionalContextInformation.OBJECT_DEPENDENCY);
 
         const currentUser = await AgentService.getInstance().getCurrentUser();
         tableColumns = tableColumns.filter((tc) => {

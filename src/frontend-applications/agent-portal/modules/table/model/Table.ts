@@ -956,7 +956,7 @@ export class Table implements Table {
         return selectionState;
     }
 
-    public reload(
+    public async reload(
         keepSelection: boolean = false, sort: boolean = true, relevantHandlerConfigIds?: string[]
     ): Promise<void> {
         if (this.reloadPromise) {
@@ -1135,6 +1135,18 @@ export class Table implements Table {
 
     public isContextDependent(): boolean {
         return this.contextDependent;
+    }
+
+    public isDifferent(newTable: Table): boolean {
+        let isDifferent: boolean = false;
+        if (newTable) {
+            isDifferent = this.getTableId() !== newTable.getTableId();
+            isDifferent ||= (this.getColumns() || []).length !== newTable.getColumns().length;
+            isDifferent ||= (this.getColumns() || []).some(
+                (c) => !newTable.getColumns().some((ic) => c.getColumnId() === ic.getColumnId())
+            );
+        }
+        return isDifferent;
     }
 }
 

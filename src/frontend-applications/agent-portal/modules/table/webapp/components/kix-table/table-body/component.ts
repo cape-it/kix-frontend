@@ -35,7 +35,12 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             this.selectionEnabled = t.getTableConfiguration().enableSelection;
             this.toggleEnabled = t.getTableConfiguration().toggle;
         }
+        const isChanged = this.table?.isDifferent(input.table);
         this.table = input.table;
+        if (isChanged) {
+            this.state.rows = this.table.getRows();
+            this.prepareLoadMore();
+        }
     }
 
     public async onMount(): Promise<void> {
@@ -53,7 +58,6 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 TableEvent.RERENDER_TABLE,
                 TableEvent.SORTED,
                 TableEvent.TABLE_FILTERED,
-                TableEvent.TABLE_INITIALIZED,
                 TableEvent.RELOAD,
                 TableEvent.RELOADED
             ]
