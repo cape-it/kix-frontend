@@ -35,17 +35,14 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
         this.isLarge = BrowserUtil.isBooleanTrue(input.isLarge ?? true);
 
-        if ((!this.state.table && input.table) || this.isTableChanged(input.table)) {
-            if (this.state.table && this.isTableChanged(input.table)) {
+        const isChanged = this.state.table?.isDifferent(input.table);
+        if ((!this.state.table && input.table) || isChanged) {
+            if (this.state.table && isChanged) {
                 this.state.table.destroy();
             }
             this.state.table = input.table;
             this.init(input.table);
         }
-    }
-
-    private isTableChanged(table: Table): boolean {
-        return Boolean(table && this.state.table?.getTableId() !== table.getTableId());
     }
 
     private async init(table: Table): Promise<void> {

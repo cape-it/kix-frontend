@@ -247,7 +247,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             },
             additionalInformationChanged: (key: string, value: any): void => {
                 if (key === AdditionalContextInformation.OBJECT_DEPENDENCY) {
-                    this.reloadTable(settings);
+                    this.reloadTable(settings, true);
                 }
             }
         };
@@ -269,7 +269,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         this.context?.registerListener('table-widget-' + this.state.instanceId, this.contextListener);
     }
 
-    private async reloadTable(settings: TableWidgetConfiguration): Promise<void> {
+    private async reloadTable(settings: TableWidgetConfiguration, byDependency?: boolean): Promise<void> {
         if (this.state.table?.isFiltered()) {
             if (settings?.resetFilterOnReload && !this.state.table.isBackendFilterSupported()) {
                 this.state.table.resetFilter();
@@ -280,7 +280,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             }
         }
 
-        if (this.state.table) {
+        if (this.state.table && !byDependency) {
             await this.state.table.reload();
         } else {
             await this.prepare();
