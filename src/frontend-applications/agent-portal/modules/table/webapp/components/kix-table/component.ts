@@ -71,6 +71,10 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                         this.setTableHeight();
                     }
 
+                    if (eventId === TableEvent.TABLE_WAITING_END) {
+                        window.requestAnimationFrame(() => this.setTableHeight());
+                    }
+
                     if (eventId === TableEvent.SORTED || eventId === TableEvent.TABLE_FILTERED) {
                         const container = (this as any).getEl(this.state.table.getTableId() + 'table-container');
                         if (container) {
@@ -191,6 +195,26 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
                 const expandedRowHeight = (rowHeight + 10) / 2 * this.browserFontSize;
                 const expandedRowCount = rows.filter((r) => r.isExpanded()).length;
+
+                const contentProvider = this.state.table.getContentProvider();
+                const totalCount = Number(contentProvider?.totalCount) || rows.length;
+                const currentLimit = Number(contentProvider?.currentLimit) || rows.length;
+                const hasMoreRows = currentLimit < totalCount;
+
+                if (hasMoreRows) {
+                    maxHeightByDisplayLimit += rowHeight;
+                }
+
+                if (
+                    container &&
+                    container.scrollWidth > container.clientWidth
+                ) {
+                    const horizontalScrollbarHeight = Math.max(
+                        0,
+                        container.offsetHeight - container.clientHeight
+                    );
+                    maxHeightByDisplayLimit += horizontalScrollbarHeight;
+                }
 
                 // The 0.5 * this.browserFontSize is accounting for the padding on the bottom of the table
                 maxHeightByDisplayLimit =
