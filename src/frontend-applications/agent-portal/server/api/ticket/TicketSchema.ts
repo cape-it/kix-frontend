@@ -36,10 +36,7 @@ const responseAttachments = {
         type: 'object',
         properties: {
             attachments: {
-                type: 'array',
-                items: {
-                    type: 'object'
-                }
+                type: 'array'
             }
         }
     },

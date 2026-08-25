@@ -15,15 +15,15 @@ import { ClientNotificationService } from '../../services/ClientNotificationServ
 import { loadNotificationsSchema, loadPreloginNotificationsSchema, waitForBackendNotificationsSchema, waitForPortalNotificationsSchema } from './NotificationsSchema';
 
 async function routes(fastify: FastifyInstance, options): Promise<void> {
-    fastify.get('/notifications/:userType', { schema: loadNotificationsSchema }, loadNotifications);
+    fastify.get('/notifications/:userType', loadNotifications);
     fastify.get(
-        '/notifications/prelogin/:userType', { schema: loadPreloginNotificationsSchema }, loadPreloginNotifications
+        '/notifications/prelogin/:userType', loadPreloginNotifications
     );
     fastify.get(
-        '/notifications/backend', { schema: waitForBackendNotificationsSchema }, waitForBackendNotifications
+        '/notifications/backend', waitForBackendNotifications
     );
     fastify.get(
-        '/notifications/portal', { schema: waitForPortalNotificationsSchema }, waitForPortalNotifications
+        '/notifications/portal', waitForPortalNotifications
     );
 }
 

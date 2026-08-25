@@ -16,9 +16,9 @@ import { ConfigurationBuilder } from './ConfigurationBuilder';
 import { loadFormConfigurationsByContextSchema, loadFormConfigurationsSchema } from './FormSchema';
 
 async function routes(fastify: FastifyInstance, options): Promise<void> {
-    fastify.get('/config/forms', { ...routeConfiguration(fastify), schema: loadFormConfigurationsSchema }, loadFormConfigurations);
-    fastify.get('/config/forms/:formId', { ...routeConfiguration(fastify), schema: loadFormConfiguration }, loadFormConfiguration);
-    fastify.get('/config/forms/context', { ...routeConfiguration(fastify), schema: loadFormConfigurationsByContextSchema }, loadFormConfigurationsByContext);
+    fastify.get('/config/forms', routeConfiguration(fastify), loadFormConfigurations);
+    fastify.get('/config/forms/:formId', routeConfiguration(fastify), loadFormConfiguration);
+    fastify.get('/config/forms/context', routeConfiguration(fastify), loadFormConfigurationsByContext);
 }
 
 async function loadFormConfigurations(req: FastifyRequest, reply: FastifyReply): Promise<void> {

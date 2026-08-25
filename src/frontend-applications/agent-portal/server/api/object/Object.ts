@@ -20,32 +20,32 @@ import { commitObjectSchema, createObjectSchema, deleteObjectSchema, loadDisplay
 async function routes(fastify: FastifyInstance, options): Promise<void> {
     fastify.get(
         '/object/:objectType/:objectIds?',
-        { ...routeConfiguration(fastify), schema: loadObjectsSchema },
+        routeConfiguration(fastify),
         loadObjects
     );
     fastify.post(
         '/object/:objectType',
-        { ...routeConfiguration(fastify), schema: createObjectSchema },
+        routeConfiguration(fastify),
         createObject
     );
     fastify.post(
         '/object/:objectType/commit',
-        { ...routeConfiguration(fastify), schema: commitObjectSchema },
+        routeConfiguration(fastify),
         commitObject
     );
     fastify.patch(
         '/object/:objectType/:objectId',
-        { ...routeConfiguration(fastify), schema: updateObjectSchema },
+        routeConfiguration(fastify),
         updateObject
     );
     fastify.delete(
         '/object/:objectType/:objectId',
-        { ...routeConfiguration(fastify), schema: deleteObjectSchema },
+        routeConfiguration(fastify),
         deleteObject
     );
     fastify.get(
         '/object/:objectType/:objectId/displayvalue',
-        { ...routeConfiguration(fastify), schema: loadDisplayValueSchema },
+        routeConfiguration(fastify),
         loadDisplayValue
     );
 }

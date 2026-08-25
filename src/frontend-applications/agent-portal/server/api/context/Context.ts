@@ -36,32 +36,32 @@ import { rebuildConfigSchema } from '../config/ConfigSchema';
 async function routes(fastify: FastifyInstance, options): Promise<void> {
     fastify.get(
         '/context/:contextId/configuration',
-        { ...routeConfiguration(fastify), schema: loadContextConfigurationSchema },
+        routeConfiguration(fastify),
         loadContextConfiguration
     );
     fastify.get(
         '/context/configurations',
-        { ...routeConfiguration(fastify), schema: loadContextConfigurationsSchema },
+        routeConfiguration(fastify),
         loadContextConfigurations
     );
     fastify.post(
         '/context/configurations',
-        { ...routeConfiguration(fastify), schema: rebuildConfigSchema },
+        routeConfiguration(fastify),
         rebuildConfiguration
     );
     fastify.get(
         '/context/store',
-        { ...routeConfiguration(fastify), schema: loadStoredContextsSchema },
+        routeConfiguration(fastify),
         loadStoredContexts
     );
     fastify.post(
         '/context/store',
-        { ...routeConfiguration(fastify), schema: storeContextSchema },
+        routeConfiguration(fastify),
         storeContext
     );
     fastify.delete(
         '/context/store/:instanceId',
-        { ...routeConfiguration(fastify), schema: removeStoredContextSchema },
+        routeConfiguration(fastify),
         removeStoredContext
     );
 }

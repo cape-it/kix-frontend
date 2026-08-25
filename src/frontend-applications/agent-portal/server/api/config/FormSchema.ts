@@ -15,10 +15,7 @@ const response = {
         type: 'object',
         properties: {
             formConfigurations: {
-                type: 'array',
-                items: {
-                    type: 'object'
-                }
+                type: 'array'
             }
         }
     },
@@ -68,10 +65,7 @@ const responseContext = {
         type: 'object',
         properties: {
             formIdsWithContext: {
-                type: 'array',
-                items: {
-                    type: 'object'
-                }
+                type: 'array'
             }
         }
     }

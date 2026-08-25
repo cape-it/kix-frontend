@@ -13,8 +13,8 @@ import { MFAUserRequest } from '../../../modules/multifactor-authentication/mode
 import { checkForMFASchema, loadMFAConfigsSchema } from './MFASchema';
 
 async function routes(fastify: FastifyInstance, options): Promise<void> {
-    fastify.get('/session/mfa', { schema: checkForMFASchema }, checkForMFA);
-    fastify.get('/session/mfa/configs', { schema: loadMFAConfigsSchema }, loadMFAConfigs);
+    fastify.get('/session/mfa', checkForMFA);
+    fastify.get('/session/mfa/configs', loadMFAConfigs);
 }
 
 async function checkForMFA(req: FastifyRequest, reply: FastifyReply): Promise<void> {

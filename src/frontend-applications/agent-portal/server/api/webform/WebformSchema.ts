@@ -15,10 +15,7 @@ const responseWebforms = {
         type: 'object',
         properties: {
             webforms: {
-                type: 'array',
-                items: {
-                    type: 'object'
-                }
+                type: 'array'
             }
         }
     },

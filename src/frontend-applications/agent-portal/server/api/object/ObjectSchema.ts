@@ -47,10 +47,7 @@ const responseObjects = {
         type: 'object',
         properties: {
             objects: {
-                type: 'array',
-                items: {
-                    type: 'object'
-                }
+                type: 'array'
             },
             totalCount: { type: 'integer' }
         }

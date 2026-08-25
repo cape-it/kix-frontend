@@ -75,10 +75,7 @@ const loadContextConfigurationsResponse: FastifySchema['response'] = {
         type: 'object',
         properties: {
             configurations: {
-                type: 'array',
-                items: {
-                    type: 'object'
-                }
+                type: 'array'
             }
         }
     },
@@ -87,10 +84,7 @@ const loadContextConfigurationsResponse: FastifySchema['response'] = {
         type: 'object',
         properties: {
             configurations: {
-                type: 'array',
-                items: {
-                    type: 'object'
-                }
+                type: 'array'
             }
         }
     }
@@ -141,10 +135,7 @@ const loadStoredContextsResponse: FastifySchema['response'] = {
                         name: { type: 'string' },
                         contextId: { type: 'string' },
                         filters: {
-                            type: 'array',
-                            items: {
-                                type: 'object'
-                            }
+                            type: 'array'
                         }
                     }
                 }

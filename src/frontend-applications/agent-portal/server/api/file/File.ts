@@ -32,7 +32,7 @@ async function routes(fastify: FastifyInstance, options): Promise<void> {
 
     fastify.post(
         '/files/upload',
-        { preHandler: upload.single('file'), schema: uploadFileSchema },
+        { preHandler: upload.single('file') },
         (request, reply) => reply.code(200).send()
     );
 }

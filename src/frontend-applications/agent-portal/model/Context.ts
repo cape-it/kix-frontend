@@ -484,7 +484,7 @@ export abstract class Context {
         return allowedWidgets;
     }
 
-    private async filterAllowedWidgets(widgets: ConfiguredWidget[]): Promise<ConfiguredWidget[]> {
+    private async filterAllowedWidgets(widgets: ConfiguredWidget[] = []): Promise<ConfiguredWidget[]> {
         const allowedWidgets: ConfiguredWidget[] = [];
         for (const widget of widgets) {
             let allowedPermissions = true;

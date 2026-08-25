@@ -16,11 +16,11 @@ import { HttpService } from '../../services/HttpService';
 import { loginSchema, logoutSchema, validateTokenSchema, permissionCheckSchema, getCurrentUserSchema } from './SessionSchema';
 
 async function routes(fastify: FastifyInstance, options): Promise<void> {
-    fastify.post('/session', { schema: loginSchema }, login);
-    fastify.delete('/session', { schema: logoutSchema }, logout);
-    fastify.get('/session/validatetoken', { schema: validateTokenSchema }, validateToken);
-    fastify.get('/session/permissioncheck', { schema: permissionCheckSchema }, checkPermissions);
-    fastify.get('/session/user', { schema: getCurrentUserSchema }, getCurrentUser);
+    fastify.post('/session', login);
+    fastify.delete('/session', logout);
+    fastify.get('/session/validatetoken', validateToken);
+    fastify.get('/session/permissioncheck', checkPermissions);
+    fastify.get('/session/user', getCurrentUser);
 }
 
 async function login(req: FastifyRequest, reply: FastifyReply): Promise<void> {

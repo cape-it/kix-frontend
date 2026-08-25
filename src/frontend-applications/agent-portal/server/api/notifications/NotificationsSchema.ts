@@ -25,10 +25,7 @@ const responseNotifications = {
         type: 'object',
         properties: {
             notifications: {
-                type: 'array',
-                items: {
-                    type: 'object'
-                }
+                type: 'array'
             }
         }
     }
@@ -60,10 +57,7 @@ const responseBackendNotifications = {
         properties: {
             eventKey: { type: 'integer' },
             notifications: {
-                type: 'array',
-                items: {
-                    type: 'object'
-                }
+                type: 'array'
             }
         }
     },

@@ -42,12 +42,12 @@ async function routes(fastify: FastifyInstance, options): Promise<void> {
     );
     fastify.get(
         '/tickets/:ticketId/articles/:articleId/zip',
-        routeConfiguration(fastify, { schema: loadArticleZipAttachmentSchema }),
+        routeConfiguration(fastify),
         loadArticleZipAttachment
     );
     fastify.post(
         '/tickets/:ticketId/articles/:articleId/seen',
-        routeConfiguration(fastify, { schema: setArticleSeenFlagSchema }),
+        routeConfiguration(fastify),
         setArticleSeenFlag
     );
 }

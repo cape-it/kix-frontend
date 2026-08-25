@@ -46,10 +46,7 @@ const responseConfigs = {
         type: 'object',
         properties: {
             configs: {
-                type: 'array',
-                items: {
-                    type: 'object'
-                }
+                type: 'array'
             }
         }
     }

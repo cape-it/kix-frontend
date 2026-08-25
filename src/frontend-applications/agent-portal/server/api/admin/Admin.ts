@@ -16,7 +16,7 @@ import { AdminModule } from '../../../modules/admin/model/AdminModule';
 import { adminModulesSchema } from './AdminSchema';
 
 async function routes(fastify: FastifyInstance, options): Promise<void> {
-    fastify.get('/admin/modules', { ...routeConfiguration(fastify), schema: adminModulesSchema }, loadAdminModules);
+    fastify.get('/admin/modules', routeConfiguration(fastify), loadAdminModules);
 }
 
 async function loadAdminModules(req: FastifyRequest, reply: FastifyReply): Promise<void> {

@@ -15,10 +15,7 @@ const responsePreferences = {
         type: 'object',
         properties: {
             preferences: {
-                type: 'array',
-                items: {
-                    type: 'object'
-                }
+                type: 'array'
             }
         }
     },

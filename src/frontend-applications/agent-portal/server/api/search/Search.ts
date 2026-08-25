@@ -21,37 +21,37 @@ import { deleteSearchSchema, deleteUserSearchDefaultSchema, loadSearchDefaultSch
 async function routes(fastify: FastifyInstance, options): Promise<void> {
     fastify.get(
         '/search',
-        { ...routeConfiguration(fastify), schema: loadSearchesSchema },
+        routeConfiguration(fastify),
         loadSearches
     );
     fastify.get(
         '/search/shared',
-        { ...routeConfiguration(fastify), schema: loadSharedSearchesSchema },
+        routeConfiguration(fastify),
         loadSharedSearches
     );
     fastify.post(
         '/search',
-        { ...routeConfiguration(fastify), schema: saveSearchSchema },
+        routeConfiguration(fastify),
         saveSearch
     );
     fastify.delete(
         '/search/:searchId',
-        { ...routeConfiguration(fastify), schema: deleteSearchSchema },
+        routeConfiguration(fastify),
         deleteSearch
     );
     fastify.get(
         '/search/default/:objectType',
-        { ...routeConfiguration(fastify), schema: loadSearchDefaultSchema },
+        routeConfiguration(fastify),
         loadSearchDefault
     );
     fastify.post(
         '/search/default',
-        { ...routeConfiguration(fastify), schema: saveSearchAsDefaultSchema },
+        routeConfiguration(fastify),
         saveSearchAsDefault
     );
     fastify.delete(
         '/search/default/:objectType',
-        { ...routeConfiguration(fastify), schema: deleteUserSearchDefaultSchema },
+        routeConfiguration(fastify),
         deleteUserSearchDefault
     );
 }

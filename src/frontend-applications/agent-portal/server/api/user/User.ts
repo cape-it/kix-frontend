@@ -21,17 +21,17 @@ async function routes(fastify: FastifyInstance, options): Promise<void> {
     // @deprecated route - will be solved with object forms in future version
     fastify.get(
         '/user/preferences',
-        routeConfiguration(fastify, { schema: getPreferencesSchema }),
+        routeConfiguration(fastify),
         getPreferences
     );
     fastify.patch(
         '/user/preferences',
-        routeConfiguration(fastify, { schema: setPreferencesSchema }),
+        routeConfiguration(fastify),
         setPreferences
     );
     fastify.patch(
         '/user/markObjectAsSeen',
-        routeConfiguration(fastify, { schema: markObjectAsSeenSchema }),
+        routeConfiguration(fastify),
         markObjectAsSeen
     );
 }

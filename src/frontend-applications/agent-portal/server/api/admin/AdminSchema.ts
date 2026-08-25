@@ -15,10 +15,7 @@ const response = {
         type: 'object',
         properties: {
             modules: {
-                type: 'array',
-                items: {
-                    type: 'object'
-                }
+                type: 'array'
             }
         }
     },

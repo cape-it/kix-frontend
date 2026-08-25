@@ -15,10 +15,7 @@ const responseSearch = {
         type: 'object',
         properties: {
             search: {
-                type: 'array',
-                items: {
-                    type: 'object'
-                }
+                type: 'array'
             }
         }
     },
