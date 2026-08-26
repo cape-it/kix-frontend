@@ -62,7 +62,7 @@ export class ArticleViewUtil {
                     .replace(/>/g, '&gt;')
                     .replace(/"/g, '&quot;')
                     .replace(/'/g, '&#039;');
-                content = `<pre>${content}</pre>`;
+                content = `<pre style="text-wrap: auto;">${content}</pre>`;
             }
         }
 
