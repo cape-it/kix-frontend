@@ -1644,7 +1644,7 @@
 │  ├─ email: hello@matteocollina.com
 │  ├─ path: node_modules/avvio
 │  └─ licenseFile: node_modules/avvio/LICENSE
-├─ axios@1.19.0
+├─ axios@1.20.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/axios/axios
 │  ├─ publisher: Matt Zabriskie
