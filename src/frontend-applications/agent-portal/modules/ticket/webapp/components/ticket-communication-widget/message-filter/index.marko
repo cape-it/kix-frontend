@@ -37,10 +37,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     type="checkbox"
                     checked=state.filterExternal
                     on-click("filterChanged", "external")
-                    id="filter-external"
+                    id=`filter-external-${state.Id}`
                     class="form-check-input"
                 >
-                <label for="filter-external" class="form-check-label">
+                <label for=`filter-external-${state.Id}` class="form-check-label">
                     <translation-string pattern="Translatable#From external"/>
                 </label>
             </div>
@@ -51,10 +51,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     type="checkbox"
                     checked=state.filterInternal
                     on-click("filterChanged", "internal")
-                    id="filter-internal"
+                    id=`filter-internal-${state.Id}`
                     class="form-check-input"
                 >
-                <label for="filter-internal" class="form-check-label">
+                <label for=`filter-internal-${state.Id}` class="form-check-label">
                     <translation-string pattern="Translatable#From internal"/>
                 </label>
             </div>
@@ -68,10 +68,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     type="checkbox"
                     checked=state.filterCustomer
                     on-click("filterChanged", "customer")
-                    id="filter-customer"
+                    id=`filter-customer"-${state.Id}`
                     class="form-check-input"
                 >
-                <label for="filter-customer" class="form-check-label">
+                <label for=`filter-customer-${state.Id}` class="form-check-label">
                     <translation-string pattern="Translatable#Visible in Self Service Portal"/>
                 </label>
             </div>
@@ -82,10 +82,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     type="checkbox"
                     checked=state.filterUnread
                     on-click("filterChanged", "unread")
-                    id="filter-unread"
+                    id=`filter-unread-${state.Id}`
                     class="form-check-input"
                 >
-                <label for="filter-unread" class="form-check-label">
+                <label for=`filter-unread-${state.Id}` class="form-check-label">
                     <translation-string pattern="Translatable#Unread"/>
                 </label>
             </div>
@@ -129,12 +129,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         on-click("filterChanged", "myArticles")
                         checked=state.filterMyArticles
                         class="form-check-input"
-                        id="flexSwitchCheckDefault"
+                        id=`flexSwitchCheckDefault-${state.Id}`
                         aria-checked="false"
-                        aria-labelledby="my-articles-switch-label"
+                        aria-labelledby=`my-articles-switch-label-${state.Id}`
                     >
                 </div>
-                <span id="my-articles-switch-label"><translation-string pattern="Translatable#My Articles"/></span>
+                <span id=`my-articles-switch-label-${state.Id}`><translation-string pattern="Translatable#My Articles"/></span>
             </div>
         </if>
     </div>
