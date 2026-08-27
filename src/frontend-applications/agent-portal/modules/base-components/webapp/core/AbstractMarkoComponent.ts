@@ -21,7 +21,7 @@ export abstract class AbstractMarkoComponent<CS extends AbstractComponentState =
 
     private instanceId: string;
     private eventSubscriberPrefix: string;
-    private eventSubscriberId: string;
+    protected eventSubscriberId: string;
     public state: CS;
     protected context: C;
     protected contextInstanceId: string;

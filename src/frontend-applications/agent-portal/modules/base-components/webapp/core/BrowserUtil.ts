@@ -691,7 +691,8 @@ export class BrowserUtil {
     }
 
     public static async retry<T extends (...arg0: any[]) => any>(
-        retryFunction: T, args: Parameters<T>, maxTry: number = 1, retryTimeout = 0, retryCount = 1
+        retryFunction: T, args: Parameters<T>, maxTry: number = 1, retryTimeout = 0, retryCount = 1,
+        silent: boolean = false
     ): Promise<ReturnType<T>> {
         return new Promise<Awaited<ReturnType<T>>>(async (resolve, reject) => {
             const currentRetry = isNaN(retryCount) ? 1 : retryCount;
@@ -700,11 +701,13 @@ export class BrowserUtil {
                 resolve(result);
             } catch (e) {
                 if (currentRetry > maxTry - 1) {
-                    console.error(e);
+                    if (!silent) {
+                        console.error(e);
+                    }
                     reject(e);
                 } else {
                     setTimeout(async () => {
-                        BrowserUtil.retry(retryFunction, args, maxTry, retryTimeout, currentRetry + 1)
+                        BrowserUtil.retry(retryFunction, args, maxTry, retryTimeout, currentRetry + 1, silent)
                             .then((v) => {
                                 resolve(v);
                             }, (e) => {
@@ -715,5 +718,31 @@ export class BrowserUtil {
             }
         });
     }
+
+    private static canvasContextCache = new Map<string, CanvasRenderingContext2D>();
+    public static getTextWidth(
+        text: string,
+        fontFamily: string = 'Carlito,Arial,Helvetica,sans-serif',
+        fontSize: string = '14px',
+        fontWeight: string = '400'
+    ): number {
+        if (this.canvasContextCache.size > 50) {
+            const firstKey = this.canvasContextCache.keys().next().value;
+            this.canvasContextCache.delete(firstKey);
+        }
+        const key = `${fontWeight} ${fontSize} ${fontFamily}`;
+        let canvasContext = this.canvasContextCache.get(key);
+        if (!canvasContext) {
+            canvasContext = document.createElement('canvas').getContext('2d');
+            if (!canvasContext) {
+                console.warn('Could not prepare canvas to get text width.');
+                return 0;
+            }
+            this.canvasContextCache.set(key, canvasContext);
+        }
+        canvasContext.font = key;
+        return canvasContext.measureText(text).width;
+    }
+
 
 }
