@@ -80,6 +80,8 @@ class Component extends FormInputComponent<string, ComponentState> {
             this.createEditorTimeout = setTimeout(() => {
                 const textareaElement = (this as any).getEl(this.state.field?.instanceId);
                 if (textareaElement) {
+                    let shouldEscape = false;
+
                     this.codeMirror = CodeMirror.fromTextArea(
                         textareaElement,
                         {
@@ -91,10 +93,50 @@ class Component extends FormInputComponent<string, ComponentState> {
                             foldGutter: true,
                             gutters: ['CodeMirror-linenumbers', 'CodeMirror-foldgutter'],
                             extraKeys: {
-                                'Ctrl-Space': 'autocomplete'
+                                'Ctrl-Space': 'autocomplete',
+                                'Tab': false,
+                                'Shift-Tab': false
                             }
                         }
                     );
+
+                    const wrapper = this.codeMirror.getWrapperElement();
+
+                    wrapper.addEventListener('keydown', (event: KeyboardEvent) => {
+                        if (event.key === 'Escape' || event.key === 'Esc') {
+                            shouldEscape = true;
+                            event.preventDefault();
+                            event.stopPropagation();
+                            return;
+                        }
+
+                        if (event.key === 'Tab') {
+                            if (shouldEscape) {
+                                return;
+                            }
+
+                            event.preventDefault();
+                            event.stopPropagation();
+
+                            if (event.shiftKey) {
+                                this.codeMirror.execCommand('indentLess');
+                            } else {
+                                if (this.codeMirror.somethingSelected()) {
+                                    this.codeMirror.indentSelection('add');
+                                } else {
+                                    this.codeMirror.execCommand('insertSoftTab');
+                                }
+                            }
+                            return;
+                        }
+                        if (event.key !== 'Shift') {
+                            shouldEscape = false;
+                        }
+                    }, true);
+
+                    this.codeMirror.on('mousedown', () => {
+                        shouldEscape = false;
+                    });
 
                     this.codeMirror.on('blur', (instance: any, changeObject: any) => {
                         this.handleValueChanged(instance.getValue());

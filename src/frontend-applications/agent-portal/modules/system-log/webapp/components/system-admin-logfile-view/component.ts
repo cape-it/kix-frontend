@@ -64,6 +64,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     private async initCodeEditor(): Promise<void> {
         const textareaElement = (this as any).getEl(this.state.editorId);
         if (textareaElement) {
+            let shouldEscape = false;
+
             this.codeMirror = CodeMirror.fromTextArea(
                 textareaElement,
                 {
@@ -73,8 +75,52 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                     lineWrapping: true,
                     foldGutter: true,
                     gutters: ['CodeMirror-linenumbers', 'CodeMirror-foldgutter'],
+                    extraKeys: {
+                        'Ctrl-Space': 'autocomplete',
+                        'Tab': false,
+                        'Shift-Tab': false
+                    }
                 }
             );
+
+            const wrapper = this.codeMirror.getWrapperElement();
+
+            wrapper.addEventListener('keydown', (event: KeyboardEvent) => {
+                if (event.key === 'Escape' || event.key === 'Esc') {
+                    shouldEscape = true;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    return;
+                }
+
+                if (event.key === 'Tab') {
+                    if (shouldEscape) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    if (event.shiftKey) {
+                        this.codeMirror.execCommand('indentLess');
+                    } else {
+                        if (this.codeMirror.somethingSelected()) {
+                            this.codeMirror.indentSelection('add');
+                        } else {
+                            this.codeMirror.execCommand('insertSoftTab');
+                        }
+                    }
+                    return;
+                }
+                if (event.key !== 'Shift') {
+                    shouldEscape = false;
+                }
+            }, true);
+
+            this.codeMirror.on('mousedown', () => {
+                shouldEscape = false;
+            });
+
 
             this.codeMirror.setSize('100%', '65vh');
 
