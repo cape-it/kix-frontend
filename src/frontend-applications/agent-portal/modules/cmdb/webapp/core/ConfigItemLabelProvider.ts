@@ -30,6 +30,7 @@ import { ConfigItemClassAttributeUtil } from './ConfigItemClassAttributeUtil';
 import { LinkableObjectLabelProvider } from '../../../links/webapp/core/LinkableObjectLabelProvider';
 import { OverlayIcon } from '../../../base-components/webapp/core/OverlayIcon';
 import { ModalDescriptor } from '../../../modal/model/ModalDescriptor';
+import { GeneralCatalogItem } from '../../../general-catalog/model/GeneralCatalogItem';
 
 export class ConfigItemLabelProvider extends LinkableObjectLabelProvider<ConfigItem> {
 
@@ -254,6 +255,16 @@ export class ConfigItemLabelProvider extends LinkableObjectLabelProvider<ConfigI
         return `${configItemHook}${configItem.Number}`;
     }
 
+    public getObjectIcon(object?: ConfigItem): string | ObjectIcon {
+        if (!object) {
+            return this.getObjectTypeIcon();
+        }
+        const ciClass = new ConfigItemClass();
+        ciClass.ID = object.ClassID;
+        ciClass.Name = object.Class;
+        return LabelService.getInstance().getObjectIcon(ciClass) || this.getObjectTypeIcon();
+    }
+
     public getObjectTypeIcon(): string | ObjectIcon {
         return 'kix-icon-ci';
     }
@@ -287,10 +298,11 @@ export class ConfigItemLabelProvider extends LinkableObjectLabelProvider<ConfigI
 
         switch (property) {
             case ConfigItemProperty.CUR_DEPL_STATE_ID:
-                icons.push(new ObjectIcon(null, KIXObjectType.GENERAL_CATALOG_ITEM, value));
-                break;
             case ConfigItemProperty.CUR_INCI_STATE_ID:
-                icons.push(new ObjectIcon(null, KIXObjectType.GENERAL_CATALOG_ITEM, value));
+                const tooltip = await KIXObjectService.loadObjects<GeneralCatalogItem>(
+                    KIXObjectType.GENERAL_CATALOG_ITEM, [value], null, null, false
+                );
+                icons.push(new ObjectIcon(null, KIXObjectType.GENERAL_CATALOG_ITEM, value, null, null, null, `${tooltip?.[0]?.Name}`));
                 break;
             case ConfigItemProperty.CLASS_ID:
                 const icon = await this.getCIClassIcon(configItem);
@@ -331,7 +343,9 @@ export class ConfigItemLabelProvider extends LinkableObjectLabelProvider<ConfigI
     }
 
     public async getLabelByObject(asset: ConfigItem): Promise<Label> {
-        const ciIcon = new ObjectIcon(null, KIXObjectType.GENERAL_CATALOG_ITEM, asset.ClassID);
+        const ciIcon = await LabelService.getInstance().getIcons(
+            asset, ConfigItemProperty.CLASS_ID
+        );
         const incidentIcons = await LabelService.getInstance().getIcons(
             asset, ConfigItemProperty.CUR_INCI_STATE_ID
         );
@@ -339,7 +353,8 @@ export class ConfigItemLabelProvider extends LinkableObjectLabelProvider<ConfigI
             asset, ConfigItemProperty.CUR_DEPL_STATE_ID
         );
         const label = new Label(
-            asset, asset.ConfigItemID, ciIcon, asset.Name, null, asset.Name, true, [...incidentIcons, ...deploymentIcon]
+            asset, asset.ConfigItemID, ciIcon?.[0],
+            asset.Name, null, asset.Name, true, [...incidentIcons, ...deploymentIcon]
         );
 
         const assetName = await LabelService.getInstance().getObjectText(asset);
