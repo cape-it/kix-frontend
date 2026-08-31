@@ -1,5 +1,5 @@
 <!--
-Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
 --
 This software comes with ABSOLUTELY NO WARRANTY. For details, see
 the enclosed file LICENSE for license information (GPL3). If you
@@ -18,7 +18,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 <button
                     type="button"
                     on-click("cancel")
-                    class="btn btn-outline-danger py-0">
+                    class="btn btn-outline-danger py-0 submission-button">
                     <span class="btn-label-danger">
                         <i class="fa fa-times text-light"/>
                     </span>
@@ -31,7 +31,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 disabled=state.blocked || !state.canSubmit
                 type="button"
                 on-click("submit")
-                class="btn btn-outline-success py-0">
+                class="btn btn-outline-success py-0 submission-button">
                 <span class="btn-label-success">
                     <i class="fa fa-check text-light"/>
                 </span>
