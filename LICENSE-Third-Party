@@ -854,7 +854,7 @@
 │  ├─ email: justin@ridgewell.name
 │  ├─ path: node_modules/@jridgewell/source-map
 │  └─ licenseFile: node_modules/@jridgewell/source-map/LICENSE
-├─ @jridgewell/sourcemap-codec@1.5.5
+├─ @jridgewell/sourcemap-codec@1.6.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/jridgewell/sourcemaps
 │  ├─ publisher: Justin Ridgewell
@@ -937,35 +937,42 @@
 │  ├─ repository: https://github.com/remirror/remirror
 │  ├─ path: node_modules/@remirror/core-constants
 │  └─ licenseFile: node_modules/@remirror/core-constants/LICENSE
-├─ @scalar/client-side-rendering@0.3.9
+├─ @scalar/client-side-rendering@0.3.10
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/scalar/scalar
 │  ├─ publisher: Scalar
 │  ├─ url: https://github.com/scalar
 │  ├─ path: node_modules/@scalar/client-side-rendering
 │  └─ licenseFile: node_modules/@scalar/client-side-rendering/LICENSE
-├─ @scalar/fastify-api-reference@1.66.1
+├─ @scalar/fastify-api-reference@1.67.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/scalar/scalar
 │  ├─ publisher: Scalar
 │  ├─ url: https://github.com/scalar
 │  ├─ path: node_modules/@scalar/fastify-api-reference
 │  └─ licenseFile: node_modules/@scalar/fastify-api-reference/LICENSE
-├─ @scalar/helpers@0.11.1
+├─ @scalar/helpers@0.11.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/scalar/scalar
 │  ├─ publisher: Scalar
 │  ├─ url: https://github.com/scalar
 │  ├─ path: node_modules/@scalar/helpers
 │  └─ licenseFile: node_modules/@scalar/helpers/LICENSE
-├─ @scalar/json-magic@0.13.2
+├─ @scalar/json-magic@0.13.3
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/scalar/scalar
 │  ├─ publisher: Scalar
 │  ├─ url: https://github.com/scalar
 │  ├─ path: node_modules/@scalar/json-magic
 │  └─ licenseFile: node_modules/@scalar/json-magic/LICENSE
-├─ @scalar/openapi-parser@0.28.16
+├─ @scalar/json-schema-validator@0.1.0
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/scalar/scalar
+│  ├─ publisher: Scalar
+│  ├─ url: https://github.com/scalar
+│  ├─ path: node_modules/@scalar/json-schema-validator
+│  └─ licenseFile: node_modules/@scalar/json-schema-validator/LICENSE
+├─ @scalar/openapi-parser@0.29.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/scalar/scalar
 │  ├─ publisher: Scalar
@@ -986,14 +993,21 @@
 │  ├─ url: https://github.com/scalar
 │  ├─ path: node_modules/@scalar/openapi-upgrader
 │  └─ licenseFile: node_modules/@scalar/openapi-upgrader/LICENSE
-├─ @scalar/schemas@0.8.3
+├─ @scalar/openapi-validator@0.1.0
+│  ├─ licenses: MIT
+│  ├─ repository: https://github.com/scalar/scalar
+│  ├─ publisher: Scalar
+│  ├─ url: https://github.com/scalar
+│  ├─ path: node_modules/@scalar/openapi-validator
+│  └─ licenseFile: node_modules/@scalar/openapi-validator/LICENSE
+├─ @scalar/schemas@0.8.4
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/scalar/scalar
 │  ├─ publisher: Scalar
 │  ├─ url: https://github.com/scalar
 │  ├─ path: node_modules/@scalar/schemas
 │  └─ licenseFile: node_modules/@scalar/schemas/README.md
-├─ @scalar/types@0.18.2
+├─ @scalar/types@0.18.3
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/scalar/scalar
 │  ├─ publisher: Scalar
@@ -1994,7 +2008,7 @@
 │  ├─ email: t.jameson.little@gmail.com
 │  ├─ path: node_modules/base64-js
 │  └─ licenseFile: node_modules/base64-js/LICENSE
-├─ baseline-browser-mapping@2.11.19
+├─ baseline-browser-mapping@2.11.20
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/web-platform-dx/baseline-browser-mapping
 │  ├─ path: node_modules/baseline-browser-mapping
@@ -2841,7 +2855,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.415
+├─ electron-to-chromium@1.5.417
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -3158,7 +3172,7 @@
 │  ├─ email: hello@matteocollina.com
 │  ├─ path: node_modules/fastify
 │  └─ licenseFile: node_modules/fastify/LICENSE
-├─ fastq@1.20.1
+├─ fastq@1.20.3
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/mcollina/fastq
 │  ├─ publisher: Matteo Collina
@@ -3765,13 +3779,6 @@
 │  ├─ email: jprichardson@gmail.com
 │  ├─ path: node_modules/jsonfile
 │  └─ licenseFile: node_modules/jsonfile/LICENSE
-├─ jsonpointer@5.0.1
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/janl/node-jsonpointer
-│  ├─ publisher: Jan Lehnardt
-│  ├─ email: jan@apache.org
-│  ├─ path: node_modules/jsonpointer
-│  └─ licenseFile: node_modules/jsonpointer/LICENSE.md
 ├─ jsonwebtoken@9.0.3
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/auth0/node-jsonwebtoken
@@ -3889,14 +3896,6 @@
 │  ├─ email: self@cloudhead.net
 │  ├─ path: node_modules/less
 │  └─ licenseFile: node_modules/less/README.md
-├─ leven@4.1.0
-│  ├─ licenses: MIT
-│  ├─ repository: https://github.com/sindresorhus/leven
-│  ├─ publisher: Sindre Sorhus
-│  ├─ email: sindresorhus@gmail.com
-│  ├─ url: https://sindresorhus.com
-│  ├─ path: node_modules/leven
-│  └─ licenseFile: node_modules/leven/license
 ├─ light-my-request@5.14.0
 │  ├─ licenses: BSD-3-Clause
 │  ├─ repository: https://github.com/fastify/light-my-request
@@ -4049,7 +4048,7 @@
 │  ├─ url: https://sindresorhus.com
 │  ├─ path: node_modules/make-dir
 │  └─ licenseFile: node_modules/less/node_modules/make-dir/license
-├─ markdown-it@14.3.0
+├─ markdown-it@14.3.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/markdown-it/markdown-it
 │  ├─ path: node_modules/markdown-it
@@ -4235,7 +4234,7 @@
 │  ├─ repository: https://github.com/vercel/ms
 │  ├─ path: node_modules/ms
 │  └─ licenseFile: node_modules/ms/license.md
-├─ multer@2.2.0
+├─ multer@2.3.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/expressjs/multer
 │  ├─ path: node_modules/multer
@@ -4278,7 +4277,7 @@
 │  ├─ repository: https://github.com/jshttp/negotiator
 │  ├─ path: node_modules/negotiator
 │  └─ licenseFile: node_modules/compression/node_modules/negotiator/LICENSE
-├─ node-releases@2.0.53
+├─ node-releases@2.0.54
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/chicoxyzzy/node-releases
 │  ├─ publisher: Sergey Rubanov
@@ -4292,7 +4291,7 @@
 │  ├─ email: me@feedic.com
 │  ├─ path: node_modules/nth-check
 │  └─ licenseFile: node_modules/nth-check/LICENSE
-├─ nwsapi@2.2.24
+├─ nwsapi@2.2.27
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/dperini/nwsapi
 │  ├─ publisher: Diego Perini
@@ -4732,7 +4731,7 @@
 │  ├─ url: https://github.com/kriskowal
 │  ├─ path: node_modules/q
 │  └─ licenseFile: node_modules/q/LICENSE
-├─ qs@6.15.3
+├─ qs@6.16.0
 │  ├─ licenses: BSD-3-Clause
 │  ├─ repository: https://github.com/ljharb/qs
 │  ├─ path: node_modules/qs
@@ -5561,7 +5560,7 @@
 │  ├─ url: http://alogicalparadox.com
 │  ├─ path: node_modules/type-detect
 │  └─ licenseFile: node_modules/type-detect/README.md
-├─ type-fest@5.8.0
+├─ type-fest@5.9.0
 │  ├─ licenses: (MIT OR CC0-1.0)
 │  ├─ repository: https://github.com/sindresorhus/type-fest
 │  ├─ publisher: Sindre Sorhus
@@ -5647,7 +5646,7 @@
 │  ├─ email: opensrc@ryanzim.com
 │  ├─ path: node_modules/universalify
 │  └─ licenseFile: node_modules/universalify/LICENSE
-├─ update-browserslist-db@1.3.1
+├─ update-browserslist-db@1.3.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/browserslist/update-db
 │  ├─ publisher: Andrey Sitnik
@@ -5869,7 +5868,7 @@
 │  ├─ email: eemeli@gmail.com
 │  ├─ path: node_modules/yaml
 │  └─ licenseFile: node_modules/yaml/LICENSE
-└─ zod@4.4.3
+└─ zod@4.5.4
    ├─ licenses: MIT
    ├─ repository: https://github.com/colinhacks/zod
    ├─ publisher: Colin McDonnell
