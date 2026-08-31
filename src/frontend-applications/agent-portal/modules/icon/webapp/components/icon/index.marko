@@ -9,16 +9,18 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 <macro name="kix-icon">
     <if(state.base64)>
         <img
+            id=input.id
             style=input.style
             src="data:" + state.contentType + ";base64," + state.content
             title=state.tooltip
             key=state.iconId
-            alt=state.tooltip
+            alt=state.tooltip || ""
             class="svg-icon"
         >
     </if>
     <else>
         <span
+            id=input.id
             style=input.style
             class=state.content
             title=state.tooltip
@@ -40,13 +42,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         </if>
         <else-if(state.srcPath)>
             <img
+                id=input.id
                 src=state.srcPath
                 style=input.style
                 class="svg-icon"
                 on-error("setFallback")
                 title=state.tooltip
                 key=state.iconId
-                alt=state.tooltip
+                alt=state.tooltip || ""
             >
         </else-if>
     </span>

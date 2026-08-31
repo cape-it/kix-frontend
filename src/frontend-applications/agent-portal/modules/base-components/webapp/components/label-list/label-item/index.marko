@@ -31,6 +31,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         title=state.label.tooltip
                         aria-label=state.label.tooltip
                         aria-description=input.ariaText
+                        aria-describedby=component.getIconIds().join(" ")
                         on-click("labelClicked")
                         on-keydown("labelClicked")
                     >
@@ -38,6 +39,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             <icon
                                 icon=state.label.icon
                                 showUnknown=state.label.showUnknownIcon
+                                id=`${state.Id + '-objIcon'}`
                             />
                         </if>
                         <if(state.label.text)>
@@ -78,8 +80,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     />
                 </else-if>
                 <if(state.label.additionalIcons)>
-                    <for|icon| of=state.label.additionalIcons>
-                        <icon icon=icon/>
+                    <for|icon, index| of=state.label.additionalIcons>
+                        <icon icon=icon id=`${state.Id + '-addIcon-' + index}`/>
                     </for>
                 </if>
                 <if(input.removeLabels)>
