@@ -100,5 +100,13 @@
             margin-left: -@form-list-tree-node-size;
             grid-column: 2;
         }
+
+        &:focus-visible {
+            outline: none;
+
+            &>button {
+                outline: @focus-outline;
+            }
+        }
     }
 }

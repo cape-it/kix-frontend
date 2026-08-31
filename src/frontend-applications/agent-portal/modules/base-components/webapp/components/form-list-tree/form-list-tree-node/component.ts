@@ -88,10 +88,15 @@ class TreeNodeComponent {
         }
     }
 
-    public keydown(event: KeyboardEvent): void {
-        if (event.key === 'Tab') {
-            const el = event.target as HTMLElement;
-            const li = el.parentElement;
+    public keydown(isListItem: boolean = false, event: KeyboardEvent): void {
+        if (isListItem && event.key === 'Tab') {
+            let li;
+            const target = event.target as HTMLElement;
+            if (target.tagName === 'BUTTON') {
+                li = target.parentElement;
+            } else {
+                li = target;
+            }
             if (li === li.parentElement.firstElementChild && event.shiftKey ||
                 li === li.parentElement.lastElementChild && !event.shiftKey) {
                 const target = document.getElementsByClassName('source-target')[0] as HTMLElement;
@@ -100,6 +105,9 @@ class TreeNodeComponent {
                     target.focus();
                 }
             }
+        }
+        if (isListItem && event.key === 'Enter') {
+            this.nodeClicked();
         }
     }
 
