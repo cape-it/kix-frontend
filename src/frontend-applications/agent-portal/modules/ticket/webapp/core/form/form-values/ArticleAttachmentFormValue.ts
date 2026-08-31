@@ -131,14 +131,18 @@ export class ArticleAttachmentFormValue extends ObjectFormValue<Attachment[]> {
 
     private async getReferencedArticle(): Promise<Article> {
         const context = ContextService.getInstance().getActiveContext();
-        let article = context.getAdditionalInformation('REFERENCED_ARTICLE');
 
         const refArticleId = context?.getAdditionalInformation(ArticleProperty.REFERENCED_ARTICLE_ID);
-        if (!article && refArticleId) {
+        if (refArticleId) {
             const refTicketId = context?.getObjectId();
-            article = await this.loadReferencedArticle(Number(refTicketId), refArticleId);
+            const loadedArticle = await this.loadReferencedArticle(Number(refTicketId), Number(refArticleId));
+
+            if (loadedArticle) {
+                return loadedArticle;
+            }
         }
 
+        const article = context?.getAdditionalInformation('REFERENCED_ARTICLE');
         return article;
     }
 
