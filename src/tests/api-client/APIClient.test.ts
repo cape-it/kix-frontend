@@ -13,6 +13,8 @@ import { APIClient } from '../../frontend-applications/agent-portal/api-client/A
 import { ClientStorageService } from '../../frontend-applications/agent-portal/modules/base-components/webapp/core/ClientStorageService';
 import { IdService } from '../../frontend-applications/agent-portal/model/IdService';
 import { APIHeader } from '../../frontend-applications/agent-portal/server/api/APIHeader';
+import { NotificationWorker } from '../../frontend-applications/agent-portal/modules/notification/webapp/core/NotificationWorker';
+import { RequestMethod } from '../../server/model/rest/RequestMethod';
 
 chai.use(chaiAsPromised);
 const expect = chai.expect;
@@ -73,6 +75,19 @@ describe('APIClient Tests', () => {
 
             it('the body should be stringified', () => {
                 expect(typeof options.body === 'string').true;
+            });
+        });
+
+        describe('Create a body without body', () => {
+
+            const options = { body: 0 };
+
+            before(() => {
+                TestAPIClient.prepareBody(options, undefined);
+            });
+
+            it('the body should remain untouched', () => {
+                expect(options.body).equals(0);
             });
         });
 
@@ -282,6 +297,315 @@ describe('APIClient Tests', () => {
         });
 
     });
+
+    // ==================== Extended Tests ====================
+
+    describe('getUrl', () => {
+
+        it('should add a leading slash if missing', () => {
+            const url = APIClient.getUrl('tickets');
+            expect(url).equals(`${testBaseUrl}${APIClient.API_PREFIX}/tickets`);
+        });
+
+        it('should keep an existing leading slash', () => {
+            const url = APIClient.getUrl('/tickets');
+            expect(url).equals(`${testBaseUrl}${APIClient.API_PREFIX}/tickets`);
+        });
+
+        it('should append object ids', () => {
+            const url = APIClient.getUrl('tickets', [1, 2, 3]);
+            expect(url).equals(`${testBaseUrl}${APIClient.API_PREFIX}/tickets/1,2,3`);
+        });
+
+        it('should encode object ids', () => {
+            const url = APIClient.getUrl('tickets', ['a b']);
+            expect(url).equals(`${testBaseUrl}${APIClient.API_PREFIX}/tickets/a%20b`);
+        });
+
+        it('should append query parameters', () => {
+            const url = APIClient.getUrl('tickets', [1], { limit: 10 });
+            expect(url).equals(`${testBaseUrl}${APIClient.API_PREFIX}/tickets/1?limit=10`);
+        });
+
+        it('should combine object ids and query parameters', () => {
+            const url = APIClient.getUrl('tickets', [1], { limit: 10, sort: 'Ticket.Title' });
+            expect(url).equals(`${testBaseUrl}${APIClient.API_PREFIX}/tickets/1?limit=10&sort=${encodeURIComponent('Ticket.Title')}`);
+        });
+
+    });
+
+    describe('prepareObjectIdsString', () => {
+
+        it('should return an empty string for an empty array', () => {
+            expect(TestAPIClient.prepareObjectIdsString([])).equals('');
+        });
+
+        it('should return an empty string for undefined', () => {
+            expect(TestAPIClient.prepareObjectIdsString(undefined)).equals('');
+        });
+
+        it('should prefix a single id with a slash', () => {
+            expect(TestAPIClient.prepareObjectIdsString([9])).equals('/9');
+        });
+
+        it('should join multiple ids with commas', () => {
+            expect(TestAPIClient.prepareObjectIdsString([5, 6, 7])).equals('/5,6,7');
+        });
+
+        it('should encode each id', () => {
+            expect(TestAPIClient.prepareObjectIdsString(['a b', 'c/d'])).equals('/a%20b,c%2Fd');
+        });
+
+    });
+
+    describe('prepareQueryString', () => {
+
+        it('should return an empty string for null', () => {
+            expect(TestAPIClient.prepareQueryString(null)).equals('');
+        });
+
+        it('should return an empty string for an empty object', () => {
+            expect(TestAPIClient.prepareQueryString({})).equals('');
+        });
+
+        it('should skip null and undefined values', () => {
+            expect(TestAPIClient.prepareQueryString({ a: null, b: undefined, c: 'x' })).equals('?c=x');
+        });
+
+        it('should keep values that are not null or undefined (e.g. 0, empty string)', () => {
+            expect(TestAPIClient.prepareQueryString({ a: 0, b: '' })).equals('?a=0&b=');
+        });
+
+        it('should encode parameter values', () => {
+            expect(TestAPIClient.prepareQueryString({ q: 'a b&c' })).equals(`?q=${encodeURIComponent('a b&c')}`);
+        });
+
+    });
+
+    describe('executeRequest', () => {
+
+        let originalFetch;
+        let originalInitClientRequestId;
+        let originalSendMessage;
+        let sentMessages: any[] = [];
+        let lastFetchArgs: { url: string; options: any } = null;
+
+        beforeEach(() => {
+            originalFetch = (global as any).fetch;
+            originalInitClientRequestId = ClientStorageService.initClientRequestId;
+            originalSendMessage = NotificationWorker.getInstance().sendMessage;
+
+            ClientStorageService.initClientRequestId = () => { };
+            NotificationWorker.getInstance().sendMessage = (message: any) => {
+                sentMessages.push(message);
+            };
+            sentMessages = [];
+            lastFetchArgs = null;
+
+            (global as any).fetch = async (url: string, options: any) => {
+                lastFetchArgs = { url, options };
+                return (global as any).__mockResponse;
+            };
+        });
+
+        afterEach(() => {
+            (global as any).fetch = originalFetch;
+            delete (global as any).__mockResponse;
+            ClientStorageService.initClientRequestId = originalInitClientRequestId;
+            NotificationWorker.getInstance().sendMessage = originalSendMessage;
+        });
+
+        describe('Successful GET request', () => {
+
+            it('should return the response and not trigger a notification', async () => {
+                (global as any).__mockResponse = { status: 200, statusText: 'OK' };
+
+                const response = await APIClient.executeRequest(RequestMethod.GET, 'tickets');
+
+                expect(response).exist;
+                expect(response.status).equals(200);
+                expect(sentMessages.length).equals(0);
+            });
+
+            it('should request the prepared url with kix headers', async () => {
+                (global as any).__mockResponse = { status: 200, statusText: 'OK' };
+
+                await APIClient.executeRequest(RequestMethod.GET, 'tickets', undefined, { limit: 5 }, [1]);
+
+                expect(lastFetchArgs.url).equals(`${testBaseUrl}${APIClient.API_PREFIX}/tickets/1?limit=5`);
+                expect(lastFetchArgs.options.method).equals(RequestMethod.GET);
+                expect(lastFetchArgs.options.headers[APIHeader.KIX_APPLICATION]).equals('agent-portal');
+                expect(lastFetchArgs.options.headers[APIHeader.KIX_HEADER_REQUEST_ID]).not.undefined;
+            });
+
+        });
+
+        describe('Successful POST request', () => {
+
+            it('should stringify the body and set the json content type', async () => {
+                (global as any).__mockResponse = { status: 201, statusText: 'Created' };
+
+                await APIClient.executeRequest(RequestMethod.POST, 'tickets', { Title: 'test' });
+
+                expect(lastFetchArgs.options.body).equals(JSON.stringify({ Title: 'test' }));
+                expect(lastFetchArgs.options.headers['Content-Type']).equals('application/json');
+            });
+
+            it('should trigger a notification message', async () => {
+                (global as any).__mockResponse = { status: 201, statusText: 'Created' };
+
+                await APIClient.executeRequest(RequestMethod.POST, 'tickets', { Title: 'test' });
+
+                expect(sentMessages.length).equals(1);
+                expect(sentMessages[0]).deep.equals({ forceNotificationLoad: true });
+            });
+
+        });
+
+        describe('Successful PATCH and DELETE requests', () => {
+
+            it('should trigger a notification for PATCH', async () => {
+                (global as any).__mockResponse = { status: 200, statusText: 'OK' };
+
+                await APIClient.executeRequest(RequestMethod.PATCH, 'tickets/1', { Title: 'changed' });
+
+                expect(sentMessages.length).equals(1);
+            });
+
+            it('should trigger a notification for DELETE', async () => {
+                (global as any).__mockResponse = { status: 200, statusText: 'OK' };
+
+                await APIClient.executeRequest(RequestMethod.DELETE, 'tickets/1');
+
+                expect(sentMessages.length).equals(1);
+            });
+
+        });
+
+        describe('Error handling', () => {
+
+            it('should throw an error with the json error details for a 500 response', async () => {
+                (global as any).__mockResponse = {
+                    status: 500,
+                    statusText: 'Internal Server Error',
+                    json: async () => ({ Code: 'KIX-123', Message: 'Backend failure' })
+                };
+
+                try {
+                    await APIClient.executeRequest(RequestMethod.GET, 'tickets');
+                    expect.fail('should have thrown');
+                } catch (error: any) {
+                    expect(error.Code).equals('KIX-123');
+                    expect(error.Message).equals('Backend failure');
+                    expect(error.StatusCode).equals(500);
+                }
+            });
+
+            it('should fall back to status and statusText when the error body is not json', async () => {
+                (global as any).__mockResponse = {
+                    status: 503,
+                    statusText: 'Service Unavailable',
+                    json: async () => { throw new Error('not json'); }
+                };
+
+                try {
+                    await APIClient.executeRequest(RequestMethod.GET, 'tickets');
+                    expect.fail('should have thrown');
+                } catch (error: any) {
+                    expect(Number(error.Code)).equals(503);
+                    expect(error.Message).equals('Service Unavailable');
+                    expect(Number(error.StatusCode)).equals(503);
+                }
+            });
+
+            it('should not throw when handleError is false', async () => {
+                (global as any).__mockResponse = {
+                    status: 404,
+                    statusText: 'Not Found',
+                    json: async () => ({ Code: 'KIX-404', Message: 'Not found' })
+                };
+
+                const response = await APIClient.executeRequest(RequestMethod.GET, 'tickets', undefined, undefined, undefined, undefined, false);
+
+                expect(response).exist;
+                expect(response.status).equals(404);
+            });
+
+            it('should redirect to /auth on a 401 response', async () => {
+                let replacedUrl: string = null;
+                (global as any).window = {
+                    location: {
+                        replace: (url: string) => { replacedUrl = url; }
+                    }
+                };
+                (global as any).__mockResponse = { status: 401, statusText: 'Unauthorized' };
+
+                const response = await APIClient.executeRequest(RequestMethod.GET, 'tickets');
+
+                delete (global as any).window;
+
+                expect(replacedUrl).equals('/auth');
+                expect(response).undefined;
+            });
+
+        });
+
+        describe('Network errors', () => {
+
+            it('should rethrow a network error', async () => {
+                (global as any).fetch = async () => {
+                    throw new Error('network down');
+                };
+
+                try {
+                    await APIClient.executeRequest(RequestMethod.GET, 'tickets');
+                    expect.fail('should have thrown');
+                } catch (error: any) {
+                    expect(error.message).equals('network down');
+                }
+            });
+
+            it('should rethrow an AbortError without logging', async () => {
+                const abortError: any = new Error('aborted');
+                abortError.name = 'AbortError';
+
+                let consoleErrorCalled = false;
+                const originalConsoleError = console.error;
+                console.error = () => { consoleErrorCalled = true; };
+
+                (global as any).fetch = async () => {
+                    throw abortError;
+                };
+
+                try {
+                    await APIClient.executeRequest(RequestMethod.GET, 'tickets');
+                    expect.fail('should have thrown');
+                } catch (error: any) {
+                    expect(error).equals(abortError);
+                } finally {
+                    console.error = originalConsoleError;
+                }
+
+                expect(consoleErrorCalled).false;
+            });
+
+        });
+
+        describe('AbortController', () => {
+
+            it('should pass the controller signal to fetch', async () => {
+                (global as any).__mockResponse = { status: 200, statusText: 'OK' };
+                const controller = new AbortController();
+
+                await APIClient.executeRequest(RequestMethod.GET, 'tickets', undefined, undefined, undefined, controller);
+
+                expect(lastFetchArgs.options.signal).equals(controller.signal);
+            });
+
+        });
+
+    });
+
 });
 
 class TestAPIClient extends APIClient {
@@ -296,6 +620,14 @@ class TestAPIClient extends APIClient {
 
     public static prepareHeaders(json?: boolean, headers?: any): any {
         return super.prepareHeaders(json, headers);
+    }
+
+    public static prepareObjectIdsString(objectIds: Array<string | number> = []): string {
+        return super.prepareObjectIdsString(objectIds);
+    }
+
+    public static prepareQueryString(parameter: any): string {
+        return super.prepareQueryString(parameter);
     }
 
 }
