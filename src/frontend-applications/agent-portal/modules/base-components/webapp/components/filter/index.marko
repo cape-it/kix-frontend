@@ -14,7 +14,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 treeId=state.treeId
                 disabled=state.disabled
                 placeholder=state.predefinedFilterPlaceholder
-                on-nodesChanged("predefinedFilterChanged")/>
+                on-nodesChanged("predefinedFilterChanged")
+            />
         </span>
     </if>
     <input.input-style
@@ -24,17 +25,16 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         value=state.textFilterValue
         disabled=state.disabled
         on-change("textFilterValueChanged")
-        on-keydown("keyDown")/>
-    <button.icon 
-        class=state.icon 
+        on-keydown("keyDown")
+    >
+    <button.icon
+        class=state.icon
+        type="button"
         on-click("filter")
-        title=state.translations["Translatable#Filter"]
-        aria-label=state.translations["Translatable#Filter"]>
-        <span.path1/>
-        <span.path2/>
-        <span.path3/>
-        <span.path4/>
-        <span.path5/>
+        title=(state.translations["Translatable#Filter"])
+        aria-label=(state.translations["Translatable#Filter"])
+    >
+        <span.path1/><span.path2/><span.path3/><span.path4/><span.path5/>
     </button>
     <if(state.showFilterCount)>
         <span.filter-count>${state.filterCountString}</span>

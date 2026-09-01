@@ -9,13 +9,34 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
 <div.application-tools>
     <application-search/>
-    <div title=state.translations["Translatable#Personal Settings"] role="button" aria-label=state.translations["Translatable#Personal Settings"]>
-        <span.kix-icon-gear on-click("showPersonalSettings")/>
+    <div
+        title=state.translations["Translatable#Personal Settings"]
+        role="button"
+        aria-label=state.translations["Translatable#Personal Settings"]
+        tabindex="0"
+        on-click("showPersonalSettings")
+        on-keydown("showPersonalSettings")
+    >
+        <span.kix-icon-gear/>
     </div>
-    <div title=state.translations["Translatable#Help"] role="button" aria-label=state.translations["Translatable#Help"]>
-        <span.kix-icon-query.as-button on-click("showHelp")/>
+    <div
+        title=state.translations["Translatable#Help"]
+        role="button"
+        aria-label=state.translations["Translatable#Help"]
+        tabindex="0"
+        on-click("showHelp")
+        on-keydown("showHelp")
+    >
+        <span.kix-icon-query.as-button/>
     </div>
-    <div title=state.translations["Translatable#Logout"] role="button" aria-label=state.translations["Translatable#Logout"]>
-        <span.kix-icon-logout on-click("logout")/>
+    <div
+        title=state.translations["Translatable#Logout"]
+        role="button"
+        aria-label=state.translations["Translatable#Logout"]
+        tabindex="0"
+        on-click("logout")
+        on-keydown("logout")
+    >
+        <span.kix-icon-logout/>
     </div>
 </div>

@@ -9,8 +9,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
 <if(state.show)>
     <div.renew-auth
+        role="button"
+        tabindex=0
         on-click("labelClicked")
-        title=state.translations["Translatable#Renew Authorization"]>
+        on-keydown("labelClicked")
+        title=state.title
+        aria-label=state.title
+    >
         <icon icon="kix-icon-arrow-refresh"/>
     </div>
 </if>

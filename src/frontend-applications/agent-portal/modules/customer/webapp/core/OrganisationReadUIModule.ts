@@ -33,6 +33,8 @@ import { OrganisationService } from './OrganisationService';
 import { SearchService } from '../../../search/webapp/core/SearchService';
 import { PersonalSettingsService } from '../../../user/model/PersonalSettingsService';
 import { OrganisationInitialSiteURLNodesService } from './OrganisationInitialSiteURLNodesService';
+import { RoutingService } from '../../../base-components/webapp/core/RoutingService';
+import { OrganisationRoutingHandler } from './context/OrganisationRoutingHandler';
 
 export class UIModule implements IUIModule {
 
@@ -56,6 +58,8 @@ export class UIModule implements IUIModule {
         PersonalSettingsService.getInstance().registerInitialURLSiteExtendedService(
             new OrganisationInitialSiteURLNodesService()
         );
+
+        RoutingService.getInstance().registerRoutingHandler(new OrganisationRoutingHandler());
     }
 
     public async registerExtensions(): Promise<void> {

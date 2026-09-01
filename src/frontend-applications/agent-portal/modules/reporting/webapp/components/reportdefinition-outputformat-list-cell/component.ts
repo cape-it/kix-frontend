@@ -47,6 +47,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     private async updateCell(): Promise<void> {
+        await this.prepareAriaTexts();
         const labels: Label[] = [];
         const outputFormatsConfig = this.definition.Config['OutputFormats'];
         if (outputFormatsConfig) {
@@ -111,7 +112,6 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public async labelClicked(label: Label, event: any): Promise<void> {
-
         event?.stopPropagation();
         event?.preventDefault();
 
@@ -176,6 +176,24 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
+    }
+
+    private async prepareAriaTexts(): Promise<void> {
+        if (!this.state.ariaTexts.size) {
+            const formats = await KIXObjectService.loadObjects<ReportOutputFormat>(KIXObjectType.REPORT_OUTPUT_FORMAT);
+            if (Array.isArray(formats) && formats.length) {
+                for (const f of formats) {
+                    const text = await TranslationService.translate(
+                        'Translatable#Create new report with "{0}" format.', [f.DisplayName]
+                    );
+                    this.state.ariaTexts.set(f.DisplayName, text);
+                };
+            }
+        }
+    }
+
+    public getAriaText(label: Label): string {
+        return this.state.ariaTexts.get(label.text);
     }
 }
 

@@ -84,7 +84,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
             const objectActions = await this.context?.getAdditionalActions();
             const configuredActions = await ActionFactory.getInstance().generateActions(
-                config.actions, object, this.contextInstanceId
+                config.actions, object, this.contextInstanceId, config?.actionGroups
             );
             this.state.actions = [...objectActions, ...configuredActions];
 

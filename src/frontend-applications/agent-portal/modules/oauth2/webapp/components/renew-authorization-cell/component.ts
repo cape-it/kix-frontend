@@ -35,9 +35,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
-        this.state.translations = [
-            await TranslationService.translate('Translatable#Renew Authorization')
-        ];
+        this.state.title = await TranslationService.translate('Translatable#Renew Authorization');
     }
 
     private async update(): Promise<void> {
@@ -45,6 +43,10 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public async labelClicked(event: any): Promise<void> {
+        if (event.key && event.key !== 'Enter') {
+            return;
+        }
+
         event.stopPropagation();
         event.preventDefault();
 

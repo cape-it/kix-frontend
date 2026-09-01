@@ -7,7 +7,6 @@
  * --
  */
 
-import { AbstractMarkoComponent } from '../../../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { ComponentContent } from '../../../../../../base-components/webapp/core/ComponentContent';
 import { OverlayService } from '../../../../../../base-components/webapp/core/OverlayService';
 import { OverlayType } from '../../../../../../base-components/webapp/core/OverlayType';
@@ -22,8 +21,9 @@ import { DateTimeUtil } from '../../../../../../base-components/webapp/core/Date
 import { SortUtil } from '../../../../../../../model/SortUtil';
 import { DataType } from '../../../../../../../model/DataType';
 import { SortOrder } from '../../../../../../../model/SortOrder';
+import { ContextMenuStateComponent } from '../../../../../../base-components/webapp/core/ContextMenuStateComponent';
 
-class Component extends AbstractMarkoComponent<ComponentState> {
+class Component extends ContextMenuStateComponent<ComponentState> {
 
     private createTimes: Map<string, string> = new Map();
 
@@ -37,12 +37,14 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
         this.createTimes = new Map();
         this.state.translations = await TranslationService.createTranslationObject([
-            'Translatable#Notifications'
+            'Translatable#Notifications', this.state.description
         ]);
 
         this.prepareNotifications();
 
         super.registerEventSubscriber(this.prepareNotifications, [PortalNotificationEvent.NOTIFICATION_PUSHED]);
+
+        super.initNavigation();
     }
 
     public onDestroy(): void {
@@ -95,6 +97,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         if (notification.callback) {
             notification.callback(notification);
         } else {
+            const root = (this as any).getEl();
             OverlayService.getInstance().openOverlay(
                 OverlayType.INFO, 'notification-overlay', new ComponentContent('notification-info', { notification }),
                 notification.title, notification.icon, false,
@@ -102,7 +105,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                     event?.target?.getBoundingClientRect().left + BrowserUtil.getBrowserFontsize() || 0,
                     event?.target?.getBoundingClientRect().top || 0
                 ],
-                null, false
+                null, false, undefined, undefined, undefined,
+                root
             );
         }
     }
@@ -132,6 +136,40 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public onInput(input: any): void {
         super.onInput(input);
+    }
+
+    public async pressedKey(event: any): Promise<void> {
+        const menu: HTMLElement = (this as any).getEl(`${this.state.tagPrefix}-list`);
+        if (
+            event?.key === 'Enter'
+            && menu?.ariaActiveDescendantElement
+        ) {
+            const object = menu.ariaActiveDescendantElement.id.split('-');
+            menu.setAttribute('aria-activedescendant', '');
+            const group = this.state.notifications.find((n) => n[0] === object[1]);
+            if (group) {
+                const notification: PortalNotification = group[1].find((n) => n.id === object[2]);
+                this.notificationClicked(notification, event);
+            }
+        }
+        else if (
+            (
+                event?.key === 'Backspace'
+                || event?.key === 'Delete'
+            )
+        ) {
+            const id = menu.ariaActiveDescendantElement.id;
+            const remove = menu.querySelector(`#${id} .notification-remove`);
+            if (remove) {
+                const object = id.split('-');
+                menu.setAttribute('aria-activedescendant', '');
+                const group = this.state.notifications.find((n) => n[0] === object[1]);
+                if (group) {
+                    const notification: PortalNotification = group[1].find((n) => n.id === object[2]);
+                    this.removeNotification(notification, event);
+                }
+            }
+        }
     }
 }
 

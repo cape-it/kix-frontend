@@ -45,6 +45,26 @@
     }
 }
 
+.skip-to-main {
+    opacity: 0;
+    left: -9999px;
+    position: absolute;
+    z-index: 999;
+    background-color: @primary-6;
+    color: black;
+    font-size: large;
+    padding: 5px;
+
+    &:focus {
+        opacity: 1;
+        left: 15px;
+    }
+
+    &:visited {
+        color: black;
+    }
+}
+
 // "mobile"
 @media only screen and (max-width: @mobile-breakpoint) {
     #kix-header {

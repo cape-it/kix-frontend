@@ -10,12 +10,15 @@
 import { FormConfiguration } from '../../../model/configuration/FormConfiguration';
 import { FormContext } from '../../../model/configuration/FormContext';
 import { FormFieldConfiguration } from '../../../model/configuration/FormFieldConfiguration';
+import { FormGroupConfiguration } from '../../../model/configuration/FormGroupConfiguration';
+import { FormPageConfiguration } from '../../../model/configuration/FormPageConfiguration';
 import { IdService } from '../../../model/IdService';
 import { KIXObject } from '../../../model/kix/KIXObject';
 import { KIXObjectProperty } from '../../../model/kix/KIXObjectProperty';
 import { KIXObjectType } from '../../../model/kix/KIXObjectType';
 import { BrowserCacheService } from '../../base-components/webapp/core/CacheService';
 import { ClientStorageService } from '../../base-components/webapp/core/ClientStorageService';
+import { MessureExecutionPerformance } from '../../base-components/webapp/core/Decorators';
 import { EventService } from '../../base-components/webapp/core/EventService';
 import { KIXObjectService } from '../../base-components/webapp/core/KIXObjectService';
 import { ValidationResult } from '../../base-components/webapp/core/ValidationResult';
@@ -26,6 +29,7 @@ import { ObjectFormHandler } from '../webapp/core/ObjectFormHandler';
 import { ObjectFormRegistry } from '../webapp/core/ObjectFormRegistry';
 import { PropertyInstructionMapper } from '../webapp/core/PropertyInstructionMapper';
 import { AdditionalSwitchFieldOption } from './AdditionalSwitchFieldOption';
+import { FormConfigurationObject } from './FormConfigurationObject';
 import { FormValueProperty } from './FormValueProperty';
 import { DynamicFieldObjectFormValue } from './FormValues/DynamicFieldObjectFormValue';
 import { ObjectFormValue } from './FormValues/ObjectFormValue';
@@ -43,13 +47,19 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
     protected formValues: ObjectFormValue[] = [];
     public form: FormConfiguration;
 
-    protected formFieldOrder: string[] = [];
+    protected formFieldOrder: FormConfigurationObject[] = [];
 
     public instanceId: string = IdService.generateDateBasedId('ObjectFormValueMapper');
     public extensions: ObjectFormValueMapperExtension[] = [];
     public initialized: boolean = false;
 
     public formContext: FormContext = FormContext.NEW;
+
+    private _hasCircularReference: boolean;
+
+    public get hasCircularReference(): boolean {
+        return this._hasCircularReference;
+    }
 
     public constructor(public objectFormHandler: ObjectFormHandler) {
         const extensions = ObjectFormRegistry.getInstance().getObjectFormValueMapperExtensions();
@@ -89,6 +99,7 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
         }
     }
 
+    @MessureExecutionPerformance('Form')
     public async mapFormValues(object: T): Promise<void> {
 
         console.groupCollapsed('Init ObjectFormValueMapper Extension');
@@ -128,13 +139,17 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
 
         this.setInitialFormValueState();
 
-        // move dynamic fields to the end
-        const index = this.formValues.findIndex((fv) => fv.property === KIXObjectProperty.DYNAMIC_FIELDS);
-        if (index !== -1) {
-            this.formValues.push(...this.formValues.splice(index, 1));
+        {// move dynamic fields to the end
+            const index = this.formValues.findIndex((fv) => fv.property === KIXObjectProperty.DYNAMIC_FIELDS);
+            if (index !== -1) {
+                this.formValues.push(...this.formValues.splice(index, 1));
+            }
         }
 
         this.initialized = true;
+
+        this.rememberFieldOrderByLayout();
+
         EventService.getInstance().publish(
             ObjectFormEvent.OBJECT_FORM_VALUE_MAPPER_INITIALIZED,
             new ObjectFormEventData(this.objectFormHandler?.context?.instanceId, this.instanceId)
@@ -154,6 +169,25 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
         console.groupEnd();
     }
 
+    @MessureExecutionPerformance('Form')
+    private async initMapperExtensions(): Promise<void> {
+        const extensionPromises = (this.extensions || []).map((e) => {
+            console.time(`Init Mapper Extension (${e?.constructor?.name})`);
+            return e.init().then(() => console.timeEnd(`Init Mapper Extension (${e?.constructor?.name})`));
+        });
+        await Promise.allSettled(extensionPromises);
+    }
+
+    @MessureExecutionPerformance('Form')
+    private async postMapFormValues(object: KIXObject): Promise<void> {
+        for (const mapperExtension of this.extensions || []) {
+            console.time(mapperExtension?.constructor?.name);
+            await mapperExtension.postMapFormValues(object);
+            console.timeEnd(mapperExtension?.constructor?.name);
+        }
+    }
+
+    @MessureExecutionPerformance('Form')
     protected async mapObjectValues(object: T): Promise<void> {
         const dfFormValue = new DynamicFieldObjectFormValue(KIXObjectProperty.DYNAMIC_FIELDS, object, this, null);
         this.formValues.push(dfFormValue);
@@ -165,6 +199,16 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
         }
     }
 
+    @MessureExecutionPerformance('Form')
+    private async postInitExtendedValueMapper(): Promise<void> {
+        for (const mapperExtension of this.extensions || []) {
+            console.time(mapperExtension?.constructor?.name);
+            await mapperExtension.postInit();
+            console.timeEnd(mapperExtension?.constructor?.name);
+        }
+    }
+
+    @MessureExecutionPerformance('Form')
     protected async initFormValues(formValues = this.formValues, postInit?: boolean): Promise<Promise<void>> {
         for (const fv of formValues.filter((fv) => fv?.enabled)) {
             console.time(`${postInit ? 'Post-' : ''}Init Formvalue (${fv.property} - ${(fv as any).dfName})`);
@@ -192,7 +236,15 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
         }
     }
 
+    @MessureExecutionPerformance('Form')
     protected async mapFormConfiguration(): Promise<void> {
+        const fields = this.form?.pages?.flatMap((p) => p.groups.flatMap((g) => g.formFields || []));
+        this._hasCircularReference = FormConfigurationUtil.hasDependencyCycle(fields);
+
+        if (this._hasCircularReference) {
+            console.error('The configured form contains field dependencies with circular references.');
+        }
+
         if (Array.isArray(this.form?.pages)) {
             const pages = this.form?.pages?.filter((p) => Array.isArray(p.groups)) || [];
             for (const p of pages) {
@@ -204,6 +256,7 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
         }
     }
 
+    @MessureExecutionPerformance('Form')
     public async mapFormFieldsToValues(
         object: T, fields: FormFieldConfiguration[],
         parentField?: FormFieldConfiguration, parentFormValue?: ObjectFormValue
@@ -232,6 +285,7 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
         }
     }
 
+    @MessureExecutionPerformance('Form')
     public async mapFormField(
         field: FormFieldConfiguration, object: T, parentFormValue?: ObjectFormValue
     ): Promise<ObjectFormValue> {
@@ -265,6 +319,7 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
         return formValue;
     }
 
+    @MessureExecutionPerformance('Form')
     protected async createFormValueForField(
         field: FormFieldConfiguration, object: T, parentFormValue: ObjectFormValue
     ): Promise<ObjectFormValue> {
@@ -300,6 +355,7 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
         return formValue;
     }
 
+    @MessureExecutionPerformance('Form')
     protected async createFormValue(
         property: string, field: FormFieldConfiguration, object: T, parentFormValue?: ObjectFormValue
     ): Promise<ObjectFormValue> {
@@ -551,6 +607,23 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
         return result;
     }
 
+    public getInvalidFormValues(formValues: ObjectFormValue[] = this.formValues): ObjectFormValue[] {
+        const result = [];
+
+        for (const fv of formValues) {
+            if (!fv.valid) {
+                result.push(fv);
+            }
+
+            if (fv.formValues?.length) {
+                const childResults = this.getInvalidFormValues(fv.formValues);
+                result.push(...childResults);
+            }
+        }
+
+        return result;
+    }
+
     public validateFormValue(formValue: ObjectFormValue, force?: boolean): void {
         this.objectFormHandler?.objectFormValidator?.validate(formValue, force);
     }
@@ -575,5 +648,79 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
             }
         }
         return additionalSwitchOptions;
+    }
+
+    public replaceFormValue(property: string, formValue: ObjectFormValue): boolean {
+        return this.formValues.some((fv, index) => {
+
+            if (fv.property === property) {
+                this.formValues[index].destroy();
+                this.formValues[index] = formValue;
+                return true;
+            }
+            else if (fv.formValues) {
+                const isReplaced = fv.replaceFormValue(property, formValue);
+                if (isReplaced) {
+                    return true;
+                }
+            }
+        });
+    }
+
+    public getFieldOrderByLayout(): FormConfigurationObject[] {
+        return [...this.formFieldOrder];
+    }
+
+    public rememberFieldOrderByLayout(): void {
+        if (this.form?.formLayout) {
+            this.form.formLayout.rowLayout?.forEach((pLayout) => {
+                const page = this.form.pages.find((p) => p.id === pLayout.pageId);
+                if (page) {
+                    pLayout.rows.forEach((pr) => {
+                        pr.forEach((prc) => {
+                            prc.formObjectIds.forEach((prcg) => {
+                                const group = page.groups.find((g) => g.id === prcg);
+                                if (group) {
+                                    this.collectFieldOrderByGroup(page, group);
+                                }
+                            });
+                        });
+                    });
+                    page.groups.filter((g) => !this.formFieldOrder.some((o) => o.groupId === g.id)).forEach((group) => {
+                        this.collectFieldOrderByGroup(page, group);
+                    });
+                }
+            });
+            this.form.pages.filter((p) => !this.formFieldOrder.some((o) => o.pageId === p.id)).forEach((page) => {
+                page.groups.filter((g) => !this.formFieldOrder.some((o) => o.groupId === g.id)).forEach((group) => {
+                    this.collectFieldOrderByGroup(page, group);
+                });
+            });
+        }
+    }
+
+    private collectFieldOrderByGroup(
+        page: FormPageConfiguration, group: FormGroupConfiguration
+    ): void {
+        const groupLayout = this.form.formLayout.groupLayout.find((gl) => gl.groupId === group.id);
+        if (groupLayout) {
+            groupLayout.rowLayout.forEach((gr) => {
+                gr.forEach((grc) => {
+                    grc.formObjectIds.forEach((grcf) => {
+                        const field = group.formFields.find((f) => f.id === grcf);
+                        if (field) {
+                            this.formFieldOrder.push(new FormConfigurationObject(
+                                null, page.id, group.id, field.id, field.property
+                            ));
+                        }
+                    });
+                });
+            });
+        }
+        group.formFields.filter((f) => !this.formFieldOrder.some((o) => o.fieldId === f.id)).forEach((field) => {
+            this.formFieldOrder.push(new FormConfigurationObject(
+                null, page.id, group.id, field.id, field.property
+            ));
+        });
     }
 }

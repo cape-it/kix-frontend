@@ -10,6 +10,7 @@
 import { LabelService } from './LabelService';
 import { KIXObject } from '../../../../model/kix/KIXObject';
 import { ObjectIcon } from '../../../icon/model/ObjectIcon';
+import { ModalDescriptor } from '../../../modal/model/ModalDescriptor';
 
 export class Label {
 
@@ -22,15 +23,21 @@ export class Label {
         public tooltip?: string,
         public showUnknownIcon: boolean = false,
         public additionalIcons: Array<ObjectIcon | string> = [],
-        public infoOverlay: any = null,
-        public classes: string[] = []
+        public infoOverlay: any | ModalDescriptor = null,
+        public classes: string[] = [],
+        public modalDescriptor?: ModalDescriptor
     ) { }
     public async init(): Promise<void> {
         if (this.object) {
-            this.icon = LabelService.getInstance().getObjectIcon(this.object) || this.icon;
-            this.text = await LabelService.getInstance().getObjectText(this.object) || this.text;
-            this.additionalText = LabelService.getInstance().getAdditionalText(this.object) || this.additionalText;
-            this.tooltip = this.text + ': ' + await LabelService.getInstance().getTooltip(this.object) || this.text;
+            this.icon = this.icon ?? LabelService.getInstance().getObjectIcon(this.object);
+            this.text = this.text ?? await LabelService.getInstance().getObjectText(this.object);
+            this.additionalText = this.additionalText ?? LabelService.getInstance().getAdditionalText(this.object);
+            const labelTooltip = this.tooltip ?? await LabelService.getInstance().getTooltip(this.object);
+            if (labelTooltip && !this.text.includes(labelTooltip)) {
+                this.tooltip = this.text + ': ' + labelTooltip;
+            } else {
+                this.tooltip = this.text;
+            }
         }
     }
 

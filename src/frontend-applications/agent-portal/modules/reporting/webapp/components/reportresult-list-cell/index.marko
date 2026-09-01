@@ -8,9 +8,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <if(state.cellLabels && !!state.cellLabels.length)>
-    <span.label-list-cell>
+    <span.label-list-cell id=state.Id>
         <for|label| of=state.cellLabels>
-            <label-item label=label removeLabels=false on-labelClicked("download")/>
+            <label-item label=label removeLabels=false interactable=true ariaText=state.ariaText on-labelClicked("download")/>
         </for>
     </span>
 </if>

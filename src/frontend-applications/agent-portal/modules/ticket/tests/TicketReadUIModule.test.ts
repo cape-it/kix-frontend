@@ -11,12 +11,11 @@
 import * as chai from 'chai';
 import chaiAsPromised from 'chai-as-promised';
 
-import { TicketHistoryTableFactory, TicketTableCSSHandler, ArticleTableCSSHandler, } from '../webapp/core';
+import { TicketHistoryTableFactory, TicketTableCSSHandler } from '../webapp/core';
 import { UIModule as TicketReadUIModule } from '../webapp/core/TicketReadUIModule';
 import { TicketTableFactory } from '../webapp/core/table/TicketTableFactory'
 import { ActionFactory } from '../../base-components/webapp/core/ActionFactory';
 import { KIXObjectType } from '../../../model/kix/KIXObjectType';
-import { ArticleTableFactory } from '../webapp/core/table/ArticleTableFactory';
 import { TableCSSHandlerRegistry } from '../../table/webapp/core/css-handler/TableCSSHandlerRegistry';
 import { TableFactoryService } from '../../table/webapp/core/factory/TableFactoryService';
 
@@ -93,12 +92,6 @@ describe('TicketReadUIModule', () => {
                 expect(factory).instanceof(TicketTableFactory);
             });
 
-            it('Should register the ArticleTableFactory', () => {
-                const factory = TableFactoryService.getInstance().getTableFactory(KIXObjectType.ARTICLE);
-                expect(factory).exist;
-                expect(factory).instanceof(ArticleTableFactory);
-            });
-
             it('Should register the TicketHistoryTableFactory', () => {
                 const factory = TableFactoryService.getInstance().getTableFactory(KIXObjectType.TICKET_HISTORY);
                 expect(factory).exist;
@@ -112,15 +105,6 @@ describe('TicketReadUIModule', () => {
                 expect(handler.length).equals(1);
                 expect(handler[0]).instanceof(TicketTableCSSHandler);
             });
-
-            it('Should register the ArticleTableCSSHandler', () => {
-                const handler = TableCSSHandlerRegistry.getObjectCSSHandler(KIXObjectType.ARTICLE);
-                expect(handler).exist;
-                expect(handler).an('array');
-                expect(handler.length).equals(1);
-                expect(handler[0]).instanceof(ArticleTableCSSHandler);
-            });
-
         });
 
     });

@@ -35,7 +35,7 @@ export class UIModule implements IUIModule {
         // FIXME: switch validator for new object form handling
         // FormValidationService.getInstance().registerValidator(new PendingTimeValidator());
 
-        BulkService.getInstance().registerBulkManager(new TicketBulkManager());
+        BulkService.getInstance().registerBulkManagerClass(KIXObjectType.TICKET, TicketBulkManager);
 
         ObjectFormRegistry.getInstance().registerObjectCommitHandler(KIXObjectType.TICKET, TicketObjectCommitHandler);
 

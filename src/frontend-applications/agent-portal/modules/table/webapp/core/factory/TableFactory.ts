@@ -25,7 +25,7 @@ import { KIXObjectLoadingOptions } from '../../../../../model/KIXObjectLoadingOp
 import { ContextService } from '../../../../base-components/webapp/core/ContextService';
 import { DefaultDepColumnConfiguration } from '../../../model/DefaultDepColumnConfiguration';
 import { AgentService } from '../../../../user/webapp/core/AgentService';
-import { BrowserUtil } from '../../../../base-components/webapp/core/BrowserUtil';
+import { AdditionalContextInformation } from '../../../../base-components/webapp/core/AdditionalContextInformation';
 
 export abstract class TableFactory {
 
@@ -54,10 +54,7 @@ export abstract class TableFactory {
         this.prepareDepColumns(tableColumns);
 
         const context = contextInstanceId ? ContextService.getInstance().getContext(contextInstanceId) : null;
-        const ignoreDependencyCheck = BrowserUtil.isBooleanTrue(
-            context?.getAdditionalInformation('IGNORE_OBJECT_DEPENDENCY_CHECK')
-        );
-        const dependency = !ignoreDependencyCheck ? context?.getAdditionalInformation('OBJECT_DEPENDENCY') : null;
+        const dependency = context?.getAdditionalInformation(AdditionalContextInformation.OBJECT_DEPENDENCY);
 
         const currentUser = await AgentService.getInstance().getCurrentUser();
         tableColumns = tableColumns.filter((tc) => {
@@ -72,12 +69,10 @@ export abstract class TableFactory {
                 return true;
             }
 
-            if (tc instanceof DefaultDepColumnConfiguration && !ignoreDependencyCheck) {
+            if (tc instanceof DefaultDepColumnConfiguration && dependency) {
                 return Array.isArray(dependency) ?
                     dependency.some((d) => d.toString() === tc.dep.toString()) :
-                    dependency ?
-                        tc.dep.toString() === dependency.toString() :
-                        false;
+                    tc.dep.toString() === dependency.toString();
             }
 
             if (tc.property.indexOf('.') === -1) {
@@ -154,6 +149,12 @@ export abstract class TableFactory {
                 config = new DefaultColumnConfiguration(
                     undefined, undefined, undefined, property, true, false, true, false, 150, true, true,
                     undefined, undefined, undefined, 'label-list-cell-content', undefined, false
+                );
+                break;
+            case KIXObjectProperty.OBJECT_ID:
+                config = new DefaultColumnConfiguration(
+                    undefined, undefined, undefined, property, true, false, true, false, 41, true, false,
+                    undefined, undefined, undefined, undefined, undefined, false
                 );
                 break;
             default:

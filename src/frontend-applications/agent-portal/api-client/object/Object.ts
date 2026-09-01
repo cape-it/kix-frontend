@@ -18,8 +18,10 @@ import { ApplicationEvent } from '../../modules/base-components/webapp/core/Appl
 import { CollectionManager } from './CollectionManager';
 import { APIClient } from '../APIClient';
 import { RequestMethod } from '../../../../server/model/rest/RequestMethod';
-import { Error } from '../../../../server/model/Error';
+import { MessureExecutionPerformance } from '../../modules/base-components/webapp/core/Decorators';
+import { LoadingOptionsValidator } from './LoadingOptionsValidator';
 import { ClientStorageService } from '../../modules/base-components/webapp/core/ClientStorageService';
+import { Error } from '../../../../server/model/Error';
 
 export class ObjectAPIClient extends APIClient {
 
@@ -35,10 +37,10 @@ export class ObjectAPIClient extends APIClient {
                 this.executeRequest(RequestMethod.GET, `/object/${objectType}/${objectId}/displayvalue`)
                     .then(async (response) => {
                         try {
-                            const result = await response.json();
-                            let displayValue = result?.displayValue;
-                            if (response.status !== 200) {
-                                displayValue = '';
+                            let displayValue = '';
+                            if (response.status === 200) {
+                                const result = await response.json();
+                                displayValue = result?.displayValue || '';
                             }
                             resolve(displayValue);
                         } catch (e) {
@@ -53,6 +55,7 @@ export class ObjectAPIClient extends APIClient {
     }
 
     // eslint-disable-next-line max-lines-per-function
+    @MessureExecutionPerformance('APIClient')
     public static async loadObjects<T extends KIXObject>(
         objectType: KIXObjectType | string, objectConstructors: Array<new (object?: T) => T>,
         objectIds: Array<string | number> = null, loadingOptions: KIXObjectLoadingOptions = null,
@@ -65,6 +68,10 @@ export class ObjectAPIClient extends APIClient {
 
         if (!loadingOptions.query) {
             loadingOptions.query = [];
+        }
+
+        if (!this.validateLoadingOptions(objectType, objectIds, loadingOptions)) {
+            return [];
         }
 
         const params = {
@@ -80,7 +87,6 @@ export class ObjectAPIClient extends APIClient {
 
         let requestPromise: Promise<T[]>;
         if (cache) {
-
             requestPromise = BrowserCacheService.getInstance().get(cacheKey, cacheType);
             if (!requestPromise) {
                 requestPromise = this.createLoadRequestPromise<T>(
@@ -110,6 +116,7 @@ export class ObjectAPIClient extends APIClient {
     }
 
     // eslint-disable-next-line max-lines-per-function
+    @MessureExecutionPerformance('APIClient')
     private static async createLoadRequestPromise<T extends KIXObject>(
         objectType: string, objectIds: Array<string | number> = null, params: any, limit: number,
         objectConstructors: Array<new (object?: T) => T>, timeout?: number, silent?: boolean, collectionId?: string,
@@ -186,6 +193,7 @@ export class ObjectAPIClient extends APIClient {
         return newObjects;
     }
 
+    @MessureExecutionPerformance('APIClient')
     public static async createObject(
         objectType: KIXObjectType | string, parameter: Array<[string, any]> = null,
         createOptions: KIXObjectSpecificCreateOptions = null, cacheKeyPrefix: string = objectType
@@ -202,6 +210,7 @@ export class ObjectAPIClient extends APIClient {
         return objectId;
     }
 
+    @MessureExecutionPerformance('APIClient')
     public static async updateObject(
         objectType: KIXObjectType | string, parameter: Array<[string, any]> = null,
         objectId: number | string, updateOptions: KIXObjectSpecificCreateOptions = null,
@@ -220,14 +229,17 @@ export class ObjectAPIClient extends APIClient {
         return objectId;
     }
 
+    @MessureExecutionPerformance('APIClient')
     public static async deleteObject(
-        objectType: KIXObjectType | string, objectId: string | number, cacheKeyPrefix: string = objectType
+        objectType: KIXObjectType | string, objectId: string | number, cacheKeyPrefix: string = objectType,
+        query?: any
     ): Promise<any> {
-        await this.executeRequest(RequestMethod.DELETE, `/object/${objectType}`, undefined, undefined, [objectId]);
+        await this.executeRequest(RequestMethod.DELETE, `/object/${objectType}`, undefined, query, [objectId]);
         BrowserCacheService.getInstance().deleteKeys(cacheKeyPrefix);
         EventService.getInstance().publish(ApplicationEvent.OBJECT_DELETED, { objectType, objectId });
     }
 
+    @MessureExecutionPerformance('APIClient')
     public static async commitObject<T extends KIXObject = KIXObject>(object: T): Promise<number | string> {
         const response = await this.executeRequest(
             RequestMethod.POST, `/object/${object?.KIXObjectType}`, { object }, { commit: 1 }
@@ -244,6 +256,23 @@ export class ObjectAPIClient extends APIClient {
             ApplicationEvent.OBJECT_UPDATED, { objectType: object.KIXObjectType, objectId }
         );
         return objectId;
+    }
+
+    private static validateLoadingOptions(
+        objectType: KIXObjectType | string, objectIds: Array<string | number>, loadingOptions: KIXObjectLoadingOptions
+    ): boolean {
+        const validationErrors = LoadingOptionsValidator.validateLoadingOptions(loadingOptions);
+        const valid = validationErrors?.length === 0;
+        if (!valid) {
+            if (ClientStorageService.getOption('debug-api')) {
+                console.groupCollapsed('Invalid LoadingOptions');
+                console.log(`${objectType}: ${objectIds?.join(', ')}`);
+                console.log(validationErrors);
+                console.log(loadingOptions);
+                console.groupEnd();
+            }
+        }
+        return valid;
     }
 
 }

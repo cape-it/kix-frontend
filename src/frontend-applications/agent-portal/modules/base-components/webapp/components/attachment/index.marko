@@ -16,13 +16,19 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             readonly: state.readonly,
         },
     ]
-    on-drop("drop")>
+    on-drop("drop")
+>
     <if(!state.readonly)>
         <button
             type="button"
             on-click("triggerFileUpload")
             title=(state.translations["Translatable#Select file"])
-            class="kix-button form-button file-upload-button">
+            class="kix-button form-button file-upload-button"
+            aria-labelledby=input.labelId
+            aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
+            aria-details=`${input.labelId}-description`
+            aria-invalid=input.invalid ? "true" : "false"
+        >
             <span class="kix-icon-attachement" aria-hidden="true"/>
             <translation-string pattern="Translatable#Select file"/>
             <input
@@ -30,7 +36,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 multiple=state.multiple
                 key="fileUploadInput"
                 on-change("setAttachments")
-                class="file-upload-input">
+                class="file-upload-input"
+            >
         </button>
     </if>
     <span
@@ -40,12 +47,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             {
                 "has-text": !!state.count,
             },
-        ]>
+        ]
+    >
         <if(!!state.count)>
             <span>
                 <translation-string
                     pattern="Translatable#{0} File(s) added"
-                    placeholders=[state.count]/>
+                    placeholders=[state.count]
+                />
                 <span class="kix-icon-check"/>
             </span>
         </if>
@@ -56,13 +65,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     minimized: state.minimized,
                 },
             ]/>
-            <if(state.minimized)>
-                <span class="kix-icon-sort-down"/>
-            </if>
+            <if(state.minimized)><span class="kix-icon-sort-down"/></if>
             <else>
                 <span class="kix-icon-triangle-up">
-                    <span class="path1"/>
-                    <span class="path2"/>
+                    <span class="path1"/><span class="path2"/>
                 </span>
             </else>
         </div>
@@ -72,7 +78,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             labels=state.labels
             showUnknownIcon=false
             removeLabels=!state.readonly
-            nonWrappedLabel
-            on-removeLabel("removeFile")/>
+            prepareHyperlinks=false
+            interactable=false
+            on-removeLabel("removeFile")
+        />
     </if>
 </div>

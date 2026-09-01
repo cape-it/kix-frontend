@@ -35,6 +35,8 @@ import { AbstractMarkoComponent } from '../../../../base-components/webapp/core/
 
 class Component extends AbstractMarkoComponent<ComponentState> {
 
+    private mounted: boolean;
+
     public onCreate(input: any): void {
         super.onCreate(input, 'bulk-form');
         this.state = new ComponentState();
@@ -42,19 +44,29 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public onInput(input: any): void {
         super.onInput(input);
-        if (!this.state.bulkManager) {
+        if (!this.state.bulkManager || (this.state.bulkManager?.objectType !== input.bulkManager?.objectType)) {
             this.state.bulkManager = input.bulkManager;
+            if (this.mounted) {
+                this.state.prepared = false;
+                this.destroy();
+                this.initBulkForm();
+            }
+
         }
     }
 
     public async onMount(): Promise<void> {
         await super.onMount();
-        await this.createTable();
         this.state.translations = await TranslationService.createTranslationObject([
             'Translatable#Cancel', 'Translatable#Reset data',
             'Translatable#Execute now', 'Translatable#Attributes to be edited'
         ]);
+        await this.initBulkForm();
+        this.mounted = true;
+    }
 
+    private async initBulkForm(): Promise<void> {
+        await this.createTable();
         this.state.bulkManager?.registerListener('bulk-dialog-listener', async () => {
             this.setCanRun();
         });
@@ -82,9 +94,14 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public onDestroy(): void {
         super.onDestroy();
+        this.destroy();
+    }
+
+    private destroy(): void {
         this.state.bulkManager?.unregisterListener('bulk-dialog-listener');
         this.state.linkManager?.unregisterListener('bulk-dialog-link-listener');
         this.state.linkManager?.reset();
+        TableFactoryService.getInstance().destroyTable(`bulk-form-list-${this.state.bulkManager?.objectType}`);
     }
 
     private async setCanRun(): Promise<void> {
@@ -112,7 +129,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     private async createTable(): Promise<void> {
-        if (this.state.bulkManager && !this.state.table) {
+        if (this.state.bulkManager) {
 
             if (this.state.bulkManager?.objects) {
 
@@ -169,28 +186,30 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public async run(): Promise<void> {
-        const objectName = await LabelService.getInstance().getObjectName(this.state.bulkManager?.objectType, true);
+        if (this.state.canRun) {
+            const objectName = await LabelService.getInstance().getObjectName(this.state.bulkManager?.objectType, true);
 
-        let validationResult = await this.state.bulkManager?.validate();
-        const linkValidationResult = await this.state.linkManager?.validate();
-        validationResult = [...validationResult, ...linkValidationResult];
+            let validationResult = await this.state.bulkManager?.validate();
+            const linkValidationResult = await this.state.linkManager?.validate();
+            validationResult = [...validationResult, ...linkValidationResult];
 
-        if (validationResult.some((r) => r.severity === ValidationSeverity.ERROR)) {
-            this.showValidationError(validationResult.filter((r) => r.severity === ValidationSeverity.ERROR));
-        } else {
-            const objects = this.state.bulkManager?.selectedObjects;
-            const editableValues = await this.state.bulkManager?.getEditableValues();
+            if (validationResult.some((r) => r.severity === ValidationSeverity.ERROR)) {
+                this.showValidationError(validationResult.filter((r) => r.severity === ValidationSeverity.ERROR));
+            } else {
+                const objects = this.state.bulkManager?.selectedObjects;
+                const editableValues = await this.state.bulkManager?.getEditableValues();
 
-            const title = await TranslationService.translate('Translatable#Execute now?');
-            const question = await TranslationService.translate(
-                'Translatable#You will edit {0} attributes for {1} {2}. Execute now?',
-                [editableValues.length, objects.length, objectName]
-            );
-            BrowserUtil.openConfirmOverlay(
-                title,
-                question,
-                this.runBulkManager.bind(this)
-            );
+                const title = await TranslationService.translate('Translatable#Execute now?');
+                const question = await TranslationService.translate(
+                    'Translatable#You will edit {0} attributes for {1} {2}. Execute now?',
+                    [editableValues.length, objects.length, objectName]
+                );
+                BrowserUtil.openConfirmOverlay(
+                    title,
+                    question,
+                    this.runBulkManager.bind(this)
+                );
+            }
         }
     }
 
@@ -259,6 +278,10 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
             errorObjects?.forEach((o) => table?.setRowObjectValueState([o], ValueState.HIGHLIGHT_ERROR));
         }, 400);
+    }
+
+    public update(): void {
+        this.state.table.selectAll();
     }
 }
 

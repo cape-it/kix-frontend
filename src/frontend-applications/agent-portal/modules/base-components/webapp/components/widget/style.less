@@ -87,11 +87,13 @@
                     }
                 }
 
-                >h2 {
+                >h2,
+                >h3 {
                     .shorten-text;
                     display: inline;
                     line-height: @widget-header-height;
                     cursor: initial;
+                    font-size: 1.125rem;
                 }
             }
 
@@ -150,6 +152,7 @@
                 [class*=" kix-icon-"] {
                     .icon-font-size-normal;
                 }
+
                 >button {
                     color: inherit;
                     background-color: transparent;
@@ -289,7 +292,8 @@
                     .font-size-normal();
                 }
 
-                >h2 {
+                >h2,
+                h3 {
                     .font-size-normal();
                     font-weight: bold;
                 }
@@ -350,7 +354,6 @@
         background-color: @secondary-6;
         min-height: 5.75em;
         max-height: 64rem;
-        overflow: auto;
     }
 
     &.minimized {
@@ -403,7 +406,8 @@
                     .font-size-normal();
                 }
 
-                >h2 {
+                >h2,
+                h3 {
                     .font-size-normal();
                     color: @secondary-7;
                     font-weight: bold;
@@ -465,4 +469,8 @@
             }
         }
     }
+}
+
+.widget-content-hidden {
+    display: none;
 }

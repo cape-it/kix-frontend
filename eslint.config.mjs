@@ -6,7 +6,7 @@ export default defineConfig(
     globalIgnores(['**/node_modules', '**/dist', '**/tests', '**/gulpfile.js', '**/*.js']),
     {
         rules: {
-            '@typescript-eslint/no-explicit-any': "warn",
+            '@typescript-eslint/no-explicit-any': 'warn',
             '@typescript-eslint/no-require-imports': 'off',
             '@typescript-eslint/no-unused-vars': 'off',
             '@typescript-eslint/explicit-function-return-type': 2,

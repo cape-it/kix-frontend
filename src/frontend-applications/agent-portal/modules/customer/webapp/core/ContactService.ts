@@ -28,8 +28,6 @@ import { UserProperty } from '../../../user/model/UserProperty';
 import { TranslationService } from '../../../translation/webapp/core/TranslationService';
 import { BackendSearchDataType } from '../../../../model/BackendSearchDataType';
 import { KIXObjectProperty } from '../../../../model/kix/KIXObjectProperty';
-import { Organisation } from '../../model/Organisation';
-import { ObjectIcon } from '../../../icon/model/ObjectIcon';
 import { OrganisationProperty } from '../../model/OrganisationProperty';
 
 export class ContactService extends KIXObjectService<Contact> {
@@ -332,7 +330,6 @@ export class ContactService extends KIXObjectService<Contact> {
         return super.getBackendFilterType(property, dep);
     }
 
-
     public async getContactById(id: number): Promise<Contact> {
         let contacts: Contact[];
         if (id) {
@@ -343,4 +340,31 @@ export class ContactService extends KIXObjectService<Contact> {
         return contacts && !!contacts.length ? contacts[0] : null;
     }
 
+    public async prepareParameters(
+        objectType: KIXObjectType | string, object: Contact, properties: string[]
+    ): Promise<Array<[string, any]>> {
+        const addInfo: Array<[string, any]> = [];
+
+        for (const property of properties) {
+            switch (property) {
+                case KIXObjectType.CONTACT:
+                    addInfo.push(
+                        [property, object]
+                    );
+                    break;
+                case 'OrganisationID':
+                    addInfo.push(
+                        ['OrganisationID', object.PrimaryOrganisationID]
+                    );
+                    break;
+                default:
+                    if (object[property]) {
+                        addInfo.push(
+                            [property, object[property]]
+                        );
+                    }
+            }
+        }
+        return addInfo;
+    }
 }

@@ -8,6 +8,7 @@
  */
 
 import { BrowserUtil } from '../modules/base-components/webapp/core/BrowserUtil';
+import { Label } from '../modules/base-components/webapp/core/Label';
 import { RoutingConfiguration } from './configuration/RoutingConfiguration';
 import { Attachment } from './kix/Attachment';
 
@@ -17,7 +18,8 @@ export class LabelValueGroupValue {
         public value: string,
         public multiline: boolean = false,
         public attachment?: Attachment,
-        public routingConfiguration: RoutingConfiguration = null
+        public routingConfiguration: RoutingConfiguration = null,
+        public labels?: Label[]
     ) {
         if (value && typeof value === 'string') {
             const matches = value.match(BrowserUtil.URL_REGEX);

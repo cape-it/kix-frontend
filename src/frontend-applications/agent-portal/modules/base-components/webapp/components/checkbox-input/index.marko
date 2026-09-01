@@ -12,10 +12,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <input
             type="checkbox"
             checked=state.checked
+            on-keydown("preventDefault")
             on-click("checkboxClicked")
-            disabled=(state.field.readonly)
+            disabled=state.field.readonly
             class="form-check-input checkbox-input"
             aria-labelledby=input.labelId
+            aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
+            aria-invalid=state.invalid ? "true" : "false"
         >
     </div>
 </if>

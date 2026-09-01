@@ -8,9 +8,17 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <if(state.cellLabels && !!state.cellLabels.length)>
-    <span.label-list-cell>
-        <for|label| of=state.cellLabels>
-            <label-item label=label removeLabels=false on-labelClicked("labelClicked")/>
-        </for>
-    </span>
+    <div.my-1>
+        <span.label-list-cell>
+            <for|label| of=state.cellLabels>
+                <label-item
+                    label=label
+                    removeLabels=false
+                    interactable=true
+                    ariaText=component.getAriaText(label)
+                    on-labelClicked("labelClicked")
+                />
+            </for>
+        </span>
+    </div>
 </if>

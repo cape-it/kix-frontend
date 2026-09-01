@@ -81,7 +81,7 @@ export class MacroActionLabelProvider extends LabelProvider {
                 }
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, macroAction[property], translatable);
+                displayValue = await super.getDisplayText(macroAction, property, macroAction[property], translatable);
 
         }
 

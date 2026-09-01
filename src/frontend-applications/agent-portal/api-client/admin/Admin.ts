@@ -21,7 +21,7 @@ export class AdminAPIClient extends APIClient {
         return module;
     }
 
-    private static findModule(id: string, modules: Array<AdminModule>): AdminModule {
+    private static findModule(id: string, modules: Array<AdminModule> = []): AdminModule {
         for (const m of modules) {
             if (m.id === id) {
                 return m;

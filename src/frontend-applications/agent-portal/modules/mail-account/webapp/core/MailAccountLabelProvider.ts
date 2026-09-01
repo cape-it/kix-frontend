@@ -101,7 +101,7 @@ export class MailAccountLabelProvider extends LabelProvider<MailAccount> {
                 displayValue = queues && !!queues.length ? queues[0].Name : value;
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue, translatable);
+                displayValue = await super.getDisplayText(mailAccount, property, displayValue, translatable);
         }
 
         if (displayValue) {

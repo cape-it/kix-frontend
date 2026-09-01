@@ -1,3 +1,12 @@
+/**
+ * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * --
+ * This software comes with ABSOLUTELY NO WARRANTY. For details, see
+ * the enclosed file LICENSE for license information (GPL3). If you
+ * did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
+ * --
+ */
+
 import * as chai from 'chai';
 import chaiAsPromised from 'chai-as-promised';
 import { doSSOLogin } from '../routes/SSOAuthentication';
@@ -42,7 +51,7 @@ describe('SSO Authentication', () => {
         }
 
         it('Should redirect to auth page and start negotiation process.', async () => {
-            const ssoSuccess = await doSSOLogin(request as any, reply as any, true, '', UserType.AGENT);
+            const ssoSuccess = await doSSOLogin(request as any, reply as any, true, '', UserType.AGENT, 'agent-portal');
             expect(ssoSuccess).true;
         })
 
@@ -59,7 +68,7 @@ describe('SSO Authentication', () => {
         const reply = {}
 
         it('Should return false -> Login Page should be loaded.', async () => {
-            const ssoSuccess = await doSSOLogin(request as any, reply as any, true, '', UserType.AGENT);
+            const ssoSuccess = await doSSOLogin(request as any, reply as any, true, '', UserType.AGENT, 'agent-portal');
             expect(ssoSuccess).false;
         })
 
@@ -76,7 +85,7 @@ describe('SSO Authentication', () => {
         const reply = {}
 
         it('Should return false -> Login Page should be loaded.', async () => {
-            const ssoSuccess = await doSSOLogin(request as any, reply as any, true, '', UserType.AGENT);
+            const ssoSuccess = await doSSOLogin(request as any, reply as any, true, '', UserType.AGENT, 'agent-portal');
             expect(ssoSuccess).false;
         })
 

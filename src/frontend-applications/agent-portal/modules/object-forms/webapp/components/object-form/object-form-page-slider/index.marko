@@ -10,11 +10,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 <if(state.prepared)>
    <div class="object-form-page-slider row mb-3 py-0 pb-2 bg-white sticky-top">
       <div class="col-4 d-flex align-items-center justify-content-end">
-         <div
+         <button
             style="cursor:pointer"
-            class="kix-icon-nook-left fs-3"
+            class="kix-icon-nook-left fs-3 btn"
             title=(state.translations["Translatable#Previous"])
-            role="button"
             aria-label=(state.translations["Translatable#Previous"])
             on-click("previousPage")/>
       </div>
@@ -28,7 +27,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
          </h2>
          <div class="d-flex justify-content-center mt-2">
             <for|page, index| of=state.pages>
-               <div
+               <button
                   style="width:1rem;height:1rem;cursor:pointer"
                   class=[
                      "object-form-page-slider-circle rounded-circle me-2",
@@ -38,18 +37,16 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                      },
                   ]
                   title=(state.translations[page.name])
-                  role="button"
                   aria-label=(state.translations[page.name])
                   on-click("setPage", index)/>
             </for>
          </div>
       </div>
       <div class="col-4 d-flex align-items-center justify-content-start">
-         <div
+         <button
             style="cursor:pointer"
-            class="kix-icon-nook-right fs-3"
+            class="kix-icon-nook-right fs-3 btn"
             title=(state.translations["Translatable#Next"])
-            role="button"
             aria-label=(state.translations["Translatable#Next"])
             on-click("nextPage")/>
       </div>

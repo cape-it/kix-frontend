@@ -48,6 +48,16 @@ export class ObjectFormHandler {
 
     public activePageId: string;
 
+    private _isButtonBarEnabled: boolean = true;
+
+    public set isButtonBarEnabled(enabled: boolean) {
+        this._isButtonBarEnabled = enabled;
+    }
+
+    public get isButtonBarEnabled(): boolean {
+        return this._isButtonBarEnabled;
+    }
+
     public constructor(public context: Context) {
         this.configurationMode = this.context?.contextId === 'ObjectFormConfigurationContext';
     }
@@ -62,6 +72,8 @@ export class ObjectFormHandler {
     }
 
     public async loadForm(createNewInstance?: boolean): Promise<void> {
+        console.time('Start Value Mapping');
+
         this.form = this.context.getFormManager().getForm();
         FormFactory.initForm(this.form);
 
@@ -517,5 +529,39 @@ export class ObjectFormHandler {
         return undefined;
     }
 
+    public focusFirstInvalidFormValue(): void {
+        const invalidFormValues = this.objectFormValueMapper.getInvalidFormValues();
+        if (invalidFormValues?.length) {
+            const fieldOrderList = this.objectFormValueMapper.getFieldOrderByLayout();
+            for (const fieldOder of fieldOrderList) {
+                const invalidFormValue = invalidFormValues.find((ifv) =>
+                    (
+                        fieldOder.fieldProperty.match(/DynamicFields\./) &&
+                        ifv.property === 'Value' && ifv['dfName'] &&
+                        fieldOder.fieldProperty === `${KIXObjectProperty.DYNAMIC_FIELDS}.${ifv['dfName']}` &&
+                        // do not use the CountableFormValue, except no child value is shown ("currentCount" = 0)
+                        (!(ifv instanceof DynamicFieldCountableFormValue) || !ifv.formValues?.length)
+                    ) || ifv.property === fieldOder.fieldProperty
+                );
 
+                if (invalidFormValue) {
+                    if (this.activePageId !== fieldOder.pageId) {
+                        this.setActivePageId(fieldOder.pageId);
+                    }
+
+                    // wait for page switch
+                    setTimeout(() => {
+                        EventService.getInstance().publish(
+                            ObjectFormEvent.SCROLL_TO_FORM_VALUE,
+                            new ObjectFormEventData(
+                                this.context?.instanceId, null, invalidFormValue.instanceId,
+                                invalidFormValue, undefined, undefined, fieldOder
+                            )
+                        );
+                    }, 25);
+                    break;
+                }
+            }
+        }
+    }
 }

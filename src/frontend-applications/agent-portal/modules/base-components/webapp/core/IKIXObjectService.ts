@@ -81,4 +81,7 @@ export interface IKIXObjectService<T extends KIXObject = KIXObject> extends IKIX
 
     getObjectDependencyName(objectType: KIXObjectType | string): Promise<string>;
 
+    prepareParameters(
+        objectType: KIXObjectType | string, object: KIXObject, properties: string[]
+    ): Promise<Array<[string, any]>>;
 }

@@ -10,6 +10,7 @@
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { MFAService } from '../../../modules/multifactor-authentication/server/MFAService';
 import { MFAUserRequest } from '../../../modules/multifactor-authentication/model/MFAUserRequest';
+import { checkForMFASchema, loadMFAConfigsSchema } from './MFASchema';
 
 async function routes(fastify: FastifyInstance, options): Promise<void> {
     fastify.get('/session/mfa', checkForMFA);

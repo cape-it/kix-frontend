@@ -18,7 +18,7 @@ export class FilterCriteria {
         public operator: SearchOperator | string,
         public type: FilterDataType,
         public filterType: FilterType,
-        public value: string | number | string[] | number[]
+        public value: string | number | string[] | number[] | Array<string | number>
     ) { }
 
 }

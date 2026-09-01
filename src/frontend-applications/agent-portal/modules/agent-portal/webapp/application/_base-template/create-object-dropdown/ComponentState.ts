@@ -7,18 +7,20 @@
  * --
  */
 
-import { AbstractComponentState } from '../../../../../base-components/webapp/core/AbstractComponentState';
+import { ContextMenuStateComponentState } from '../../../../../base-components/webapp/core/ContextMenuStateComponentState';
 import { ObjectIcon } from '../../../../../icon/model/ObjectIcon';
 
 
-export class ComponentState extends AbstractComponentState {
+export class ComponentState extends ContextMenuStateComponentState {
 
     public constructor(
         public placeholder: string = '',
         public prepared: boolean = false,
         public treeId: string = 'new-object-dropdown',
         public values: Array<[string, string, string | ObjectIcon]> = [],
-        public selectedValue: [string, string, string | ObjectIcon] = null
+        public selectedValue: [string, string, string | ObjectIcon] = null,
+        public tagPrefix: string = 'new-object',
+        public description: string = 'Translatable#This button has a submenu that can be opened or closed using the spacebar. You can navigate within the submenu using the arrow keys. Pressing Enter executes the selected item from the submenu. If the submenu is not open, but you press Enter, the action linked to the button is executed immediately.'
     ) {
         super();
     }

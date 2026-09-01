@@ -34,32 +34,31 @@ export class SuggestedFAQHandler implements IAdditionalTableObjectsHandler {
     public objectType: KIXObjectType = KIXObjectType.FAQ_ARTICLE;
 
     public async determineObjects(
-        handlerConfig: AdditionalTableObjectsHandlerConfiguration, loadingOptions?: KIXObjectLoadingOptions
+        handlerConfig: AdditionalTableObjectsHandlerConfiguration,
+        loadingOptions?: KIXObjectLoadingOptions
     ): Promise<FAQArticle[]> {
         let articles = [];
 
         if (handlerConfig && Array.isArray(handlerConfig.dependencyProperties)) {
             const filter: FilterCriteria[] = await this.getFilter(handlerConfig);
+
             if (filter?.length) {
                 this.applyValidFilter(handlerConfig, filter);
-                this.addUniqueFilters(loadingOptions.filter, filter);
-                loadingOptions.filter = filter;
-                const preparedLoadingOptions = KIXObjectLoadingOptions.clone(loadingOptions);
+
+                const preparedLoadingOptions =
+                    KIXObjectLoadingOptions.clone(loadingOptions);
+
+                preparedLoadingOptions.filter = filter;
+
                 articles = await KIXObjectService.loadObjects<FAQArticle>(
-                    KIXObjectType.FAQ_ARTICLE, null, preparedLoadingOptions
+                    KIXObjectType.FAQ_ARTICLE,
+                    null,
+                    preparedLoadingOptions
                 ).catch(() => []);
             }
         }
-        return articles;
-    }
 
-    private addUniqueFilters(from: FilterCriteria[], to: FilterCriteria[]): void {
-        from.forEach((fromFilterCriteria) => {
-            const exists = to.some((toFilterCriteria) => toFilterCriteria.property === fromFilterCriteria.property);
-            if (!exists) {
-                to.push(fromFilterCriteria);
-            }
-        });
+        return articles;
     }
 
     private applyValidFilter(

@@ -10,27 +10,27 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 <if(state.row)>
     <tr
         id=state.row.getRowId()
-        on-click("rowClicked")
+        on-mousedown("rowClicked")
+        on-keydown("rowClicked")
         style="height: " + input.height
-        class=(state.show ? state.rowClasses : "")>
+        class=state.show ? state.rowClasses : ""
+        tabindex=state.hasLink ? "0" : "-1"
+        title=state.hasLink ? state.title : null
+        aria-label=state.hasLink ? state.title : null
+        aria-description=(
+            state.hasLink
+                ? state.translations["Translatable#Open with Enter"]
+                : null
+        )
+    >
         <if(state.show)>
             <if(input.selectionEnabled)>
-                <td class="check">
-                    <div>
-                        <if(state.selectable)>
-                            <input
-                                type="checkbox"
-                                on-click("changeSelect")
-                                checked=state.selected
-                                aria-checked=state.selected
-                                aria-label=(
-                                    state.translations[
-                                        "Translatable#Select entry"
-                                    ]
-                                )>
-                        </if>
-                    </div>
-                </td>
+                <checkbox-cell
+                    row=state.row
+                    selectable=state.selectable
+                    selected=component.getSelected()
+                    on-changeSelect("changeSelect")
+                />
             </if>
             <for|column, index| of=component.getColumns()>
                 <table-cell
@@ -38,25 +38,31 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     column=column
                     height=input.height
                     level=(
-                        index === 0 && input.level > 0 ? input.level : null
-                    )/>
+                        component.shouldConsiderLevel(index) && input.level > 0
+                            ? input.level
+                            : null
+                    )
+                />
             </for>
             <td class="column-spacer"/>
             <if(input.toggleEnabled)>
                 <td class="toggle">
                     <div
-                        on-click("toggleRow")
+                        on-mousedown("toggleRow")
+                        on-keydown("toggleRow")
                         role="button"
-                        title=(state.translations["Translatable#Toggle row"])>
+                        title=(state.translations["Translatable#Toggle row"])
+                        aria-label=(
+                            state.translations["Translatable#Toggle row"]
+                        )
+                        tabindex="0"
+                    >
                         <if(input.row && state.open)>
                             <span class="kix-icon-triangle-up">
-                                <span class="path1"/>
-                                <span class="path2"/>
+                                <span class="path1"/><span class="path2"/>
                             </span>
                         </if>
-                        <else>
-                            <span class="kix-icon-sort-down"/>
-                        </else>
+                        <else><span class="kix-icon-sort-down"/></else>
                     </div>
                 </td>
             </if>
@@ -70,7 +76,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 columnLength=component.getFullColumnCount(
                     input.selectionEnabled,
                     input.toggleEnabled,
-                )/>
+                )
+            />
         </if>
         <if(state.children)>
             <for|childRow| of=state.children>
@@ -81,7 +88,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     height=input.height
                     selectionEnabled=input.selectionEnabled
                     toggleEnabled=input.toggleEnabled
-                    level=input.level + 1/>
+                    level=input.level + 1
+                />
             </for>
         </if>
     </if>

@@ -9,7 +9,8 @@
     "node_modules": false,
     ".cache": true,
     ".nyc_output": true,
-    "allure-results": true
+    "allure-results": false,
+    "**/*.test.js": true
   },
   "editor.tabSize": 4,
   "editor.formatOnSave": true,

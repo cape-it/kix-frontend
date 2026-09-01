@@ -13,6 +13,7 @@ import { ComponentContent } from '../../../../../../../base-components/webapp/co
 import { EventService } from '../../../../../../../base-components/webapp/core/EventService';
 import { OverlayService } from '../../../../../../../base-components/webapp/core/OverlayService';
 import { OverlayType } from '../../../../../../../base-components/webapp/core/OverlayType';
+import { TranslationService } from '../../../../../../../translation/webapp/core/TranslationService';
 import { Column } from '../../../../../../model/Column';
 import { TableEvent } from '../../../../../../model/TableEvent';
 import { TableEventData } from '../../../../../../model/TableEventData';
@@ -57,6 +58,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             };
             OverlayService.getInstance().registerOverlayListener(super.getEventSubscriberId(), overlayIconListener);
         }
+        this.state.translations = await TranslationService.createTranslationObject([
+            'Translatable#Filter Column'
+        ]);
     }
 
     public onDestroy(): void {
@@ -71,6 +75,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async showFilter(event: any): Promise<void> {
         event.stopPropagation();
+        const focusElement = document.activeElement;
+
         if (this.column && !this.state.show) {
 
             EventService.getInstance().publish(ApplicationEvent.CLOSE_OVERLAY);
@@ -98,6 +104,26 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         } else {
             EventService.getInstance().publish(ApplicationEvent.CLOSE_OVERLAY);
             this.state.show = false;
+        }
+        setTimeout(() => {
+            if (focusElement instanceof HTMLElement) {
+                if (focusElement !== document.activeElement) {
+                    (focusElement as any).focus({ focusVisible: true });
+                }
+            }
+        }, 250);
+    }
+
+    public tabNext(event: KeyboardEvent): void {
+        if (this.state.show) {
+            if (event.key === 'Tab' && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                event.preventDefault();
+                const el = document.getElementsByClassName('tab-target')[0] as HTMLElement;
+                el.focus();
+            } else if (event.key === 'Tab' && event.shiftKey) {
+                EventService.getInstance().publish(ApplicationEvent.CLOSE_OVERLAY);
+                this.state.show = false;
+            }
         }
     }
 

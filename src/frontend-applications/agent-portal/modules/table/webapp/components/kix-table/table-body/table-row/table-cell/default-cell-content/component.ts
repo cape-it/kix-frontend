@@ -9,6 +9,7 @@
 
 import { AbstractMarkoComponent } from '../../../../../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { LabelService } from '../../../../../../../../base-components/webapp/core/LabelService';
+import { OverlayIcon } from '../../../../../../../../base-components/webapp/core/OverlayIcon';
 import { ComponentState } from './ComponentState';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
@@ -45,7 +46,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             if (value?.objectValue && Number(value?.objectValue)) {
                 this.state.overlay = await LabelService.getInstance().getOverlayIconByProperty(
                     object?.KIXObjectType, value.property, value.objectValue
-                );
+                ) as OverlayIcon;
             }
         }
     }

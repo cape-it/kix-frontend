@@ -32,6 +32,24 @@
    width: 100%;
    display: grid;
    grid-template-columns: max-content auto max-content;
+   min-width: 0;
+
+   .message {
+      min-width: 0;
+      overflow: hidden;
+   }
+
+   .message-body {
+      max-height: 65vh;
+      overflow: hidden;
+   }
+
+   .message-body iframe,
+   iframe.article-view {
+      max-height: 65vh;
+      overflow: hidden;
+   }
+
 
    >.loading-spinner {
       grid-column: 2;
@@ -140,6 +158,11 @@
       .header {
          margin-bottom: 1rem;
          display: grid;
+         background-color: transparent;
+         color: inherit;
+         text-align: start;
+         border: 0;
+         width: 100%;
       }
 
       .header.list-view {

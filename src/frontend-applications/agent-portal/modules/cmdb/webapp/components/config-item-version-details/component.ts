@@ -29,10 +29,12 @@ import { ImageViewerEventData } from '../../../../agent-portal/model/ImageViewer
 import { RoutingConfiguration } from '../../../../../model/configuration/RoutingConfiguration';
 import { OrganisationDetailsContext } from '../../../../customer/webapp/core/context/OrganisationDetailsContext';
 import { ContactDetailsContext } from '../../../../customer/webapp/core/context/ContactDetailsContext';
-import { ConfigItemDetailsContext } from '../../core';
 import { ConfigItemProperty } from '../../../model/ConfigItemProperty';
 import { ApplicationEvent } from '../../../../base-components/webapp/core/ApplicationEvent';
 import { AbstractMarkoComponent } from '../../../../base-components/webapp/core/AbstractMarkoComponent';
+import { LabelService } from '../../../../base-components/webapp/core/LabelService';
+import { DynamicFieldValue } from '../../../../dynamic-fields/model/DynamicFieldValue';
+import { Label } from '../../../../base-components/webapp/core/Label';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
     private imagesByGroup: Array<number[]> = [];
@@ -183,6 +185,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         return (await Promise.all(attachmentPromises)).filter((i) => i);
     }
 
+    // eslint-disable-next-line max-lines-per-function
     private async prepareLabelValueGroups(data: PreparedData[]): Promise<LabelValueGroup[]> {
         const groups = [];
         const images: number[] = [];
@@ -191,6 +194,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             let attachment: ConfigItemAttachment;
             let multiline: boolean;
             let routingConfiguration: RoutingConfiguration;
+            let labels: Label[];
 
             let value = await TranslationService.translate(attr.DisplayValue);
             if (attr.Type === 'Date') {
@@ -217,16 +221,18 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 );
                 routingConfiguration.replaceObjectId = attr.Value;
             } else if (attr.Type === 'CIClassReference' && attr.Value) {
-                routingConfiguration = new RoutingConfiguration(
-                    ConfigItemDetailsContext.CONTEXT_ID, KIXObjectType.CONFIG_ITEM
-                );
-                routingConfiguration.replaceObjectId = attr.Value;
+                const dfValue = new DynamicFieldValue();
+                dfValue.Value = [attr.Value];
+                const lp = LabelService.getInstance().getLabelProviderForType(KIXObjectType.CONFIG_ITEM);
+                labels = await lp.createLabelsFromDFValue(dfValue, true);
             }
 
             const subAttributes = (attr.Sub && attr.Sub.length ? await this.prepareLabelValueGroups(attr.Sub) : null);
 
             const label = await TranslationService.translate(attr.Label);
-            const labelValueGroup = new LabelValueGroupValue(value, multiline, attachment, routingConfiguration);
+            const labelValueGroup = new LabelValueGroupValue(
+                value, multiline, attachment, routingConfiguration, labels
+            );
             const group = new LabelValueGroup(
                 label, labelValueGroup, null, null, subAttributes
             );

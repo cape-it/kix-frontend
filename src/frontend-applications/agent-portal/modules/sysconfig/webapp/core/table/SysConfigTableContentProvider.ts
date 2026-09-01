@@ -43,7 +43,15 @@ export class SysConfigTableContentProvider extends TableContentProvider<SysConfi
         );
 
         let loadingOptions: KIXObjectLoadingOptions;
-        if (configLevel && !!configLevel.length) {
+        if (this?.objectIds) {
+            loadingOptions = new KIXObjectLoadingOptions([
+                new FilterCriteria(
+                    SysConfigOptionDefinitionProperty.ID, SearchOperator.IN,
+                    FilterDataType.NUMERIC, FilterType.AND, this.objectIds
+                )
+            ]);
+        }
+        else if (configLevel && !!configLevel.length) {
             const definitionFilter = [
                 new FilterCriteria(
                     SysConfigOptionDefinitionProperty.EXPERIENCE_LEVEL, SearchOperator.GREATER_THAN_OR_EQUAL,
@@ -56,7 +64,6 @@ export class SysConfigTableContentProvider extends TableContentProvider<SysConfi
             ];
             loadingOptions = new KIXObjectLoadingOptions(definitionFilter);
         }
-
         const sysConfigDefinitions = await KIXObjectService.loadObjects<SysConfigOptionDefinition>(
             KIXObjectType.SYS_CONFIG_OPTION_DEFINITION, null, this.loadingOptions ? this.loadingOptions : loadingOptions
         );

@@ -8,14 +8,23 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <if(state.prepared)>
-    <div class="article-body form-control p-0">
+    <div
+        class="article-body form-control p-0"
+        aria-labelledby=input.labelId
+        aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
+        aria-details=`${input.labelId}-description`
+        aria-invalid=state.isInvalid ? "true" : "false"
+    >
         <${state.editorTemplate}
             key=state.editorId
             on-focusLost("valueChanged")
             on-valueChanged("valueChanged")
             readOnly=state.readonly
             value=state.currentValue
+            invalid=state.isInvalid
+            labelId=input.labelId
             useReadonlyStyle=state.readonly
-            externallyUpdated=state.externallyUpdated/>
+            externallyUpdated=state.externallyUpdated
+        />
     </div>
 </if>

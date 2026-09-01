@@ -63,7 +63,7 @@ export class TicketStateLabelProvider extends LabelProvider<TicketState> {
                 displayValue = ticketState.Name;
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue, translatable);
+                displayValue = await super.getDisplayText(ticketState, property, displayValue, translatable);
         }
 
         if (displayValue) {

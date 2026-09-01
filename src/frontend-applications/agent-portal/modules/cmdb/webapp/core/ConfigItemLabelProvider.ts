@@ -7,7 +7,6 @@
  * --
  */
 
-import { LabelProvider } from '../../../../modules/base-components/webapp/core/LabelProvider';
 import { ConfigItem } from '../../model/ConfigItem';
 import { KIXObjectType } from '../../../../model/kix/KIXObjectType';
 import { ConfigItemProperty } from '../../model/ConfigItemProperty';
@@ -28,8 +27,12 @@ import { SysConfigService } from '../../../sysconfig/webapp/core/SysConfigServic
 import { PlaceholderService } from '../../../base-components/webapp/core/PlaceholderService';
 import { ContactProperty } from '../../../customer/model/ContactProperty';
 import { ConfigItemClassAttributeUtil } from './ConfigItemClassAttributeUtil';
+import { LinkableObjectLabelProvider } from '../../../links/webapp/core/LinkableObjectLabelProvider';
+import { OverlayIcon } from '../../../base-components/webapp/core/OverlayIcon';
+import { ModalDescriptor } from '../../../modal/model/ModalDescriptor';
+import { GeneralCatalogItem } from '../../../general-catalog/model/GeneralCatalogItem';
 
-export class ConfigItemLabelProvider extends LabelProvider<ConfigItem> {
+export class ConfigItemLabelProvider extends LinkableObjectLabelProvider<ConfigItem> {
 
     public kixObjectType: KIXObjectType = KIXObjectType.CONFIG_ITEM;
     private classObjectType: RegExp = new RegExp(`${KIXObjectType.CONFIG_ITEM}\\..+`);
@@ -228,23 +231,38 @@ export class ConfigItemLabelProvider extends LabelProvider<ConfigItem> {
             }
 
             if (!displayValue) {
-
-                let configItemHook: string = '';
-
-                const hookConfig: SysConfigOption[] = await KIXObjectService.loadObjects<SysConfigOption>(
-                    KIXObjectType.SYS_CONFIG_OPTION, [SysConfigKey.CONFIG_ITEM_HOOK]
-                ).catch((error): SysConfigOption[] => []);
-
-                if (hookConfig && hookConfig.length) {
-                    configItemHook = hookConfig[0].Value;
-                }
-                if (id) displayValue += `${configItemHook}${configItem.Number}`;
+                if (id) displayValue += await this.getObjectIdText(configItem);
                 if (id && name && configItem.Name) displayValue += ' - ';
                 if (name && configItem.Name) displayValue += `${configItem.Name}`;
             }
         }
 
         return displayValue;
+    }
+
+    public async getObjectIdText(configItem: ConfigItem): Promise<string> {
+
+        let configItemHook: string = '';
+
+        const hookConfig: SysConfigOption[] = await KIXObjectService.loadObjects<SysConfigOption>(
+            KIXObjectType.SYS_CONFIG_OPTION, [SysConfigKey.CONFIG_ITEM_HOOK]
+        ).catch((error): SysConfigOption[] => []);
+
+        if (hookConfig && hookConfig.length) {
+            configItemHook = hookConfig[0].Value;
+        }
+
+        return `${configItemHook}${configItem.Number}`;
+    }
+
+    public getObjectIcon(object?: ConfigItem): string | ObjectIcon {
+        if (!object) {
+            return this.getObjectTypeIcon();
+        }
+        const ciClass = new ConfigItemClass();
+        ciClass.ID = object.ClassID;
+        ciClass.Name = object.Class;
+        return LabelService.getInstance().getObjectIcon(ciClass) || this.getObjectTypeIcon();
     }
 
     public getObjectTypeIcon(): string | ObjectIcon {
@@ -280,10 +298,11 @@ export class ConfigItemLabelProvider extends LabelProvider<ConfigItem> {
 
         switch (property) {
             case ConfigItemProperty.CUR_DEPL_STATE_ID:
-                icons.push(new ObjectIcon(null, KIXObjectType.GENERAL_CATALOG_ITEM, value));
-                break;
             case ConfigItemProperty.CUR_INCI_STATE_ID:
-                icons.push(new ObjectIcon(null, KIXObjectType.GENERAL_CATALOG_ITEM, value));
+                const tooltip = await KIXObjectService.loadObjects<GeneralCatalogItem>(
+                    KIXObjectType.GENERAL_CATALOG_ITEM, [value], null, null, false
+                );
+                icons.push(new ObjectIcon(null, KIXObjectType.GENERAL_CATALOG_ITEM, value, null, null, null, `${tooltip?.[0]?.Name}`));
                 break;
             case ConfigItemProperty.CLASS_ID:
                 const icon = await this.getCIClassIcon(configItem);
@@ -300,13 +319,13 @@ export class ConfigItemLabelProvider extends LabelProvider<ConfigItem> {
         return LabelService.getInstance().getObjectIcon(ciClass[0]) as ObjectIcon;
     }
 
-    public async createLabelsFromDFValue(dfValue: DynamicFieldValue): Promise<Label[]> {
+    public async createLabelsFromDFValue(dfValue: DynamicFieldValue, ignoreDF?: boolean): Promise<Label[]> {
         const dynamicField = dfValue && dfValue.ID ? await KIXObjectService.loadDynamicField(
             dfValue.Name ? dfValue.Name : null,
             dfValue.ID ? Number(dfValue.ID) : null
         ) : null;
 
-        if (dynamicField && dynamicField.FieldType === DynamicFieldTypes.CI_REFERENCE) {
+        if (ignoreDF || (dynamicField && dynamicField.FieldType === DynamicFieldTypes.CI_REFERENCE)) {
             if (Array.isArray(dfValue.Value)) {
                 const promises = dfValue.Value.map(
                     (v) => this.objectLoader.queue<ConfigItem>(KIXObjectType.CONFIG_ITEM, v)
@@ -323,24 +342,25 @@ export class ConfigItemLabelProvider extends LabelProvider<ConfigItem> {
         return null;
     }
 
-    public async getLabelByObject(ci: ConfigItem): Promise<Label> {
-        const ciIcon = new ObjectIcon(null, KIXObjectType.GENERAL_CATALOG_ITEM, ci.ClassID);
+    public async getLabelByObject(asset: ConfigItem): Promise<Label> {
+        const ciIcon = await LabelService.getInstance().getIcons(
+            asset, ConfigItemProperty.CLASS_ID
+        );
         const incidentIcons = await LabelService.getInstance().getIcons(
-            ci, ConfigItemProperty.CUR_INCI_STATE_ID
+            asset, ConfigItemProperty.CUR_INCI_STATE_ID
         );
         const deploymentIcon = await LabelService.getInstance().getIcons(
-            ci, ConfigItemProperty.CUR_DEPL_STATE_ID
+            asset, ConfigItemProperty.CUR_DEPL_STATE_ID
         );
-        const label = new Label(ci, ci.ConfigItemID, ciIcon, ci.Name, null, ci.Name, true, [
-            ...incidentIcons, ...deploymentIcon
-        ],
-            {
-                title: 'Translatable#Asset',
-                content: 'config-item-info',
-                instanceId: 'config-item-info',
-                data: { configItem: ci },
-                large: true
-            }
+        const label = new Label(
+            asset, asset.ConfigItemID, ciIcon?.[0],
+            asset.Name, null, asset.Name, true, [...incidentIcons, ...deploymentIcon]
+        );
+
+        const assetName = await LabelService.getInstance().getObjectText(asset);
+
+        label.modalDescriptor = new ModalDescriptor(
+            'config-item-info', { configItem: asset }, assetName
         );
         return label;
     }
@@ -368,5 +388,14 @@ export class ConfigItemLabelProvider extends LabelProvider<ConfigItem> {
             }
         }
         return displayValue;
+    }
+
+    public async getModalDescriptor(
+        objectType: KIXObjectType | string, objectId: number | string, property?: string
+    ): Promise<ModalDescriptor> {
+        const asset = await this.objectLoader.queue<ConfigItem>(KIXObjectType.CONFIG_ITEM, objectId);
+        const assetName = await LabelService.getInstance().getObjectText(asset);
+        const modalDescriptor = new ModalDescriptor('config-item-info', { configItem: asset }, assetName);
+        return modalDescriptor;
     }
 }

@@ -2,7 +2,8 @@
     "taglibImports": [
         "../icon/webapp/marko.json",
         "../table/webapp/marko.json",
-        "../ck-editor/webapp/marko.json"
+        "../ck-editor/webapp/marko.json",
+        "../marko.json"
     ],
     "tags-dir": [
         "./webapp/components/",

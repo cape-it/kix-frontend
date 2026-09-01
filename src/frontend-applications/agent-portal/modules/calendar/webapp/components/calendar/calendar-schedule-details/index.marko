@@ -11,14 +11,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <if(state.ticket && state.prepared)>
         <div.kix-calendar-schedule>
             <div.calendar-header>
-                <div.calendar-schedule-title title=state.title>
+                <h4.calendar-schedule-title title=state.title>
                     <link-target routingConfiguration=state.routingConfiguration objectId=state.ticket.TicketID>
                         <@content>${state.title}</@content>
                     </link-target>
-                </div>
+                </h4>
                 <div.calendar-schedule-sub-title title=state.organisation>${state.organisation}</div>
                 <div.calendar-schedule-description title=state.ticketNumber>
-                    <icon icon=state.icon/>${state.ticketNumber}
+                    <icon icon=state.icon tooltip=state.iconTooltip/>${state.ticketNumber}
                 </div>
                 <div.calendar-avatar title=state.contactTooltip>
                     <if(state.avatar)>

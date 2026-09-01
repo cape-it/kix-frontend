@@ -12,13 +12,19 @@ import { PortalNotificationService } from '../../../modules/portal-notification/
 import { APIUtil } from '../APIUtil';
 import { ConfigurationService } from '../../../../../server/services/ConfigurationService';
 import { ClientNotificationService } from '../../services/ClientNotificationService';
-import { routeConfiguration } from '../../routes/FastifyAuthentication';
+import { loadNotificationsSchema, loadPreloginNotificationsSchema, waitForBackendNotificationsSchema, waitForPortalNotificationsSchema } from './NotificationsSchema';
 
 async function routes(fastify: FastifyInstance, options): Promise<void> {
     fastify.get('/notifications/:userType', loadNotifications);
-    fastify.get('/notifications/prelogin/:userType', loadPreloginNotifications);
-    fastify.get('/notifications/backend', waitForBackendNotifications);
-    fastify.get('/notifications/portal', waitForPortalNotifications);
+    fastify.get(
+        '/notifications/prelogin/:userType', loadPreloginNotifications
+    );
+    fastify.get(
+        '/notifications/backend', waitForBackendNotifications
+    );
+    fastify.get(
+        '/notifications/portal', waitForPortalNotifications
+    );
 }
 
 async function loadNotifications(req: FastifyRequest, reply: FastifyReply): Promise<void> {

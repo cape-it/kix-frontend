@@ -20,7 +20,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         draggable=state.draggable
         on-dragstart("handleDragStart")
         on-dragend("handleDragEnd")
-        id=(state.field.instanceId)
+        id=state.field.instanceId
+        aria-invalid=(
+            state.errorMessages && state.errorMessages.length ? "true" : "false"
+        )
+        role="group"
+        aria-labelledby=`${state.field.instanceId}-label ${state.field.instanceId}-label-error ${state.field.instanceId}-label-field-description`
     >
         <div class=[
             "field-label",
@@ -28,20 +33,35 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 "no-label": !state.label || !state.field.showLabel,
             },
         ]>
-            <span id=state.field.instanceId + "-label" title=state.label class="label-text">
+            <label
+                id=state.field.instanceId + "-label"
+                title=state.label
+                class="label-text"
+            >
                 <if(state.field.required && state.field.showLabel)>
-                    <span class="required-field">
-                        *
-                    </span>
+                    <span class="required-field">*</span>
                 </if>
-                <if(state.field.showLabel)>
-                    ${state.label}
-                </if>
-            </span>
+                <if(state.field.showLabel)>${state.label}</if>
+            </label>
         </div>
         <div class="field-icon">
             <if(state.hint)>
-                <overlay-icon isHint content=state.hint title=state.label/>
+                <overlay-icon
+                    isHint
+                    content=state.hint
+                    title=state.label
+                    description=(
+                        state.translations[
+                            "Translatable#Hint_Button_Description"
+                        ]
+                    )
+                />
+                <span
+                    id=`${state.field.instanceId}-label-field-description`
+                    class="d-none"
+                >
+                    <translation-string pattern=state.hint/>
+                </span>
             </if>
         </div>
         <div
@@ -49,13 +69,20 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 "padding-right": component.getPaddingRight(),
             }
             class="field-input"
+            aria-invalid=(
+                state.errorMessages && state.errorMessages.length
+                    ? "true"
+                    : "false"
+            )
         >
             <if(!state.field.empty && !state.field.asStructure)>
                 <${component.getInputComponent()} ...{
                     field: state.field,
                     fieldId: state.field.property,
                     formId: state.formId,
-                    labelId: state.field.instanceId + "-label"
+                    labelId: state.field.instanceId + "-label",
+                    contextInstanceId:
+                        input.contextInstanceId || component.contextInstanceId,
                 }/>
             </if>
             <else>
@@ -65,7 +92,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             </else>
         </div>
         <if(state.errorMessages && state.errorMessages.length)>
-            <div class="validation-errors">
+            <div
+                class="validation-errors"
+                id=`${state.field.instanceId}-label-error`
+            >
                 <for|error, index| of=state.errorMessages>
                     <span>
                         <translation-string pattern=error/>
@@ -76,17 +106,26 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         </if>
         <if(
             component.hasChildren() &&
-            (!state.field.empty || state.field.asStructure)
+                (!state.field.empty || state.field.asStructure),
         )>
             <span class="minimize-icon-container">
                 <if(state.minimized)>
-                    <span on-click("minimize") class="kix-icon-sort-down"/>
+                    <button
+                        type="button"
+                        on-click("minimize")
+                        class="kix-icon-sort-down"
+                        aria-label="expand"
+                    />
                 </if>
                 <else>
-                    <span on-click("minimize") class="kix-icon-triangle-up">
-                        <span class="path1"/>
-                        <span class="path2"/>
-                    </span>
+                    <button
+                        type="button"
+                        on-click("minimize")
+                        class="kix-icon-triangle-up"
+                        aria-label="collapse"
+                    >
+                        <span class="path1"/><span class="path2"/>
+                    </button>
                 </else>
             </span>
         </if>
@@ -111,16 +150,19 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     </div>
     <if(
         !state.minimized &&
-        (!state.field.empty || state.field.asStructure) &&
-        component.hasChildren()
+            (!state.field.empty || state.field.asStructure) &&
+            component.hasChildren(),
     )>
         <div class="sub-field-container">
             <field-container
                 level=state.level + 1
-                fields=(state.field.children)
+                fields=state.field.children
                 formId=state.formId
                 additionalFieldControlsNeeded=input.additionalFieldControlsNeeded
-                draggable=(state.field.draggableFields)
+                draggable=state.field.draggableFields
+                contextInstanceId=(
+                    input.contextInstanceId || component.contextInstanceId
+                )
             />
         </div>
     </if>

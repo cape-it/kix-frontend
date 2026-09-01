@@ -9,6 +9,10 @@
 
 @sidebar-toggled-width: 2rem + 2 * @margin-small;
 
+section {
+    height: 100%;
+}
+
 .sidebar-blocker {
     width: @margin-default + @sidebar-toggled-width;
 }
@@ -29,6 +33,11 @@
         padding: 0.5rem;
         background-color: #ededed;
         box-shadow: 0 1px 0 fade(#000, 8%);
+
+        &:focus-visible {
+            outline: @focus-outline;
+            outline-offset: -2px;
+        }
     }
 
     // hide scrollbar for webkit browser

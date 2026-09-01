@@ -7,7 +7,6 @@
  * --
  */
 
-import { LabelProvider } from '../../../../modules/base-components/webapp/core/LabelProvider';
 import { FAQArticle } from '../../model/FAQArticle';
 import { KIXObjectType } from '../../../../model/kix/KIXObjectType';
 import { FAQArticleProperty } from '../../model/FAQArticleProperty';
@@ -23,8 +22,9 @@ import { ObjectIcon } from '../../../icon/model/ObjectIcon';
 import { KIXObject } from '../../../../model/kix/KIXObject';
 import { PlaceholderService } from '../../../base-components/webapp/core/PlaceholderService';
 import { SysConfigService } from '../../../sysconfig/webapp/core/SysConfigService';
+import { LinkableObjectLabelProvider } from '../../../links/webapp/core/LinkableObjectLabelProvider';
 
-export class FAQLabelProvider extends LabelProvider<FAQArticle> {
+export class FAQLabelProvider extends LinkableObjectLabelProvider<FAQArticle> {
 
     public kixObjectType: KIXObjectType | string = KIXObjectType.FAQ_ARTICLE;
 
@@ -172,21 +172,11 @@ export class FAQLabelProvider extends LabelProvider<FAQArticle> {
         if (faqArticle) {
             const pattern = await SysConfigService.getInstance().getDisplayValuePattern(KIXObjectType.FAQ_ARTICLE);
 
-            if (pattern && !id) {
+            if (pattern) {
                 displayValue = await PlaceholderService.getInstance().replacePlaceholders(pattern, faqArticle);
             } else {
                 if (id) {
-                    let faqHook: string = '';
-
-                    const hookConfig: SysConfigOption[] = await KIXObjectService.loadObjects<SysConfigOption>(
-                        KIXObjectType.SYS_CONFIG_OPTION, [SysConfigKey.FAQ_HOOK]
-                    ).catch((error): SysConfigOption[] => []);
-
-                    if (hookConfig && hookConfig.length) {
-                        faqHook = hookConfig[0].Value;
-                    }
-
-                    displayValue = `${faqHook}${faqArticle.Number}`;
+                    displayValue = await this.getObjectIdText(faqArticle);
                 }
                 if (title) {
                     displayValue += (id ? ' - ' : '') + faqArticle.Title;
@@ -197,6 +187,20 @@ export class FAQLabelProvider extends LabelProvider<FAQArticle> {
             displayValue = await TranslationService.translate('Translatable#FAQ Article');
         }
         return displayValue;
+    }
+
+    public async getObjectIdText(faqArticle: FAQArticle): Promise<string> {
+        let faqHook: string = '';
+
+        const hookConfig: SysConfigOption[] = await KIXObjectService.loadObjects<SysConfigOption>(
+            KIXObjectType.SYS_CONFIG_OPTION, [SysConfigKey.FAQ_HOOK]
+        ).catch((error): SysConfigOption[] => []);
+
+        if (hookConfig && hookConfig.length) {
+            faqHook = hookConfig[0].Value;
+        }
+
+        return `${faqHook}${faqArticle.Number}`;
     }
 
     public getObjectTypeIcon(): string | ObjectIcon {

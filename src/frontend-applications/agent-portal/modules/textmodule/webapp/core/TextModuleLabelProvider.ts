@@ -87,7 +87,7 @@ export class TextModuleLabelProvider extends LabelProvider<TextModule> {
                 translatable = false;
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue, translatable);
+                displayValue = await super.getDisplayText(textModule, property, displayValue, translatable);
         }
 
         if (displayValue) {

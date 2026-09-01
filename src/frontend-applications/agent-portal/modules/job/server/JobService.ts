@@ -16,6 +16,7 @@ import { Job } from '../model/Job';
 import { KIXObjectSpecificCreateOptions } from '../../../model/KIXObjectSpecificCreateOptions';
 import { LoggingService } from '../../../../../server/services/LoggingService';
 import { JobProperty } from '../model/JobProperty';
+import { JobRunProperty } from '../model/JobRunProperty';
 import { ExecPlan } from '../model/ExecPlan';
 import { ExecPlanTypes } from '../model/ExecPlanTypes';
 import { ExecPlanProperty } from '../model/ExecPlanProperty';
@@ -28,6 +29,7 @@ import { ObjectResponse } from '../../../server/services/ObjectResponse';
 import { JobRunLog } from '../model/JobRunLog';
 import { RunLogLoadingOptions } from '../model/RunLogLoadingOptions';
 import { MacroAPIService } from '../../macro/server/MacroAPIService';
+import { FilterCriteria } from '../../../model/FilterCriteria';
 
 export class JobAPIService extends KIXObjectAPIService {
 
@@ -401,6 +403,22 @@ export class JobAPIService extends KIXObjectAPIService {
                 LoggingService.getInstance().error(`${error.Code}: ${error.Message}`, error);
             });
         }
+    }
+    public async prepareAPISearch(criteria: FilterCriteria[], token: string): Promise<FilterCriteria[]> {
+        const searchProperties = [
+            JobRunProperty.ID,
+            JobRunProperty.JOB_ID,
+            JobRunProperty.STATE,
+            JobRunProperty.STATE_ID,
+            JobRunProperty.START_TIME,
+            JobRunProperty.END_TIME,
+        ];
+
+        const searchCriteria = criteria.filter(
+            (f) => searchProperties.some((sp) => f.property.match(sp))
+        );
+
+        return searchCriteria;
     }
 
 }

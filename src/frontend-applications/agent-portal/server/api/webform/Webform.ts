@@ -12,6 +12,7 @@ import { APIUtil } from '../APIUtil';
 import { WebformService } from '../../../modules/webform/server/WebformService';
 import { UserService } from '../../../modules/user/server/UserService';
 import { routeConfiguration } from '../../routes/FastifyAuthentication';
+import { deleteWebformSchema, loadWebformsSchema, saveWebformSchema } from './WebformSchema';
 
 async function routes(fastify: FastifyInstance, options): Promise<void> {
     fastify.get('/webforms', routeConfiguration(fastify), loadWebforms);

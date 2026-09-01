@@ -96,14 +96,14 @@ export class CMDBContext extends Context {
             if (history) {
                 ContextService.getInstance().setDocumentHistory(true, this, this, null);
             }
-        }
 
-        const isStored = await ContextService.getInstance().isContextStored(this.instanceId);
-        if (isStored) {
-            ContextService.getInstance().updateStorage(this.instanceId);
-        }
+            const isStored = await ContextService.getInstance().isContextStored(this.instanceId);
+            if (isStored) {
+                ContextService.getInstance().updateStorage(this.instanceId);
+            }
 
-        this.setAdditionalInformation(AdditionalContextInformation.OBJECT_DEPENDENCY, this.classId);
+            this.setAdditionalInformation(AdditionalContextInformation.OBJECT_DEPENDENCY, this.classId);
+        }
     }
 
     public async setFilterValue(filterValue: string, history: boolean = true, reload: boolean = true): Promise<void> {

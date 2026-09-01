@@ -13,6 +13,7 @@ import { LoginRequest } from '../../../modules/base-components/webapp/core/Login
 import { APIUtil } from '../APIUtil';
 import { PermissionService } from '../../services/PermissionService';
 import { HttpService } from '../../services/HttpService';
+import { loginSchema, logoutSchema, validateTokenSchema, permissionCheckSchema, getCurrentUserSchema } from './SessionSchema';
 
 async function routes(fastify: FastifyInstance, options): Promise<void> {
     fastify.post('/session', login);

@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -26,6 +26,7 @@ import juice from 'juice';
 
 export class ArticleViewUtil {
 
+    // eslint-disable-next-line max-lines-per-function
     public static async getArticleHTMLContent(
         token: string, articleId: number, ticketId: number, reduceContent: boolean, resolveInlineCSS: boolean,
         linesCount?: number, prepareInline: boolean = true, relevantOrganisationID?: number,
@@ -61,7 +62,7 @@ export class ArticleViewUtil {
                     .replace(/>/g, '&gt;')
                     .replace(/"/g, '&quot;')
                     .replace(/'/g, '&#039;');
-                content = `<pre>${content}</pre>`;
+                content = `<pre style="text-wrap: auto;">${content}</pre>`;
             }
         }
 
@@ -92,10 +93,17 @@ export class ArticleViewUtil {
 
         const attachments = await TicketAPIService.getInstance().loadArticleAttachments(
             token, ticketId, article.ArticleID, attachmentIds, relevantOrganisationID
-        );
+        ).catch(() => []);
 
-        const contentAttachment = attachments.find((a) => a.ID === article.bodyAttachment.ID);
-        let content = this.getContent(contentAttachment);
+        let content;
+        const contentAttachment = attachments?.length ?
+            attachments.find((a) => a.ID === article.bodyAttachment.ID) : null;
+        if (contentAttachment) {
+            content = this.getContent(contentAttachment);
+        } else {
+            content = article.Body.replace(/(\r\n|\n\r|\n|\r)/g, '<br />\n');
+        }
+
         if (resolveInlineCSS) {
             content = await this.replaceInlineStyle(content);
         }
@@ -104,7 +112,7 @@ export class ArticleViewUtil {
             content = await this.reduceContent(content, linesCount);
         }
 
-        if (prepareInline) {
+        if (prepareInline && attachments?.length) {
             let inlineContent = [];
             const inline = attachments?.filter((a) => a.ID !== article.bodyAttachment.ID);
             inlineContent = this.prepareInlineContent(inline);
@@ -247,20 +255,32 @@ export class ArticleViewUtil {
         return body;
     }
 
-    public static async prepareArticleBody(body: string): Promise<string> {
-        const beToken = ConfigurationService.getBackendAPIToken();
+    public static async prepareArticleBody(body: string, application?: string): Promise<string> {
+        const configurationId = application?.toLowerCase() === 'ssp'
+            ? 'self-service-portal-configuration'
+            : 'agent-portal-configuration';
+
         let config = await SysConfigService.getInstance().getSysConfigOptionValue(
-            beToken, 'agent-portal-configuration'
+            ConfigurationService.getBackendAPIToken(), configurationId
         ).catch(() => null);
+
+        let editorType = 'ckeditor5';
         if (config) {
             config = JSON.parse(config);
-            if (config?.editorType === 'ckeditor5' && body) {
-                body = Article.MAIL_STYLE + body;
-                body = await ArticleViewUtil.replaceInlineStyle(body, true);
-                const cleanHTML = HTMLUtil.sanitizeContent(body, false, true);
-                body = cleanHTML?.content || body;
+            editorType = config?.editorType?.toLowerCase() || editorType;
+
+            if (!['tiptap', 'ckeditor5'].includes(editorType)) {
+                editorType = 'ckeditor5';
             }
         }
+
+        if (editorType === 'ckeditor5' && body) {
+            body = Article.MAIL_STYLE + body;
+            body = await this.replaceInlineStyle(body, true);
+            const cleanHTML = HTMLUtil.sanitizeContent(body, false, true);
+            body = cleanHTML?.content || body;
+        }
+
         return body;
     }
 

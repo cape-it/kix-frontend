@@ -9,10 +9,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 <button
     type="button"
     class=[
-        "btn",
-        `${input.inExpansion ? "w-100" : "p-0"}`,
+        "btn border-0",
         {
-            "disabled border-0": !state.canRunAction || state.lockRunAction,
+            disabled: !state.canRunAction || state.lockRunAction,
+            "w-100": input.inExpansion,
         },
     ]
     title=state.text
@@ -22,13 +22,16 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 >
     <div
         key=state.key + "-actiondiv"
-        class="action d-flex align-items-center overflow-hidden p-1"
+        class=[
+            "action d-flex align-items-center overflow-hidden",
+            {
+                disabled: !state.canRunAction || state.lockRunAction,
+            },
+        ]
     >
-        <icon icon=state.action.icon/>
+        <icon icon=state.action.icon class="me-2"/>
         <if(state.displayText)>
-            <span class="ms-2 text text-nowrap text-truncate">
-                ${state.text}
-            </span>
+            <span class="text text-nowrap text-truncate">${state.text}</span>
         </if>
     </div>
 </button>

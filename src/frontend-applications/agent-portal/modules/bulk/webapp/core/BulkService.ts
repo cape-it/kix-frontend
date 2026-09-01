@@ -25,27 +25,35 @@ export class BulkService {
 
     private constructor() { }
 
+    private bulkManagerClasses: Map<KIXObjectType | string, new () => BulkManager> = new Map();
     private bulkManager: BulkManager[] = [];
     private linkManager: LinkManager[] = [];
 
-    public registerBulkManager(bulkmanager: BulkManager): void {
-        this.bulkManager.push(bulkmanager);
+    public registerBulkManagerClass(
+        objectType: KIXObjectType | string, bulkManagerClass: new () => BulkManager
+    ): void {
+        this.bulkManagerClasses.set(objectType, bulkManagerClass);
     }
 
     public getBulkManager(objectType: KIXObjectType | string): BulkManager {
-        return this.bulkManager.find((bm) => bm.objectType === objectType);
+        let bulkManager = this.bulkManager.find((bm) => bm.objectType === objectType);
+        if (!bulkManager && this.bulkManagerClasses.has(objectType)) {
+            const managerClass = this.bulkManagerClasses.get(objectType);
+            bulkManager = new managerClass();
+            this.bulkManager.push(bulkManager);
+        }
+        return bulkManager;
     }
 
-    public initBulkManager(objectType: KIXObjectType | string, objects: KIXObject[]): void {
-        const bulkManager = this.bulkManager.find((bm) => bm.objectType === objectType);
-        if (bulkManager) {
-            bulkManager.objects = objects;
-            bulkManager.init();
+    public destroyBulkManager(bulkManager: BulkManager): void {
+        const index = this.bulkManager.findIndex((bm) => bm.objectType === bulkManager.objectType);
+        if (index !== -1) {
+            this.bulkManager.splice(index, 1);
         }
     }
 
     public hasBulkManager(objectType: KIXObjectType | string): boolean {
-        return this.getBulkManager(objectType) !== undefined;
+        return this.bulkManagerClasses.has(objectType);
     }
 
     public registerLinkManager(linkManager: LinkManager): void {

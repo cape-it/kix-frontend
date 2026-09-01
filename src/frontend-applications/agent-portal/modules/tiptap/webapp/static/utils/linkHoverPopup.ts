@@ -1,3 +1,12 @@
+/**
+ * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * --
+ * This software comes with ABSOLUTELY NO WARRANTY. For details, see
+ * the enclosed file LICENSE for license information (GPL3). If you
+ * did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
+ * --
+ */
+
 let popup: HTMLDivElement | null = null;
 let arrow: HTMLDivElement | null = null;
 
@@ -13,6 +22,8 @@ let hideTimer: number | null = null;
 let statusTimer: number | null = null;
 let lastRect: DOMRect | null = null;
 let lastHref: string | null = null;
+let currentOnRemove: (() => void) | null = null;
+let currentOnRequestClose: (() => void) | null = null;
 
 function positionPopup(rect: DOMRect): void {
     if (!popup) return;
@@ -241,7 +252,7 @@ function ensurePopupCreated(args: {
         setStatus('Removed', 'ok');
 
         try {
-            args.onRemove();
+            currentOnRemove?.();
         } finally {
             window.setTimeout(() => setButtonsDisabled(false), 200);
         }
@@ -275,7 +286,7 @@ function ensurePopupCreated(args: {
 
     popup.addEventListener('mouseleave', () => {
         hoveringPopup = false;
-        args.onRequestClose?.();
+        currentOnRequestClose?.();
     });
 
     onScrollOrResize = (): void => {
@@ -291,6 +302,9 @@ export function showLinkHoverPopup(args: {
     onRemove: () => void;
     onRequestClose?: () => void;
 }): void {
+    currentOnRemove = args.onRemove;
+    currentOnRequestClose = args.onRequestClose || null;
+
     ensurePopupCreated(args);
 
     if (!popup || !linkTextEl || !openEl) return;
@@ -354,4 +368,6 @@ export function hideLinkHoverPopup(): void {
     hoveringPopup = false;
     lastRect = null;
     lastHref = null;
+    currentOnRemove = null;
+    currentOnRequestClose = null;
 }

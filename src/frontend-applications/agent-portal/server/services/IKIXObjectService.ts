@@ -36,11 +36,12 @@ export interface IKIXObjectService {
 
     deleteObject(
         token: string, clientRequestId: string, objectType: KIXObjectType | string, objectId: string | number,
-        cacheKeyPrefix: string
+        cacheKeyPrefix: string, resourceUri?: string, additionalData?: any
     ): Promise<Error[]>;
 
     commitObject(
-        token: string, clientRequestId: string, object: KIXObject, relevantOrganisationId: number
+        token: string, clientRequestId: string, object: KIXObject, relevantOrganisationId: number,
+        application?: string
     ): Promise<number | string>;
 
     loadDisplayValue(

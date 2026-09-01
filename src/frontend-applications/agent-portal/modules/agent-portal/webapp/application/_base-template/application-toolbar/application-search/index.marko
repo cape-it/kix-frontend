@@ -8,11 +8,39 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <if(state.canShow)>
-    <div title=state.title class="application-search" role="button" aria-label=state.title>
+    <div
+        title=(state.translations[state.title])
+        role="button"
+        aria-label=(state.translations[state.title])
+        tabindex="0"
+        aria-description=(state.translations[state.description])
+        class=[
+            "application-search",
+            {
+                active:state.contextMenu
+            }
+        ]
+        on-keydown("valueByKey")
+        key=`${state.tagPrefix}-btn`
+        aria-controls=`${state.tagPrefix}-list`
+        aria-owns=`${state.tagPrefix}-list`
+        aria-haspopup="menu"
+        aria-expanded=state.contextMenu ? "true" : "false"
+    >
         <span class="kix-icon-new-search application-search-button"/>
-        <ul>
+        <ul
+            key=`${state.tagPrefix}-list`
+            id=`${state.tagPrefix}-list`
+            role="menu"
+            aria-activedescendant=""
+            tabindex="-1"
+        >
             <for|value| of=state.values>
-                <li on-click("valueClicked", value)>
+                <li
+                    on-click("valueClicked", value)
+                    role="menuitem"
+                    id=value[0]
+                >
                     ${value[1]}
                 </li>
             </for>

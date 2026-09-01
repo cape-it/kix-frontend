@@ -66,9 +66,9 @@ export class ObjectCommitHandler<T extends KIXObject = KIXObject> {
         }
 
         if (this.extensions?.length) {
-            this.extensions?.forEach((e) => {
-                e.prepareObject(newObject);
-            });
+            for (const commitExtension of this.extensions || []) {
+                await commitExtension.prepareObject(newObject, objectValueMapper, forCommit);
+            }
         }
 
         return newObject;

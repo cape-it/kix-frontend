@@ -13,6 +13,7 @@ import { ModuleConfigurationService } from '../../services/configuration/ModuleC
 
 import { routeConfiguration } from '../../routes/FastifyAuthentication';
 import { ConfigurationBuilder } from './ConfigurationBuilder';
+import { loadFormConfigurationsByContextSchema, loadFormConfigurationsSchema } from './FormSchema';
 
 async function routes(fastify: FastifyInstance, options): Promise<void> {
     fastify.get('/config/forms', routeConfiguration(fastify), loadFormConfigurations);

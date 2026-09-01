@@ -7,12 +7,15 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 
-<span.filterable
+<button.filterable
     class={
-        "filter-active": state.active || state.show
+        "filter-active": state.active || state.show,
+        "source-target": state.show
     }
     on-click("showFilter")
+    on-keydown("tabNext")
     on-mouseenter("filterEntered")
-    on-mouseleave("filterLeaved")>
+    on-mouseleave("filterLeaved")
+    aria-label=state.translations["Translatable#Filter Column"]>
     <span.kix-icon-filter/>
-</span>
+</button>

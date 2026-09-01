@@ -15,15 +15,45 @@ import { IdService } from '../../../model/IdService';
 import { SearchCache } from '../../../modules/search/model/SearchCache';
 import { SearchRepository } from './SearchRepository';
 import { routeConfiguration } from '../../routes/FastifyAuthentication';
+import { deleteSearchSchema, deleteUserSearchDefaultSchema, loadSearchDefaultSchema, loadSearchesSchema, loadSharedSearchesSchema, saveSearchAsDefaultSchema, saveSearchSchema } from './SearchSchema';
 
+// eslint-disable-next-line max-lines-per-function
 async function routes(fastify: FastifyInstance, options): Promise<void> {
-    fastify.get('/search', routeConfiguration(fastify), loadSearches);
-    fastify.get('/search/shared', routeConfiguration(fastify), loadSharedSearches);
-    fastify.post('/search', routeConfiguration(fastify), saveSearch);
-    fastify.delete('/search/:searchId', routeConfiguration(fastify), deleteSearch);
-    fastify.get('/search/default/:objectType', routeConfiguration(fastify), loadSearchDefault);
-    fastify.post('/search/default', routeConfiguration(fastify), saveSearchAsDefault);
-    fastify.delete('/search/default/:objectType', routeConfiguration(fastify), deleteUserSearchDefault);
+    fastify.get(
+        '/search',
+        routeConfiguration(fastify),
+        loadSearches
+    );
+    fastify.get(
+        '/search/shared',
+        routeConfiguration(fastify),
+        loadSharedSearches
+    );
+    fastify.post(
+        '/search',
+        routeConfiguration(fastify),
+        saveSearch
+    );
+    fastify.delete(
+        '/search/:searchId',
+        routeConfiguration(fastify),
+        deleteSearch
+    );
+    fastify.get(
+        '/search/default/:objectType',
+        routeConfiguration(fastify),
+        loadSearchDefault
+    );
+    fastify.post(
+        '/search/default',
+        routeConfiguration(fastify),
+        saveSearchAsDefault
+    );
+    fastify.delete(
+        '/search/default/:objectType',
+        routeConfiguration(fastify),
+        deleteUserSearchDefault
+    );
 }
 
 async function loadSearches(req: FastifyRequest, reply: FastifyReply): Promise<void> {
@@ -130,7 +160,7 @@ async function saveSearchAsDefault(req: FastifyRequest, reply: FastifyReply): Pr
         result = 'No search given!';
     }
 
-    return reply.status(status).send(reply);
+    return reply.status(status).send(result);
 }
 
 async function deleteSearch(req: FastifyRequest, reply: FastifyReply): Promise<void> {

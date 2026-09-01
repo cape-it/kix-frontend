@@ -1,7 +1,6 @@
 {
     "dependencies": [
         "require ./components/inputs/channel-form-input",
-        "require ./components/article-attachment-cell",
         "require ./components/article-attachment-count",
         "require ./components/article-receiver-list",
         "require ./components/go-to-article-cell",

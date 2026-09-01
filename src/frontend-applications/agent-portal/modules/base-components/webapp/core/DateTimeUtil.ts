@@ -21,21 +21,26 @@ export class DateTimeUtil {
             }
 
             const date = new Date(value);
-            const options = {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric'
-            } as const;
+            if (!isNaN(date.getTime())) {
+                const options = {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric'
+                } as const;
 
-            if (!language) {
-                language = await TranslationService.getUserLanguage();
+                if (!language) {
+                    language = await TranslationService.getUserLanguage();
+                }
+                string = language ? date.toLocaleDateString(language, options) : value;
             }
-            string = language ? date.toLocaleDateString(language, options) : value;
         }
+
         return string;
     }
 
-    public static async getLocalDateTimeString(value: any, language?: string, useOffset?: boolean): Promise<string> {
+    public static async getLocalDateTimeString(
+        value: any, language?: string, useOffset?: boolean, withSeconds?: boolean
+    ): Promise<string> {
         let string = '';
         if (value) {
             if (typeof value === 'string') {
@@ -43,24 +48,30 @@ export class DateTimeUtil {
             }
             const date = new Date(value);
 
-            if (useOffset) {
-                const offset = KIXModulesService.getInstance().getBackenTimezoneOffset();
-                date.setSeconds(date.getSeconds() + offset);
-            }
+            if (!isNaN(date.getTime())) {
+                if (useOffset) {
+                    const offset = KIXModulesService.getInstance().getBackenTimezoneOffset();
+                    date.setSeconds(date.getSeconds() + offset);
+                }
 
-            const options = {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            } as const;
+                const options = {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                } as const;
 
-            if (!language) {
-                language = await TranslationService.getUserLanguage()
-                    || await TranslationService.getSystemDefaultLanguage();
+                if (withSeconds) {
+                    options['second'] = '2-digit';
+                }
+
+                if (!language) {
+                    language = await TranslationService.getUserLanguage()
+                        || await TranslationService.getSystemDefaultLanguage();
+                }
+                string = language ? date.toLocaleString(language, options) : value;
             }
-            string = language ? date.toLocaleString(language, options) : value;
         }
         return string;
     }
@@ -120,6 +131,25 @@ export class DateTimeUtil {
         ageResult += `${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m`;
 
         return isNegative ? '- ' + ageResult : ageResult;
+    }
+
+    public static calculateTimeIntervalWithSeconds(seconds: number): string {
+        let isNegative = false;
+        if (seconds < 0) {
+            isNegative = true;
+            seconds = seconds * -1;
+        }
+
+        const hoursInSeconds = 60 * 60;
+
+        const hours = Math.floor(seconds / hoursInSeconds);
+        const minutes = Math.floor((seconds - (hours * hoursInSeconds)) / 60);
+        const timeSeconds = Math.round((seconds - (hours * hoursInSeconds) - (minutes * 60)));
+
+        let timeString = '';
+        timeString += `${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m ${String(timeSeconds).padStart(2, '0')}s`;
+
+        return isNegative ? '-' + timeString : timeString;
     }
 
     public static getKIXDateTimeString(date: Date | string, asUTC: boolean = false): string {

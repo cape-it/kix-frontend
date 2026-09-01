@@ -216,7 +216,15 @@ export class AuthenticationService {
     }
 
     public static setSessionCookie(req: FastifyRequest, application: string, token: string): void {
+        const isHTTPS = (
+            req?.headers?.['x-forwarded-proto'] === 'https'
+            || (
+                !req?.headers?.['x-forwarded-proto']
+                && req.protocol === 'https'
+            )
+        );
         (req as any)[`${application}-session`].set('session', token);
+        (req as any)[`${application}-session`].options({ secure: isHTTPS });
     }
 
 }

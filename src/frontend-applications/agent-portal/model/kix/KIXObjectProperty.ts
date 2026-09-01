@@ -41,6 +41,10 @@ export enum KIXObjectProperty {
 
     LINK_COUNT = 'LinkCount',
 
-    OBJECT_TAGS = 'ObjectTags'
+    OBJECT_TAGS = 'ObjectTags',
+
+    PERMISSIONS = 'Permissions',
+
+    ADMIN_TABLE_OBJECT_ID = 'AdminTableObjectId'
 
 }

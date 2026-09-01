@@ -9,18 +9,23 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
 <widget
     contextInstanceId=input.contextInstanceId
-    title=(state.translations["Translatable#Help, hints & tricks"])>
+    title=(state.translations["Translatable#Help, hints & tricks"])
+>
     <@content>
         <div class="help-and-info-widget">
             <div>
                 <div class="header">
                     <img
                         aria-hidden="true"
-                        src=state.baseRoute + "/static/img/release/kix_field_agent_app.png"
-                        class="app-logo">
-                    <h2>
+                        src=(
+                            state.baseRoute +
+                            "/static/img/release/kix_field_agent_app.png"
+                        )
+                        class="app-logo"
+                    >
+                    <h3>
                         <translation-string pattern="Translatable#Field Agent App"/>
-                    </h2>
+                    </h3>
                 </div>
                 <p>
                     <translation-string pattern="Translatable#Technical Customer Service with KIX - work order documentation, checklists, scheduling, offline information for maintenance and repairs."/>
@@ -28,17 +33,37 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 <div class="app-links">
                     <a
                         href="https://apps.apple.com/de/app/kix-field-agent/id1489588005"
-                        target="_blank">
+                        target="_blank"
+                    >
                         <img
-                            alt=(state.translations["Translatable#Field Agent App (iOS)"])
-                            src=state.baseRoute + "/static/img/release/" + state.appleImg>
+                            alt=(
+                                state.translations[
+                                    "Translatable#Field Agent App (iOS)"
+                                ]
+                            )
+                            src=(
+                                state.baseRoute +
+                                "/static/img/release/" +
+                                state.appleImg
+                            )
+                        >
                     </a>
                     <a
-                        href="https://play.google.com/store/apps/details?id=com.compl3te.fieldservices"
-                        target="_blank">
+                        href="https://play.google.com/store/apps/details?id=com.compl3te.fieldagent"
+                        target="_blank"
+                    >
                         <img
-                            alt=(state.translations["Translatable#Field Agent App (Android)"])
-                            src=state.baseRoute + "/static/img/release/" + state.googleImg>
+                            alt=(
+                                state.translations[
+                                    "Translatable#Field Agent App (Android)"
+                                ]
+                            )
+                            src=(
+                                state.baseRoute +
+                                "/static/img/release/" +
+                                state.googleImg
+                            )
+                        >
                     </a>
                 </div>
             </div>
@@ -46,11 +71,15 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 <div class="header">
                     <img
                         aria-hidden="true"
-                        src=state.baseRoute + "/static/img/release/community.svg"
-                        class="app-logo">
-                    <h2>
+                        src=(
+                            state.baseRoute +
+                            "/static/img/release/community.svg"
+                        )
+                        class="app-logo"
+                    >
+                    <h3>
                         <translation-string pattern="Translatable#Community"/>
-                    </h2>
+                    </h3>
                 </div>
                 <p>
                     <translation-string pattern="Translatable#Tips for getting started quickly with KIX can be found on the KIX YouTube channel. In the forum you can also exchange ideas with other KIX users."/>
@@ -59,21 +88,37 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     <a
                         href="https://www.youtube.com/watch?v=CqCNIvdhayo&list=PLyKz2PdXNlw3b13FZEPP9CcFMTFRvFQh-"
                         target="_blank"
-                        class="link-entry">
+                        class="link-entry"
+                    >
                         <img
-                            alt="Youtube" // to make clear it's a youtube link
-                            src=state.baseRoute + "/static/img/release/youtube.svg">
+                            alt=(
+                                "Youtube" // to make clear it's a youtube link
+                            )
+                            src=(
+                                state.baseRoute +
+                                "/static/img/release/youtube.svg"
+                            )
+                        >
                         <span>
-                            ${state.translations["Translatable#Quick Start Guide"]}
+                            ${
+                                state.translations[
+                                    "Translatable#Quick Start Guide"
+                                ]
+                            }
                         </span>
                     </a>
                     <a
                         href="https://forum.kixdesk.com/"
                         target="_blank"
-                        class="link-entry">
+                        class="link-entry"
+                    >
                         <img
                             aria-hidden="true"
-                            src=state.baseRoute + "/static/img/release/forum.svg">
+                            src=(
+                                state.baseRoute +
+                                "/static/img/release/forum.svg"
+                            )
+                        >
                         <span>
                             ${state.translations["Translatable#KIX Forum"]}
                         </span>
@@ -86,11 +131,15 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     <div class="header">
                         <img
                             aria-hidden="true"
-                            src=state.baseRoute + "/static/img/release/manual.svg"
-                            class="app-logo">
-                        <h2>
+                            src=(
+                                state.baseRoute +
+                                "/static/img/release/manual.svg"
+                            )
+                            class="app-logo"
+                        >
+                        <h3>
                             <translation-string pattern="Translatable#Manuals"/>
-                        </h2>
+                        </h3>
                     </div>
                     <p>
                         <translation-string pattern="Translatable#For a more intensive introduction to the use and administration of KIX, you will find the latest manuals in the online documentation."/>
@@ -100,12 +149,21 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             <a
                                 href=state.userManualLink
                                 target="_blank"
-                                class="link-entry">
+                                class="link-entry"
+                            >
                                 <img
                                     aria-hidden="true"
-                                    src=state.baseRoute + "/static/img/release/manual-user.svg">
+                                    src=(
+                                        state.baseRoute +
+                                        "/static/img/release/manual-user.svg"
+                                    )
+                                >
                                 <span>
-                                    ${state.translations["Translatable#User Manual"]}
+                                    ${
+                                        state.translations[
+                                            "Translatable#User Manual"
+                                        ]
+                                    }
                                 </span>
                             </a>
                         </if>
@@ -113,12 +171,21 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             <a
                                 href=state.adminManualLink
                                 target="_blank"
-                                class="link-entry">
+                                class="link-entry"
+                            >
                                 <img
                                     aria-hidden="true"
-                                    src=state.baseRoute + "/static/img/release/manual-admin.svg">
+                                    src=(
+                                        state.baseRoute +
+                                        "/static/img/release/manual-admin.svg"
+                                    )
+                                >
                                 <span>
-                                    ${state.translations["Translatable#Admin Manual"]}
+                                    ${
+                                        state.translations[
+                                            "Translatable#Admin Manual"
+                                        ]
+                                    }
                                 </span>
                             </a>
                         </if>
@@ -127,12 +194,21 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             <a
                                 href=state.selfServiceManualLink
                                 target="_blank"
-                                class="link-entry">
+                                class="link-entry"
+                            >
                                 <img
                                     aria-hidden="true"
-                                    src=state.baseRoute + "/static/img/release/selfserviceportal.svg">
+                                    src=(
+                                        state.baseRoute +
+                                        "/static/img/release/selfserviceportal.svg"
+                                    )
+                                >
                                 <span>
-                                    ${state.translations["Translatable#Self Service Manual"]}
+                                    ${
+                                        state.translations[
+                                            "Translatable#Self Service Manual"
+                                        ]
+                                    }
                                 </span>
                             </a>
                         </if>

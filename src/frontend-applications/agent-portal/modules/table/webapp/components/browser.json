@@ -1,6 +1,7 @@
 {
     "dependencies": [
         "require ./kix-table",
+        "require ./kix-table/table-body/table-row/table-cell/checkbox-cell",
         "require ./kix-table/table-body/table-row/table-cell/crud-cell",
         "require ./kix-table/table-body/table-row/table-cell/default-cell-content",
         "require ./kix-table/table-body/table-row/table-cell/label-list-cell-content",

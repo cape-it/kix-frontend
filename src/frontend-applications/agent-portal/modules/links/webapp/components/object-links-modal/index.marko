@@ -22,9 +22,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             />
          </div>
          <div class="modal-body">
+            <label.p-1 for=state.inputId>
+               <translation-string pattern="Translatable#Enter filter value"/>
+            </label>
             <input
+               id=state.inputId
                type="text"
-               placeholder=state.filterPlaceholder
                class="input-style mb-2"
                on-keydown("filterKeyDown")
             >

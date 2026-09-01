@@ -13,6 +13,9 @@ export function createToolbar(editor: any): HTMLDivElement {
     const toolbar: HTMLDivElement = document.createElement('div');
     toolbar.className = 'tiptap-toolbar';
 
+    toolbar.setAttribute('role', 'toolbar');
+    toolbar.setAttribute('aria-label', 'Editor formatting');
+
     const isSSP = ((): boolean => {
         const d = document;
 
@@ -58,20 +61,6 @@ export function createToolbar(editor: any): HTMLDivElement {
         }
     };
 
-    const snapshotTypingMarks = (): any[] => {
-        const { state } = editor;
-        const marks = state.storedMarks || state.selection.$from.marks();
-        return Array.isArray(marks) ? marks : Array.from(marks || []);
-    };
-
-    const restoreTypingMarks = (marks: any[]): void => {
-        try {
-            const { state, view } = editor;
-            view.dispatch(state.tr.setStoredMarks(marks?.length ? marks : null));
-            view.focus();
-        } catch { /* noop */ }
-    };
-
     window.addEventListener('popstate', updateStickyTopForRoute);
     window.addEventListener('hashchange', updateStickyTopForRoute);
     ['pushState', 'replaceState'].forEach((fn) => {
@@ -88,15 +77,21 @@ export function createToolbar(editor: any): HTMLDivElement {
     let isSourceMode = false;
     let sourceTextarea: HTMLTextAreaElement | null = null;
     let skipNextFormatReapply = false;
-    function reapplyActiveMarksInChain(chain: any): any {
+    function reapplyActiveMarksInChain(
+        chain: any,
+        options: { includeHighlight?: boolean } = {},
+    ): any {
         if (skipNextFormatReapply) {
             skipNextFormatReapply = false;
             return chain;
         }
 
-        const isBold = editor.isActive('bold');
-        const isItalic = editor.isActive('italic');
-        const isUnderline = editor.isActive('underline');
+        const includeHighlight = options.includeHighlight !== false;
+
+        const isBold = editor.isActive('bold') || !!editor.storage.lastBold;
+        const isItalic = editor.isActive('italic') || !!editor.storage.lastItalic;
+        const isUnderline = editor.isActive('underline') || !!editor.storage.lastUnderline;
+        const isStrike = editor.isActive('strike') || !!editor.storage.lastStrike;
 
         const ts = editor.getAttributes('textStyle') || {};
         const currentFont =
@@ -106,15 +101,43 @@ export function createToolbar(editor: any): HTMLDivElement {
         const currentColor =
             ts.color ?? editor.storage.lastFontColor ?? null;
 
-        if (isBold) chain.setMark('bold');
-        if (isItalic) chain.setMark('italic');
-        if (isUnderline) chain.setMark('underline');
+        if (isBold) chain = chain.setMark('bold');
+        if (isItalic) chain = chain.setMark('italic');
+        if (isUnderline) chain = chain.setMark('underline');
+        if (isStrike) chain = chain.setMark('strike');
 
-        chain.setFontFamily(currentFont);
-        if (currentSize) chain.setFontSize(currentSize);
-        if (currentColor) chain.setColor(currentColor);
+        if (includeHighlight) {
+            const currentHighlight =
+                editor.getAttributes('highlight')?.color ??
+                editor.storage.lastHighlightColor ??
+                null;
+
+            if (currentHighlight) {
+                chain = chain.setHighlight({ color: currentHighlight });
+            }
+        }
+
+        chain = chain.setFontFamily(currentFont);
+        if (currentSize) chain = chain.setFontSize(currentSize);
+        if (currentColor) chain = chain.setColor(currentColor);
 
         return chain;
+    }
+
+    function clearStoredHighlightMark(): void {
+        try {
+            const { state, view } = editor;
+            const currentMarks = state.storedMarks || state.selection.$from.marks();
+            const nextMarks = Array.from(currentMarks || []).filter(
+                (mark: any) => mark?.type?.name !== 'highlight',
+            );
+
+            view.dispatch(
+                state.tr.setStoredMarks(nextMarks.length ? nextMarks : null),
+            );
+        } catch {
+            // noop
+        }
     }
 
     const alignableTypes = ['heading', 'customParagraph'] as const;
@@ -148,8 +171,8 @@ export function createToolbar(editor: any): HTMLDivElement {
         let h = (raw ?? '').toString();
         h = h.replace(/<!--[\s\S]*?-->/g, '');
         h = h.replace(/<\/?(?:tbody|thead|tfoot)\b[^>]*>/gi, '');
-        h = h.replace(/>\s+</g, '><');
-        h = h.replace(/&nbsp;/g, ' ');
+        h = h.replace(/>\s*[\r\n]\s*</g, '><');
+        h = h.replace(/<span\b[^>]*>([ \t]+)<\/span>/gi, '$1');
         return h.trim();
     }
 
@@ -174,8 +197,15 @@ export function createToolbar(editor: any): HTMLDivElement {
 
         toolbar.querySelectorAll('button').forEach((btn) => {
             const checker = (btn as any)._checkActive;
+
             if (typeof checker === 'function') {
-                btn.classList.toggle('is-active', checker());
+                const active = checker();
+
+                btn.classList.toggle('is-active', active);
+
+                if (btn.hasAttribute('aria-pressed')) {
+                    btn.setAttribute('aria-pressed', String(active));
+                }
             }
 
             const icon = btn.querySelector('i')?.classList?.value || '';
@@ -183,11 +213,13 @@ export function createToolbar(editor: any): HTMLDivElement {
             if (icon.includes('fa-superscript')) {
                 btn.disabled = subscriptActive;
                 btn.title = subscriptActive ? 'Cannot use Superscript while Subscript is active' : 'Superscript';
+                btn.setAttribute('aria-disabled', String(subscriptActive));
             }
 
             if (icon.includes('fa-subscript')) {
                 btn.disabled = superscriptActive;
                 btn.title = superscriptActive ? 'Cannot use Subscript while Superscript is active' : 'Subscript';
+                btn.setAttribute('aria-disabled', String(superscriptActive));
             }
         });
     }
@@ -224,6 +256,48 @@ export function createToolbar(editor: any): HTMLDivElement {
         }
     }
 
+    function ensureTextCursorInsideCell(): void {
+        try {
+            const { state } = editor;
+            const sel: any = state.selection;
+
+            if (sel?.$from?.parent?.isTextblock) return;
+
+            if (sel?.$anchorCell) {
+                const base = sel.$anchorCell.pos;
+                for (const off of [1, 2, 3, 4, 5]) {
+                    const p = base + off;
+                    const $r = state.doc.resolve(Math.min(p, state.doc.content.size));
+                    if ($r.parent?.isTextblock) {
+                        editor.chain().setTextSelection(p).run();
+                        return;
+                    }
+                }
+            }
+
+            const $from = sel?.$from;
+            if ($from) {
+                for (let d = $from.depth; d > 0; d--) {
+                    const n = $from.node(d);
+                    if (n?.type?.name === 'tableCell' || n?.type?.name === 'tableHeader') {
+                        const start = $from.start(d);
+                        for (const off of [1, 2, 3, 4, 5]) {
+                            const p = start + off;
+                            const $r = state.doc.resolve(Math.min(p, state.doc.content.size));
+                            if ($r.parent?.isTextblock) {
+                                editor.chain().setTextSelection(p).run();
+                                return;
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+        } catch {
+            // noop
+        }
+    }
+
     function formatHtmlPretty(html: string): string {
         let formatted = '';
         const reg = /(>)(<)(\/*)/g;
@@ -245,27 +319,49 @@ export function createToolbar(editor: any): HTMLDivElement {
         iconClass: string,
         command: () => void,
         tooltip: string = '',
-        checkActive?: () => boolean
+        checkActive?: () => boolean,
+        shortcut?: string
     ): HTMLButtonElement => {
         const button: HTMLButtonElement = document.createElement('button');
-        button.className = 'btn btn-sm btn-outline-secondary';
-        button.title = tooltip;
 
+        button.className = 'btn btn-sm btn-outline-secondary';
         button.type = 'button';
+        button.title = shortcut ? `${tooltip} (${shortcut})` : tooltip;
+
+        button.setAttribute('aria-label', tooltip || 'Editor command');
+
+        if (shortcut) {
+            button.setAttribute('aria-keyshortcuts', shortcut);
+        }
+
+        if (checkActive) {
+            button.setAttribute('aria-pressed', 'false');
+        }
 
         button.addEventListener('click', (ev: MouseEvent): void => {
             ev.preventDefault();
             ev.stopPropagation();
 
+            ensureTextCursorInsideCell();
+
             command();
             updateActiveButtons();
         });
 
+        button.addEventListener('keydown', (ev: KeyboardEvent): void => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                button.click();
+            }
+        });
+
         const wrapper = document.createElement('span');
         wrapper.className = 'icon-wrapper';
+        wrapper.setAttribute('aria-hidden', 'true');
 
         const icon = document.createElement('i');
         icon.className = iconClass;
+        icon.setAttribute('aria-hidden', 'true');
 
         wrapper.appendChild(icon);
         button.appendChild(wrapper);
@@ -277,22 +373,29 @@ export function createToolbar(editor: any): HTMLDivElement {
 
     function createDropdown(
         label: string,
-        items: { label: string, action: () => void; fontFamily?: string }[],
-        classPrefix: string
+        items: {
+            label: string;
+            action: () => void;
+            fontFamily?: string;
+            buttonLabel?: string;
+            previewClass?: string;
+            previewStyle?: Partial<CSSStyleDeclaration>;
+        }[],
+        classPrefix: string,
+        updateButtonLabel: boolean = true
     ): HTMLDivElement {
         const wrapper = document.createElement('div');
         wrapper.className = `custom-dropdown-wrapper ${classPrefix}-wrapper position-relative d-inline-block`;
 
         const button = document.createElement('button');
         button.className = `btn btn-sm ${classPrefix}-button`;
-        button.textContent = label;
         button.type = 'button';
         button.title = label;
 
         Object.assign(button.style, {
             padding: '4px 12px',
             border: '1px solid #ced4da',
-            borderRadius: '4px',
+            borderRadius: '8px',
             backgroundColor: '#fff',
             cursor: 'pointer',
             textAlign: 'left',
@@ -303,7 +406,13 @@ export function createToolbar(editor: any): HTMLDivElement {
             fontSize: '14px',
             width: 'auto',
             flexWrap: 'nowrap',
+            gap: '8px',
+            minHeight: '36px',
         });
+
+        const labelSpan = document.createElement('span');
+        labelSpan.className = `${classPrefix}-button-label`;
+        labelSpan.textContent = label;
 
         const caret = document.createElement('span');
         caret.textContent = '▾';
@@ -311,8 +420,10 @@ export function createToolbar(editor: any): HTMLDivElement {
             marginLeft: 'auto',
             fontSize: '12px',
             paddingLeft: '6px',
+            flex: '0 0 auto',
         });
 
+        button.appendChild(labelSpan);
         button.appendChild(caret);
 
         const menu = document.createElement('div');
@@ -321,50 +432,76 @@ export function createToolbar(editor: any): HTMLDivElement {
             display: 'none',
             position: 'absolute',
             zIndex: '1000',
-            minWidth: '160px',
-            maxHeight: '180px',
+            minWidth: '220px',
+            maxHeight: '280px',
             overflowY: 'auto',
             border: '1px solid #ced4da',
-            borderRadius: '4px',
+            borderRadius: '10px',
             backgroundColor: '#fff',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-            marginTop: '2px',
-            padding: '4px 0',
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)',
+            marginTop: '6px',
+            padding: '6px',
         });
 
-        items.forEach(({ label, action, fontFamily }) => {
+        items.forEach(({ label, action, fontFamily, buttonLabel, previewClass, previewStyle }) => {
             const item = document.createElement('div');
             item.className = `dropdown-item ${classPrefix}-item`;
-            item.textContent = label;
 
             Object.assign(item.style, {
-                padding: '6px 12px',
+                padding: '8px 12px',
                 cursor: 'pointer',
-                borderBottom: '1px solid #eee',
                 backgroundColor: '#fff',
-                fontFamily: fontFamily || '',
-                lineHeight: '1.4',
-                height: '36px',
+                lineHeight: '1.35',
+                minHeight: '40px',
                 display: 'flex',
                 alignItems: 'center',
+                borderRadius: '8px',
+                borderBottom: 'none',
+                color: '#1f2937',
             });
 
+            const content = document.createElement('span');
+            content.className = `${classPrefix}-item-label`;
+
+            if (previewClass) {
+                content.classList.add(previewClass);
+            }
+
+            if (previewStyle) {
+                Object.assign(content.style, previewStyle);
+            }
+
+            if (fontFamily) {
+                content.style.fontFamily = fontFamily;
+            }
+
+            content.textContent = label;
+            item.appendChild(content);
+
             item.onmouseenter = (): void => {
-                item.style.backgroundColor = '#0a7cb3';
-                item.style.color = '#fff';
+                item.style.backgroundColor = '#eef6fb';
+                item.style.color = '#0a7cb3';
             };
+
             item.onmouseleave = (): void => {
                 item.style.backgroundColor = '#fff';
-                item.style.color = '#000';
+                item.style.color = '#1f2937';
             };
 
             item.onclick = (): void => {
                 menu.style.display = 'none';
+
+                ensureTextCursorInsideCell();
                 action();
-                if (fontFamily) {
-                    button.style.fontFamily = fontFamily;
-                    button.childNodes[0].textContent = label;
-                    button.appendChild(caret);
+
+                if (updateButtonLabel) {
+                    labelSpan.textContent = buttonLabel || label;
+
+                    if (fontFamily) {
+                        labelSpan.style.fontFamily = fontFamily;
+                    } else {
+                        labelSpan.style.fontFamily = '';
+                    }
                 }
             };
 
@@ -386,151 +523,186 @@ export function createToolbar(editor: any): HTMLDivElement {
         return wrapper;
     }
 
-    const buttons = [
-        {
-            icon: 'fas fa-bold',
-            action: (): void => editor.chain().focus().toggleBold().run(),
-            tooltip: 'Bold',
-            checkActive: (): boolean => editor.isActive('bold'),
-        },
-        {
-            icon: 'fas fa-italic',
-            action: (): void => editor.chain().focus().toggleItalic().run(),
-            tooltip: 'Italic',
-            checkActive: (): boolean => editor.isActive('italic'),
-        },
-        {
-            icon: 'fas fa-underline',
-            action: (): void => editor.chain().focus().toggleUnderline().run(),
-            tooltip: 'Underline',
-            checkActive: (): boolean => editor.isActive('underline'),
-        },
-        {
-            icon: 'fas fa-strikethrough',
-            action: (): void => editor.chain().focus().toggleStrike().run(),
-            tooltip: 'Strikethrough',
-            checkActive: (): boolean => editor.isActive('strike'),
-        },
-        {
-            icon: 'fas fa-superscript',
-            action: (): void => editor.chain().focus().toggleSuperscript().run(),
-            tooltip: 'Superscript',
-            checkActive: (): boolean => editor.isActive('superscript'),
-        },
-        {
-            icon: 'fas fa-subscript',
-            action: (): void => editor.chain().focus().toggleSubscript().run(),
-            tooltip: 'Subscript',
-            checkActive: (): boolean => editor.isActive('subscript'),
-        },
-        {
-            icon: 'fas fa-list-ul',
-            action: (): void => reapplyActiveMarksInChain(editor.chain().focus().toggleBulletList()).run(),
-            tooltip: 'Bullet List',
-            checkActive: (): boolean => editor.isActive('bulletList'),
-        },
-        {
-            icon: 'fas fa-list-ol',
-            action: (): void => reapplyActiveMarksInChain(editor.chain().focus().toggleOrderedList()).run(),
-            tooltip: 'Ordered List',
-            checkActive: (): boolean => editor.isActive('orderedList'),
-        },
-        {
-            icon: 'fas fa-align-left',
-            action: (): void => toggleAlign('left'),
-            tooltip: 'Align Left',
-            checkActive: (): boolean => getCurrentAlign() === 'left',
-        },
-        {
-            icon: 'fas fa-align-center',
-            action: (): void => toggleAlign('center'),
-            tooltip: 'Align Center',
-            checkActive: (): boolean => getCurrentAlign() === 'center',
-        },
-        {
-            icon: 'fas fa-align-right',
-            action: (): void => toggleAlign('right'),
-            tooltip: 'Align Right',
-            checkActive: (): boolean => getCurrentAlign() === 'right',
-        },
-        {
-            icon: 'fas fa-align-justify',
-            action: (): void => toggleAlign('justify'),
-            tooltip: 'Justify',
-            checkActive: (): boolean => getCurrentAlign() === 'justify',
-        },
-        {
-            icon: 'fas fa-link',
-            action: (): void => {
-                const previousUrl = editor.getAttributes('link').href;
-                let url = prompt('Enter URL', previousUrl || 'https://');
+    const buttons: Array<{
+        icon: string;
+        action: () => void;
+        tooltip: string;
+        checkActive?: () => boolean;
+        shortcut?: string;
+    }> = [
+            {
+                icon: 'fas fa-bold',
+                action: (): void => {
+                    editor.chain().focus().toggleBold().run();
+                    editor.storage.lastBold = editor.isActive('bold');
+                },
+                tooltip: 'Bold',
+                shortcut: 'Control+B',
+                checkActive: (): boolean => editor.isActive('bold'),
+            },
+            {
+                icon: 'fas fa-italic',
+                action: (): void => {
+                    editor.chain().focus().toggleItalic().run();
+                    editor.storage.lastItalic = editor.isActive('italic');
+                },
+                tooltip: 'Italic',
+                shortcut: 'Control+I',
+                checkActive: (): boolean => editor.isActive('italic'),
+            },
+            {
+                icon: 'fas fa-underline',
+                action: (): void => {
+                    editor.chain().focus().toggleUnderline().run();
+                    editor.storage.lastUnderline = editor.isActive('underline');
+                },
+                tooltip: 'Underline',
+                shortcut: 'Control+U',
+                checkActive: (): boolean => editor.isActive('underline'),
+            },
+            {
+                icon: 'fas fa-strikethrough',
+                action: (): void => {
+                    editor.chain().focus().toggleStrike().run();
+                    editor.storage.lastStrike = editor.isActive('strike');
+                },
+                tooltip: 'Strikethrough',
+                shortcut: 'Alt+Shift+5',
+                checkActive: (): boolean => editor.isActive('strike'),
+            },
+            {
+                icon: 'fas fa-superscript',
+                action: (): void => editor.chain().focus().toggleSuperscript().run(),
+                tooltip: 'Superscript',
+                shortcut: 'Control+.',
+                checkActive: (): boolean => editor.isActive('superscript'),
+            },
+            {
+                icon: 'fas fa-subscript',
+                action: (): void => editor.chain().focus().toggleSubscript().run(),
+                tooltip: 'Subscript',
+                shortcut: 'Control+,',
+                checkActive: (): boolean => editor.isActive('subscript'),
+            },
+            {
+                icon: 'fas fa-list-ul',
+                action: (): void => reapplyActiveMarksInChain(editor.chain().focus().toggleBulletList()).run(),
+                tooltip: 'Bullet list',
+                shortcut: 'Control+Shift+8',
+                checkActive: (): boolean => editor.isActive('bulletList'),
+            },
+            {
+                icon: 'fas fa-list-ol',
+                action: (): void => reapplyActiveMarksInChain(editor.chain().focus().toggleOrderedList()).run(),
+                tooltip: 'Numbered list',
+                shortcut: 'Control+Shift+7',
+                checkActive: (): boolean => editor.isActive('orderedList'),
+            },
+            {
+                icon: 'fas fa-align-left',
+                action: (): void => toggleAlign('left'),
+                tooltip: 'Align left',
+                shortcut: 'Control+Shift+L',
+                checkActive: (): boolean => getCurrentAlign() === 'left',
+            },
+            {
+                icon: 'fas fa-align-center',
+                action: (): void => toggleAlign('center'),
+                tooltip: 'Align center',
+                shortcut: 'Control+Shift+E',
+                checkActive: (): boolean => getCurrentAlign() === 'center',
+            },
+            {
+                icon: 'fas fa-align-right',
+                action: (): void => toggleAlign('right'),
+                tooltip: 'Align right',
+                shortcut: 'Control+Shift+R',
+                checkActive: (): boolean => getCurrentAlign() === 'right',
+            },
+            {
+                icon: 'fas fa-align-justify',
+                action: (): void => toggleAlign('justify'),
+                tooltip: 'Justify',
+                shortcut: 'Control+Shift+J',
+                checkActive: (): boolean => getCurrentAlign() === 'justify',
+            },
+            {
+                icon: 'fas fa-link',
+                action: (): void => {
+                    const previousUrl = editor.getAttributes('link').href;
+                    let url = prompt('Enter URL', previousUrl || 'https://');
 
-                if (url === null) return;
-                url = url.trim();
+                    if (url === null) return;
+                    url = url.trim();
 
-                if (!/^https?:\/\//i.test(url)) {
-                    url = 'https://' + url;
-                }
-
-                if (/\s/.test(url)) {
-                    alert('URLs cannot contain spaces.');
-                    return;
-                }
-
-                try {
-                    const parsed = new URL(url);
-
-                    if (
-                        !parsed.hostname.startsWith('www.') &&
-                        parsed.hostname.split('.').length === 2
-                    ) {
-                        const newHost = 'www.' + parsed.hostname;
-                        url = `${parsed.protocol}//${newHost}${parsed.pathname}${parsed.search}${parsed.hash}`;
-                    } else {
-                        url = parsed.toString();
+                    if (!/^https?:\/\//i.test(url)) {
+                        url = 'https://' + url;
                     }
 
-                    if (!parsed.hostname.includes('.')) {
-                        alert('Please enter a valid URL.');
+                    if (/\s/.test(url)) {
+                        alert('URLs cannot contain spaces.');
                         return;
                     }
-                } catch (err) {
-                    alert('Invalid URL format.');
-                    return;
-                }
 
-                if (url === '') {
-                    editor.chain().focus().unsetLink().run();
-                } else {
-                    editor.chain().focus().setLink({ href: url }).run();
-                }
+                    try {
+                        const parsed = new URL(url);
+
+                        if (
+                            !parsed.hostname.startsWith('www.') &&
+                            parsed.hostname.split('.').length === 2
+                        ) {
+                            const newHost = 'www.' + parsed.hostname;
+                            url = `${parsed.protocol}//${newHost}${parsed.pathname}${parsed.search}${parsed.hash}`;
+                        } else {
+                            url = parsed.toString();
+                        }
+
+                        if (!parsed.hostname.includes('.')) {
+                            alert('Please enter a valid URL.');
+                            return;
+                        }
+                    } catch {
+                        alert('Invalid URL format.');
+                        return;
+                    }
+
+                    if (url === '') {
+                        editor.chain().focus().unsetLink().run();
+                    } else {
+                        editor.chain().focus().setLink({ href: url }).run();
+                    }
+                },
+                tooltip: 'Insert link',
+                shortcut: 'Control+K',
+                checkActive: (): boolean => editor.isActive('link'),
             },
-            tooltip: 'Insert Link',
-            checkActive: (): boolean => editor.isActive('link'),
-        },
-        {
-            icon: 'fas fa-quote-right',
-            action: (): void => reapplyActiveMarksInChain(editor.chain().focus().toggleBlockquote()).run(),
-            tooltip: 'Blockquote',
-            checkActive: (): boolean => editor.isActive('blockquote'),
-        },
-        {
-            icon: 'fas fa-code',
-            action: (): void => reapplyActiveMarksInChain(editor.chain().focus().toggleCodeBlock()).run(),
-            tooltip: 'Code Block',
-            checkActive: (): boolean => editor.isActive('codeBlock'),
-        },
-        {
-            icon: 'fas fa-undo',
-            action: (): void => editor.chain().focus().undo().run(),
-            tooltip: 'Undo',
-        },
-        {
-            icon: 'fas fa-redo',
-            action: (): void => editor.chain().focus().redo().run(),
-            tooltip: 'Redo',
-        },
-    ];
+            {
+                icon: 'fas fa-quote-right',
+                action: (): void => reapplyActiveMarksInChain(editor.chain().focus().toggleBlockquote()).run(),
+                tooltip: 'Blockquote',
+                shortcut: 'Control+Shift+B',
+                checkActive: (): boolean => editor.isActive('blockquote'),
+            },
+            {
+                icon: 'fas fa-code',
+                action: (): void => reapplyActiveMarksInChain(editor.chain().focus().toggleCodeBlock()).run(),
+                tooltip: 'Code block',
+                shortcut: 'Control+Alt+C',
+                checkActive: (): boolean => editor.isActive('codeBlock'),
+            },
+            {
+                icon: 'fas fa-undo',
+                action: (): void => editor.chain().focus().undo().run(),
+                tooltip: 'Undo',
+                shortcut: 'Control+Z',
+            },
+            {
+                icon: 'fas fa-redo',
+                action: (): void => editor.chain().focus().redo().run(),
+                tooltip: 'Redo',
+                shortcut: 'Control+Y',
+            },
+        ];
 
     // === Font Dropdown ===
     const fontFamilies = [
@@ -582,25 +754,32 @@ export function createToolbar(editor: any): HTMLDivElement {
 
     // === Font Size ===
     const fontSizes = [
-        { label: 'Default', size: null },
-        { label: '10px', size: '10' },
-        { label: '12px', size: '12' },
-        { label: '14px', size: '14' },
-        { label: '16px', size: '16' },
-        { label: '18px', size: '18' },
-        { label: '20px', size: '20' },
-        { label: '24px', size: '24' },
-        { label: '30px', size: '30' },
-        { label: '36px', size: '36' },
-        { label: '48px', size: '48' },
-        { label: '60px', size: '60' },
-        { label: '72px', size: '72' },
+        { label: 'Default', size: null, previewSize: '14px', buttonLabel: '14px' },
+        { label: '10px', size: '10', previewSize: '10px', buttonLabel: '10px' },
+        { label: '12px', size: '12', previewSize: '12px', buttonLabel: '12px' },
+        { label: '14px', size: '14', previewSize: '14px', buttonLabel: '14px' },
+        { label: '16px', size: '16', previewSize: '16px', buttonLabel: '16px' },
+        { label: '18px', size: '18', previewSize: '18px', buttonLabel: '18px' },
+        { label: '20px', size: '20', previewSize: '20px', buttonLabel: '20px' },
+        { label: '24px', size: '24', previewSize: '24px', buttonLabel: '24px' },
+        { label: '30px', size: '30', previewSize: '30px', buttonLabel: '30px' },
+        { label: '36px', size: '36', previewSize: '36px', buttonLabel: '36px' },
+        { label: '48px', size: '48', previewSize: '48px', buttonLabel: '48px' },
+        { label: '60px', size: '60', previewSize: '60px', buttonLabel: '60px' },
+        { label: '72px', size: '72', previewSize: '72px', buttonLabel: '72px' },
     ];
 
     const fontSizeDropdown = createDropdown(
         '14px',
-        fontSizes.map(({ label, size }) => ({
+        fontSizes.map(({ label, size, previewSize, buttonLabel }) => ({
             label,
+            buttonLabel,
+            previewClass: size === null ? 'tt-fontsize-preview-default' : 'tt-fontsize-preview',
+            previewStyle: {
+                fontSize: previewSize,
+                fontWeight: size === null ? '400' : '600',
+                lineHeight: '1.15',
+            },
             action: (): void => {
                 if (size === null) {
                     editor.chain().focus().unsetFontSize().run();
@@ -616,8 +795,12 @@ export function createToolbar(editor: any): HTMLDivElement {
     toolbar.appendChild(fontSizeDropdown);
 
     const fontSizeButton = fontSizeDropdown.querySelector('.tiptap-fontsize-dropdown-button') as HTMLButtonElement;
+    fontSizeButton.title = 'Font Size';
 
     function updateFontSizeButtonLabel(): void {
+        const labelSpan = fontSizeDropdown.querySelector('.tiptap-fontsize-dropdown-button-label') as HTMLElement | null;
+        if (!labelSpan) return;
+
         const ts = editor.getAttributes('textStyle') || {};
         const fontSizeAttr = ts.fontSize ?? null;
 
@@ -626,9 +809,8 @@ export function createToolbar(editor: any): HTMLDivElement {
             const matched = fontSizes.find((f) => f.size === String(fontSizeAttr));
             label = matched?.label || `${fontSizeAttr}px`;
         }
-        if (fontSizeButton && fontSizeButton.childNodes[0]) {
-            fontSizeButton.childNodes[0].textContent = label;
-        }
+
+        labelSpan.textContent = label;
     }
 
     editor.on('transaction', updateFontSizeButtonLabel);
@@ -638,26 +820,115 @@ export function createToolbar(editor: any): HTMLDivElement {
     updateFontSizeButtonLabel();
 
     // === Heading Dropdown ===
+    function reapplyMarksForHeading(chain: any): any {
+        const isBold = editor.isActive('bold');
+        const isItalic = editor.isActive('italic');
+        const isUnderline = editor.isActive('underline');
+        const isStrike = editor.isActive('strike');
+
+        const ts = editor.getAttributes('textStyle') || {};
+        const currentFont = ts.fontFamily ?? editor.storage.lastFontFamily ?? 'Arial';
+        const currentColor = ts.color ?? editor.storage.lastFontColor ?? null;
+
+        if (isBold) chain = chain.setMark('bold');
+        if (isItalic) chain = chain.setMark('italic');
+        if (isUnderline) chain = chain.setMark('underline');
+        if (isStrike) chain = chain.setMark('strike');
+
+        if (currentFont) chain = chain.setFontFamily(currentFont);
+        if (currentColor) chain = chain.setColor(currentColor);
+
+        return chain;
+    }
+
+    const headingOptions = [
+        {
+            label: 'Paragraph',
+            buttonLabel: 'Paragraph',
+            previewClass: 'tt-heading-preview-paragraph',
+            action: (): void => {
+                let chain = editor.chain().focus().setParagraph();
+                chain = reapplyActiveMarksInChain(chain);
+                chain.run();
+            },
+        },
+        {
+            label: 'Heading 1',
+            buttonLabel: 'H1',
+            previewClass: 'tt-heading-preview-h1',
+            action: (): void => {
+                let chain = editor.chain().focus().unsetFontSize().setHeading({ level: 1 });
+                chain = reapplyMarksForHeading(chain);
+                chain.run();
+
+                editor.storage.lastFontSize = null;
+            },
+        },
+        {
+            label: 'Heading 2',
+            buttonLabel: 'H2',
+            previewClass: 'tt-heading-preview-h2',
+            action: (): void => {
+                let chain = editor.chain().focus().unsetFontSize().setHeading({ level: 2 });
+                chain = reapplyMarksForHeading(chain);
+                chain.run();
+
+                editor.storage.lastFontSize = null;
+            },
+        },
+        {
+            label: 'Heading 3',
+            buttonLabel: 'H3',
+            previewClass: 'tt-heading-preview-h3',
+            action: (): void => {
+                let chain = editor.chain().focus().unsetFontSize().setHeading({ level: 3 });
+                chain = reapplyMarksForHeading(chain);
+                chain.run();
+
+                editor.storage.lastFontSize = null;
+            },
+        },
+        {
+            label: 'Heading 4',
+            buttonLabel: 'H4',
+            previewClass: 'tt-heading-preview-h4',
+            action: (): void => {
+                let chain = editor.chain().focus().unsetFontSize().setHeading({ level: 4 });
+                chain = reapplyMarksForHeading(chain);
+                chain.run();
+
+                editor.storage.lastFontSize = null;
+            },
+        },
+        {
+            label: 'Heading 5',
+            buttonLabel: 'H5',
+            previewClass: 'tt-heading-preview-h5',
+            action: (): void => {
+                let chain = editor.chain().focus().unsetFontSize().setHeading({ level: 5 });
+                chain = reapplyMarksForHeading(chain);
+                chain.run();
+
+                editor.storage.lastFontSize = null;
+            },
+        },
+        {
+            label: 'Heading 6',
+            buttonLabel: 'H6',
+            previewClass: 'tt-heading-preview-h6',
+            action: (): void => {
+                let chain = editor.chain().focus().unsetFontSize().setHeading({ level: 6 });
+                chain = reapplyMarksForHeading(chain);
+                chain.run();
+
+                editor.storage.lastFontSize = null;
+            },
+        },
+    ];
+
     const headingDropdown = createDropdown(
         'Paragraph',
-        [
-            {
-                label: 'Paragraph',
-                action: (): void => {
-                    let chain = editor.chain().focus().setParagraph();
-                    chain = reapplyActiveMarksInChain(chain);
-                    chain.run();
-                },
-            },
-            ...Array.from({ length: 6 }, (_, i) => ({
-                label: `Heading ${i + 1}`,
-                action: (): void => {
-                    let chain = editor.chain().focus().setHeading({ level: i + 1 });
-                    chain = reapplyActiveMarksInChain(chain);
-                    chain.run();
-                },
-            })),
-        ],
+        headingOptions,
         'tiptap-heading-dropdown'
     );
 
@@ -667,23 +938,29 @@ export function createToolbar(editor: any): HTMLDivElement {
     toolbar.appendChild(headingDropdown);
 
     function updateHeadingButtonLabel(): void {
+        const labelSpan = headingDropdown.querySelector('.tiptap-heading-dropdown-button-label') as HTMLElement | null;
+        if (!labelSpan) return;
+
         let currentLabel = 'Paragraph';
+
         for (let i = 1; i <= 6; i++) {
             if (editor.isActive('heading', { level: i })) {
-                currentLabel = `Heading ${i}`;
+                currentLabel = `H${i}`;
                 break;
             }
         }
-        if (editor.isActive('paragraph')) currentLabel = 'Paragraph';
 
-        if (headingButton && headingButton.childNodes[0]) {
-            (headingButton.childNodes[0] as any).textContent = currentLabel;
+        if (editor.isActive('paragraph')) {
+            currentLabel = 'Paragraph';
         }
+
+        labelSpan.textContent = currentLabel;
     }
 
     editor.on('transaction', updateHeadingButtonLabel);
     editor.on('selectionUpdate', updateHeadingButtonLabel);
     editor.on('update', updateHeadingButtonLabel);
+
     updateHeadingButtonLabel();
 
     // === Table Dropdown ===
@@ -693,79 +970,33 @@ export function createToolbar(editor: any): HTMLDivElement {
             {
                 label: 'Insert Table',
                 action: (): void => {
-                    const before = snapshotTypingMarks();
+                    const lastFont = editor.storage.lastFontFamily || 'Arial';
+                    const lastSize = editor.storage.lastFontSize || null;
+                    const lastColor = editor.storage.lastFontColor || null;
 
                     editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
 
                     setTimeout(() => {
-                        restoreTypingMarks(before);
-                        try { (editor as any).__kixSyncLastTypographyFromSelection?.(); } catch { }
+                        ensureTextCursorInsideCell();
+
+                        let chain = editor.chain().focus();
+                        chain = chain.setFontFamily(lastFont);
+                        if (lastSize) chain = chain.setFontSize(lastSize);
+                        if (lastColor) chain = chain.setColor(lastColor);
+
+                        chain.run();
                     }, 0);
-                }
+                },
             },
-            { label: 'Insert Row Above', action: (): void => editor.chain().focus().addRowBefore().run() },
-            { label: 'Insert Row Below', action: (): void => editor.chain().focus().addRowAfter().run() },
-            { label: 'Insert Column Left', action: (): void => editor.chain().focus().addColumnBefore().run() },
-            { label: 'Insert Column Right', action: (): void => editor.chain().focus().addColumnAfter().run() },
-            { label: 'Delete Row', action: (): void => editor.chain().focus().deleteRow().run() },
-            { label: 'Delete Column', action: (): void => editor.chain().focus().deleteColumn().run() },
-            { label: 'Merge Cells', action: (): void => editor.chain().focus().mergeCells().run() },
-            { label: 'Split Cell', action: (): void => editor.chain().focus().splitCell().run() },
-            { label: 'Toggle Header Cell', action: (): void => editor.chain().focus().toggleHeaderCell().run() },
             {
-                label: 'Toggle Cell Border',
+                label: 'Delete Table',
                 action: (): void => {
-                    const { state } = editor.view;
-                    const { selection } = state;
-                    const $pos = selection.$anchor;
-
-                    let cellPos: number | null = null;
-
-                    for (let depth = $pos.depth; depth > 0; depth--) {
-                        const node = $pos.node(depth);
-                        if (node.type.name === 'tableCell' || node.type.name === 'tableHeader') {
-                            cellPos = $pos.before(depth);
-                            break;
-                        }
-                    }
-
-                    if (cellPos === null) {
-                        console.warn('[Toolbar] No cell or header found.');
-                        return;
-                    }
-
-                    const cellNode = state.doc.nodeAt(cellPos);
-                    if (!cellNode || !cellNode.attrs) {
-                        console.warn('[Toolbar] Invalid cell node at pos:', cellPos);
-                        return;
-                    }
-
-                    const existingStyle = cellNode.attrs.style || '';
-                    const isHidden = existingStyle.includes('border: none');
-
-                    let updatedStyle: string;
-
-                    if (isHidden) {
-                        updatedStyle = existingStyle
-                            .split(';')
-                            .filter((s) => s.trim() && !s.trim().startsWith('border'))
-                            .join(';')
-                            .trim();
-                    } else {
-                        const cleanedStyle = existingStyle
-                            .split(';')
-                            .filter((s) => s.trim() && !s.trim().startsWith('border'))
-                            .join(';')
-                            .trim();
-                        updatedStyle = `${cleanedStyle}; border: none !important; border-width: 0 !important; border-style: none !important;`;
-                    }
-
-                    const result = editor.chain().focus().setCellAttribute('style', updatedStyle).run();
-                }
+                    editor.chain().focus().deleteTable().run();
+                },
             },
-            { label: 'Delete Table', action: (): void => editor.chain().focus().deleteTable().run() },
         ],
-        'tiptap-table-dropdown'
+        'tiptap-table-dropdown',
+        false
     );
 
     const tableButton = tableDropdown.querySelector('.tiptap-table-dropdown-button') as HTMLButtonElement;
@@ -792,21 +1023,29 @@ export function createToolbar(editor: any): HTMLDivElement {
         highlightColors.map(({ label, color }) => ({
             label,
             action: (): void => {
-                const chain = editor.chain().focus();
-                chain.unsetHighlight();
+                let chain = editor.chain().focus();
+
+                chain = chain.unsetHighlight();
+
+                chain = reapplyActiveMarksInChain(chain, { includeHighlight: false });
 
                 if (color !== null) {
-                    chain.setHighlight({ color });
-                    editor.storage.lastHighlightColor = color;
-                } else {
-                    editor.storage.lastHighlightColor = null;
+                    chain = chain.setHighlight({ color });
                 }
 
                 chain.run();
 
+                editor.storage.lastHighlightColor = color ?? null;
+
+                if (color === null) {
+                    clearStoredHighlightMark();
+                }
+
                 if (highlightIcon) {
                     highlightIcon.style.backgroundColor = color || 'transparent';
                 }
+
+                updateActiveButtons();
             },
         })),
         'tiptap-highlight-dropdown'
@@ -826,16 +1065,23 @@ export function createToolbar(editor: any): HTMLDivElement {
 
     const highlightIcon = highlightButton.querySelector('.highlight-icon') as HTMLElement;
 
-    editor.on('selectionUpdate', () => {
-        const currentColor =
-            editor.getAttributes('highlight')?.color ??
-            editor.storage.lastHighlightColor ??
-            null;
+    const updateHighlightIndicator = (): void => {
+        const currentColor = editor.getAttributes('highlight')?.color ?? null;
 
         if (highlightIcon) {
             highlightIcon.style.backgroundColor = currentColor || 'transparent';
         }
+    };
+
+    editor.on('selectionUpdate', updateHighlightIndicator);
+    editor.on('transaction', ({ transaction }: any): void => {
+        if (transaction.selectionSet || transaction.docChanged) {
+            updateHighlightIndicator();
+        }
     });
+    editor.on('update', updateHighlightIndicator);
+
+    updateHighlightIndicator();
 
     // === Text Color Picker ===
 
@@ -859,6 +1105,7 @@ export function createToolbar(editor: any): HTMLDivElement {
 
         chain.setColor(color);
         editor.storage.lastFontColor = color;
+        editor.storage.__userSetColor = true;
 
         if (recordRecent) {
             if (!recentColors.includes(color)) {
@@ -883,7 +1130,8 @@ export function createToolbar(editor: any): HTMLDivElement {
         'd-inline-flex',
         'align-items-center',
         'justify-content-center',
-        'color-picker-wrapper'
+        'color-picker-wrapper',
+        'tiptap-text-color-button'
     );
     colorButtonWrapper.style.padding = '0 6px';
     colorButtonWrapper.style.height = '32px';
@@ -893,17 +1141,20 @@ export function createToolbar(editor: any): HTMLDivElement {
     colorButtonWrapper.setAttribute('aria-expanded', 'false');
 
     const iconWrapper = document.createElement('span');
+    iconWrapper.className = 'tiptap-text-color-icon';
     iconWrapper.style.display = 'flex';
     iconWrapper.style.flexDirection = 'column';
     iconWrapper.style.alignItems = 'center';
     iconWrapper.style.gap = '1px';
 
     const aIcon = document.createElement('span');
+    aIcon.className = 'tiptap-text-color-letter';
     aIcon.textContent = 'A';
     aIcon.style.fontSize = '17px';
     aIcon.style.lineHeight = '16px';
 
     const underline = document.createElement('span');
+    underline.className = 'tiptap-text-color-underline';
     underline.style.display = 'block';
     underline.style.width = '16px';
     underline.style.height = '2px';
@@ -914,11 +1165,13 @@ export function createToolbar(editor: any): HTMLDivElement {
     iconWrapper.appendChild(underline);
 
     const caretSpan = document.createElement('span');
+    caretSpan.className = 'tiptap-text-color-caret';
     caretSpan.textContent = '▾';
     caretSpan.style.fontSize = '10px';
     caretSpan.style.marginLeft = '4px';
 
     const contentWrapper = document.createElement('span');
+    contentWrapper.className = 'tiptap-text-color-content';
     contentWrapper.style.display = 'inline-flex';
     contentWrapper.style.alignItems = 'center';
     contentWrapper.style.gap = '2px';
@@ -1003,6 +1256,7 @@ export function createToolbar(editor: any): HTMLDivElement {
 
             btn.onclick = (e: MouseEvent): void => {
                 e.stopPropagation();
+                ensureTextCursorInsideCell();
                 applyTextColor(color);
                 hideColorDropdown();
             };
@@ -1060,6 +1314,7 @@ export function createToolbar(editor: any): HTMLDivElement {
 
         defaultBtn.onclick = (e: MouseEvent): void => {
             e.stopPropagation();
+            ensureTextCursorInsideCell();
             applyTextColor(defaultTextColor);
             hideColorDropdown();
         };
@@ -1111,11 +1366,13 @@ export function createToolbar(editor: any): HTMLDivElement {
         renderColorDropdownItems();
         colorDropdown.style.display = 'block';
         colorButtonWrapper.setAttribute('aria-expanded', 'true');
+        colorButtonWrapper.classList.add('is-active');
     };
 
     const hideColorDropdown = (): void => {
         colorDropdown.style.display = 'none';
         colorButtonWrapper.setAttribute('aria-expanded', 'false');
+        colorButtonWrapper.classList.remove('is-active');
     };
 
     const toggleColorDropdown = (): void => {
@@ -1123,6 +1380,11 @@ export function createToolbar(editor: any): HTMLDivElement {
 
         document.querySelectorAll('.tiptap-color-dropdown-menu').forEach((el): void => {
             (el as HTMLElement).style.display = 'none';
+        });
+
+        document.querySelectorAll('.tiptap-text-color-button').forEach((el): void => {
+            el.classList.remove('is-active');
+            el.setAttribute('aria-expanded', 'false');
         });
 
         if (isVisible) {
@@ -1149,8 +1411,10 @@ export function createToolbar(editor: any): HTMLDivElement {
 
     const updateColorIndicator = (): void => {
         const currentColor = getCurrentTextColor();
-        aIcon.style.color = currentColor || defaultTextColor;
-        underline.style.backgroundColor = currentColor || defaultTextColor;
+        const safeColor = currentColor || defaultTextColor;
+
+        aIcon.style.color = safeColor;
+        underline.style.backgroundColor = safeColor;
     };
 
     editor.on('selectionUpdate', updateColorIndicator);
@@ -1309,8 +1573,8 @@ export function createToolbar(editor: any): HTMLDivElement {
     toolbar.appendChild(createSpecialCharsDropdown(editor));
 
     // === Buttons ===
-    buttons.forEach(({ icon, action, tooltip, checkActive }) => {
-        toolbar.appendChild(createIconButton(icon, action, tooltip, checkActive));
+    buttons.forEach(({ icon, action, tooltip, checkActive, shortcut }: any) => {
+        toolbar.appendChild(createIconButton(icon, action, tooltip, checkActive, shortcut));
     });
 
     // === Source Mode ===
@@ -1344,7 +1608,9 @@ export function createToolbar(editor: any): HTMLDivElement {
                     if (!sourceTextarea) return;
                     const safeHtml = sanitizeHtmlForTiptap(sourceTextarea.value);
                     withContentCheckDisabled(editor, () => {
-                        editor.commands.setContent(safeHtml, true);
+                        editor.commands.setContent(safeHtml, true, {
+                            preserveWhitespace: 'full',
+                        });
                     });
                 };
 
@@ -1392,20 +1658,76 @@ export function createToolbar(editor: any): HTMLDivElement {
     toolbar.appendChild(toggleSourceModeButton);
 
     // === Reset Button States ===
+    const removeHighlightFromStoredMarks = (): void => {
+        try {
+            const { state, view } = editor;
+            const currentMarks = state.storedMarks || state.selection.$from.marks();
+
+            const nextMarks = Array.from(currentMarks || []).filter(
+                (mark: any) => mark?.type?.name !== 'highlight',
+            );
+
+            view.dispatch(
+                state.tr.setStoredMarks(nextMarks.length ? nextMarks : null),
+            );
+        } catch {
+            // noop
+        }
+    };
+
+    const forceClearHighlightState = (): void => {
+        editor.storage.lastHighlightColor = null;
+        editor.storage.__highlightClearedByUser = true;
+
+        removeHighlightFromStoredMarks();
+
+        try {
+            const { state, view } = editor;
+            const tr = state.tr;
+
+            tr.removeStoredMark(state.schema.marks.highlight);
+
+            view.dispatch(tr);
+        } catch {
+            // noop
+        }
+    };
+
     const clearFormattingButton = createIconButton(
         'fas fa-eraser',
         (): void => {
+            ensureTextCursorInsideCell();
+
             const { state, view } = editor;
 
             const wantFamily = 'Arial';
             const wantSize = '14';
             const wantColor = defaultTextColor;
 
+            try {
+                editor
+                    .chain()
+                    .focus()
+                    .clearNodes()
+                    .setParagraph()
+                    .unsetHighlight()
+                    .unsetBold()
+                    .unsetItalic()
+                    .unsetUnderline()
+                    .unsetStrike()
+                    .setFontFamily(wantFamily)
+                    .setFontSize(wantSize)
+                    .setColor(wantColor)
+                    .run();
+            } catch {
+                // fallback below still resets stored state
+            }
+
+            const marks: any[] = [];
             const m = state.schema.marks as any;
-            const stored: any[] = [];
 
             if (m.textStyle) {
-                stored.push(
+                marks.push(
                     m.textStyle.create({
                         fontFamily: wantFamily,
                         fontSize: wantSize,
@@ -1413,39 +1735,57 @@ export function createToolbar(editor: any): HTMLDivElement {
                     }),
                 );
             } else {
-                if (m.fontFamily) stored.push(m.fontFamily.create({ fontFamily: wantFamily }));
-                if (m.fontSize) stored.push(m.fontSize.create({ fontSize: wantSize }));
-                if (m.color) stored.push(m.color.create({ color: wantColor }));
+                if (m.fontFamily) {
+                    marks.push(m.fontFamily.create({ fontFamily: wantFamily }));
+                }
+
+                if (m.fontSize) {
+                    marks.push(m.fontSize.create({ fontSize: wantSize }));
+                }
+
+                if (m.color) {
+                    marks.push(m.color.create({ color: wantColor }));
+                }
             }
 
-            view.dispatch(state.tr.setStoredMarks(stored.length ? stored : null));
+            const tr = editor.state.tr.setStoredMarks(marks);
+            view.dispatch(tr);
             view.focus();
+
+            forceClearHighlightState();
 
             editor.storage.lastFontFamily = wantFamily;
             editor.storage.lastFontSize = wantSize;
             editor.storage.lastFontColor = wantColor;
-            editor.storage.lastHighlightColor = null;
+
             editor.storage.lastBold = false;
             editor.storage.lastItalic = false;
             editor.storage.lastUnderline = false;
             editor.storage.lastStrike = false;
+
             skipNextFormatReapply = true;
 
-            recentColors = [wantColor, ...recentColors.filter((c) => c !== wantColor)].slice(0, 8);
-
-            const highlightIconEl = toolbar.querySelector('.highlight-icon') as HTMLElement;
-            if (highlightIconEl) highlightIconEl.style.backgroundColor = 'transparent';
+            editor.storage.__userSetColor = true;
 
             const fontBtn = toolbar.querySelector('.tiptap-font-dropdown-button') as HTMLElement;
-            if (fontBtn?.childNodes?.[0]) (fontBtn.childNodes[0] as any).textContent = wantFamily;
+            if (fontBtn?.childNodes?.[0]) {
+                (fontBtn.childNodes[0] as any).textContent = wantFamily;
+            }
 
             const fontSizeBtn = toolbar.querySelector('.tiptap-fontsize-dropdown-button') as HTMLElement;
-            if (fontSizeBtn?.childNodes?.[0]) (fontSizeBtn.childNodes[0] as any).textContent = `${wantSize}px`;
+            if (fontSizeBtn?.childNodes?.[0]) {
+                (fontSizeBtn.childNodes[0] as any).textContent = `${wantSize}px`;
+            }
+
+            if (highlightIcon) {
+                highlightIcon.style.backgroundColor = 'transparent';
+            }
 
             updateActiveButtons();
             updateColorIndicator();
+            updateHighlightIndicator();
         },
-        'Plain typing (reset)',
+        'Plain typing (reset)'
     );
 
     toolbar.appendChild(clearFormattingButton);
@@ -1527,44 +1867,22 @@ export function createToolbar(editor: any): HTMLDivElement {
         createIconButton('fas fa-outdent', adjustIndent(-1), 'Outdent')
     );
 
-
-
-    // === Merge Cells Button ===
-    const mergeButton = createIconButton('fas fa-object-group', () => {
-        editor.chain().focus().mergeCells().run();
-    }, 'Merge Selected Cells');
-
-    mergeButton.style.display = 'none';
-    toolbar.appendChild(mergeButton);
-
-    editor.on('selectionUpdate', () => {
-        const state = editor.view.state;
-        const selection: any = state.selection;
-
-        toolbar.querySelectorAll('button').forEach((btn) => {
-            const checker = (btn as any)._checkActive;
-            if (typeof checker === 'function') {
-                btn.classList.toggle('is-active', checker());
-            }
-        });
-
-        const isTableSelection = selection && '$anchorCell' in selection && '$headCell' in selection;
-
-        let isMultiCell = false;
-        if (isTableSelection) {
-            const anchorCell = selection.$anchorCell;
-            const headCell = selection.$headCell;
-
-            if (anchorCell && headCell && typeof anchorCell.eq === 'function') {
-                isMultiCell = !anchorCell.eq(headCell);
-            }
-        }
-
-        mergeButton.style.display = isMultiCell ? 'inline-block' : 'none';
-    });
-
     // === Find & Replace ===
     addFindReplace(toolbar, editor, createIconButton);
+
+    // === AccessibilityHelpButton ===
+    const accessibilityHelpButton = createIconButton(
+        'fas fa-universal-access',
+        (): void => {
+            const dialog = document.querySelector('.tiptap-a11y-dialog-overlay') as any;
+            dialog?.open?.();
+        },
+        'Accessibility help',
+        undefined,
+        'Alt+0'
+    );
+
+    toolbar.appendChild(accessibilityHelpButton);
 
     return toolbar;
 }

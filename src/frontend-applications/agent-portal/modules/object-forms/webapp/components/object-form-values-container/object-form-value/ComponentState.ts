@@ -27,12 +27,12 @@ export class ComponentState extends AbstractComponentState {
         public showVisibilityBadge: boolean = false,
         public enabled: boolean = false,
         public elementId: string = IdService.generateDateBasedId('object-form-value-'),
-        public labelId: string = IdService.generateDateBasedId('label-'),
+        public labelId: string = 'label-' + elementId,
         public formValues: ObjectFormValue[] = [],
         public isEmpty: boolean = false,
         public configReadOnly: boolean = false,
         public displayNone: boolean = false,
-        public prepared: boolean = false
+        public prepared: boolean = false,
     ) {
         super();
     }

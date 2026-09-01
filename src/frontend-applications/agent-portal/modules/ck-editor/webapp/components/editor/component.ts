@@ -37,6 +37,10 @@ class EditorComponent {
     }
 
     public async onMount(): Promise<void> {
+        if (this.state.readOnly) {
+            return;
+        }
+
         this.editor = new CKEditor5(this.state.id);
         this.editor.addChangeListener(() => {
             if (this.changeTimeout) {
@@ -82,7 +86,7 @@ class EditorComponent {
     }
 
     public getValue(): string {
-        return this.editor.getValue();
+        return this.state.readOnly ? this.input.value : this.editor.getValue();
     }
 
     public editorClicked(event: any): void {

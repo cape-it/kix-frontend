@@ -34,7 +34,7 @@ div.tabbar {
 
             cursor: pointer;
 
-            &[active] {
+            &.active {
                 background-color: @secondary-5;
                 font-weight: bold;
                 color: @secondary-0;
@@ -48,6 +48,10 @@ div.tabbar {
             &.blocked {
                 background-color: lighten(@secondary-3, 30);
                 color: lighten(@secondary-0, 30);
+            }
+
+            &:focus-visible {
+                outline-offset: -0.2rem;
             }
 
             div.tab-icon-container {
@@ -144,6 +148,9 @@ div.tabbar {
             &:hover {
                 background-color: darken(@secondary-3, 20%);
             }
+            &:focus-visible {
+                outline-offset: -0.2rem;
+            }
         }
 
         div.tab-closeall {
@@ -159,6 +166,10 @@ div.tabbar {
             &:hover {
                 background-color: darken(@secondary-3, 20%);
             }
+
+            &:focus-visible {
+                outline-offset: -0.2rem;
+            }
         }
 
         div.tab-content {
@@ -172,7 +183,7 @@ div.tabbar {
                 height: unset;
                 color: @secondary-0;
 
-                &[active] {
+                &.active {
                     border-bottom: 2px solid @primary-3;
                 }
 

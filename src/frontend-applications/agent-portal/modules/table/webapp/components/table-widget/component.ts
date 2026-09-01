@@ -96,7 +96,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             this.state.icon = this.state.widgetConfiguration.icon;
             this.state.predefinedTableFilter = settings.predefinedTableFilters ? settings.predefinedTableFilters : [];
             await this.prepare();
-            this.state.showFilterReset = this.state.table.isFiltered();
+            this.state.showFilterReset = this.state.table?.isFiltered();
             this.initEventSubscriber();
             this.state.filterValue = this.state.table ? this.state.table.getFilterValue() : null;
             this.prepareContextDependency(settings);
@@ -210,8 +210,13 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         this.prepareTitle();
     }
 
-    public resetFilter(): void {
+    public resetFilter(event: any): void {
         this.state.table.resetFilter(true);
+        let focusElement: any;
+        const isEnterKey = event?.key === 'Enter';
+        if (isEnterKey) {
+            focusElement = document.activeElement;
+        }
         const filterComponent = (this as any).getComponent('table-widget-filter');
         if (filterComponent) {
             filterComponent.reset();
@@ -220,6 +225,12 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         this.state.filterValue = null;
         this.setObjectList();
         this.prepareTitle();
+        if (isEnterKey) {
+            if (focusElement) {
+                const closestFilter = focusElement.closest('div.widget-filter').querySelector('button.kix-icon-filter');
+                (closestFilter as any).focus({ focusVisible: true });
+            }
+        }
     }
 
     private prepareContextDependency(settings: TableWidgetConfiguration): void {
@@ -238,9 +249,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             },
             objectListChanged: async (objectType: KIXObjectType | string): Promise<void> => {
                 if (isContextDependent && objectType === this.objectType) {
-                    this.state.loading = true;
                     await this.reloadTable(settings);
-                    setTimeout(() => this.state.loading = false, 50);
                 }
             },
             sidebarRightToggled: (): void => { return; },
@@ -249,7 +258,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             },
             additionalInformationChanged: (key: string, value: any): void => {
                 if (key === AdditionalContextInformation.OBJECT_DEPENDENCY) {
-                    this.reloadTable(settings);
+                    this.reloadTable(settings, true);
                 }
             }
         };
@@ -271,7 +280,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         this.context?.registerListener('table-widget-' + this.state.instanceId, this.contextListener);
     }
 
-    private async reloadTable(settings: TableWidgetConfiguration): Promise<void> {
+    private async reloadTable(settings: TableWidgetConfiguration, byDependency?: boolean): Promise<void> {
         if (this.state.table?.isFiltered()) {
             if (settings?.resetFilterOnReload && !this.state.table.isBackendFilterSupported()) {
                 this.state.table.resetFilter();
@@ -282,7 +291,11 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             }
         }
 
-        await this.prepare();
+        if (this.state.table && !byDependency) {
+            await this.state.table.reload();
+        } else {
+            await this.prepare();
+        }
     }
 
     private async prepareFormDependency(): Promise<void> {

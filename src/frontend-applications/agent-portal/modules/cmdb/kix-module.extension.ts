@@ -25,8 +25,12 @@ class Extension extends KIXExtension implements IKIXModuleExtension {
     public external: boolean = false;
 
     public initComponents: UIComponent[] = [
+        new UIComponent('cmdb-module-component', '/kix-module-cmdb$0/webapp/core/CMDBUIModule', [
+            new UIComponentPermission('cmdb/configitems', [CRUD.READ]),
+            new UIComponentPermission('system/cmdb/classes', [CRUD.READ])
+        ]),
         new UIComponent('cmdb-admin-module-component', '/kix-module-cmdb$0/webapp/core/CMDBAdminUIModule', [
-            new UIComponentPermission('system/cmdb/classes', [CRUD.CREATE], true)
+            new UIComponentPermission('system/cmdb/classes', [CRUD.CREATE])
         ]),
         new UIComponent('cmdb-module-read-component', '/kix-module-cmdb$0/webapp/core/CMDBReadUIModule', [
             new UIComponentPermission('cmdb/configitems', [CRUD.READ])
@@ -48,6 +52,10 @@ class Extension extends KIXExtension implements IKIXModuleExtension {
         ),
         new UIComponent(
             'cmdb-admin-general-catalog', '/kix-module-cmdb$0/webapp/components/cmdb-admin-general-catalog', []
+        ),
+        new UIComponent(
+            'cmdb-ticket-new-selection-overlay',
+            '/kix-module-cmdb$0/webapp/components/cmdb-ticket-new-selection-overlay', []
         ),
         new UIComponent('cmdb-module', '/kix-module-cmdb$0/webapp/components/cmdb-module', []),
         new UIComponent('config-item-info', '/kix-module-cmdb$0/webapp/components/config-item-info', []),

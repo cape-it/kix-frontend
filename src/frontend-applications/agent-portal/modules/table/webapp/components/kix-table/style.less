@@ -61,10 +61,17 @@
                     }
 
                     &.check {
-                        padding-left: @margin-small*2;
+                        >div {
+                            padding-left: @margin-small*2;
+                            display: grid;
+                            align-items: center;
+                            height: 100%;
 
-                        >input {
-                            vertical-align: middle;
+                            >input {
+                                vertical-align: middle;
+                                height: max-content;
+                                width: max-content;
+                            }
                         }
                     }
 
@@ -78,11 +85,21 @@
                             align-items: center;
 
                             &.with-sortable:not(.filter-is-shown) {
-                                cursor: pointer;
+                                >div {
+                                    cursor: pointer;
+                                }
 
-                                &:not(.filter-hovered):hover {
-                                    >div>.sortable {
-                                        display: grid;
+                                &:not(.filter-hovered) {
+                                    &:hover {
+                                        >div>.sortable {
+                                            display: grid;
+                                        }
+                                    }
+
+                                    >div:focus {
+                                        .sortable {
+                                            display: grid;
+                                        }
                                     }
                                 }
                             }
@@ -133,6 +150,7 @@
                                 align-items: center;
                                 border-radius: @border-radius;
                                 cursor: pointer;
+                                background-color: transparent;
 
                                 &:hover:not(.resize-active),
                                 &.filter-active {
@@ -169,7 +187,7 @@
             background-color: @secondary-6;
 
             &:not(.with-toggle) {
-                >tr:not(.spacer-rows):not(.opened):not(:hover):nth-of-type(even) {
+                >tr:not(.spacer-rows):not(.opened):not(:hover):not(:focus-visible):nth-of-type(even) {
                     background-color: @secondary-5;
 
                     &.fist-column-fixed {
@@ -192,7 +210,7 @@
             }
 
             &.with-toggle {
-                >tr:not(.spacer-rows):not(.opened):not(:hover):nth-of-type(4n+3) {
+                >tr:not(.spacer-rows):not(.opened):not(:hover):not(:focus-visible):nth-of-type(4n+3) {
                     background-color: @secondary-5;
 
                     &.fist-column-fixed {
@@ -282,12 +300,42 @@
                                     box-shadow: 1px 0 0 0 inset @secondary-4, 0 2px 2px 0 @secondary-2, 2px 1px 2px 0 @secondary-2;
                                 }
                             }
+
+                            &:hover,
+                            &:focus-visible {
+                                background-color: @primary-4;
+                                outline: 0;
+
+                                &.fist-column-fixed {
+                                    >:first-child:not(.check) {
+                                        background-color: @primary-4;
+                                    }
+
+                                    >.check+td {
+                                        background-color: @primary-4;
+                                    }
+                                }
+
+                                >.check {
+                                    >div {
+                                        background-color: @primary-4;
+                                    }
+                                }
+
+                                >.toggle {
+                                    >div {
+                                        background-color: @primary-4;
+                                    }
+                                }
+                            }
                         }
                     }
 
-                    &:hover:not(.opened) {
+                    &:hover:not(.opened),
+                    &:focus-visible:not(.opened) {
                         background-color: @secondary-3;
                         border-color: @secondary-2;
+                        outline: 0;
 
                         &:not(.spacer-rows):not(.empty-row) {
                             >td:not(.toggle):not(.column-spacer) {
@@ -345,9 +393,13 @@
                             top: 0;
                             bottom: 0;
                             right: 0;
+                            align-content: center;
+                            display: grid;
+                            height: 100%;
 
                             >input {
-                                height: 100%;
+                                height: max-content;
+                                width: max-content;
                             }
                         }
                     }
@@ -371,6 +423,10 @@
                                 .icon-font-size-normal;
                                 color: @secondary-0;
                                 vertical-align: middle;
+                            }
+
+                            &:focus-visible {
+                                outline-offset: -3px;
                             }
                         }
                     }
@@ -419,7 +475,7 @@
                                 }
                             }
 
-                            >span.text {
+                            >.text {
                                 .shorten-text;
                             }
                         }

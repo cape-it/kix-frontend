@@ -10,6 +10,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 <span
     title=state.title
     aria-label=state.title
-    role="cell"
+    role="button"
+    tabindex=0
     on-click("showPreview")
-    class="kix-icon-searchtemplate-faq"/>
+    on-keydown("showPreview")
+    class="kix-icon-searchtemplate-faq"
+/>

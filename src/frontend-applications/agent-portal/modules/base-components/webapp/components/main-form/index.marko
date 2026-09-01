@@ -12,19 +12,22 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         pages=component.getValidPages()
         activePageIndex=state.activePageIndex
         before
-        on-showPage("showPage")/>
+        on-showPage("showPage")
+    />
     <form autocomplete="off" class="form">
         <input
             id="username"
             style="display:none"
             type="text"
-            name="fakeusernameremembered">
+            name="fakeusernameremembered"
+        >
         <input
             id="password"
             style="display:none"
             type="password"
             name="fakepasswordremembered"
-            autocomplete="off">
+            autocomplete="off"
+        >
         <if(state.formInstance && state.formInstance.form && state.formId)>
             <for|page, index| of=component.getValidPages()>
                 <div class={
@@ -34,7 +37,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     <for|group| of=page.groups>
                         <if(page.groups.length > 1 || page.showSingleGroup)>
                             <widget
-                                contextInstanceId=input.contextInstanceId
+                                contextInstanceId=(
+                                    input.contextInstanceId ||
+                                    component.contextInstanceId
+                                )
                                 instanceId="form-group"
                                 minimizeInstanceId="form-group-" + group.id
                                 title=group.name
@@ -42,13 +48,19 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     "handleFormGroupMinimizeState",
                                     group.name,
                                 )
-                                key=group.name>
+                                key=group.name
+                            >
                                 <@content>
                                     <field-container
                                         fields=group.formFields
                                         formId=state.formId
                                         additionalFieldControlsNeeded=state.additionalFieldControlsNeeded
-                                        draggable=group.draggableFields/>
+                                        draggable=group.draggableFields
+                                        contextInstanceId=(
+                                            input.contextInstanceId ||
+                                            component.contextInstanceId
+                                        )
+                                    />
                                 </@content>
                             </widget>
                             <if(group.separatorString)>
@@ -62,7 +74,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 fields=group.formFields
                                 formId=state.formId
                                 additionalFieldControlsNeeded=state.additionalFieldControlsNeeded
-                                draggable=group.draggableFields/>
+                                draggable=group.draggableFields
+                                contextInstanceId=(
+                                    input.contextInstanceId ||
+                                    component.contextInstanceId
+                                )
+                            />
                         </else>
                     </for>
                 </div>
@@ -72,5 +89,6 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <form-page-menu
         pages=component.getValidPages()
         activePageIndex=state.activePageIndex
-        on-showPage("showPage")/>
+        on-showPage("showPage")
+    />
 </div>

@@ -74,7 +74,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 </macro>
 
 <macro name="article-header">
-    <div
+    <button
+        type="button"
         class=[
             "header",
             {
@@ -87,14 +88,15 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             articleCountNumber=input.articleCountNumber
             fromDisplayName=state.fromDisplayName
             on-actionListClicked("doNotToggleArticle")/>
-    </div>
+    </button>
 </macro>
 
 <macro name="article-footer">
     <if(state.showContent)>
         <if(
-            Array.isArray(state.articleAttachments) &&
-            state.articleAttachments.length
+            (Array.isArray(state.articleAttachments) &&
+                state.articleAttachments.length) ||
+            state.hasInlineAttachments
         )>
             <div class="d-flex flex-column d-flex flex-column p-2 mb-2">
 
@@ -203,13 +205,16 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <if(state.show && state.article)>
         <left-avatar/>
         <div
-            style=`background-color: ${state.backgroundColor};`
+            style=`background-color: ${state.backgroundColor};
+                overflow: ${state.articleExpanded ? "hidden" : "visible"}`
             class="message w-100 p-2 rounded shadow-sm">
             <article-header/>
             <if(state.articleExpanded)>
                 <if(state.showContent)>
                     <article-receiver-list/>
-                    <div key="message-body" class="my-2 border rounded">
+                    <div
+                        key="message-body"
+                        class="message-body my-2 border rounded">
                         <ticket-article-content article=component.detailedArticle/>
                     </div>
                 </if>

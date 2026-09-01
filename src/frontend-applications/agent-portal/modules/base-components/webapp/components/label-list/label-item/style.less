@@ -17,7 +17,11 @@
         margin-right: @margin-small;
     }
 
-    >.label-item {
+    &:focus-within:has(.interactable:focus-visible) {
+        outline: @focus-outline;
+    }
+
+    .label-item {
         display: grid;
         grid-auto-flow: column;
         align-items: center;
@@ -27,9 +31,17 @@
         border-radius: @border-radius;
         padding: 0 @margin-small;
         white-space: nowrap;
+        cursor: default;
 
         &.toggled {
             border: 1px solid @secondary-7;
+        }
+
+        &:hover {
+            background-color: @secondary-2;
+            >button {
+                background-color: @secondary-2;
+            }
         }
 
         span:first-child[class^="kix-icon-"],
@@ -46,10 +58,20 @@
             font-size: .75rem;
             color: @secondary-2;
             cursor: pointer;
+            background-color: transparent;
+            border: 0;
 
             &:hover {
                 color: darken(@secondary-2, 20%);
             }
         }
+    }
+}
+
+.interactable {
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: none;
     }
 }

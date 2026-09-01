@@ -70,7 +70,8 @@ export class JobRunHistoryTableFactory extends TableFactory {
             ),
             new DefaultColumnConfiguration(
                 null, null, null, JobRunProperty.LOGS, false, true, true, false, undefined,
-                false, false, false, DataType.STRING, false, 'job-run-log-download-cell', 'Translatable#Download log'
+                false, false, false, DataType.STRING, false, 'job-run-log-download-cell', 'Translatable#Download log',
+                undefined, undefined, undefined, undefined, undefined, true
             )
         ];
 
@@ -78,7 +79,8 @@ export class JobRunHistoryTableFactory extends TableFactory {
             tableConfiguration = new TableConfiguration(null, null, null,
                 KIXObjectType.JOB_RUN,
                 new KIXObjectLoadingOptions(
-                    null, 'JobRun.-StartTime:datetime', 20
+                    null, 'JobRun.-StartTime:datetime', 20,
+                    null, null, null, null, 0
                 ),
                 10, tableColumns, [], null, null, null,
                 null, TableHeaderHeight.SMALL

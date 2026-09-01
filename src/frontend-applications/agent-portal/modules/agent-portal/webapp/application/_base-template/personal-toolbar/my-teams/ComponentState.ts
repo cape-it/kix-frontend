@@ -7,15 +7,17 @@
  * --
  */
 
-import { AbstractComponentState } from '../../../../../../base-components/webapp/core/AbstractComponentState';
+import { ContextMenuStateComponentState } from '../../../../../../base-components/webapp/core/ContextMenuStateComponentState';
 import { QueueInformation } from './QueueInformation';
 
-export class ComponentState extends AbstractComponentState {
+export class ComponentState extends ContextMenuStateComponentState {
 
     public constructor(
         public queues: QueueInformation[] = [],
         public prepared: boolean = false,
-        public isMobile: boolean = false
+        public isMobile: boolean = false,
+        public tagPrefix: string = 'myqueues',
+        public description: string = 'Translatable#This button has a submenu that can be opened or closed using the spacebar. You can navigate within the submenu using the arrow keys. Pressing Enter executes the selected item from the submenu.'
     ) {
         super();
     }

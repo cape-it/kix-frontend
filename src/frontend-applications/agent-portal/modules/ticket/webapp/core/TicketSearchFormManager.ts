@@ -37,6 +37,9 @@ import { FilterType } from '../../../../model/FilterType';
 import { UserProperty } from '../../../user/model/UserProperty';
 import { OrganisationProperty } from '../../../customer/model/OrganisationProperty';
 import { OrganisationService } from '../../../customer/webapp/core/OrganisationService';
+import { ValidationResult } from '../../../base-components/webapp/core/ValidationResult';
+import { PlaceholderService } from '../../../base-components/webapp/core/PlaceholderService';
+import { ValidationSeverity } from '../../../base-components/webapp/core/ValidationSeverity';
 
 export class TicketSearchFormManager extends SearchFormManager {
 
@@ -335,5 +338,24 @@ export class TicketSearchFormManager extends SearchFormManager {
         }
 
         return tree;
+    }
+
+    public async validate(): Promise<ValidationResult[]> {
+        const results = await super.validate();
+
+        const contactValue = this.values.find((v) => v.property === TicketProperty.CONTACT_ID);
+        if (contactValue && contactValue.value?.length) {
+            for (const v of contactValue.value) {
+                const placeholder = PlaceholderService.getInstance().extractPlaceholders(v);
+                if (isNaN(v) && !placeholder.length) {
+                    results.push(new ValidationResult(
+                        ValidationSeverity.ERROR,
+                        `Translatable#Contact: An existing contact or valid KIX placeholder is required (${v}).`
+                    ));
+                }
+            }
+        }
+
+        return results;
     }
 }

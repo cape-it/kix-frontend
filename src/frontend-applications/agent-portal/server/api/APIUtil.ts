@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -18,6 +18,7 @@ import { ObjectIconLoadingOptions } from '../model/ObjectIconLoadingOptions';
 import { KIXObjectServiceRegistry } from '../services/KIXObjectServiceRegistry';
 import { ObjectResponse } from '../services/ObjectResponse';
 import { APIHeader } from './APIHeader';
+import { TranslationAPIService } from '../../modules/translation/server/TranslationService';
 
 export class APIUtil {
 
@@ -101,6 +102,31 @@ export class APIUtil {
         return imprintLink;
     }
 
+    public static async getPageTitle(title: string, lang: string = 'en'): Promise<string> {
+        return await TranslationAPIService.getInstance().translate(title, [], lang);
+    }
+
+    public static async getPageLanguage(req: FastifyRequest, userToken?: string): Promise<string> {
+        if (userToken) {
+            const userLang = await TranslationAPIService.getUserLanguage(userToken);
+            if (userLang) {
+                return userLang;
+            }
+        }
+
+        const browserLang = await this.getBrowserLanguage(req);
+        if (browserLang) {
+            return browserLang;
+        }
+
+        const defaultLang = await TranslationAPIService.getSystemDefaultLanguage();
+        if (defaultLang) {
+            return defaultLang;
+        }
+
+        return 'en';
+    }
+
     public static getRoutes(): any[] {
         return [
             require('./admin/Admin'),
@@ -119,6 +145,31 @@ export class APIUtil {
             require('./user/User'),
             require('./webform/Webform')
         ];
+    }
+
+    public static async getBrowserLanguage(req: FastifyRequest): Promise<string> {
+        const beToken = ConfigurationService.getBackendAPIToken();
+        if (beToken) {
+
+            const defaultLangs = await SysConfigService.getInstance().getSysConfigOptionValue(
+                beToken, SysConfigKey.DEFAULT_USED_LANGUAGES
+            );
+            if (
+                defaultLangs
+                && req?.headers['accept-language']
+            ) {
+                const langs = req.headers['accept-language'].split(',');
+                for (const lang of langs) {
+                    const l = lang.split(';');
+                    for (const dlang in defaultLangs) {
+                        if (l[0].match(dlang)) {
+                            return dlang;
+                        }
+                    }
+                }
+            }
+        }
+        return null;
     }
 
 }

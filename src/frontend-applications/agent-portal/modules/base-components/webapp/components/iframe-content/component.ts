@@ -23,15 +23,15 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
     public onInput(input: any): void {
         super.onInput(input);
-        if (Array.isArray(input.sanboxAttributes)) {
-            for (const attribute of input.sanboxAttributes) {
+        if (Array.isArray(input.sandboxAttributes)) {
+            for (const attribute of input.sandboxAttributes) {
                 if (!this.state.sandboxAttributes.some((a) => a === attribute)) {
                     this.state.sandboxAttributes.push(attribute);
                 }
             }
         }
 
-        this.prepareContent(input.html);
+        this.prepareContent(input.html, input.useKIXStyle);
 
         this.state.calculateHeight = input.calculateHeight;
         this.state.removeScrolling = input.removeScrolling;
@@ -46,7 +46,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         super.onDestroy();
     }
 
-    private prepareContent(html: string): void {
+    private prepareContent(html: string, useKIXStyle: boolean = false): void {
         if (this.updateTimeout) {
             clearTimeout(this.updateTimeout);
         }
@@ -54,7 +54,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         this.updateTimeout = setTimeout(async () => {
             const iframe: any = document.getElementById(`${this.state.frameId}`);
             if (iframe) {
-                iframe.srcdoc = await BrowserUtil.buildHtmlStructur(html);
+                iframe.srcdoc = await BrowserUtil.buildHtmlStructur(html, useKIXStyle);
             }
         }, 150);
     }

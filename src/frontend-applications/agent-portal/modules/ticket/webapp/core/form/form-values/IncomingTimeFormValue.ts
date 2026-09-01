@@ -13,12 +13,15 @@ import { ContextService } from '../../../../../base-components/webapp/core/Conte
 import { DateTimeUtil } from '../../../../../base-components/webapp/core/DateTimeUtil';
 import { KIXObjectService } from '../../../../../base-components/webapp/core/KIXObjectService';
 import { LabelService } from '../../../../../base-components/webapp/core/LabelService';
+import { FormValueProperty } from '../../../../../object-forms/model/FormValueProperty';
 import { DateTimeFormValue } from '../../../../../object-forms/model/FormValues/DateTimeFormValue';
 import { Article } from '../../../../model/Article';
 import { ArticleLoadingOptions } from '../../../../model/ArticleLoadingOptions';
 import { ArticleProperty } from '../../../../model/ArticleProperty';
 
 export class IncomingTimeFormValue extends DateTimeFormValue {
+
+    objectBindingId: string;
 
     public async initFormValue(): Promise<void> {
         let value: Date;
@@ -33,7 +36,48 @@ export class IncomingTimeFormValue extends DateTimeFormValue {
             ArticleProperty.INCOMING_TIME, KIXObjectType.ARTICLE
         );
 
-        return super.setFormValue(value);
+        await super.setFormValue(value);
+
+        const channelFV = this.objectValueMapper.findFormValue(ArticleProperty.CHANNEL_ID);
+        if (channelFV?.enabled) {
+            await this.handleEnable(channelFV.value, true);
+        }
+    }
+
+    public async postInitFormValue(): Promise<void> {
+        this.objectBindingId = this.object?.addBinding(ArticleProperty.CHANNEL_ID, async (value: number) => {
+            this.handleEnable(value);
+        });
+    }
+
+    public destroy(): void {
+        if (this.objectBindingId) {
+            this.objectValueMapper.object.removeBindings([this.objectBindingId]);
+        }
+        super.destroy();
+    }
+
+    private async handleEnable(channelId: number, byInit?: boolean): Promise<void> {
+        // only needed on article update
+        const articleUpdateID = this.context?.getAdditionalInformation('ARTICLE_UPDATE_ID');
+        if (articleUpdateID && (channelId || this.objectValueMapper.objectFormHandler.configurationMode)) {
+
+            // use default if given
+            if (!this.value && this.defaultValue) {
+                await this.setFormValue(this.defaultValue);
+            }
+
+            await this.enable();
+
+            if (this.fieldId) {
+                this.isConfigurable = true;
+            }
+        } else {
+            await this.disable(!byInit);
+            this.setNewInitialState(FormValueProperty.VISIBLE, false);
+            this.setNewInitialState(FormValueProperty.ENABLED, false);
+            this.isConfigurable = false;
+        }
     }
 
     private async getReferencedArticle(): Promise<Article> {

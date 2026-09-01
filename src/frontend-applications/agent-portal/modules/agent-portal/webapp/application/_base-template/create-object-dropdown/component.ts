@@ -12,14 +12,14 @@ import { ContextDescriptor } from '../../../../../../model/ContextDescriptor';
 import { ContextMode } from '../../../../../../model/ContextMode';
 import { KIXObjectType } from '../../../../../../model/kix/KIXObjectType';
 import { KIXStyle } from '../../../../../base-components/model/KIXStyle';
-import { AbstractMarkoComponent } from '../../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { ContextEvents } from '../../../../../base-components/webapp/core/ContextEvents';
+import { ContextMenuStateComponent } from '../../../../../base-components/webapp/core/ContextMenuStateComponent';
 import { ContextService } from '../../../../../base-components/webapp/core/ContextService';
 import { ObjectIcon } from '../../../../../icon/model/ObjectIcon';
 import { TranslationService } from '../../../../../translation/webapp/core/TranslationService';
 import { ComponentState } from './ComponentState';
 
-class Component extends AbstractMarkoComponent<ComponentState> {
+class Component extends ContextMenuStateComponent<ComponentState> {
     private values: Array<[string, string, string | ObjectIcon]>;
 
     public onCreate(input: any): void {
@@ -31,7 +31,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         await super.onMount();
 
         this.state.translations = await TranslationService.createTranslationObject([
-            'Translatable#Create'
+            'Translatable#Create', this.state.description
         ]);
 
         this.values = [];
@@ -52,6 +52,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             [ContextEvents.CONTEXT_CHANGED]
         );
 
+        super.initNavigation();
         this.state.prepared = true;
     }
 
@@ -62,7 +63,23 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     public async valueClicked(value: [string, string, string | ObjectIcon], event: any): Promise<void> {
         event.stopPropagation();
         event.preventDefault();
+        this.state.contextMenu = false;
         ContextService.getInstance().setActiveContext(value[0]);
+    }
+
+    public async pressedByKey(value: [string, string, string | ObjectIcon], event: any): Promise<void> {
+        if (event?.key === 'Enter') {
+            const menu: HTMLElement = (this as any).getEl(`${this.state.tagPrefix}-list`);
+            if (menu?.ariaActiveDescendantElement) {
+                const selectedValue = this.values.find(
+                    (val) => val[0] === menu.ariaActiveDescendantElement.id
+                );
+                await this.valueClicked(selectedValue, event);
+            }
+            else {
+                await this.valueClicked(value, event);
+            }
+        }
     }
 
     private setValues(

@@ -13,7 +13,7 @@ export class ComponentState extends AbstractComponentState {
 
     public constructor(
         public show: boolean = false,
-        public url: string = null
+        public title: string = ''
     ) {
         super();
     }

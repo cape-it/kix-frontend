@@ -1,0 +1,70 @@
+<!--
+Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+--
+This software comes with ABSOLUTELY NO WARRANTY. For details, see
+the enclosed file LICENSE for license information (GPL3). If you
+did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
+--
+-->
+
+<div class="modal fade" id="job-run-cleanup-modal">
+    <div class="modal-dialog modal-dialog-scrollable modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5">
+                    <translation-string pattern=state.title/>
+                </h1>
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label=state.translations["Translatable#Close"]/>
+            </div>
+            <div class="modal-body">
+                <if(state.hint)>
+                    <div class="row">
+                        <div class="mb-3">
+                            <span aria-label="hint" role="note">
+                                <translation-string pattern=state.hint/>
+                            </span>
+                        </div>
+                    </div>
+                </if>
+                <div class="row">
+                    <div class="mb-3">
+                        <label
+                            for="job-run-cleanup-days"
+                            class="form-label"
+                            aria-label=(state.translations[state.label])>
+                            <translation-string pattern=state.label/>
+                        </label>
+                        <input
+                            id="job-run-cleanup-days"
+                            type="number"
+                            value=state.currentValue
+                            min=state.min
+                            max=state.max
+                            placeholder=(state.translations[state.placeholder])
+                            on-input("valueChanged")
+                            class="input-style number-input">
+                        <if(state.error)>
+                            <span class="text-danger">
+                                <translation-string pattern=state.error/>
+                            </span>
+                        </if>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button
+                    type="button"
+                    class="kix-button submit-button"
+                    data-bs-dismiss="modal"
+                    on-click("closeOverlay", true)>
+                    <span class="kix-icon-check"/>
+                    <translation-string pattern="Translatable#Submit"/>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

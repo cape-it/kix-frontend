@@ -31,6 +31,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             this.formValue = input.formValue;
             this.update();
         }
+        this.state.isInvalid = !this.formValue.valid;
     }
 
     private update(): void {
@@ -38,7 +39,9 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
         this.bindingIds.push(
             this.formValue.addPropertyBinding(FormValueProperty.VALUE, (formValue: ObjectFormValue) => {
-                this.state.value = formValue?.value;
+                if (!formValue.isSameValue(this.state.value)) {
+                    this.state.value = formValue.value;
+                }
             })
         );
 

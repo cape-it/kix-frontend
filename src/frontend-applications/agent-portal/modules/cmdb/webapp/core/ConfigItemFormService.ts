@@ -214,6 +214,15 @@ export class ConfigItemFormService extends KIXObjectFormService {
                 default:
             }
         }
+        else if (
+            (
+                typeof value === 'undefined'
+                || value === null
+            )
+            && typeof formField.defaultValue === 'string'
+        ) {
+            value = formField.defaultValue;
+        }
         return value;
     }
 
@@ -241,7 +250,7 @@ export class ConfigItemFormService extends KIXObjectFormService {
                 index++;
             }
         } else {
-            await this.setEmptyField(ff, formFieldValues);
+            await this.setDefaultValueField(ff, formFieldValues);
         }
         return formFields;
     }
@@ -278,10 +287,10 @@ export class ConfigItemFormService extends KIXObjectFormService {
         }
     }
 
-    private async setEmptyField(
+    private async setDefaultValueField(
         ff: FormFieldConfiguration, formFieldValues: Map<string, FormFieldValue<any>>
     ): Promise<void> {
-        formFieldValues.set(ff.instanceId, new FormFieldValue(null));
+        formFieldValues.set(ff.instanceId, ff.defaultValue ?? null);
         if (ff.children && ff.children.length) {
             let newChildren: FormFieldConfiguration[] = [];
             for (const child of ff.children) {

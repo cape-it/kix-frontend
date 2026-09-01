@@ -8,66 +8,161 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <if(state.prepared && state.label)>
-    <span
-        class=["label-item-container", state.label.classes]
-        title=(state.label.tooltip)
-        aria-label=(state.label.tooltip)
-        on-click("labelClicked")>
-        <div class=[
-            "label-item",
-            {
-                toggled: state.toggled,
-            },
-        ]>
-            <if(state.label.icon || state.label.showUnknownIcon)>
-                <icon
-                    icon=(state.label.icon)
-                    showUnknown=(state.label.showUnknownIcon)/>
-            </if>
-            <if(state.label.text)>
-                <if(input.translatable)>
-                    <span class="label-text">
-                        <translation-string pattern=(state.label.text)/>
-                    </span>
-                    <if(state.label.additionalText)>
-                        <span>
-                            <translation-string pattern=(
-                                state.label.additionalText
-                            )/>
-                        </span>
-                    </if>
-                </if>
-                <else>
-                    <span id=state.labelId class="label-text">
-                        <if(input.nonWrappedLabel)>
-                            ${state.label.text}
+    <if(input.interactable)>
+        <div.m-1
+            class=["label-item-container", state.label.classes]
+            title=state.label.tooltip
+            on-click("labelClicked")
+        >
+            <div class=[
+                "label-item",
+                {
+                    toggled: state.toggled,
+                },
+            ]>
+                <if(
+                    state.label.icon ||
+                        state.label.showUnknownIcon ||
+                        state.label.text,
+                )>
+                    <button
+                        type="button"
+                        class="label-item interactable p-0 m-0"
+                        title=state.label.tooltip
+                        aria-label=state.label.tooltip
+                        aria-description=input.ariaText
+                        aria-describedby=component.getIconIds().join(" ")
+                        on-click("labelClicked")
+                        on-keydown("labelClicked")
+                    >
+                        <if(state.label.icon || state.label.showUnknownIcon)>
+                            <icon
+                                icon=state.label.icon
+                                showUnknown=state.label.showUnknownIcon
+                                id=`${state.Id + '-objIcon'}`
+                            />
                         </if>
-                    </span>
-                    <if(state.label.additionalText)>
-                        <span>${state.label.additionalText}</span>
-                    </if>
-                </else>
-            </if>
-            <if(state.label.infoOverlay)>
-                <overlay-icon
-                    title=(state.label.infoOverlay.title)
-                    content=(state.label.infoOverlay.content)
-                    instanceId=(state.label.infoOverlay.instanceId)
-                    data=(state.label.infoOverlay.data)
-                    large=(state.label.infoOverlay.large)/>
-            </if>
-            <if(state.label.additionalIcons)>
-                <for|icon| of=(state.label.additionalIcons)>
-                    <icon icon=icon/>
-                </for>
-            </if>
-            <if(input.removeLabels)>
-                <span
-                    on-click("removeLabel")
-                    class="kix-icon-close label-item-remove"
-                    role="button"
-                    aria-label=state.translations["Translatable#remove label"]/>
-            </if>
+                        <if(state.label.text)>
+                            <if(input.translatable)>
+                                <span class="label-text">
+                                    <translation-string pattern=state.label
+                                        .text/>
+                                </span>
+                                <if(state.label.additionalText)>
+                                    <span>
+                                        <translation-string pattern=state.label
+                                            .additionalText/>
+                                    </span>
+                                </if>
+                            </if>
+                            <else>
+                                <span class="label-text">
+                                    $!{state.label.text}
+                                </span>
+                                <if(state.label.additionalText)>
+                                    <span>${state.label.additionalText}</span>
+                                </if>
+                            </else>
+                        </if>
+                    </button>
+                </if>
+                <if(state.label.modalDescriptor)>
+                    <info-modal-tray modalDescriptor=state.label
+                        .modalDescriptor/>
+                </if>
+                <else-if(state.label.infoOverlay)>
+                    <overlay-icon
+                        title=state.label.infoOverlay.title
+                        content=state.label.infoOverlay.content
+                        instanceId=state.label.infoOverlay.instanceId
+                        data=state.label.infoOverlay.data
+                        large=state.label.infoOverlay.large
+                    />
+                </else-if>
+                <if(state.label.additionalIcons)>
+                    <for|icon, index| of=state.label.additionalIcons>
+                        <icon icon=icon id=`${state.Id + '-addIcon-' + index}`/>
+                    </for>
+                </if>
+                <if(input.removeLabels)>
+                    <button
+                        type="button"
+                        on-click("removeLabel")
+                        on-keydown("removeLabel")
+                        class="kix-icon-close label-item-remove"
+                        aria-label=(
+                            state.translations["Translatable#remove label"]
+                        )
+                    />
+                </if>
+            </div>
         </div>
-    </span>
+    </if>
+    <else>
+        <span
+            class=["label-item-container", state.label.classes]
+            on-click("labelClicked")
+        >
+            <div class=[
+                "label-item",
+                {
+                    toggled: state.toggled,
+                },
+            ]>
+                <if(state.label.icon || state.label.showUnknownIcon)>
+                    <icon
+                        icon=state.label.icon
+                        showUnknown=state.label.showUnknownIcon
+                    />
+                </if>
+                <if(state.label.text)>
+                    <if(input.translatable)>
+                        <span class="label-text">
+                            <translation-string pattern=state.label.text/>
+                        </span>
+                        <if(state.label.additionalText)>
+                            <span>
+                                <translation-string pattern=state.label
+                                    .additionalText/>
+                            </span>
+                        </if>
+                    </if>
+                    <else>
+                        <span class="label-text">$!{state.label.text}</span>
+                        <if(state.label.additionalText)>
+                            <span>${state.label.additionalText}</span>
+                        </if>
+                    </else>
+                </if>
+                <if(state.label.modalDescriptor)>
+                    <info-modal-tray modalDescriptor=state.label
+                        .modalDescriptor/>
+                </if>
+                <else-if(state.label.infoOverlay)>
+                    <overlay-icon
+                        title=state.label.infoOverlay.title
+                        content=state.label.infoOverlay.content
+                        instanceId=state.label.infoOverlay.instanceId
+                        data=state.label.infoOverlay.data
+                        large=state.label.infoOverlay.large
+                    />
+                </else-if>
+                <if(state.label.additionalIcons)>
+                    <for|icon| of=state.label.additionalIcons>
+                        <icon icon=icon/>
+                    </for>
+                </if>
+                <if(input.removeLabels)>
+                    <button
+                        type="button"
+                        on-click("removeLabel")
+                        class="kix-icon-close label-item-remove"
+                        aria-label=(
+                            state.translations["Translatable#remove label"]
+                        )
+                    />
+                </if>
+            </div>
+        </span>
+    </else>
 </if>

@@ -31,6 +31,10 @@ export interface IDynamicFormManager {
 
     useOwnSearch?: boolean;
 
+    fieldInstanceId: string;
+
+    allowProperties: Map<KIXObjectType | string, boolean>;
+
     getFieldOptions(): Promise<any[]>;
 
     getUseOwnSearch(property: string): Promise<boolean>;
@@ -115,4 +119,7 @@ export interface IDynamicFormManager {
 
     prepareFilterCriteria(formValue: any): Promise<FilterCriteria | object>;
 
+    setAllowProperties(objectType: KIXObjectType | string, allow: boolean): void;
+
+    isAllowProperties(objectType: KIXObjectType | string): boolean;
 }

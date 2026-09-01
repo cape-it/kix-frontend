@@ -12,7 +12,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     instanceId=state.instanceId
     title=state.title
     icon="kix-icon-gears"
-    minimizable=false>
+    minimizable=false
+>
     <@content>
         <if(state.prepared)>
             <div class="sysconfig-container">
@@ -22,22 +23,30 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         on-keyup("keyUp")
                         value=state.filterValue
                         placeholder=state.placeholder
-                        class="input-style">
-                    <button
-                        type="button"
-                        title=(state.translations["Translatable#Help"])
-                        aria-label=(state.translations["Translatable#Help"])
-                        on-click("showCommandHelp", false)
-                        class="kix-button button button-without-text">
+                        class="input-style"
+                        aria-describedby="sysconfig-search-hint"
+                    >
+                    <div class="kix-button button button-without-text">
                         <overlay-icon
                             isHint
                             content="Translatable#Helptext_Admin_SysConfigSearch"
-                            title=(state.translations["Translatable#SysConfig"])/>
-                    </button>
+                            title=(state.translations["Translatable#SysConfig"])
+                            domTitle=(state.translations["Translatable#Help"])
+                            description=(
+                                state.translations[
+                                    "Translatable#Dashboard_Search_Hint"
+                                ]
+                            )
+                        />
+                        <span class="d-none" id="sysconfig-search-hint">
+                            <translation-string pattern="Translatable#Helptext_Admin_SysConfigSearch"/>
+                        </span>
+                    </div>
                     <button
                         type="button"
                         on-click("search")
-                        class="kix-button submit-button">
+                        class="kix-button submit-button"
+                    >
                         <span class="kix-icon-search" aria-hidden="true"/>
                         <translation-string pattern="Translatable#Search"/>
                     </button>

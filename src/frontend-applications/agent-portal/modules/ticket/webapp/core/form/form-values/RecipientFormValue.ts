@@ -29,8 +29,12 @@ import { FormFieldConfiguration } from '../../../../../../model/configuration/Fo
 import { FormContext } from '../../../../../../model/configuration/FormContext';
 import { ArticleProperty } from '../../../../model/ArticleProperty';
 import { KIXObjectProperty } from '../../../../../../model/kix/KIXObjectProperty';
+import { Channel } from '../../../../model/Channel';
+import { FormValueProperty } from '../../../../../object-forms/model/FormValueProperty';
 
 export class RecipientFormValue extends SelectObjectFormValue<any> {
+
+    objectBindingId: string;
 
     public constructor(public property: string,
         object: any,
@@ -59,6 +63,79 @@ export class RecipientFormValue extends SelectObjectFormValue<any> {
             && this.autoCompleteConfiguration?.limit !== 0
         ) {
             this.autoCompleteConfiguration.limit = 10;
+        }
+
+        const channelFV = this.objectValueMapper.findFormValue(ArticleProperty.CHANNEL_ID);
+        if (channelFV?.enabled) {
+            await this.handleEnable(channelFV.value, true);
+        }
+    }
+
+    public async postInitFormValue(): Promise<void> {
+        this.objectBindingId = this.object?.addBinding(ArticleProperty.CHANNEL_ID, async (value: number) => {
+            this.handleEnable(value);
+        });
+    }
+
+    public destroy(): void {
+        if (this.objectBindingId) {
+            this.objectValueMapper.object.removeBindings([this.objectBindingId]);
+        }
+        super.destroy();
+    }
+
+    private async handleEnable(channelId: number, byInit?: boolean): Promise<void> {
+        let channel;
+        if (channelId) {
+            const channels = await KIXObjectService.loadObjects<Channel>(KIXObjectType.CHANNEL, [channelId])
+                .catch((): Channel[] => []);
+            channel = Array.isArray(channels) && channels.length ? channels[0] : null;
+        }
+        if (channel?.Name === 'email' || this.objectValueMapper.objectFormHandler.configurationMode) {
+            const isEdit = this.objectValueMapper.formContext === FormContext.EDIT;
+
+            // use default if given
+            if (!this.value && this.defaultValue) {
+                await this.setFormValue(this.defaultValue);
+            }
+
+            if (this.property === ArticleProperty.TO && isEdit) {
+                this.visible = true;
+                this.setNewInitialState(FormValueProperty.VISIBLE, true);
+                this.setNewInitialState(FormValueProperty.ENABLED, true);
+            }
+
+            if (this.property === ArticleProperty.CC) {
+                const toValue = this.formValues.find((fv) => fv.property === ArticleProperty.TO);
+                const canShow = ((!toValue?.enabled || !toValue.visible) && !isEdit) || this.value ||
+                    this.objectValueMapper?.objectFormHandler?.configurationMode ||
+                    (byInit && this.visible);
+                this.visible = canShow;
+            }
+
+            if (this.property === ArticleProperty.BCC) {
+                const canShow = this.value ||
+                    this.objectValueMapper?.objectFormHandler?.configurationMode ||
+                    (byInit && this.visible);
+                this.visible = canShow;
+            }
+
+            if (!this.objectValueMapper?.objectFormHandler?.configurationMode) {
+                if (this.property === ArticleProperty.TO && isEdit && !this.required) {
+                    this.required = this.visible;
+                }
+            }
+
+            await this.enable();
+
+            if (this.fieldId) {
+                this.isConfigurable = true;
+            }
+        } else {
+            await this.disable(!byInit);
+            this.setNewInitialState(FormValueProperty.VISIBLE, false);
+            this.setNewInitialState(FormValueProperty.ENABLED, false);
+            this.isConfigurable = false;
         }
     }
 

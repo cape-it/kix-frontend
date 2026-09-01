@@ -14,6 +14,7 @@ export class ComponentState extends AbstractComponentState {
 
     public constructor(
         public treeId: string = null,
+        public focusField: string = null,
         public treeStyle: string = null,
         public nodes: TreeNode[] = [],
         public tabIndex: number = 0

@@ -43,18 +43,26 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         this.state.isMobile = Boolean(window.innerWidth <= KIXStyle.MOBILE_BREAKPOINT);
     }
 
-    public showPersonalSettings(): void {
+    public showPersonalSettings(event: any): void {
+        if (event?.key && event?.key !== 'Enter') {
+            return;
+        }
         ContextService.getInstance().setActiveContext('personal-settings-dialog-context');
     }
 
-    public showHelp(): void {
+    public showHelp(event: any): void {
+        if (event?.key && event?.key !== 'Enter') {
+            return;
+        }
         ContextService.getInstance().setActiveContext('release');
     }
 
-    public async logout(): Promise<void> {
+    public async logout(event: any): Promise<void> {
+        if (event?.key && event?.key !== 'Enter') {
+            return;
+        }
         WindowListener.getInstance().logout();
     }
-
 
     public onInput(input: any): void {
         super.onInput(input);

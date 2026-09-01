@@ -631,6 +631,9 @@ msgstr ""
 msgid "Code"
 msgstr ""
 
+msgid "Collapse"
+msgstr ""
+
 msgid "Collapse All"
 msgstr ""
 
@@ -891,6 +894,9 @@ msgstr ""
 
 msgid "Dashboard Refresh Interval (Minutes)"
 msgstr ""
+
+msgid "Dashboard_Search_Hint"
+msgstr "Opens an overlay with additional information for the search."
 
 msgid "Data Source"
 msgstr ""
@@ -1230,6 +1236,9 @@ msgstr ""
 msgid "Email5"
 msgstr ""
 
+msgid "Empty"
+msgstr ""
+
 msgid "Empty Result Hint"
 msgstr ""
 
@@ -1330,6 +1339,9 @@ msgid "Existing Links ({0})"
 msgstr ""
 
 msgid "Exit KIX without asking"
+msgstr ""
+
+msgid "Expand"
 msgstr ""
 
 msgid "Expand All"
@@ -2966,6 +2978,9 @@ msgstr ""
 msgid "Hint"
 msgstr ""
 
+msgid "Hint_Button_Description"
+msgstr "Opens an overlay with a hint text for this input field."
+
 msgid "History"
 msgstr ""
 
@@ -3083,6 +3098,9 @@ msgid "Initial Content"
 msgstr ""
 
 msgid "Input"
+msgstr ""
+
+msgid "Input for the value of:"
 msgstr ""
 
 msgid "Insert into article"
@@ -3988,7 +4006,7 @@ msgstr ""
 msgid "Plan: {0} - {1}"
 msgstr ""
 
-msgid "Please enter a search term for a organisation."
+msgid "Please enter a search term for an organisation."
 msgstr ""
 
 msgid "Please enter a search term."
@@ -5120,6 +5138,9 @@ msgstr ""
 msgid "Time Based Execution"
 msgstr ""
 
+msgid "Time Input"
+msgstr ""
+
 msgid ""
 "Tips for getting started quickly with KIX can be found on the KIX YouTube "
 "channel. In the forum you can also exchange ideas with other KIX users."
@@ -5372,6 +5393,9 @@ msgid "Weekday(s)"
 msgstr ""
 
 msgid "Welcome"
+msgstr ""
+
+msgid "Welcome to KIX"
 msgstr ""
 
 msgid "Welcome to KIX 18"

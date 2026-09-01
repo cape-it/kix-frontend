@@ -381,6 +381,38 @@ class Component extends FormInputComponent<string | number | string[] | number[]
         else {
             super.provideValue(null);
         }
+
+        this.setFreeTextToContext(nodes);
+    }
+
+    private setFreeTextToContext(nodes: TreeNode[]): void {
+        const freeTextNodes = nodes.filter(
+            (ft) => ft?.flags?.some((f) => f === 'IS_FREE_TEXT')
+        ).map((n) => n);
+
+        const isFreeText: any[] = this.context.getAdditionalInformation('IS_FREE_TEXT');
+
+        if (isFreeText) {
+            const ftIndex = isFreeText.findIndex((o) => o.property === this.state.field?.property);
+            if (freeTextNodes) {
+                if (ftIndex === -1) {
+                    isFreeText.push({
+                        property: this.state.field?.property,
+                        nodes: freeTextNodes
+                    });
+                }
+                else {
+                    isFreeText[ftIndex].nodes = freeTextNodes;
+                }
+            }
+            else if (ftIndex !== -1) {
+                isFreeText.splice(ftIndex, 1);
+            }
+            this.context.setAdditionalInformation('IS_FREE_TEXT', isFreeText);
+        }
+        else if (freeTextNodes) {
+            this.context.setAdditionalInformation('IS_FREE_TEXT', [{ property: this.state.field?.property, nodes: freeTextNodes }]);
+        }
     }
 
     private setOptions(): void {

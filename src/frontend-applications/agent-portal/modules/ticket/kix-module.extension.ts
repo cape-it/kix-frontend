@@ -67,9 +67,6 @@ class Extension extends KIXExtension implements IKIXModuleExtension {
 
     public uiComponents: UIComponent[] = [
         new UIComponent(
-            'article-attachment-cell', '/kix-module-ticket$0/webapp/components/article-attachment-cell', []
-        ),
-        new UIComponent(
             'article-attachment-count', '/kix-module-ticket$0/webapp/components/article-attachment-count', []
         ),
         new UIComponent('article-receiver-list', '/kix-module-ticket$0/webapp/components/article-receiver-list', []),

@@ -11,14 +11,15 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     class=component.getWidgetClasses()
     data-widgettype=state.widgetType
     data-instanceid=state.instanceId
-    data-configurationtype=(
-        state.widgetConfiguration ? state.widgetConfiguration.type : ""
-    )
-    data-widgetid=(
-        state.widgetConfiguration ? state.widgetConfiguration.widgetid : ""
-    )
+    data-configurationtype=state.widgetConfiguration
+        ? state.widgetConfiguration.type
+        : ""
+    data-widgetid=state.widgetConfiguration
+        ? state.widgetConfiguration.widgetid
+        : ""
     key="widget-" + state.instanceId + state.componentId
-    id="widget-" + state.instanceId + state.componentId>
+    id="widget-" + state.instanceId + state.componentId
+>
     <div
         class=[
             "widget-header",
@@ -27,7 +28,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             },
         ]
         on-click("minimizeWidget", false)
-        on-mousedown("headerMousedown", false)>
+        on-mousedown("headerMousedown", false)
+    >
         <span
             class=[
                 "header-left",
@@ -36,10 +38,17 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 },
             ]
             style=[
-                input.customGridTemplateColumnsStyle
-                    ? input.customGridTemplateColumnsStyle
-                    : "",
-            ]>
+                state.minimized
+                    ? input.customGridTemplateColumnsStyleMinimized
+                        ? input.customGridTemplateColumnsStyleMinimized
+                        : input.customGridTemplateColumnsStyle
+                          ? input.customGridTemplateColumnsStyle
+                          : ""
+                    : input.customGridTemplateColumnsStyle
+                      ? input.customGridTemplateColumnsStyle
+                      : "",
+            ]
+        >
             <div class=[
                 "widget-title",
                 {
@@ -50,20 +59,39 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     <icon
                         icon=input.icon
                         on-click("minimizeWidgetForce")
-                        on-mousedown("headerMousedown", true)/>
+                        on-mousedown("headerMousedown", true)
+                    />
                 </if>
-                <h2
-                    on-click("minimizeWidgetForce")
-                    on-mousedown("headerMousedown", true)
-                    class="m-0">
-                    <translation-string pattern=state.title/>
-                </h2>
+                <if(state.headingLevel === "h3")>
+                    <h3
+                        on-click("minimizeWidgetForce")
+                        on-mousedown("headerMousedown", true)
+                        class="m-0"
+                    >
+                        <translation-string pattern=state.title/>
+                    </h3>
+                </if>
+                <else>
+                    <h2
+                        on-click("minimizeWidgetForce")
+                        on-mousedown("headerMousedown", true)
+                        class="m-0"
+                    >
+                        <translation-string pattern=state.title/>
+                    </h2>
+                </else>
             </div>
+
             <if(input.headercontent)>
                 <${input.headercontent}/>
             </if>
+
             <if(input.headerfilter)>
-                <div class="widget-filter" on-click("doNotChangeMinimize")>
+                <div
+                    class="widget-filter"
+                    on-click("doNotChangeMinimize")
+                    on-keydown("keepHeaderFilterFocus")
+                >
                     <${input.headerfilter}/>
                 </div>
             </if>
@@ -74,57 +102,88 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 list=state.actions
                 instanceId=state.instanceId
                 displayText=component.getWidgetTypeActionDisplaySetting()
-                on-actionListClicked("doNotChangeMinimize")/>
+                on-actionListClicked("doNotChangeMinimize")
+            />
+
             <if(state.minimizable)>
                 <span class="minimize-icon-wrapper">
-                    <if(state.minimized)>
-                        <button
-                            class="kix-icon-sort-down as-button"
-                            title=state.translations["Translatable#Expand widget"]
-                            aria-label=state.translations["Translatable#Expand widget"]
-                            on-click("minimizeWidgetForce")>
-                        </button>
-                    </if>
-                    <else>
-                        <button
-                            class="kix-icon-triangle-up as-button"
-                            title=state.translations["Translatable#Collapse widget"]
-                            aria-label=state.translations["Translatable#Collapse widget"]
-                            on-click("minimizeWidgetForce")>
-                            <span class="path1"/>
-                            <span class="path2"/>
-                        </button>
-                    </else>
+                    <button
+                        type="button"
+                        key="widget-minimize-button"
+                        class=[
+                            state.minimized
+                                ? "kix-icon-sort-down"
+                                : "kix-icon-triangle-up",
+                            "as-button",
+                        ]
+                        title=(
+                            state.minimized
+                                ? state.translations[
+                                      "Translatable#Expand widget"
+                                  ]
+                                : state.translations[
+                                      "Translatable#Collapse widget"
+                                  ]
+                        )
+                        aria-label=(
+                            state.minimized
+                                ? state.translations[
+                                      "Translatable#Expand widget"
+                                  ]
+                                : state.translations[
+                                      "Translatable#Collapse widget"
+                                  ]
+                        )
+                        aria-expanded=(!state.minimized) ? "true" : "false"
+                        on-click("minimizeWidgetForce")
+                    >
+                        <if(!state.minimized)>
+                            <span class="path1"/><span class="path2"/>
+                        </if>
+                    </button>
                 </span>
             </if>
+
             <if(state.closable)>
                 <span class="close-icon-wrapper">
                     <button
+                        type="button"
                         class="kix-icon-close as-button"
-                        title=state.translations["Translatable#Close widget"]
-                        aria-label=state.translations["Translatable#Close widget"]
-                        on-click("closeClicked")>
-                    </button>
+                        title=(state.translations["Translatable#Close widget"])
+                        aria-label=(
+                            state.translations["Translatable#Close widget"]
+                        )
+                        on-click("closeClicked")
+                    />
                 </span>
             </if>
         </span>
     </div>
-    <if(!state.minimized)>
-        <div key="widget-content" class="widget-content">
+
+    <if(input.preserveContentOnMinimize)>
+        <div
+            key="widget-content"
+            class=[
+                "widget-content",
+                {
+                    "widget-content-hidden": state.minimized,
+                },
+            ]
+        >
             <if(
                 Array.isArray(input.contentActions) &&
-                input.contentActions.length
+                    input.contentActions.length,
             )>
                 <if(component.isContentWidget())>
-                    <div
-                        key="content-actions" + Math.random()
-                        class="content-actions">
+                    <div key="content-actions" class="content-actions">
                         <action-list
                             contextInstanceId=input.contextInstanceId
-                            list=input.contentActions/>
+                            list=input.contentActions
+                        />
                     </div>
                 </if>
             </if>
+
             <if(input.content)>
                 <${
                     component.isSidebarWidget() ? "div" : null
@@ -134,4 +193,35 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             </if>
         </div>
     </if>
+
+    <else>
+        <if(!state.minimized)>
+            <div key="widget-content" class="widget-content">
+                <if(
+                    Array.isArray(input.contentActions) &&
+                        input.contentActions.length,
+                )>
+                    <if(component.isContentWidget())>
+                        <div
+                            key="content-actions" + Math.random()
+                            class="content-actions"
+                        >
+                            <action-list
+                                contextInstanceId=input.contextInstanceId
+                                list=input.contentActions
+                            />
+                        </div>
+                    </if>
+                </if>
+
+                <if(input.content)>
+                    <${
+                        component.isSidebarWidget() ? "div" : null
+                    } class="scroll-container">
+                        <${input.content} key=state.instanceId/>
+                    </>
+                </if>
+            </div>
+        </if>
+    </else>
 </div>

@@ -620,7 +620,7 @@ export class SearchService {
 
             const widgetConfiguration = new WidgetConfiguration(
                 IdService.generateDateBasedId(), name, ConfigurationType.Widget, 'table-widget', name, [], null,
-                tableWidgetConfiguration, false, true, icon, true
+                tableWidgetConfiguration, false, true, icon
             );
             widgetConfiguration.title = searchCache.name;
 

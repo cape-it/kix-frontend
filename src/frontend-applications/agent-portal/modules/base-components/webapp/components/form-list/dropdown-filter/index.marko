@@ -9,31 +9,46 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
 <if(
     state.freeText ||
-    component.hasManyNodes() ||
-    state.autocompleteConfiguration,
+        component.hasManyNodes() ||
+        state.autocompleteConfiguration,
 )>
-    <input.input-style
-        type="text"
+    <input
+        type="search"
+        role="searchbox"
+        aria-controls=input.treeId
+        aria-activedescendant=""
         placeholder=state.placeholder
+        aria-label=state.placeholder
         aria-labelledby=input.labelId
+        aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
         value=state.filterValue
+        aria-autocomplete="list"
+        id="form-list-input-" + input.treeId
         key="form-list-input"
         on-keyup("keyup")
         on-keydown("keydown")
         on-focus("stopEvent")
         onblur("stopEvent")
         no-update
+        class="input-style"
     >
     <if(state.loading)>
-        <div.form-list-loading><loading-spinner/></div>
+        <div class="form-list-loading">
+            <loading-spinner/>
+        </div>
     </if>
     <if(
         state.autocompleteConfiguration &&
-        (!state.tree || state.tree.length === 0),
+            (!state.tree || state.tree.length === 0),
     )>
-        <div.form-list-autocomplete-no-results>
+        <div class="form-list-autocomplete-no-results">
             <span>${state.autocompleteNotFoundText}</span>
         </div>
     </if>
 </if>
-<input.d-none type="text" key="hidden-filter-input" on-keydown("keydown")>
+<input
+    type="text"
+    key="hidden-filter-input"
+    on-keydown("keydown")
+    class="d-none"
+>

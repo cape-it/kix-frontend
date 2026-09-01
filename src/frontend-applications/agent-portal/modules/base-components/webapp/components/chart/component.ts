@@ -10,6 +10,8 @@
 import { ComponentState } from './ComponentState';
 import { ChartConfiguration } from 'chart.js';
 import { AbstractMarkoComponent } from '../../core/AbstractMarkoComponent';
+import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
+
 
 declare let Chart: any;
 
@@ -30,6 +32,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         if (!this.config) {
             this.setConfig(input.config);
         }
+        this.state.label = input.title;
         if (this.updateTimeout) {
             clearTimeout(this.updateTimeout);
         }
@@ -99,6 +102,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         window.addEventListener('resize', this.createChart.bind(this), false);
         window.addEventListener('beforeprint', this.beforePrint.bind(this));
 
+        this.state.label = await TranslationService.translate(this.state.label);
+
         this.createChart();
     }
 
@@ -127,12 +132,40 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                         }
                     }
                     this.chart = new Chart(ctx, this.config);
+                    this.createAltDescription();
                 }
             }
             else {
                 this.visibleTimeout = setTimeout(this.createChart.bind(this), 200);
             }
         }
+    }
+
+    private async createAltDescription(): Promise<void> {
+        this.state.altDescription = '';
+        const altData: string[][] = [];
+        if (Array.isArray(this.config.data?.labels)) {
+            this.config.data.labels.forEach((value) => {
+                altData.push([value.toString()]);
+            });
+        }
+        if (Array.isArray(this.config.data?.datasets)) {
+            this.config.data?.datasets?.forEach(async (value) => {
+                value.data?.forEach(async (value, index) => {
+                    if (!Array.isArray(altData[index])) {
+                        altData[index] = [await TranslationService.translate('Translatable#Value')];
+                    }
+                    altData[index].push(value);
+                });
+            });
+        }
+        altData.forEach((value, index) => {
+            if (index > 0) {
+                this.state.altDescription += ', ';
+            }
+            const label = value.shift();
+            this.state.altDescription += label + ': ' + value.join(' / ');
+        });
     }
 
     public onDestroy(): void {

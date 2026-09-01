@@ -35,4 +35,48 @@ export class FormConfigurationUtil {
         return fieldIds;
     }
 
+    public static hasDependencyCycle(fields: FormFieldConfiguration[] = []): boolean {
+        const fieldMap = new Map((fields || [])?.map((f) => [f.property, f]));
+
+        const visited = new Set<string>();
+        const recursionStack = new Set<string>();
+
+        function dfs(property: string): boolean {
+            if (recursionStack.has(property)) {
+                return true; // Circular reference
+            }
+
+            if (visited.has(property)) {
+                return false;
+            }
+
+            visited.add(property);
+
+            const field = fieldMap.get(property);
+            if (
+                Array.isArray(field?.fieldDependencies)
+                && field.fieldDependencies.length > 0
+            ) {
+                recursionStack.add(property);
+
+                for (const property of field.fieldDependencies) {
+                    if (dfs(property)) {
+                        return true;
+                    }
+                }
+
+                recursionStack.delete(property);
+            }
+
+            return false;
+        }
+
+        for (const field of fields) {
+            if (dfs(field.property)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

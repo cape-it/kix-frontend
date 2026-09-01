@@ -29,30 +29,39 @@ import { APIHeader } from '../APIHeader';
 
 import { routeConfiguration } from '../../routes/FastifyAuthentication';
 import { PromiseQueue } from './PromiseQueue';
+import { loadContextConfigurationSchema, loadContextConfigurationsSchema, loadStoredContextsSchema, removeStoredContextSchema, storeContextSchema } from './ContextSchema';
+import { rebuildConfigSchema } from '../config/ConfigSchema';
 
+// eslint-disable-next-line max-lines-per-function
 async function routes(fastify: FastifyInstance, options): Promise<void> {
     fastify.get(
-        '/context/:contextId/configuration', routeConfiguration(fastify),
+        '/context/:contextId/configuration',
+        routeConfiguration(fastify),
         loadContextConfiguration
     );
     fastify.get(
-        '/context/configurations', routeConfiguration(fastify),
+        '/context/configurations',
+        routeConfiguration(fastify),
         loadContextConfigurations
     );
     fastify.post(
-        '/context/configurations', routeConfiguration(fastify),
+        '/context/configurations',
+        routeConfiguration(fastify),
         rebuildConfiguration
     );
     fastify.get(
-        '/context/store', routeConfiguration(fastify),
+        '/context/store',
+        routeConfiguration(fastify),
         loadStoredContexts
     );
     fastify.post(
-        '/context/store', routeConfiguration(fastify),
+        '/context/store',
+        routeConfiguration(fastify),
         storeContext
     );
     fastify.delete(
-        '/context/store/:instanceId', routeConfiguration(fastify),
+        '/context/store/:instanceId',
+        routeConfiguration(fastify),
         removeStoredContext
     );
 }

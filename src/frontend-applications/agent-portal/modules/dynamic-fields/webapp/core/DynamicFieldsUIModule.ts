@@ -43,6 +43,8 @@ import { DateSchema } from './config-schemas/DateSchema';
 import { DateTimeSchema } from './config-schemas/DateTimeSchema';
 import { SelectionSchema } from './config-schemas/SelectionSchema';
 import { CIReferenceSchema } from './config-schemas/CIReferenceSchema';
+import { ObjectInformationCardService } from '../../../base-components/webapp/core/ObjectInformationCardService';
+import { DynamicFieldValueInformationHandler } from './DynamicFieldValueInformationHandler';
 
 export class UIModule implements IUIModule {
 
@@ -71,6 +73,10 @@ export class UIModule implements IUIModule {
 
         this.registerContext();
         this.registerSchemas();
+
+        ObjectInformationCardService.getInstance().registerObjectInformationComponentHandler(
+            'dynamic-field-value', new DynamicFieldValueInformationHandler()
+        );
     }
 
     public async registerExtensions(): Promise<void> {

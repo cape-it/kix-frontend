@@ -39,6 +39,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         </span>
                         <input
                             type="checkbox"
+                            aria-label=(
+                                state.translations["Translatable#Descending:"]
+                            )
                             checked=state.sortDescending
                             on-input("sortDescendingChanged")
                             class="input-style"

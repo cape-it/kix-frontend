@@ -13,6 +13,10 @@
         color: @secondary-7;
         background: fade(#000, 5%);
     }
+
+    .btn:focus-visible {
+        outline: @focus-outline;
+    }
 }
 
 .widget-filter-dropdown {
@@ -32,10 +36,20 @@
     }
 }
 
+.center {
+    display: grid;
+    align-items: center;
+    justify-content: center;
+}
+
 .table-reset-filter {
     cursor: pointer;
     color: inherit;
     background-color: transparent;
+
+    &:focus-visible {
+        outline-offset: 2px;
+    }
 }
 
 .filter-action-list {

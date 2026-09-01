@@ -13,7 +13,6 @@ import { TranslationService } from '../../../../../modules/translation/webapp/co
 import { KIXObjectPropertyFilter } from '../../../../../model/KIXObjectPropertyFilter';
 import { TreeHandler, TreeService, TreeNode } from '../../core/tree';
 import { AbstractMarkoComponent } from '../../core/AbstractMarkoComponent';
-
 class Component extends AbstractMarkoComponent<ComponentState> {
 
     private predefinedFilter: KIXObjectPropertyFilter[];

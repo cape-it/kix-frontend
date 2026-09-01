@@ -7,7 +7,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 
-<header#kix-header>
+<header#kix-header aria-label="header">
+    <a.skip-to-main href="#main-content" on-mousedown("skipToMain") on-keydown("skipToMain")>
+        <translation-string pattern="Translatable#Skip to main content"/>
+    </a>
     <div.left>
         <if(state.isMobile)>
             <main-menu-icon/>

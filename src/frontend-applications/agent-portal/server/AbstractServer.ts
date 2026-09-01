@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -87,6 +87,8 @@ export abstract class AbstractServer implements IServer {
 
         fastify.register(require('@fastify/accepts'));
 
+        await fastify.register(require('./fastify-plugins/openapi'));
+
         fastify.addHook('onRoute', (routeOption) => {
             LoggingService.getInstance().info(`[${this.serverPrefix}-SERVER] Route added - ${routeOption.method} ${routeOption.url}`);
         });
@@ -118,15 +120,16 @@ export abstract class AbstractServer implements IServer {
             }
         });
 
-        this.registerAuthenticationModule(fastify);
+        await this.registerAuthenticationModule(fastify);
         this.registerStatic(fastify);
         this.registerRoutes(fastify);
 
         await this.registerPlugins(fastify);
+
         return fastify;
     }
 
-    protected abstract registerAuthenticationModule(fastify: FastifyInstance): void;
+    protected abstract registerAuthenticationModule(fastify: FastifyInstance): Promise<void>;
 
     protected abstract registerStatic(fastify: FastifyInstance): void;
 

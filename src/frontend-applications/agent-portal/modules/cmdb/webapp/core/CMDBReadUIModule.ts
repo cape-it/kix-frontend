@@ -9,23 +9,11 @@
 
 import {
     CMDBContext,
-    CMDBService,
     CompareConfigItemVersionContext,
-    CompareConfigItemVersionTableFactory,
-    ConfigItemClassDefinitionLabelProvider,
-    ConfigItemClassLabelProvider,
     ConfigItemDetailsContext,
     ConfigItemFormService,
-    ConfigItemHistoryLabelProvider,
-    ConfigItemHistoryTableFactory,
-    ConfigItemLabelProvider,
     ConfigItemSearchContext,
-    ConfigItemSearchDefinition,
-    ConfigItemTableFactory,
     ConfigItemVersionCompareAction,
-    ConfigItemVersionCompareLabelProvider,
-    ConfigItemVersionLabelProvider,
-    ConfigItemVersionTableFactory
 } from '.';
 import { CRUD } from '../../../../../../server/model/rest/CRUD';
 import { ContextDescriptor } from '../../../../model/ContextDescriptor';
@@ -36,19 +24,16 @@ import { KIXObjectType } from '../../../../model/kix/KIXObjectType';
 import { UIComponentPermission } from '../../../../model/UIComponentPermission';
 import { ActionFactory } from '../../../base-components/webapp/core/ActionFactory';
 import { ContextService } from '../../../base-components/webapp/core/ContextService';
-import { LabelService } from '../../../base-components/webapp/core/LabelService';
 import { PlaceholderService } from '../../../base-components/webapp/core/PlaceholderService';
+import { RoutingService } from '../../../base-components/webapp/core/RoutingService';
 import { ServiceRegistry } from '../../../base-components/webapp/core/ServiceRegistry';
 import { GraphService } from '../../../graph/webapp/core/GraphService';
-import { SearchService } from '../../../search/webapp/core/SearchService';
-import { TableCSSHandlerRegistry } from '../../../table/webapp/core/css-handler/TableCSSHandlerRegistry';
-import { TableFactoryService } from '../../../table/webapp/core/factory/TableFactoryService';
 import { PersonalSettingsService } from '../../../user/model/PersonalSettingsService';
 import { ConfigItemPrintAction } from './actions/ConfigItemPrintAction';
 import { CMDBGraphInstance } from './CMDBGraphInstance';
 import { CMDBInitialSiteURLNodesService } from './CMDBInitialSiteURLNodesService';
 import { ConfigItemPlaceholderHandler } from './ConfigItemPlaceholderHandler';
-import { PostproductivCSSHandler } from './table/PostproductivCSSHandler';
+import { AssetRoutingHandler } from './context/AssetRoutingHandler';
 
 export class UIModule implements IUIModule {
 
@@ -57,32 +42,15 @@ export class UIModule implements IUIModule {
     public priority: number = 200;
 
     public async register(): Promise<void> {
-        ServiceRegistry.registerServiceInstance(CMDBService.getInstance());
         ServiceRegistry.registerServiceInstance(ConfigItemFormService.getInstance());
-
-        TableFactoryService.getInstance().registerFactory(new ConfigItemTableFactory());
-        TableFactoryService.getInstance().registerFactory(new ConfigItemVersionTableFactory());
-        TableFactoryService.getInstance().registerFactory(new CompareConfigItemVersionTableFactory());
-        TableFactoryService.getInstance().registerFactory(new ConfigItemHistoryTableFactory());
-
-        LabelService.getInstance().registerLabelProvider(new ConfigItemLabelProvider());
-        LabelService.getInstance().registerLabelProvider(new ConfigItemClassLabelProvider());
-        LabelService.getInstance().registerLabelProvider(new ConfigItemClassDefinitionLabelProvider());
-        LabelService.getInstance().registerLabelProvider(new ConfigItemHistoryLabelProvider());
-        LabelService.getInstance().registerLabelProvider(new ConfigItemVersionLabelProvider());
-        LabelService.getInstance().registerLabelProvider(new ConfigItemVersionCompareLabelProvider());
-
-        SearchService.getInstance().registerSearchDefinition(new ConfigItemSearchDefinition());
-
-        TableCSSHandlerRegistry.getInstance().registerObjectCSSHandler(
-            KIXObjectType.CONFIG_ITEM, new PostproductivCSSHandler()
-        );
 
         PlaceholderService.getInstance().registerPlaceholderHandler(ConfigItemPlaceholderHandler.getInstance());
 
         PersonalSettingsService.getInstance().registerInitialURLSiteExtendedService(
             new CMDBInitialSiteURLNodesService()
         );
+
+        RoutingService.getInstance().registerRoutingHandler(new AssetRoutingHandler());
 
         await this.registerContexts();
         this.registerActions();

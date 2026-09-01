@@ -8,6 +8,7 @@
  */
 
 import { SessionAPIClient } from '../../../../api-client/session/Session';
+import { AgentPortalConfiguration } from '../../../../model/configuration/AgentPortalConfiguration';
 import { IKIXModuleExtension } from '../../../../model/IKIXModuleExtension';
 import { BrowserUtil } from '../../../base-components/webapp/core/BrowserUtil';
 import { ClientStorageService } from '../../../base-components/webapp/core/ClientStorageService';
@@ -16,6 +17,7 @@ import { ContextService } from '../../../base-components/webapp/core/ContextServ
 import { KIXModulesService } from '../../../base-components/webapp/core/KIXModulesService';
 import { NotificationService } from '../../../notification/webapp/core';
 import { PortalNotificationService } from '../../../portal-notification/webapp/core/PortalNotificationService';
+import { SysConfigService } from '../../../sysconfig/webapp/core';
 
 export class AgentPortalService {
 
@@ -58,6 +60,28 @@ export class AgentPortalService {
 
         const currentUser = await SessionAPIClient.getCurrentUser();
         ClientStorageService.setOption('UserId', currentUser?.UserID?.toString());
+    }
+
+    public static async getPreferedEditorTemplate(): Promise<any> {
+        const validEditors = ['tiptap', 'ckeditor5'];
+
+        let editorType = 'ckeditor5';
+        try {
+            const apConfig = await SysConfigService.getInstance().getPortalConfiguration<AgentPortalConfiguration>();
+            editorType = apConfig?.editorType?.toLowerCase() || editorType;
+
+            if (!validEditors.includes(editorType)) {
+                editorType = 'ckeditor5';
+            }
+        } catch (e) {
+            editorType = 'ckeditor5';
+        }
+
+        const componentId = editorType === 'ckeditor5' ? 'editor' : `${editorType}-editor`;
+        const editorTemplate = KIXModulesService.getComponentTemplate(componentId)
+            || KIXModulesService.getComponentTemplate('editor');
+
+        return editorTemplate;
     }
 
 }

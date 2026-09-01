@@ -346,9 +346,10 @@ export abstract class KIXObjectService<T extends KIXObject = KIXObject> implemen
     }
 
     public async deleteObject(
-        objectType: KIXObjectType | string, objectId: string | number, cacheKeyPrefix: string = objectType
+        objectType: KIXObjectType | string, objectId: string | number, cacheKeyPrefix: string = objectType,
+        query?: any
     ): Promise<void> {
-        await ObjectAPIClient.deleteObject(objectType, objectId, cacheKeyPrefix);
+        await ObjectAPIClient.deleteObject(objectType, objectId, cacheKeyPrefix, query);
     }
 
     public async prepareFullTextFilter(searchValue: string): Promise<FilterCriteria[]> {
@@ -419,8 +420,8 @@ export abstract class KIXObjectService<T extends KIXObject = KIXObject> implemen
         let nodes: TreeNode[] = [];
         const field = await KIXObjectService.loadDynamicField(name);
         if (field) {
-            if (field.FieldType === DynamicFieldTypes.SELECTION && field.Config && field.Config.PossibleValues) {
-                for (const pv in field.Config.PossibleValues) {
+            if (field.FieldType === DynamicFieldTypes.SELECTION && field.Config?.PossibleValues) {
+                for (const pv of this.getSelectionFieldValueOrder(field.Config)) {
                     if (field.Config.PossibleValues[pv]) {
                         const value = field.Config.PossibleValues[pv];
                         const node = new TreeNode(pv, value);
@@ -441,6 +442,16 @@ export abstract class KIXObjectService<T extends KIXObject = KIXObject> implemen
             }
         }
         return nodes;
+    }
+
+    public getSelectionFieldValueOrder(config: any): string[] {
+        let order = config?.PossibleValuesOrder ? config.PossibleValuesOrder : [];
+        // if no order given yet or because of possible unordered user appended values
+        const possibleValuesKeys = Object.keys(config?.PossibleValues || {});
+        if (order.length < possibleValuesKeys.length) {
+            order = Array.from(new Set([...order, ...possibleValuesKeys]));
+        }
+        return order;
     }
 
     public static async checkFilterValue(
@@ -1318,4 +1329,27 @@ export abstract class KIXObjectService<T extends KIXObject = KIXObject> implemen
         }
         return result;
     }
+
+    public static async prepareParameters(
+        objectType: KIXObjectType | string, object: KIXObject, properties: string[]
+    ): Promise<Array<[string, any]>> {
+        const service = ServiceRegistry.getServiceInstance<KIXObjectService>(objectType);
+        if (service) {
+            return service.prepareParameters(objectType, object, properties);
+        }
+    }
+
+    public async prepareParameters(
+        objectType: KIXObjectType | string, object: KIXObject, properties: string[]
+    ): Promise<Array<[string, any]>> {
+        for (const extendedService of this.extendedServices) {
+            const extendedData = await extendedService.prepareParameters(
+                objectType, object, properties);
+            if (extendedData) {
+                return extendedData;
+            }
+        }
+        return [];
+    }
+
 }

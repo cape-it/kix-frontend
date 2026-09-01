@@ -28,6 +28,8 @@ import { PluginService } from '../../../../../server/services/PluginService';
 import { AgentPortalExtensions } from '../../../server/extensions/AgentPortalExtensions';
 import { ILocaleExtension } from '../../../model/ILocaleExtension';
 import { ObjectResponse } from '../../../server/services/ObjectResponse';
+import { SysConfigService } from '../../sysconfig/server/SysConfigService';
+import { SysConfigKey } from '../../sysconfig/model/SysConfigKey';
 
 export class TranslationAPIService extends KIXObjectAPIService {
 
@@ -282,5 +284,16 @@ export class TranslationAPIService extends KIXObjectAPIService {
             language = preference ? preference.Value : null;
         }
         return language;
+    }
+
+    public static async getSystemDefaultLanguage(): Promise<string> {
+        let lang: string = null;
+        const beToken = ConfigurationService.getBackendAPIToken();
+        if (beToken) {
+            lang = await SysConfigService.getInstance().getSysConfigOptionValue(
+                beToken, SysConfigKey.DEFAULT_LANGUAGE
+            );
+        }
+        return lang;
     }
 }
