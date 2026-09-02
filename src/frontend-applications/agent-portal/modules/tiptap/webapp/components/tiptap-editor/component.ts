@@ -47,7 +47,8 @@ import {
     findLinkRangeFromDomAnchor,
     moveCursorAfterRemovedLink,
     isEmptyTiptapHtml,
-    prepareHtmlWithPreservedJobWhitespace
+    prepareHtmlWithPreservedJobWhitespace,
+    findTextmoduleSuggestionMatch
 } from '../../static/utils/helpers';
 import { TiptapEditorService } from '../../core/TipTapEditorService';
 import { EventService } from '../../../../base-components/webapp/core/EventService';
@@ -355,6 +356,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                         suggestion: {
                             char: TextmodulePlugin.TRIGGER,
                             startOfLine: false,
+                            findSuggestionMatch: findTextmoduleSuggestionMatch,
                             items: ({ query }) => TextmodulePlugin.fetchSuggestions(query),
                             render: () => createMentionPopup(),
                             command: async ({ editor, range, props }): Promise<void> => {
