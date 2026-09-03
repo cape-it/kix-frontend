@@ -157,6 +157,9 @@
     },
     "overrides": {
         "logform": "2.4.2",
-        "uglify-es": "3.3.9"
+        "uglify-es": "3.3.9",
+        "lasso-minify": {
+            "csso": "3.5.0"
+        }
     }
 }
