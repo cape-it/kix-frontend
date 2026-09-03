@@ -11,6 +11,7 @@ import { ComponentState } from './ComponentState';
 import { TranslationService } from '../../../../../modules/translation/webapp/core/TranslationService';
 import { FormInputComponent } from '../../../../../modules/base-components/webapp/core/FormInputComponent';
 import { FormFieldOptions } from '../../../../../model/configuration/FormFieldOptions';
+import { EditorUtil } from '../../../../../model/EditorUtil';
 
 declare let CodeMirror: any;
 
@@ -80,7 +81,6 @@ class Component extends FormInputComponent<string, ComponentState> {
             this.createEditorTimeout = setTimeout(() => {
                 const textareaElement = (this as any).getEl(this.state.field?.instanceId);
                 if (textareaElement) {
-                    let shouldEscape = false;
 
                     this.codeMirror = CodeMirror.fromTextArea(
                         textareaElement,
@@ -102,41 +102,7 @@ class Component extends FormInputComponent<string, ComponentState> {
 
                     const wrapper = this.codeMirror.getWrapperElement();
 
-                    wrapper.addEventListener('keydown', (event: KeyboardEvent) => {
-                        if (event.key === 'Escape' || event.key === 'Esc') {
-                            shouldEscape = true;
-                            event.preventDefault();
-                            event.stopPropagation();
-                            return;
-                        }
-
-                        if (event.key === 'Tab') {
-                            if (shouldEscape) {
-                                return;
-                            }
-
-                            event.preventDefault();
-                            event.stopPropagation();
-
-                            if (event.shiftKey) {
-                                this.codeMirror.execCommand('indentLess');
-                            } else {
-                                if (this.codeMirror.somethingSelected()) {
-                                    this.codeMirror.indentSelection('add');
-                                } else {
-                                    this.codeMirror.execCommand('insertSoftTab');
-                                }
-                            }
-                            return;
-                        }
-                        if (event.key !== 'Shift') {
-                            shouldEscape = false;
-                        }
-                    }, true);
-
-                    this.codeMirror.on('mousedown', () => {
-                        shouldEscape = false;
-                    });
+                    EditorUtil.handleEscCodemirror(wrapper, this.codeMirror);
 
                     this.codeMirror.on('blur', (instance: any, changeObject: any) => {
                         this.handleValueChanged(instance.getValue());

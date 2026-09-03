@@ -16,6 +16,7 @@ import { TranslationService } from '../../../../../modules/translation/webapp/co
 import { ObjectPropertyValueOption } from '../../../../../model/ObjectPropertyValueOption';
 import { TimeoutTimer } from '../../core/TimeoutTimer';
 import { AbstractMarkoComponent } from '../../core/AbstractMarkoComponent';
+import { EditorUtil } from '../../../../../model/EditorUtil';
 
 declare const JSONEditor: any;
 
@@ -543,37 +544,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                     const editor = new JSONEditor(container, options);
                     this.optionEditor.set(value.instanceId, editor);
                     editor?.set(value.value.additionalOptions);
-
-                    if (container) {
-                        let shouldEscape = false;
-
-                        container.addEventListener('keydown', (event: KeyboardEvent) => {
-                            if (event.key === 'Escape' || event.key === 'Esc') {
-                                shouldEscape = true;
-                                event.preventDefault();
-                                event.stopPropagation();
-                                return;
-                            }
-
-                            if (event.key === 'Tab') {
-                                if (shouldEscape) {
-                                    event.stopPropagation();
-                                    return;
-                                }
-                                return;
-                            }
-
-                            if (
-                                event.key !== 'Shift'
-                            ) {
-                                shouldEscape = false;
-                            }
-                        }, true);
-
-                        container.addEventListener('mousedown', () => {
-                            shouldEscape = false;
-                        });
-                    }
+                    EditorUtil.handleEsc(container);
                 }, 100);
             } else {
                 this.optionEditor.get(value.instanceId).destroy();

@@ -9,6 +9,7 @@
 
 import { ComponentState } from './ComponentState';
 import { FormInputComponent } from '../../core/FormInputComponent';
+import { EditorUtil } from '../../../../../model/EditorUtil';
 
 declare const JSONEditor: any;
 
@@ -56,37 +57,7 @@ class Component extends FormInputComponent<string, ComponentState> {
             this.editor = new JSONEditor(container, options);
             // TODO: schema from field options?
             // this.editor?.setSchema(schema, schemaRefs);
-
-            if (container) {
-                let shouldEscape = false;
-
-                container.addEventListener('keydown', (event: KeyboardEvent) => {
-                    if (event.key === 'Escape' || event.key === 'Esc') {
-                        shouldEscape = true;
-                        event.preventDefault();
-                        event.stopPropagation();
-                        return;
-                    }
-
-                    if (event.key === 'Tab') {
-                        if (shouldEscape) {
-                            event.stopPropagation();
-                            return;
-                        }
-                        return;
-                    }
-
-                    if (
-                        event.key !== 'Shift'
-                    ) {
-                        shouldEscape = false;
-                    }
-                }, true);
-
-                container.addEventListener('mousedown', () => {
-                    shouldEscape = false;
-                });
-            }
+            EditorUtil.handleEsc(container);
         }
     }
 
