@@ -12,7 +12,7 @@ export class EditorEscapeManager {
             this.listenerElement = listenerElement;
             let shouldEscape = false;
 
-            this.keydownListener = (event: KeyboardEvent) => {
+            this.keydownListener = (event: KeyboardEvent): void => {
                 if (event.key === 'Escape') {
                     shouldEscape = true;
                     event.preventDefault();
@@ -36,7 +36,7 @@ export class EditorEscapeManager {
             };
             listenerElement.addEventListener('keydown', this.keydownListener, true);
 
-            this.mousedownListener = () => {
+            this.mousedownListener = (): void => {
                 shouldEscape = false;
             };
             listenerElement.addEventListener('mousedown', this.mousedownListener);
@@ -50,7 +50,7 @@ export class EditorEscapeManager {
             this.listenerElement = listenerElement;
             let shouldEscape: boolean = false;
 
-            this.keydownListener = (event: KeyboardEvent) => {
+            this.keydownListener = (event: KeyboardEvent): void => {
                 if (event.key === 'Escape') {
                     shouldEscape = true;
                     event.preventDefault();
@@ -83,7 +83,7 @@ export class EditorEscapeManager {
             };
             listenerElement.addEventListener('keydown', this.keydownListener, true);
 
-            this.mousedownListener = () => {
+            this.mousedownListener = (): void => {
                 shouldEscape = false;
             };
             listenerElement.addEventListener('mousedown', this.mousedownListener);
