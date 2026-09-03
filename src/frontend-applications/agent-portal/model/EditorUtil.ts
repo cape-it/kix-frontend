@@ -16,7 +16,6 @@ export class EditorUtil {
                 if (event.key === 'Tab') {
                     if (shouldEscape) {
                         event.stopPropagation();
-                        shouldEscape = false;
                         return;
                     }
                     return;
@@ -72,7 +71,7 @@ export class EditorUtil {
             }
         }, true);
 
-        codeMirror.on('mousedown', () => {
+        wrapper.addEventListener('mousedown', () => {
             shouldEscape = false;
         });
     }
