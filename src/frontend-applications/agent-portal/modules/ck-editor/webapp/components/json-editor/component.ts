@@ -7,7 +7,7 @@
  * --
  */
 
-import { EditorUtil } from '../../../../../model/EditorUtil';
+import { EditorEscapeManager } from '../../../../../model/EditorEscapeManager';
 import { AbstractMarkoComponent } from '../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { ComponentState } from './ComponentState';
 
@@ -17,6 +17,8 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
     private editor: any;
     private value: string;
+    private editorEscapeManager: EditorEscapeManager;
+
 
     public onCreate(input: any): void {
         super.onCreate(input);
@@ -37,7 +39,9 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public onDestroy(): void {
-        return;
+        if (this.editorEscapeManager) {
+            this.editorEscapeManager.removeEventListeners();
+        }
     }
 
     private initCodeEditor(): void {
@@ -54,7 +58,8 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         };
         this.editor = new JSONEditor(container, options);
 
-        EditorUtil.handleEsc(container);
+        this.editorEscapeManager = new EditorEscapeManager();
+        this.editorEscapeManager.handleEsc(container);
         this.editor?.set(this.value || {});
         this.addFullscreenButton();
 

@@ -11,13 +11,15 @@ import { ComponentState } from './ComponentState';
 import { TranslationService } from '../../../../../modules/translation/webapp/core/TranslationService';
 import { FormInputComponent } from '../../../../../modules/base-components/webapp/core/FormInputComponent';
 import { FormFieldOptions } from '../../../../../model/configuration/FormFieldOptions';
-import { EditorUtil } from '../../../../../model/EditorUtil';
+import { EditorEscapeManager } from '../../../../../model/EditorEscapeManager';
 
 declare let CodeMirror: any;
 
 class Component extends FormInputComponent<string, ComponentState> {
 
     private codeMirror: any;
+
+    private editorEscapeManager: EditorEscapeManager;
 
     private createEditorTimeout: any;
 
@@ -102,7 +104,8 @@ class Component extends FormInputComponent<string, ComponentState> {
 
                     const wrapper = this.codeMirror.getWrapperElement();
 
-                    EditorUtil.handleEscCodemirror(wrapper, this.codeMirror);
+                    this.editorEscapeManager = new EditorEscapeManager();
+                    this.editorEscapeManager.handleEscCodemirror(wrapper, this.codeMirror);
 
                     this.codeMirror.on('blur', (instance: any, changeObject: any) => {
                         this.handleValueChanged(instance.getValue());
@@ -128,6 +131,9 @@ class Component extends FormInputComponent<string, ComponentState> {
 
     public onDestroy(): void {
         super.onDestroy();
+        if (this.editorEscapeManager) {
+            this.editorEscapeManager.removeEventListeners();
+        }
     }
 
     public async setCurrentValue(): Promise<void> {

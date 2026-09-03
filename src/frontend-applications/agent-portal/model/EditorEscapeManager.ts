@@ -1,0 +1,102 @@
+export class EditorEscapeManager {
+
+    private keydownListener: any;
+    private mousedownListener: any;
+    private listenerElement: HTMLElement;
+
+    constructor() { }
+
+    public handleEsc(listenerElement: HTMLElement): void {
+
+        if (listenerElement) {
+            this.listenerElement = listenerElement;
+            let shouldEscape = false;
+
+            this.keydownListener = (event: KeyboardEvent) => {
+                if (event.key === 'Escape') {
+                    shouldEscape = true;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    return;
+                }
+
+                if (event.key === 'Tab') {
+                    if (shouldEscape) {
+                        event.stopPropagation();
+                        return;
+                    }
+                    return;
+                }
+
+                if (
+                    event.key !== 'Shift'
+                ) {
+                    shouldEscape = false;
+                }
+            };
+            listenerElement.addEventListener('keydown', this.keydownListener, true);
+
+            this.mousedownListener = () => {
+                shouldEscape = false;
+            };
+            listenerElement.addEventListener('mousedown', this.mousedownListener);
+        }
+
+    }
+
+    public handleEscCodemirror(listenerElement: HTMLElement, codeMirror: any): void {
+
+        if (listenerElement) {
+            this.listenerElement = listenerElement;
+            let shouldEscape: boolean = false;
+
+            this.keydownListener = (event: KeyboardEvent) => {
+                if (event.key === 'Escape') {
+                    shouldEscape = true;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    return;
+                }
+
+                if (event.key === 'Tab') {
+                    if (shouldEscape) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    if (event.shiftKey) {
+                        codeMirror.execCommand('indentLess');
+                    } else {
+                        if (codeMirror.somethingSelected()) {
+                            codeMirror.indentSelection('add');
+                        } else {
+                            codeMirror.execCommand('insertSoftTab');
+                        }
+                    }
+                    return;
+                }
+                if (event.key !== 'Shift') {
+                    shouldEscape = false;
+                }
+            };
+            listenerElement.addEventListener('keydown', this.keydownListener, true);
+
+            this.mousedownListener = () => {
+                shouldEscape = false;
+            };
+            listenerElement.addEventListener('mousedown', this.mousedownListener);
+        }
+    }
+
+    public removeEventListeners(): void {
+        if (this.keydownListener) {
+            this.listenerElement.removeEventListener('keydown', this.keydownListener);
+        }
+
+        if (this.mousedownListener) {
+            this.listenerElement.removeEventListener('mousedown', this.mousedownListener);
+        }
+    }
+}

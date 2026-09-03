@@ -17,7 +17,7 @@ import { KIXObjectType } from '../../../../../model/kix/KIXObjectType';
 import { KIXObjectLoadingOptions } from '../../../../../model/KIXObjectLoadingOptions';
 import { LogFileProperty } from '../../../model/LogFileProperty';
 import { LogTier } from '../../../model/LogTier';
-import { EditorUtil } from '../../../../../model/EditorUtil';
+import { EditorEscapeManager } from '../../../../../model/EditorEscapeManager';
 
 declare let CodeMirror: any;
 
@@ -27,6 +27,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     private logLevel: string[];
     private intervalId: number;
     private codeMirror: any;
+    private editorEscapeManager: EditorEscapeManager;
 
     public onCreate(input: any): void {
         super.onCreate(input);
@@ -60,6 +61,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         if (this.intervalId) {
             window.clearInterval(this.intervalId);
         }
+        if (this.editorEscapeManager) {
+            this.editorEscapeManager.removeEventListeners();
+        }
     }
 
     private async initCodeEditor(): Promise<void> {
@@ -83,7 +87,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             );
 
             const wrapper = this.codeMirror.getWrapperElement();
-            EditorUtil.handleEscCodemirror(wrapper, this.codeMirror);
+            this.editorEscapeManager = new EditorEscapeManager();
+            this.editorEscapeManager.handleEscCodemirror(wrapper, this.codeMirror);
 
             this.codeMirror.setSize('100%', '65vh');
 

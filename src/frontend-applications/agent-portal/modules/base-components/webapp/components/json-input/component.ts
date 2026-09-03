@@ -9,13 +9,15 @@
 
 import { ComponentState } from './ComponentState';
 import { FormInputComponent } from '../../core/FormInputComponent';
-import { EditorUtil } from '../../../../../model/EditorUtil';
+import { EditorEscapeManager } from '../../../../../model/EditorEscapeManager';
 
 declare const JSONEditor: any;
 
 class Component extends FormInputComponent<string, ComponentState> {
 
     private editor: any;
+    private editorEscapeManager: EditorEscapeManager;
+
 
     public onCreate(input: any): void {
         super.onCreate(input);
@@ -57,7 +59,8 @@ class Component extends FormInputComponent<string, ComponentState> {
             this.editor = new JSONEditor(container, options);
             // TODO: schema from field options?
             // this.editor?.setSchema(schema, schemaRefs);
-            EditorUtil.handleEsc(container);
+            this.editorEscapeManager = new EditorEscapeManager();
+            this.editorEscapeManager.handleEsc(container);
         }
     }
 
@@ -65,6 +68,9 @@ class Component extends FormInputComponent<string, ComponentState> {
         super.onDestroy();
         if (this.editor) {
             this.editor.destroy();
+        }
+        if (this.editorEscapeManager) {
+            this.editorEscapeManager.removeEventListeners();
         }
     }
 
