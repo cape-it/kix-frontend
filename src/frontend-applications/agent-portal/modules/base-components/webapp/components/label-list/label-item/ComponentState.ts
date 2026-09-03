@@ -7,6 +7,7 @@
  * --
  */
 
+import { IdService } from '../../../../../../model/IdService';
 import { Label } from '../../../../../../modules/base-components/webapp/core/Label';
 import { AbstractComponentState } from '../../../core/AbstractComponentState';
 
@@ -15,7 +16,8 @@ export class ComponentState extends AbstractComponentState {
     public constructor(
         public toggled: boolean = false,
         public showToggle: boolean = true,
-        public label: Label = null
+        public label: Label = null,
+        public Id: string = IdService.generateDateBasedId('label-item-')
     ) {
         super();
     }

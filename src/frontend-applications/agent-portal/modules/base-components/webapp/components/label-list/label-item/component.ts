@@ -87,6 +87,24 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         event.preventDefault();
         (this as any).emit('removeLabel', this.state.label, event);
     }
+
+    public getAdditionalIconIds(): string[] {
+        const iconIds = [];
+        const icons = this.state.label?.additionalIcons || [];
+        icons.forEach(
+            (value, index) => {
+                iconIds.push(this.state.Id + '-addIcon-' + index);
+            }
+        );
+        return iconIds;
+    }
+
+    public getIconIds(): string[] {
+        const iconIds = this.getAdditionalIconIds();
+        iconIds.unshift(this.state.Id + '-objIcon');
+
+        return iconIds;
+    }
 }
 
 module.exports = Component;

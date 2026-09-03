@@ -75,6 +75,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async showFilter(event: any): Promise<void> {
         event.stopPropagation();
+        const focusElement = document.activeElement;
+
         if (this.column && !this.state.show) {
 
             EventService.getInstance().publish(ApplicationEvent.CLOSE_OVERLAY);
@@ -103,6 +105,13 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             EventService.getInstance().publish(ApplicationEvent.CLOSE_OVERLAY);
             this.state.show = false;
         }
+        setTimeout(() => {
+            if (focusElement instanceof HTMLElement) {
+                if (focusElement !== document.activeElement) {
+                    (focusElement as any).focus({ focusVisible: true });
+                }
+            }
+        }, 250);
     }
 
     public tabNext(event: KeyboardEvent): void {

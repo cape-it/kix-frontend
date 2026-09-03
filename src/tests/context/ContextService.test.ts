@@ -19,12 +19,17 @@ import { ContextMode } from '../../frontend-applications/agent-portal/model/Cont
 import { ContextPreference } from '../../frontend-applications/agent-portal/model/ContextPreference';
 import { ContextStorageManager } from '../../frontend-applications/agent-portal/model/ContextStorageManager';
 import { ContextType } from '../../frontend-applications/agent-portal/model/ContextType';
+import { ContextExtension } from '../../frontend-applications/agent-portal/model/ContextExtension';
 import { KIXObjectType } from '../../frontend-applications/agent-portal/model/kix/KIXObjectType';
 
 import { ContextService } from '../../frontend-applications/agent-portal/modules/base-components/webapp/core/ContextService';
 import { FormInstance } from '../../frontend-applications/agent-portal/modules/base-components/webapp/core/FormInstance';
 import { ContextAPIClient } from '../../frontend-applications/agent-portal/api-client/context/Context';
 import { SessionAPIClient } from '../../frontend-applications/agent-portal/api-client/session/Session';
+import { EventService } from '../../frontend-applications/agent-portal/modules/base-components/webapp/core/EventService';
+import { ContextEvents } from '../../frontend-applications/agent-portal/modules/base-components/webapp/core/ContextEvents';
+import { AgentService } from '../../frontend-applications/agent-portal/modules/user/webapp/core/AgentService';
+import { IContextServiceListener } from '../../frontend-applications/agent-portal/modules/base-components/webapp/core/IContextServiceListener';
 
 chai.use(chaiAsPromised);
 const expect = chai.expect;
@@ -776,6 +781,975 @@ describe('ContextService', () => {
         });
 
     });
+
+    // ==================== Extended Tests ====================
+
+    describe('getContextDescriptorByUrl', () => {
+
+        before(() => {
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext1.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DASHBOARD, null, null, ['tickets', 'dashboard'], TestContext1
+                )
+            );
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext2.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DETAILS, null, null, ['ticket'], TestContext2
+                )
+            );
+        });
+
+        after(() => {
+            cleanupContextService();
+        });
+
+        it('should return the descriptor for a matching urlPath and mode', () => {
+            const descriptor = ContextService.getInstance().getContextDescriptorByUrl('tickets', ContextMode.DASHBOARD);
+            expect(descriptor).exist;
+            expect(descriptor.contextId).equals(TestContext1.CONTEXT_ID);
+        });
+
+        it('should return the descriptor for DETAILS mode', () => {
+            const descriptor = ContextService.getInstance().getContextDescriptorByUrl('ticket', ContextMode.DETAILS);
+            expect(descriptor).exist;
+            expect(descriptor.contextId).equals(TestContext2.CONTEXT_ID);
+        });
+
+        it('should return undefined for a non-matching urlPath', () => {
+            const descriptor = ContextService.getInstance().getContextDescriptorByUrl('nonexistent', ContextMode.DASHBOARD);
+            expect(descriptor).undefined;
+        });
+
+        it('should return undefined for a wrong mode', () => {
+            const descriptor = ContextService.getInstance().getContextDescriptorByUrl('tickets', ContextMode.DETAILS);
+            expect(descriptor).undefined;
+        });
+
+    });
+
+    describe('setContextByUrl', () => {
+
+        let originalPermissionCheck;
+        let originalLoadConfiguration;
+
+        before(async () => {
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext1.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DASHBOARD, null, null, ['tickets'], TestContext1
+                )
+            );
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext2.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DETAILS, null, null, ['ticket'], TestContext2
+                )
+            );
+
+            originalPermissionCheck = SessionAPIClient.checkPermissions;
+            originalLoadConfiguration = ContextAPIClient.loadContextConfiguration;
+
+            SessionAPIClient.checkPermissions = async () => true;
+            ContextAPIClient.loadContextConfiguration =
+                async (contextId: string) => new ContextConfiguration(contextId, contextId, ConfigurationType.Context, contextId);
+        });
+
+        after(() => {
+            cleanupContextService();
+            SessionAPIClient.checkPermissions = originalPermissionCheck;
+            ContextAPIClient.loadContextConfiguration = originalLoadConfiguration;
+        });
+
+        it('should set the context by URL for DASHBOARD mode', async () => {
+            const context = await ContextService.getInstance().setContextByUrl('tickets');
+            expect(context).exist;
+            expect(context.contextId).equals(TestContext1.CONTEXT_ID);
+            expect(ContextService.getInstance().getActiveContext().contextId).equals(TestContext1.CONTEXT_ID);
+        });
+
+        it('should set the context by URL for DETAILS mode with objectId', async () => {
+            const context = await ContextService.getInstance().setContextByUrl('ticket', 123);
+            expect(context).exist;
+            expect(context.contextId).equals(TestContext2.CONTEXT_ID);
+            expect(Number(context.getObjectId())).equals(123);
+        });
+
+        it('should return undefined for an unknown URL', async () => {
+            const context = await ContextService.getInstance().setContextByUrl('unknown-url');
+            expect(context).undefined;
+        });
+
+    });
+
+    describe('allowedContextIds', () => {
+
+        let originalPermissionCheck;
+        let originalLoadConfiguration;
+
+        before(async () => {
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext1.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DASHBOARD, null, null, null, TestContext1
+                )
+            );
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext2.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DASHBOARD, null, null, null, TestContext2
+                )
+            );
+
+            originalPermissionCheck = SessionAPIClient.checkPermissions;
+            originalLoadConfiguration = ContextAPIClient.loadContextConfiguration;
+
+            SessionAPIClient.checkPermissions = async () => true;
+            ContextAPIClient.loadContextConfiguration =
+                async (contextId: string) => new ContextConfiguration(contextId, contextId, ConfigurationType.Context, contextId);
+
+            await ContextService.getInstance().createContext(TestContext1.CONTEXT_ID, null);
+            await ContextService.getInstance().createContext(TestContext2.CONTEXT_ID, null);
+        });
+
+        after(() => {
+            cleanupContextService();
+            SessionAPIClient.checkPermissions = originalPermissionCheck;
+            ContextAPIClient.loadContextConfiguration = originalLoadConfiguration;
+        });
+
+        it('should return empty array by default', () => {
+            expect(ContextService.getInstance().allowedContextIds).an('array');
+            expect(ContextService.getInstance().allowedContextIds.length).equals(0);
+        });
+
+        it('should set and return allowed context ids', () => {
+            ContextService.getInstance().allowedContextIds = [TestContext1.CONTEXT_ID];
+            expect(ContextService.getInstance().allowedContextIds).deep.equals([TestContext1.CONTEXT_ID]);
+        });
+
+        it('should block setContextByInstanceId for a disallowed context', async () => {
+            ContextService.getInstance().allowedContextIds = [TestContext1.CONTEXT_ID];
+            const context2 = ContextService.getInstance().getContextInstances().find(
+                (c) => c.contextId === TestContext2.CONTEXT_ID
+            );
+            const result = await ContextService.getInstance().setContextByInstanceId(context2.instanceId);
+            expect(result).null;
+        });
+
+        it('should allow setContextByInstanceId for an allowed context', async () => {
+            ContextService.getInstance().allowedContextIds = [TestContext1.CONTEXT_ID];
+            const context1 = ContextService.getInstance().getContextInstances().find(
+                (c) => c.contextId === TestContext1.CONTEXT_ID
+            );
+            const result = await ContextService.getInstance().setContextByInstanceId(context1.instanceId);
+            expect(result).exist;
+            expect(result.contextId).equals(TestContext1.CONTEXT_ID);
+        });
+
+    });
+
+    describe('hasContextInstance with objectId', () => {
+
+        let originalPermissionCheck;
+        let originalLoadConfiguration;
+
+        before(async () => {
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext2.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DETAILS, null, null, null, TestContext2
+                )
+            );
+
+            originalPermissionCheck = SessionAPIClient.checkPermissions;
+            originalLoadConfiguration = ContextAPIClient.loadContextConfiguration;
+
+            SessionAPIClient.checkPermissions = async () => true;
+            ContextAPIClient.loadContextConfiguration =
+                async (contextId: string) => new ContextConfiguration(contextId, contextId, ConfigurationType.Context, contextId);
+
+            await ContextService.getInstance().createContext(TestContext2.CONTEXT_ID, 42);
+        });
+
+        after(() => {
+            cleanupContextService();
+            SessionAPIClient.checkPermissions = originalPermissionCheck;
+            ContextAPIClient.loadContextConfiguration = originalLoadConfiguration;
+        });
+
+        it('should return true for matching contextId and objectId', () => {
+            expect(ContextService.getInstance().hasContextInstance(TestContext2.CONTEXT_ID, 42)).true;
+        });
+
+        it('should return false for non-matching objectId', () => {
+            expect(ContextService.getInstance().hasContextInstance(TestContext2.CONTEXT_ID, 99)).false;
+        });
+
+        it('should return false for non-matching contextId', () => {
+            expect(ContextService.getInstance().hasContextInstance('UnknownContext', 42)).false;
+        });
+
+    });
+
+    describe('findContextInstance', () => {
+
+        let originalPermissionCheck;
+        let originalLoadConfiguration;
+
+        before(async () => {
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext2.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DETAILS, null, null, null, TestContext2
+                )
+            );
+
+            originalPermissionCheck = SessionAPIClient.checkPermissions;
+            originalLoadConfiguration = ContextAPIClient.loadContextConfiguration;
+
+            SessionAPIClient.checkPermissions = async () => true;
+            ContextAPIClient.loadContextConfiguration =
+                async (contextId: string) => new ContextConfiguration(contextId, contextId, ConfigurationType.Context, contextId);
+
+            await ContextService.getInstance().createContext(TestContext2.CONTEXT_ID, 42);
+        });
+
+        after(() => {
+            cleanupContextService();
+            SessionAPIClient.checkPermissions = originalPermissionCheck;
+            ContextAPIClient.loadContextConfiguration = originalLoadConfiguration;
+        });
+
+        it('should find the context instance by contextId and objectId', () => {
+            const context = ContextService.getInstance().findContextInstance(TestContext2.CONTEXT_ID, 42);
+            expect(context).exist;
+            expect(context.contextId).equals(TestContext2.CONTEXT_ID);
+            expect(Number(context.getObjectId())).equals(42);
+        });
+
+        it('should return undefined for non-matching objectId', () => {
+            const context = ContextService.getInstance().findContextInstance(TestContext2.CONTEXT_ID, 99);
+            expect(context).undefined;
+        });
+
+    });
+
+    describe('getContextInstances with type and mode filter', () => {
+
+        let originalPermissionCheck;
+        let originalLoadConfiguration;
+
+        before(async () => {
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext1.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DASHBOARD, null, null, null, TestContext1
+                )
+            );
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext2.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.DIALOG,
+                    ContextMode.DETAILS, null, null, null, TestContext2
+                )
+            );
+
+            originalPermissionCheck = SessionAPIClient.checkPermissions;
+            originalLoadConfiguration = ContextAPIClient.loadContextConfiguration;
+
+            SessionAPIClient.checkPermissions = async () => true;
+            ContextAPIClient.loadContextConfiguration =
+                async (contextId: string) => new ContextConfiguration(contextId, contextId, ConfigurationType.Context, contextId);
+
+            await ContextService.getInstance().createContext(TestContext1.CONTEXT_ID, null);
+            await ContextService.getInstance().createContext(TestContext2.CONTEXT_ID, null);
+        });
+
+        after(() => {
+            cleanupContextService();
+            SessionAPIClient.checkPermissions = originalPermissionCheck;
+            ContextAPIClient.loadContextConfiguration = originalLoadConfiguration;
+        });
+
+        it('should filter by ContextType.MAIN', () => {
+            const instances = ContextService.getInstance().getContextInstances(ContextType.MAIN);
+            expect(instances).an('array');
+            expect(instances.length).equals(1);
+            expect(instances[0].contextId).equals(TestContext1.CONTEXT_ID);
+        });
+
+        it('should filter by ContextType.DIALOG', () => {
+            const instances = ContextService.getInstance().getContextInstances(ContextType.DIALOG);
+            expect(instances).an('array');
+            expect(instances.length).equals(1);
+            expect(instances[0].contextId).equals(TestContext2.CONTEXT_ID);
+        });
+
+        it('should filter by ContextMode.DASHBOARD', () => {
+            const instances = ContextService.getInstance().getContextInstances(null, ContextMode.DASHBOARD);
+            expect(instances).an('array');
+            expect(instances.length).equals(1);
+            expect(instances[0].contextId).equals(TestContext1.CONTEXT_ID);
+        });
+
+        it('should filter by ContextMode.DETAILS', () => {
+            const instances = ContextService.getInstance().getContextInstances(null, ContextMode.DETAILS);
+            expect(instances).an('array');
+            expect(instances.length).equals(1);
+            expect(instances[0].contextId).equals(TestContext2.CONTEXT_ID);
+        });
+
+        it('should return all instances without filter', () => {
+            const instances = ContextService.getInstance().getContextInstances();
+            expect(instances).an('array');
+            expect(instances.length).equals(2);
+        });
+
+    });
+
+    describe('addExtendedContext / getContextExtensions', () => {
+
+        after(() => {
+            cleanupContextService();
+        });
+
+        it('should return empty array for unknown contextId', () => {
+            const extensions = ContextService.getInstance().getContextExtensions('UnknownContext');
+            expect(extensions).an('array');
+            expect(extensions.length).equals(0);
+        });
+
+        it('should register and return extensions', () => {
+            class TestExtension extends ContextExtension { }
+            ContextService.getInstance().addExtendedContext(TestContext1.CONTEXT_ID, TestExtension);
+            const extensions = ContextService.getInstance().getContextExtensions(TestContext1.CONTEXT_ID);
+            expect(extensions).an('array');
+            expect(extensions.length).equals(1);
+            expect(extensions[0]).equals(TestExtension);
+        });
+
+        it('should accumulate multiple extensions', () => {
+            class TestExtension2 extends ContextExtension { }
+            ContextService.getInstance().addExtendedContext(TestContext1.CONTEXT_ID, TestExtension2);
+            const extensions = ContextService.getInstance().getContextExtensions(TestContext1.CONTEXT_ID);
+            expect(extensions.length).equals(2);
+        });
+
+    });
+
+    describe('getURI', () => {
+
+        before(() => {
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext1.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DASHBOARD, null, null, ['tickets'], TestContext1
+                )
+            );
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext2.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DETAILS, null, null, ['ticket'], TestContext2
+                )
+            );
+        });
+
+        after(() => {
+            cleanupContextService();
+        });
+
+        it('should return the base URL for a DASHBOARD context without objectId', async () => {
+            const url = await ContextService.getInstance().getURI(TestContext1.CONTEXT_ID, null, []);
+            expect(url).equals('tickets');
+        });
+
+        it('should append objectId for a DETAILS context', async () => {
+            const url = await ContextService.getInstance().getURI(TestContext2.CONTEXT_ID, 42, []);
+            expect(url).equals('ticket/42');
+        });
+
+        it('should return empty string for unknown contextId', async () => {
+            const url = await ContextService.getInstance().getURI('UnknownContext', null, []);
+            expect(url).equals('');
+        });
+
+    });
+
+    describe('notifyUpdates', () => {
+
+        let originalPermissionCheck;
+        let originalLoadConfiguration;
+        let publishedEvents: Array<{ event: string; data: any }> = [];
+        let originalPublish;
+
+        before(async () => {
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext1.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DASHBOARD, null, null, null, TestContext1
+                )
+            );
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext2.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DETAILS, null, null, null, TestContext2
+                )
+            );
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext3.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.DIALOG,
+                    ContextMode.DETAILS, null, null, null, TestContext3
+                )
+            );
+
+            originalPermissionCheck = SessionAPIClient.checkPermissions;
+            originalLoadConfiguration = ContextAPIClient.loadContextConfiguration;
+
+            SessionAPIClient.checkPermissions = async () => true;
+            ContextAPIClient.loadContextConfiguration =
+                async (contextId: string) => new ContextConfiguration(contextId, contextId, ConfigurationType.Context, contextId);
+
+            await ContextService.getInstance().createContext(TestContext1.CONTEXT_ID, null);
+            await ContextService.getInstance().createContext(TestContext2.CONTEXT_ID, 42);
+            await ContextService.getInstance().createContext(TestContext3.CONTEXT_ID, 42);
+
+            originalPublish = EventService.getInstance().publish;
+            EventService.getInstance().publish = (event: string, data: any) => {
+                publishedEvents.push({ event, data });
+            };
+        });
+
+        after(() => {
+            cleanupContextService();
+            SessionAPIClient.checkPermissions = originalPermissionCheck;
+            ContextAPIClient.loadContextConfiguration = originalLoadConfiguration;
+            EventService.getInstance().publish = originalPublish;
+        });
+
+        it('should publish CONTEXT_UPDATE_REQUIRED for DASHBOARD context on matching objectType', () => {
+            publishedEvents = [];
+            ContextService.getInstance().notifyUpdates([[KIXObjectType.TICKET, 99]]);
+            const dashboardEvents = publishedEvents.filter(
+                (e) => e.event === ContextEvents.CONTEXT_UPDATE_REQUIRED && e.data.contextId === TestContext1.CONTEXT_ID
+            );
+            expect(dashboardEvents.length).greaterThan(0);
+        });
+
+        it('should publish CONTEXT_UPDATE_REQUIRED for DETAILS context on matching objectType and objectId', () => {
+            publishedEvents = [];
+            ContextService.getInstance().notifyUpdates([[KIXObjectType.TICKET, 42]]);
+            const detailsEvents = publishedEvents.filter(
+                (e) => e.event === ContextEvents.CONTEXT_UPDATE_REQUIRED && e.data.contextId === TestContext2.CONTEXT_ID
+            );
+            expect(detailsEvents.length).greaterThan(0);
+        });
+
+        it('should NOT publish for DIALOG context', () => {
+            publishedEvents = [];
+            ContextService.getInstance().notifyUpdates([[KIXObjectType.TICKET, 42]]);
+            const dialogEvents = publishedEvents.filter(
+                (e) => e.event === ContextEvents.CONTEXT_UPDATE_REQUIRED && e.data.contextId === TestContext3.CONTEXT_ID
+            );
+            expect(dialogEvents.length).equals(0);
+        });
+
+        it('should NOT publish for DETAILS context on non-matching objectId', () => {
+            publishedEvents = [];
+            ContextService.getInstance().notifyUpdates([[KIXObjectType.TICKET, 99]]);
+            const detailsEvents = publishedEvents.filter(
+                (e) => e.event === ContextEvents.CONTEXT_UPDATE_REQUIRED && e.data.contextId === TestContext2.CONTEXT_ID
+            );
+            expect(detailsEvents.length).equals(0);
+        });
+
+    });
+
+    describe('isContextStored / getStoredContextList', () => {
+
+        let originalLoadStoredContexts;
+        let originalGetStoredContextList;
+
+        before(() => {
+            originalLoadStoredContexts = ContextAPIClient.loadStoredContexts;
+            originalGetStoredContextList = ContextService.getInstance().getStoredContextList;
+
+            ContextAPIClient.loadStoredContexts = async (): Promise<ContextPreference[]> => [
+                new ContextPreference('instance-1', null, TestContext1.CONTEXT_ID),
+                new ContextPreference('instance-2', null, TestContext2.CONTEXT_ID)
+            ];
+        });
+
+        after(() => {
+            cleanupContextService();
+            ContextAPIClient.loadStoredContexts = originalLoadStoredContexts;
+            ContextService.getInstance().getStoredContextList = originalGetStoredContextList;
+        });
+
+        it('should return the stored context list', async () => {
+            const list = await ContextService.getInstance().getStoredContextList();
+            expect(list).an('array');
+            expect(list.length).equals(2);
+        });
+
+        it('should return true for a stored instanceId', async () => {
+            const isStored = await ContextService.getInstance().isContextStored('instance-1');
+            expect(isStored).true;
+        });
+
+        it('should return false for a non-stored instanceId', async () => {
+            const isStored = await ContextService.getInstance().isContextStored('instance-unknown');
+            expect(isStored).false;
+        });
+
+    });
+
+    describe('updateStorage', () => {
+
+        let originalPermissionCheck;
+        let originalLoadConfiguration;
+        let originalStoreContext;
+        let originalRemoveStoredContext;
+        let originalLoadStoredContexts;
+
+        before(async () => {
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext1.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DASHBOARD, null, null, null, TestContext1
+                )
+            );
+
+            originalPermissionCheck = SessionAPIClient.checkPermissions;
+            originalLoadConfiguration = ContextAPIClient.loadContextConfiguration;
+            originalStoreContext = ContextAPIClient.storeContext;
+            originalRemoveStoredContext = ContextAPIClient.removeStoredContext;
+            originalLoadStoredContexts = ContextAPIClient.loadStoredContexts;
+
+            SessionAPIClient.checkPermissions = async () => true;
+            ContextAPIClient.loadContextConfiguration =
+                async (contextId: string) => new ContextConfiguration(contextId, contextId, ConfigurationType.Context, contextId);
+            ContextAPIClient.storeContext = async () => { };
+            ContextAPIClient.removeStoredContext = async () => { };
+            ContextAPIClient.loadStoredContexts = async (): Promise<ContextPreference[]> => [];
+
+            (ContextService.getInstance() as any).storedContexts = [];
+
+            await ContextService.getInstance().createContext(TestContext1.CONTEXT_ID, null);
+        });
+
+        after(() => {
+            cleanupContextService();
+            SessionAPIClient.checkPermissions = originalPermissionCheck;
+            ContextAPIClient.loadContextConfiguration = originalLoadConfiguration;
+            ContextAPIClient.storeContext = originalStoreContext;
+            ContextAPIClient.removeStoredContext = originalRemoveStoredContext;
+            ContextAPIClient.loadStoredContexts = originalLoadStoredContexts;
+        });
+
+        it('should call storeContext for a MAIN context', async () => {
+            let storeCalled = false;
+            ContextAPIClient.storeContext = async () => { storeCalled = true; };
+
+            const context = ContextService.getInstance().getContextInstances()[0];
+            await ContextService.getInstance().updateStorage(context.instanceId);
+
+            expect(storeCalled).true;
+        });
+
+        it('should call removeStoredContext when remove=true', async () => {
+            let removeCalled = false;
+            ContextAPIClient.removeStoredContext = async () => { removeCalled = true; };
+
+            const context = ContextService.getInstance().getContextInstances()[0];
+            await ContextService.getInstance().updateStorage(context.instanceId, true);
+
+            expect(removeCalled).true;
+        });
+
+    });
+
+    describe('reorderContext', () => {
+
+        let originalPermissionCheck;
+        let originalLoadConfiguration;
+        let originalLoadStoredContexts;
+        let originalSetPreferences;
+
+        before(async () => {
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext1.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DASHBOARD, null, null, null, TestContext1
+                )
+            );
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext2.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DASHBOARD, null, null, null, TestContext2
+                )
+            );
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext3.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DASHBOARD, null, null, null, TestContext3
+                )
+            );
+
+            originalPermissionCheck = SessionAPIClient.checkPermissions;
+            originalLoadConfiguration = ContextAPIClient.loadContextConfiguration;
+            originalLoadStoredContexts = ContextAPIClient.loadStoredContexts;
+            originalSetPreferences = AgentService.getInstance().setPreferences;
+
+            SessionAPIClient.checkPermissions = async () => true;
+            ContextAPIClient.loadContextConfiguration =
+                async (contextId: string) => new ContextConfiguration(contextId, contextId, ConfigurationType.Context, contextId);
+            ContextAPIClient.loadStoredContexts = async (): Promise<ContextPreference[]> => [];
+            AgentService.getInstance().setPreferences = async () => { };
+
+            await ContextService.getInstance().createContext(TestContext1.CONTEXT_ID, null);
+            await ContextService.getInstance().createContext(TestContext2.CONTEXT_ID, null);
+            await ContextService.getInstance().createContext(TestContext3.CONTEXT_ID, null);
+        });
+
+        after(() => {
+            cleanupContextService();
+            SessionAPIClient.checkPermissions = originalPermissionCheck;
+            ContextAPIClient.loadContextConfiguration = originalLoadConfiguration;
+            ContextAPIClient.loadStoredContexts = originalLoadStoredContexts;
+            AgentService.getInstance().setPreferences = originalSetPreferences;
+        });
+
+        it('should reorder contexts and publish CONTEXT_REORDERED', async () => {
+            let reorderPublished = false;
+            const originalPublish = EventService.getInstance().publish;
+            EventService.getInstance().publish = (event: string, data: any) => {
+                if (event === ContextEvents.CONTEXT_REORDERED) {
+                    reorderPublished = true;
+                }
+            };
+
+            const instances = ContextService.getInstance().getContextInstances();
+            const context1 = instances.find((c) => c.contextId === TestContext1.CONTEXT_ID);
+            const context3 = instances.find((c) => c.contextId === TestContext3.CONTEXT_ID);
+
+            await ContextService.getInstance().reorderContext(context1.instanceId, context3.instanceId);
+
+            EventService.getInstance().publish = originalPublish;
+
+            expect(reorderPublished).true;
+
+            const reordered = ContextService.getInstance().getContextInstances();
+            expect(reordered[0].contextId).equals(TestContext2.CONTEXT_ID);
+            expect(reordered[1].contextId).equals(TestContext3.CONTEXT_ID);
+            expect(reordered[2].contextId).equals(TestContext1.CONTEXT_ID);
+        });
+
+    });
+
+    describe('checkDialogConfirmation', () => {
+
+        let originalPermissionCheck;
+        let originalLoadConfiguration;
+
+        before(async () => {
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext1.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DASHBOARD, null, null, null, TestContext1
+                )
+            );
+
+            originalPermissionCheck = SessionAPIClient.checkPermissions;
+            originalLoadConfiguration = ContextAPIClient.loadContextConfiguration;
+
+            SessionAPIClient.checkPermissions = async () => true;
+            ContextAPIClient.loadContextConfiguration =
+                async (contextId: string) => new ContextConfiguration(contextId, contextId, ConfigurationType.Context, contextId);
+
+            await ContextService.getInstance().createContext(TestContext1.CONTEXT_ID, null);
+        });
+
+        after(() => {
+            cleanupContextService();
+            SessionAPIClient.checkPermissions = originalPermissionCheck;
+            ContextAPIClient.loadContextConfiguration = originalLoadConfiguration;
+        });
+
+        it('should resolve true for a MAIN context', async () => {
+            const context = ContextService.getInstance().getContextInstances()[0];
+            const confirmed = await ContextService.getInstance().checkDialogConfirmation(context.instanceId);
+            expect(confirmed).true;
+        });
+
+        it('should resolve true for silent mode', async () => {
+            const context = ContextService.getInstance().getContextInstances()[0];
+            const confirmed = await ContextService.getInstance().checkDialogConfirmation(context.instanceId, true);
+            expect(confirmed).true;
+        });
+
+    });
+
+    describe('canRemoveContext', () => {
+
+        let originalPermissionCheck;
+        let originalLoadConfiguration;
+
+        before(async () => {
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext1.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DASHBOARD, null, null, null, TestContext1
+                )
+            );
+
+            originalPermissionCheck = SessionAPIClient.checkPermissions;
+            originalLoadConfiguration = ContextAPIClient.loadContextConfiguration;
+
+            SessionAPIClient.checkPermissions = async () => true;
+            ContextAPIClient.loadContextConfiguration =
+                async (contextId: string) => new ContextConfiguration(contextId, contextId, ConfigurationType.Context, contextId);
+
+            await ContextService.getInstance().createContext(TestContext1.CONTEXT_ID, null);
+        });
+
+        after(() => {
+            cleanupContextService();
+            SessionAPIClient.checkPermissions = originalPermissionCheck;
+            ContextAPIClient.loadContextConfiguration = originalLoadConfiguration;
+        });
+
+        it('should return true when context.canRemove() is true', async () => {
+            const context = ContextService.getInstance().getContextInstances()[0];
+            const canRemove = await ContextService.getInstance().canRemoveContext(context.instanceId);
+            expect(canRemove).true;
+        });
+
+        it('should return true for unknown instanceId', async () => {
+            const canRemove = await ContextService.getInstance().canRemoveContext('unknown-instance');
+            expect(canRemove).true;
+        });
+
+    });
+
+    describe('registerListener / unregisterListener', () => {
+
+        after(() => {
+            cleanupContextService();
+        });
+
+        it('should notify listener on contextRegistered', () => {
+            let registeredContextId: string = null;
+            const listener: IContextServiceListener = {
+                contextServiceListenerId: 'test-listener-1',
+                contextChanged: () => { },
+                contextRegistered: (descriptor: ContextDescriptor) => {
+                    registeredContextId = descriptor.contextId;
+                },
+                beforeDestroy: async () => { }
+            };
+
+            ContextService.getInstance().registerListener(listener);
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext1.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DASHBOARD, null, null, null, TestContext1
+                )
+            );
+
+            expect(registeredContextId).equals(TestContext1.CONTEXT_ID);
+        });
+
+        it('should stop notifying after unregisterListener', () => {
+            let registeredContextId: string = null;
+            const listener: IContextServiceListener = {
+                contextServiceListenerId: 'test-listener-2',
+                contextChanged: () => { },
+                contextRegistered: (descriptor: ContextDescriptor) => {
+                    registeredContextId = descriptor.contextId;
+                },
+                beforeDestroy: async () => { }
+            };
+
+            ContextService.getInstance().registerListener(listener);
+            ContextService.getInstance().unregisterListener('test-listener-2');
+
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext2.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DASHBOARD, null, null, null, TestContext2
+                )
+            );
+
+            expect(registeredContextId).null;
+        });
+
+    });
+
+    describe('registerToolbarActions / getToolbarAction', () => {
+
+        after(() => {
+            cleanupContextService();
+        });
+
+        it('should register and retrieve toolbar actions', () => {
+            const action1 = { title: 'action-1', run: () => { } } as any;
+            const action2 = { title: 'action-2', run: () => { } } as any;
+
+            ContextService.getInstance().registerToolbarActions([action1, action2]);
+
+            expect(ContextService.getInstance().getToolbarAction('action-1')).equals(action1);
+            expect(ContextService.getInstance().getToolbarAction('action-2')).equals(action2);
+        });
+
+        it('should return undefined for unknown action', () => {
+            expect(ContextService.getInstance().getToolbarAction('unknown-action')).undefined;
+        });
+
+    });
+
+    describe('removeAllContexts', () => {
+
+        let originalPermissionCheck;
+        let originalLoadConfiguration;
+        let originalGetStoredContextList;
+
+        before(async () => {
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext1.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DASHBOARD, null, null, null, TestContext1
+                )
+            );
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext2.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DASHBOARD, null, null, null, TestContext2
+                )
+            );
+
+            originalPermissionCheck = SessionAPIClient.checkPermissions;
+            originalLoadConfiguration = ContextAPIClient.loadContextConfiguration;
+            originalGetStoredContextList = ContextService.getInstance().getStoredContextList;
+
+            SessionAPIClient.checkPermissions = async () => true;
+            ContextAPIClient.loadContextConfiguration =
+                async (contextId: string) => new ContextConfiguration(contextId, contextId, ConfigurationType.Context, contextId);
+            ContextService.getInstance().getStoredContextList = async (): Promise<ContextPreference[]> => [];
+
+            await ContextService.getInstance().createContext(TestContext1.CONTEXT_ID, null);
+            await ContextService.getInstance().createContext(TestContext2.CONTEXT_ID, null);
+        });
+
+        after(() => {
+            cleanupContextService();
+            SessionAPIClient.checkPermissions = originalPermissionCheck;
+            ContextAPIClient.loadContextConfiguration = originalLoadConfiguration;
+            ContextService.getInstance().getStoredContextList = originalGetStoredContextList;
+        });
+
+        it('should remove all context instances', async () => {
+            expect(ContextService.getInstance().getContextInstances().length).equals(2);
+
+            await ContextService.getInstance().removeAllContexts(true);
+
+            expect(ContextService.getInstance().getContextInstances().length).equals(0);
+        });
+
+    });
+
+    describe('toggleActiveContext', () => {
+
+        let originalPermissionCheck;
+        let originalLoadConfiguration;
+        let originalGetStoredContextList;
+
+        before(async () => {
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext1.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DASHBOARD, null, null, null, TestContext1
+                )
+            );
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext2.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DASHBOARD, null, null, null, TestContext2
+                )
+            );
+
+            originalPermissionCheck = SessionAPIClient.checkPermissions;
+            originalLoadConfiguration = ContextAPIClient.loadContextConfiguration;
+            originalGetStoredContextList = ContextService.getInstance().getStoredContextList;
+
+            SessionAPIClient.checkPermissions = async () => true;
+            ContextAPIClient.loadContextConfiguration =
+                async (contextId: string) => new ContextConfiguration(contextId, contextId, ConfigurationType.Context, contextId);
+            ContextService.getInstance().getStoredContextList = async (): Promise<ContextPreference[]> => [];
+
+            await ContextService.getInstance().createContext(TestContext1.CONTEXT_ID, null);
+            await ContextService.getInstance().createContext(TestContext2.CONTEXT_ID, null);
+            await ContextService.getInstance().setActiveContext(TestContext1.CONTEXT_ID);
+        });
+
+        after(() => {
+            cleanupContextService();
+            SessionAPIClient.checkPermissions = originalPermissionCheck;
+            ContextAPIClient.loadContextConfiguration = originalLoadConfiguration;
+            ContextService.getInstance().getStoredContextList = originalGetStoredContextList;
+        });
+
+        it('should remove the active context and switch to the target', async () => {
+            expect(ContextService.getInstance().getContextInstances().length).equals(2);
+
+            await ContextService.getInstance().toggleActiveContext(TestContext2.CONTEXT_ID, null, true);
+
+            const instancesAfter = ContextService.getInstance().getContextInstances();
+            expect(instancesAfter.length).equals(1);
+            expect(instancesAfter[0].contextId).equals(TestContext2.CONTEXT_ID);
+        });
+
+    });
+
+    describe('reloadContextConfigurations', () => {
+
+        let originalPermissionCheck;
+        let originalLoadConfiguration;
+
+        before(async () => {
+            ContextService.getInstance().registerContext(
+                new ContextDescriptor(
+                    TestContext1.CONTEXT_ID, [KIXObjectType.TICKET], ContextType.MAIN,
+                    ContextMode.DASHBOARD, null, null, null, TestContext1
+                )
+            );
+
+            originalPermissionCheck = SessionAPIClient.checkPermissions;
+            originalLoadConfiguration = ContextAPIClient.loadContextConfiguration;
+
+            SessionAPIClient.checkPermissions = async () => true;
+            ContextAPIClient.loadContextConfiguration =
+                async (contextId: string) => new ContextConfiguration(contextId, 'ReloadedConfig', ConfigurationType.Context, contextId);
+
+            await ContextService.getInstance().createContext(TestContext1.CONTEXT_ID, null);
+        });
+
+        after(() => {
+            cleanupContextService();
+            SessionAPIClient.checkPermissions = originalPermissionCheck;
+            ContextAPIClient.loadContextConfiguration = originalLoadConfiguration;
+        });
+
+        it('should reload the configuration for all context instances', async () => {
+            const context = ContextService.getInstance().getContextInstances()[0];
+
+            await ContextService.getInstance().reloadContextConfigurations();
+
+            expect(context.getConfiguration().name).equals('ReloadedConfig');
+        });
+
+    });
+
 });
 
 function cleanupContextService(): void {
@@ -784,8 +1758,13 @@ function cleanupContextService(): void {
     service.contextInstances = [];
     service.contextCreatePromises = new Map();
     service.serviceListener = new Map();
-    service.activeContext = null
+    service.activeContext = null;
+    service.activeContextIndex = -1;
     service.contextExtensions = new Map();
+    service.storedContexts = null;
+    service.storageProcessQueue = [];
+    service.toolbarActions = new Map();
+    service._allowedContextIds = [];
 }
 
 

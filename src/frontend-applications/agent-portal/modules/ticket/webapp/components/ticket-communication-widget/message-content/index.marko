@@ -26,16 +26,19 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         class={
                             "smime-signed-background": true,
                             "smime-not-signed": !state.smimeSigned,
-                        }/>
+                        }
+                    />
                     <icon
                         icon=state.smimeSignedIcon
                         tooltip=state.smimeSignedTooltip
-                        class="smime-signed-icon"/>
+                        class="smime-signed-icon"
+                    />
                 </if>
             </div>
             <div
                 style=`background-color: ${state.backgroundColor};`
-                class="speech-bubble"/>
+                class="speech-bubble"
+            />
         </if>
     </div>
 </macro>
@@ -45,7 +48,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <if(!state.isExternal)>
             <div
                 style=`background-color: ${state.backgroundColor};`
-                class="speech-bubble"/>
+                class="speech-bubble"
+            />
             <div class="avatar-container">
                 <div title=state.fromDisplayName class="contact-avatar">
                     <if(state.contactIcon)>
@@ -62,11 +66,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         class={
                             "smime-signed-background": true,
                             "smime-not-signed": !state.smimeSigned,
-                        }/>
+                        }
+                    />
                     <icon
                         icon=state.smimeSignedIcon
                         tooltip=state.smimeSignedTooltip
-                        class="smime-signed-icon"/>
+                        class="smime-signed-icon"
+                    />
                 </if>
             </div>
         </if>
@@ -82,12 +88,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 "list-view": !state.articleExpanded,
             },
         ]
-        on-click("toggleArticle", false)>
+        on-click("toggleArticle", false)
+    >
         <message-header
             article=state.article
             articleCountNumber=input.articleCountNumber
             fromDisplayName=state.fromDisplayName
-            on-actionListClicked("doNotToggleArticle")/>
+            on-actionListClicked("doNotToggleArticle")
+        />
     </button>
 </macro>
 
@@ -96,10 +104,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <if(
             (Array.isArray(state.articleAttachments) &&
                 state.articleAttachments.length) ||
-            state.hasInlineAttachments
+                state.hasInlineAttachments,
         )>
             <div class="d-flex flex-column d-flex flex-column p-2 mb-2">
-
                 <div class="d-flex">
                     <div class=[
                         "d-flex flex-wrap me-auto",
@@ -113,23 +120,27 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 article=component.detailedArticle
                                 attachment=attachment
                                 images=state.images
-                                useReadonlyStyle=false/>
+                                useReadonlyStyle=false
+                            />
                         </for>
                     </div>
                     <span
                         class="fs-5 fw-bold me-2 mt-2"
-                        on-click("switchAttachmentLayout")>
+                        on-click("switchAttachmentLayout")
+                    >
                         <if(state.oneColumnLayout)>
                             <icon
                                 icon="fas fa-angle-double-up"
                                 tooltip=state.switchAttachmentListTooltip
-                                class="as-button"/>
+                                class="as-button"
+                            />
                         </if>
                         <else>
                             <icon
                                 icon="fas fa-angle-double-down"
                                 tooltip=state.switchAttachmentListTooltip
-                                class="as-button"/>
+                                class="as-button"
+                            />
                         </else>
                     </span>
                 </div>
@@ -137,20 +148,24 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         </if>
         <if(state.hasInlineAttachments)>
             <a on-click("toggleAttachments") class="ms-2 me-2 mb-2" href="">
-                <translation-string pattern=`Translatable#${
-                    state.showAllAttachments
-                        ? "Hide inline attachments"
-                        : "Show all attachments"
-                }`/>
+                <translation-string pattern=(
+                    `Translatable#${
+                        state.showAllAttachments
+                            ? "Hide inline attachments"
+                            : "Show all attachments"
+                    }`
+                )/>
             </a>
         </if>
         <if(state.showArticleDFContainer)>
             <div
                 key="article-df-container"
-                class="bg-light border rounded my-2 p-2 overflow-auto">
+                class="bg-light border rounded my-2 p-2 overflow-auto"
+            >
                 <object-information-card
                     object=component.detailedArticle
-                    config=state.informationConfig/>
+                    config=state.informationConfig
+                />
             </div>
         </if>
     </if>
@@ -158,7 +173,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <div key="article-action-container">
             <action-list
                 contextInstanceId=input.contextInstanceId
-                list=state.actions/>
+                list=state.actions
+            />
         </div>
     </if>
 </macro>
@@ -179,17 +195,20 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 <if(state.articleTo)>
                     <article-receiver-entry
                         title="Translatable#To"
-                        value=state.articleTo/>
+                        value=state.articleTo
+                    />
                 </if>
                 <if(state.articleCc)>
                     <article-receiver-entry
                         title="Translatable#Cc"
-                        value=state.articleCc/>
+                        value=state.articleCc
+                    />
                 </if>
                 <if(state.articleBcc)>
                     <article-receiver-entry
                         title="Translatable#Bcc"
-                        value=state.articleBcc/>
+                        value=state.articleBcc
+                    />
                 </if>
             </tbody>
         </table>
@@ -205,16 +224,17 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <if(state.show && state.article)>
         <left-avatar/>
         <div
-            style=`background-color: ${state.backgroundColor};
-                overflow: ${state.articleExpanded ? "hidden" : "visible"}`
-            class="message w-100 p-2 rounded shadow-sm">
+            style=`background-color: ${state.backgroundColor};`
+            class="message w-100 p-2 rounded shadow-sm"
+        >
             <article-header/>
             <if(state.articleExpanded)>
                 <if(state.showContent)>
                     <article-receiver-list/>
                     <div
                         key="message-body"
-                        class="message-body my-2 border rounded">
+                        class="message-body my-2 border rounded"
+                    >
                         <ticket-article-content article=component.detailedArticle/>
                     </div>
                 </if>

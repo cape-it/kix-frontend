@@ -15,6 +15,9 @@ import { ActionGroup } from '../../../model/ActionGroup';
 import { BrowserUtil } from '../../core/BrowserUtil';
 import { AbstractMarkoComponent } from '../../core/AbstractMarkoComponent';
 import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
+import { ContextEvents } from '../../core/ContextEvents';
+import { Context } from '../../../../../model/Context';
+import { EventService } from '../../core/EventService';
 
 declare const bootstrap: any;
 
@@ -26,20 +29,24 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     public listenerInstanceId: string;
     public fontSize: number;
     public expansionWidth: number;
+    public actionMinWidth: number;
+    public actionMaxWidth: number;
 
-    private resizeTimeout: ReturnType<typeof setTimeout>;
+    private prepareTimeout: ReturnType<typeof setTimeout>;
     private lastWrapperWidth = 0;
     private lastContentWidth = 0;
     private observeParent: boolean;
     private initialOpenDropdown: boolean;
     private initialized: boolean;
-    private observe: boolean;
+    private prepareController: AbortController;
 
     public onCreate(input: any): void {
         super.onCreate(input, 'action-list');
         this.state = new ComponentState();
         this.fontSize = BrowserUtil.getBrowserFontsize();
         this.expansionWidth = 3 * this.fontSize;
+        this.actionMinWidth = 3 * this.fontSize;
+        this.actionMaxWidth = 28 * this.fontSize;
         this.listenerInstanceId = input.instanceId || this.listenerInstanceId;
 
         this.actionList = [];
@@ -95,13 +102,41 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                 this.prepareObserver();
             }
         } else if (this.actionsToShow.length) {
-            this.state.listDefault = [...this.actionsToShow];
             this.prepareActionLists().then(() => {
                 if (this.observeParent) {
                     this.prepareObserver();
                 }
                 this.initialized = true;
             });
+        }
+
+        // prepare anew if context was switched too quickly, before preparation could be finished
+        // actionListElement probably not found
+        if (
+            (this.actionsToShow?.length && !this.state.listDefault?.length && !this.state.listExpansion?.length)
+            || (!this.observer && this.observeParent)
+        ) {
+            super.registerEventSubscriber(
+                async (data: Context, eventId: string): Promise<void> => {
+                    if (data?.instanceId === this.contextInstanceId) {
+                        if (
+                            this.actionsToShow?.length
+                            && !this.state.listDefault?.length && !this.state.listExpansion?.length
+                        ) {
+                            await this.prepareActionLists();
+                        }
+                        if (!this.observer && this.observeParent) {
+                            this.prepareObserver();
+                        }
+                        // remove event handling, not needed anymore
+                        EventService.getInstance().unsubscribe(
+                            ContextEvents.CONTEXT_CHANGED,
+                            { eventSubscriberId: this.eventSubscriberId, eventPublished: undefined }
+                        );
+                    }
+                },
+                [ContextEvents.CONTEXT_CHANGED]
+            );
         }
 
         this.state.translations = await TranslationService.createTranslationObject([
@@ -123,21 +158,26 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             WidgetService.getInstance().unregisterActionListener(this.listenerInstanceId);
         }
 
-        if (this.resizeTimeout) {
-            clearTimeout(this.resizeTimeout);
+        if (this.prepareTimeout) {
+            clearTimeout(this.prepareTimeout);
         }
     }
 
     // eslint-disable-next-line max-lines-per-function
-    private prepareObserver(): void {
+    private async prepareObserver(): Promise<void> {
+        if (this.observer) {
+            this.observer.disconnect();
+        }
         if (!window.ResizeObserver) {
             return;
         }
 
         const wrapper: HTMLElement = (this as any).getEl(this.state.key + '-action-list-wrapper');
-        const actionListElement: HTMLElement = (this as any).getEl(this.state.key + '-action-list');
+        const actionListElement = await BrowserUtil.retry(
+            this.getActionListElement.bind(this), [], 3, 10, undefined, true
+        ).catch(() => null);
 
-        if (!wrapper || !actionListElement) {
+        if (!wrapper || !actionListElement?.isConnected) {
             return;
         }
 
@@ -147,17 +187,15 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         this.observer = new ResizeObserver(() => this.handleObservedParent(actionListElement, wrapper));
         this.observer.observe(wrapper);
         this.observer.observe(actionListElement);
-
-        this.observe = true;
     }
 
     // eslint-disable-next-line max-lines-per-function
     private handleObservedParent(actionListElement, wrapper): void {
-        if (!this.observe || !this.actionsToShow || !this.actionsToShow.length) {
+        if (!this.actionsToShow?.length) {
             return;
         }
 
-        if (!wrapper.isConnected || !actionListElement.isConnected) {
+        if (!wrapper?.isConnected || !actionListElement?.isConnected) {
             if (this.observer) {
                 this.observer.disconnect();
             }
@@ -181,112 +219,132 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
         if (wrapperChanged || contentGrew) {
             actionListElement.classList.add('opacity-0', 'invisible');
-
-            if (this.resizeTimeout) {
-                clearTimeout(this.resizeTimeout);
-            }
-
-            this.resizeTimeout = setTimeout(() => {
-                this.prepareActionLists();
-            }, 150);
+            this.prepareActionLists(actionListElement);
         }
     }
 
     // eslint-disable-next-line max-lines-per-function
-    public async prepareActionLists(): Promise<void> {
-        // remove the observer to prevent resize trigger
-        if (this.observer) {
-            this.observe = false;
+    public async prepareActionLists(actionListElement?: HTMLElement): Promise<void> {
+        if (this.prepareTimeout) {
+            clearTimeout(this.prepareTimeout);
+        }
+        if (this.prepareController instanceof AbortController) {
+            this.prepareController.abort();
         }
 
-        const actionListElement = await BrowserUtil.retry(
-            this.getActionListElement.bind(this), [], 5, 10
-        ).catch(() => null);
+        this.prepareController = new AbortController();
+        const controller = this.prepareController;
+        this.prepareTimeout = setTimeout(async () => {
+            actionListElement ||= await BrowserUtil.retry(
+                this.getActionListElement.bind(this), [], 3, 10, undefined, true
+            ).catch(() => null);
+            if (actionListElement && !controller.signal.aborted) {
+                actionListElement.classList.add('opacity-0', 'invisible');
 
-        const parent = actionListElement?.parentElement as HTMLElement | null;
-        const maxWidth = parent?.offsetWidth || 0;
+                const parent = actionListElement.parentElement as HTMLElement | null;
+                const maxWidth = parent?.offsetWidth || 0;
 
-        if (!maxWidth) {
-            this.observe = true;
-            return;
-        }
-
-        actionListElement.classList.add('opacity-0', 'invisible');
-
-        (this as any).once('update', () => {
-            // use short timeout to make sure DOM update is done
-            // else some actions may be still in extension list and return wrong width
-            setTimeout(async () => {
-                this.calculateActionLists(maxWidth, actionListElement);
-            }, 50);
-        });
-        this.state.listDefault = [...this.actionsToShow];
-        this.state.listExpansion = [];
-        (this as any).setStateDirty();
+                if (!maxWidth) {
+                    return;
+                }
+                this.calculateActionLists(maxWidth, actionListElement, this.prepareController);
+            }
+        }, 150);
     }
 
-    private async calculateActionLists(maxWidth: number, actionListElement: any): Promise<void> {
-        const listDefault: Array<ActionGroup | IAction> = [];
+    private async calculateActionLists(
+        maxWidth: number, actionListElement: HTMLElement, controller: AbortController
+    ): Promise<void> {
+        const listDefault: Array<[ActionGroup | IAction, number]> = [];
         const listExpansion: Array<ActionGroup | IAction> = [];
-        const listDefaultWidths: number[] = [];
 
-        if (this.actionsToShow.length) {
+        if (this.actionsToShow?.length && !controller.signal.aborted) {
+            const fontWeight = window.getComputedStyle(actionListElement, null).getPropertyValue('font-weight') || '400';
+            const fontSize = window.getComputedStyle(actionListElement, null).getPropertyValue('font-size') || '14px';
+            const fontFamily = window.getComputedStyle(actionListElement, null).getPropertyValue('font-family')
+                || 'Carlito,Arial,Helvetica,sans-serif';
+
             let actionsWidth = 0;
-            const gapWidth = this.fontSize;
 
-            for (const action of this.actionsToShow) {
-                const actionElement = await BrowserUtil.retry(
-                    this.getActionElement.bind(this), [`${this.state.key}${action['key']}`, action.text], 5, 10
-                ).catch(() => null);
+            // TODO: find possibility to get real values from CSS/Styles/Theme/Skin ...
+            const iconAndMargin = this.fontSize * (1.25 + 0.5); // .icon, me-2
 
-                if (actionElement) {
-                    const width = actionElement?.offsetWidth || ((this.state.displayText ? 16 : 3) * this.fontSize);
-                    const actionWidth = width + gapWidth;
+            // 2*0.3 borders of "after" element, which define its width
+            // 0.255 margin of "after" element
+            // 0.25 margin (me-1) is on text, not on "after" element
+            // + 1px because caluclation does not match exactly actual width
+            const groupIconAndMargins = this.fontSize * (2 * 0.3 + 0.255 + 0.25) + 1;
 
-                    if (!listExpansion.length && actionsWidth + actionWidth < maxWidth) {
-                        listDefault.push(action);
-                        listDefaultWidths.push(actionWidth);
-                        actionsWidth += actionWidth;
-                    } else {
-                        listExpansion.push(action);
+            for (const action of [...this.actionsToShow]) {
+                if (!listExpansion.length) {
+                    let actionWidth = BrowserUtil.getTextWidth(
+                        TranslationService.prepareValue(action.text),
+                        fontFamily, fontSize, fontWeight
+                    );
+
+                    // ignore action if no actionWidth given
+                    if (actionWidth) {
+                        if (action.icon) {
+                            actionWidth += iconAndMargin;
+                        }
+                        if (action instanceof ActionGroup) {
+                            actionWidth += groupIconAndMargins;
+                        }
+
+                        // padding left/right on button (.btn)
+                        actionWidth += 2 * 0.75 * this.fontSize;
+
+                        actionWidth = Math.ceil(actionWidth);
+
+                        if (actionWidth < this.actionMinWidth) {
+                            actionWidth = this.actionMinWidth;
+                        } else if (actionWidth > this.actionMaxWidth) {
+                            actionWidth = this.actionMaxWidth;
+                        }
+
+                        if (actionsWidth + actionWidth < maxWidth) {
+                            listDefault.push([action, actionWidth]);
+                            actionsWidth += actionWidth;
+                        } else {
+                            listExpansion.push(action);
+                        }
                     }
+                } else {
+                    listExpansion.push(action);
                 }
             }
 
             while (
                 listDefault.length
                 && listExpansion.length
-                && (actionsWidth + this.expansionWidth + gapWidth) > maxWidth
+                && (actionsWidth + this.expansionWidth) > maxWidth
             ) {
                 const removedElement = listDefault.pop();
-                const removedWidth = listDefaultWidths.pop() || 0;
-
-                actionsWidth -= removedWidth;
-
                 if (removedElement) {
-                    listExpansion.unshift(removedElement);
+                    actionsWidth -= removedElement[1];
+                    listExpansion.unshift(removedElement[0]);
                 }
             }
         }
 
-        this.state.listDefault = listDefault;
-        this.state.listExpansion = listExpansion;
-        (this as any).setStateDirty();
+        // do not set lists if a new preparation already started
+        if (!controller.signal.aborted) {
+            this.state.listDefault = listDefault.map((e) => e[0]);
+            this.state.listExpansion = listExpansion;
+            (this as any).setStateDirty();
 
-        actionListElement.classList.remove('opacity-0', 'invisible');
+            actionListElement.classList.remove('opacity-0', 'invisible');
 
-        this.lastContentWidth = actionListElement.scrollWidth;
+            this.lastContentWidth = actionListElement.scrollWidth;
 
-        if (this.initialOpenDropdown) {
-            setTimeout(function (): void {
-                const dropdownElement = (this as any).getEl(`${this.state.key}action-list-expansion-button`);
-                const dropdown = new bootstrap.Dropdown(dropdownElement);
-                dropdown?.show();
-            }.bind(this), 50);
+            if (this.initialOpenDropdown) {
+                setTimeout(function (): void {
+                    const dropdownElement = (this as any).getEl(`${this.state.key}action-list-expansion-button`);
+                    const dropdown = new bootstrap.Dropdown(dropdownElement);
+                    dropdown?.show();
+                }.bind(this), 50);
+            }
         }
-
-        // register new observer
-        setTimeout(() => this.observe = true, 100);
     }
 
     private async getActionListElement(): Promise<HTMLElement> {
@@ -301,16 +359,6 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         }
 
         return actionListElement;
-    }
-
-    private async getActionElement(key: string, actionText: string = ''): Promise<HTMLElement> {
-        const actionElement: HTMLElement = (this as any).getEl(key);
-
-        if (!actionElement) {
-            throw Error(`No actionElement found (${actionText})`);
-        }
-
-        return actionElement;
     }
 
     public async actionsChanged(): Promise<void> {

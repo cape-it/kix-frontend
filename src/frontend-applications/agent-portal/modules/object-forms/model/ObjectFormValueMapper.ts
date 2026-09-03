@@ -439,8 +439,8 @@ export abstract class ObjectFormValueMapper<T extends KIXObject = KIXObject> {
         let formFields: FormFieldConfiguration[] = [];
         if (pageId && !groupId) {
             const page = this.form?.pages?.find((p) => p.id === pageId);
-            if (page.groups.length) {
-                page.groups.forEach((group) => {
+            if (page?.groups?.length) {
+                page?.groups?.forEach((group) => {
                     formFields.push(...group.formFields || []);
                 });
             }

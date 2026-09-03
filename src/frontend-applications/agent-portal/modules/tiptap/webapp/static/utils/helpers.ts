@@ -7,6 +7,58 @@
  * --
  */
 
+import type { ResolvedPos } from '@tiptap/pm/model';
+
+export function findTextmoduleSuggestionMatch({
+    char,
+    $position,
+}: {
+    char: string;
+    $position: ResolvedPos;
+}): {
+    range: { from: number; to: number };
+    query: string;
+    text: string;
+} | null {
+    if (!char) {
+        return null;
+    }
+
+    const parent = $position.parent;
+
+    if (!parent.isTextblock) {
+        return null;
+    }
+
+    const textBefore = parent.textBetween(
+        0,
+        $position.parentOffset,
+        '',
+        '',
+    );
+
+    const escapedChar = char.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const match = textBefore.match(
+        new RegExp(`(?:^|[\\s\\u00a0])(${escapedChar}[^\\s:]*)$`),
+    );
+
+    if (!match) {
+        return null;
+    }
+
+    const text = match[1];
+    const from = $position.pos - text.length;
+
+    return {
+        range: {
+            from,
+            to: $position.pos,
+        },
+        query: text.slice(char.length),
+        text,
+    };
+}
+
 export function stylesWereLost(raw: string, cleaned: string): boolean {
     const keys = ['font-family', 'font-size', 'color:'];
     return keys.some((k) => raw.includes(k) && !cleaned.includes(k));

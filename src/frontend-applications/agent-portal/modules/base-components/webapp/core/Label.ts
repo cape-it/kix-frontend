@@ -29,10 +29,10 @@ export class Label {
     ) { }
     public async init(): Promise<void> {
         if (this.object) {
-            this.icon = LabelService.getInstance().getObjectIcon(this.object) || this.icon;
-            this.text = await LabelService.getInstance().getObjectText(this.object) || this.text;
-            this.additionalText = LabelService.getInstance().getAdditionalText(this.object) || this.additionalText;
-            const labelTooltip = await LabelService.getInstance().getTooltip(this.object);
+            this.icon = this.icon ?? LabelService.getInstance().getObjectIcon(this.object);
+            this.text = this.text ?? await LabelService.getInstance().getObjectText(this.object);
+            this.additionalText = this.additionalText ?? LabelService.getInstance().getAdditionalText(this.object);
+            const labelTooltip = this.tooltip ?? await LabelService.getInstance().getTooltip(this.object);
             if (labelTooltip && !this.text.includes(labelTooltip)) {
                 this.tooltip = this.text + ': ' + labelTooltip;
             } else {

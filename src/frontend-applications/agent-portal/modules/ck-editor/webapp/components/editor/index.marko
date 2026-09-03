@@ -6,11 +6,15 @@ the enclosed file LICENSE for license information (GPL3). If you
 did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
-
-<div class="main-container" no-update on-click("editorClicked")>
-    <div class="editor-container editor-container_classic-editor editor-container_include-style">
-        <div class="editor-container__editor">
-            <div id=state.id/>
+<if(state.readOnly)>
+    <iframe-content html=input.value/>
+</if>
+<else>
+    <div class="main-container" no-update on-click("editorClicked")>
+        <div class="editor-container editor-container_classic-editor editor-container_include-style">
+            <div class="editor-container__editor">
+                <div id=state.id/>
+            </div>
         </div>
     </div>
-</div>
+</else>

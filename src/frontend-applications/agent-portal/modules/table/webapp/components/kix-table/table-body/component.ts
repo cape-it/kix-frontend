@@ -35,11 +35,10 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             this.selectionEnabled = t.getTableConfiguration().enableSelection;
             this.toggleEnabled = t.getTableConfiguration().toggle;
         }
+
         const isChanged = this.table?.isDifferent(input.table);
-        this.table = input.table;
-        if (isChanged) {
-            this.state.rows = this.table.getRows();
-            this.prepareLoadMore();
+        if (!this.table || isChanged) {
+            this.prepareTable(input?.table);
         }
     }
 
@@ -49,8 +48,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         super.registerEventSubscriber(
             async function (data: TableEventData, eventId: string, subscriberId?: string): Promise<void> {
                 if (data.tableId === this.table?.getTableId()) {
-                    this.state.rows = this.table.getRows();
-                    this.prepareLoadMore();
+                    this.prepareTable();
                 }
             },
             [
@@ -58,13 +56,13 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 TableEvent.RERENDER_TABLE,
                 TableEvent.SORTED,
                 TableEvent.TABLE_FILTERED,
+                TableEvent.TABLE_READY,
                 TableEvent.RELOAD,
                 TableEvent.RELOADED
             ]
         );
 
-        this.state.rows = this.table.getRows();
-        this.prepareLoadMore();
+        this.prepareTable();
     }
 
     private prepareLoadMore(): void {
@@ -109,6 +107,14 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public onDestroy(): void {
         super.onDestroy();
+    }
+
+    private prepareTable(table?: Table): void {
+        if (table) {
+            this.table = table;
+        }
+        this.state.rows = this.table.getRows();
+        this.prepareLoadMore();
     }
 }
 
