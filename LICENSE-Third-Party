@@ -915,7 +915,7 @@
 │  ├─ email: dpiercey@ebay.com
 │  ├─ path: node_modules/@marko/fastify
 │  └─ licenseFile: node_modules/@marko/fastify/LICENSE
-├─ @marko/runtime-tags@6.3.47
+├─ @marko/runtime-tags@6.3.48
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ path: node_modules/@marko/runtime-tags
@@ -2408,7 +2408,7 @@
 │  ├─ email: me@feedic.com
 │  ├─ path: node_modules/css-select
 │  └─ licenseFile: node_modules/css-select/LICENSE
-├─ css-tree@1.0.0-alpha.29
+├─ css-tree@1.0.0-alpha.27
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/csstree/csstree
 │  ├─ publisher: Roman Dvornov
@@ -2431,7 +2431,7 @@
 │  ├─ url: https://mathiasbynens.be/
 │  ├─ path: node_modules/cssesc
 │  └─ licenseFile: node_modules/cssesc/LICENSE-MIT.txt
-├─ csso@3.5.1
+├─ csso@3.5.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/css/csso
 │  ├─ publisher: Sergey Kryzhanovsky
@@ -3103,7 +3103,7 @@
 │  ├─ email: yagiz@nizipli.com
 │  ├─ path: node_modules/fast-querystring
 │  └─ licenseFile: node_modules/fast-querystring/LICENSE
-├─ fast-uri@2.4.5
+├─ fast-uri@2.4.6
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/fastify/fast-uri
 │  ├─ publisher: Vincent Le Goff
@@ -3111,7 +3111,7 @@
 │  ├─ url: https://github.com/zekth
 │  ├─ path: node_modules/fast-uri
 │  └─ licenseFile: node_modules/@fastify/ajv-compiler/node_modules/fast-uri/LICENSE
-├─ fast-uri@3.1.6
+├─ fast-uri@3.1.7
 │  ├─ licenses: BSD-3-Clause
 │  ├─ repository: https://github.com/fastify/fast-uri
 │  ├─ publisher: Vincent Le Goff
@@ -3889,7 +3889,7 @@
 │  ├─ repository: https://github.com/Leaflet/Leaflet
 │  ├─ path: node_modules/leaflet
 │  └─ licenseFile: node_modules/leaflet/LICENSE
-├─ less@4.9.0
+├─ less@4.9.1
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/less/less.js
 │  ├─ publisher: Alexis Sellier
@@ -4088,7 +4088,7 @@
 │  ├─ url: http://paul.vorba.ch
 │  ├─ path: node_modules/md5
 │  └─ licenseFile: node_modules/md5/LICENSE
-├─ mdn-data@1.1.4
+├─ mdn-data@1.2.0
 │  ├─ licenses: MPL-2.0
 │  ├─ repository: https://github.com/mdn/data
 │  ├─ publisher: Mozilla Developer Network
