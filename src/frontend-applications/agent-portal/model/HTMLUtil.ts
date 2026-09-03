@@ -11,6 +11,7 @@ import { LoggingService } from '../../../server/services/LoggingService';
 
 export class HTMLUtil {
 
+    // eslint-disable-next-line max-lines-per-function
     public static sanitizeContent(
         content: string, prepareLinkTargets?: boolean, prepareFigures?: boolean
     ): any {
@@ -87,18 +88,19 @@ export class HTMLUtil {
         }
     }
 
-    public static buildHtmlStructur(content: string, additionalHeader: string[] = []): string {
+    public static buildHtmlStructur(content: string, additionalHeader: string[] = [], useKixCss?: boolean): string {
         return `
-                    <!DOCTYPE html>
-                    <html>
-                        <head>
-                            ${additionalHeader.join('\n')}
-                        </head>
-                        <body>
-                            ${content}
-                        </body>
-                    </html>
-                `;
+            <!DOCTYPE html>
+            <html>
+                <head>
+                    ${additionalHeader.join('\n')}
+                    ${useKixCss ? '<link rel="stylesheet" href="/static/applications/application/lasso-less.css">' : ''}
+                </head>
+                <body>
+                    ${content}
+                </body>
+            </html>
+        `;
     }
 
 }
