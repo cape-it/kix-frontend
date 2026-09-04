@@ -72,7 +72,7 @@ class Extension extends KIXExtension implements IPersonalSettingsExtension {
                                 new FilterCriteria(
                                     UserProperty.PREFERENCES + '.' + PersonalSettingsProperty.MY_QUEUES,
                                     SearchOperator.IN, FilterDataType.NUMERIC,
-                                    FilterType.AND, KIXObjectType.CURRENT_USER
+                                    FilterType.AND, [KIXObjectType.CURRENT_USER]
                                 ),
                                 new FilterCriteria(
                                     UserProperty.IS_AGENT,
