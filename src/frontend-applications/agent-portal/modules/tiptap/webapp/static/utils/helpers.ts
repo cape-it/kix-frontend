@@ -1082,9 +1082,6 @@ export function installEmptyDocDefaultReset(ed: any, toolbarEl: HTMLElement): vo
         const hi = toolbarEl.querySelector('.highlight-icon') as HTMLElement | null;
         if (hi) hi.style.backgroundColor = 'transparent';
 
-        const cp = toolbarEl.querySelector('.color-picker-wrapper') as HTMLElement | null;
-        if (cp) cp.style.backgroundColor = 'transparent';
-
         const fontBtn = toolbarEl.querySelector('.tiptap-font-dropdown-button') as HTMLElement | null;
         if (fontBtn?.childNodes?.[0]) {
             (fontBtn.childNodes[0] as any).textContent = 'Arial';
