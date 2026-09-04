@@ -415,20 +415,37 @@ export class UserService extends KIXObjectAPIService {
         const myQueuesCriteria = criteria.find(
             (c) => (
                 c.property === (UserProperty.PREFERENCES + '.' + PersonalSettingsProperty.MY_QUEUES)
-                && c.value === KIXObjectType.CURRENT_USER
             )
         );
-
         if (myQueuesCriteria) {
-            const user = await UserService.getInstance().getUserByToken(token);
-
-            const myQueues = user.Preferences.find((p) => p.ID === PersonalSettingsProperty.MY_QUEUES);
-            const myQueuesValue = Array.isArray(myQueues?.Value)
-                ? myQueues?.Value
-                : isNaN(Number(myQueues?.Value)) ? [0] : [myQueues?.Value];
-
-            myQueuesCriteria.value = myQueuesValue;
+            if (Array.isArray(myQueuesCriteria.value)) {
+                const currentUserIndex = myQueuesCriteria.value.findIndex(
+                    (v) => v === KIXObjectType.CURRENT_USER
+                );
+                if (currentUserIndex !== -1) {
+                    myQueuesCriteria.value.splice(currentUserIndex, 1);
+                    const myQueuesValue: (string | number)[] = await this.getMyQueues(token);
+                    if (myQueuesCriteria.value.length) {
+                        myQueuesValue.push(...myQueuesCriteria.value);
+                    }
+                    myQueuesCriteria.value = myQueuesValue;
+                }
+            }
+            else if (myQueuesCriteria.value === KIXObjectType.CURRENT_USER) {
+                myQueuesCriteria.value = await this.getMyQueues(token);
+            }
         }
+    }
+
+    private async getMyQueues(token: string): Promise<(string | number)[]> {
+        const user = await UserService.getInstance().getUserByToken(token);
+
+        const myQueues = user.Preferences.find((p) => p.ID === PersonalSettingsProperty.MY_QUEUES);
+        const myQueuesValue = Array.isArray(myQueues?.Value)
+            ? [...myQueues.Value]
+            : isNaN(Number(myQueues?.Value)) ? [0] : [myQueues?.Value];
+
+        return myQueuesValue;
     }
 
     public async commitObject(
