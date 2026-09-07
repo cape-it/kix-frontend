@@ -143,7 +143,7 @@ export abstract class SearchDefinition {
 
     public async getTableColumnConfigurations(cache: SearchCache): Promise<IColumnConfiguration[]> {
         const parameter: Array<[string, any]> = [];
-        for (const c of cache?.criteria) {
+        for (const c of cache?.criteria || []) {
             if (c.property !== SearchProperty.FULLTEXT &&
                 c.property !== TicketProperty.CLOSE_TIME &&
                 c.property !== TicketProperty.LAST_CHANGE_TIME) {
