@@ -23,7 +23,6 @@ import { MacroActionType } from '../model/MacroActionType';
 import { MacroType } from '../model/MacroType';
 import { MacroProperty } from '../model/MacroProperty';
 import { MacroAction } from '../model/MacroAction';
-import juice from 'juice';
 import { ArticleViewUtil } from '../../ticket/server/ArticleViewUtil';
 
 export class MacroAPIService extends KIXObjectAPIService {

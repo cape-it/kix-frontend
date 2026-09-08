@@ -46,80 +46,6 @@ export class ArticleViewUtil {
         inlinePseudoElements: false
     };
 
-    private static async getCKEditorCss(): Promise<string | null> {
-        if (ArticleViewUtil.ckEditorCss !== null || ArticleViewUtil.ckEditorCssLoadFailed) {
-            return ArticleViewUtil.ckEditorCss;
-        }
-
-        const candidates = [
-            // server is started from the application root (node dist/server/index.js)
-            path.resolve(process.cwd(), ArticleViewUtil.CKEDITOR_CSS_RELPATH),
-            // fallback: <root>/dist/frontend-applications/agent-portal/modules/ticket/server -> <root>
-            path.resolve(__dirname, '..', '..', '..', '..', '..', ArticleViewUtil.CKEDITOR_CSS_RELPATH)
-        ];
-
-        for (const cssPath of candidates) {
-            try {
-                const rawCss = await fs.promises.readFile(cssPath, 'utf8');
-                ArticleViewUtil.ckEditorCss = ArticleViewUtil.prepareCKEditorCss(rawCss);
-                return ArticleViewUtil.ckEditorCss;
-            } catch (e) {
-                LoggingService.getInstance().error(`CKEditor CSS not readable at ${cssPath}.`, e);
-            }
-        }
-
-        ArticleViewUtil.ckEditorCssLoadFailed = true;
-        return null;
-    }
-
-    private static prepareCKEditorCss(css: string): string {
-        // 1. collect custom properties, drop :root blocks (juice cannot inline them)
-        const variables = new Map<string, string>();
-        css = css.replace(/:root\s*\{([^{}]*)\}/g, (_match, block: string) => {
-            const declarationRegex = /(--[\w-]+)\s*:\s*([^;]+)/g;
-            let declaration = declarationRegex.exec(block);
-            while (declaration !== null) {
-                variables.set(declaration[1], declaration[2].trim());
-                declaration = declarationRegex.exec(block);
-            }
-            return '';
-        });
-
-        // 2. resolve var(...) usage (variables may reference other variables)
-        const resolveValue = (value: string, depth = 0): string => {
-            if (depth > 8 || !value.includes('var(')) {
-                return value;
-            }
-            return value.replace(
-                /var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*))?\)/g,
-                (_match, name: string, fallback?: string) => {
-                    const defined = variables.get(name);
-                    if (defined !== undefined) {
-                        return resolveValue(defined, depth + 1);
-                    }
-                    return fallback !== undefined ? resolveValue(fallback.trim(), depth + 1) : 'inherit';
-                }
-            );
-        };
-        css = css.replace(/var\([^)]*\)/g, (match) => resolveValue(match));
-
-        // 3. drop at-rule blocks useless for inline styling
-        css = css.replace(/@(?:media|keyframes|font-face)[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
-
-        // 4. keep only content-relevant rules
-        const contentRules: string[] = [];
-        const ruleRegex = /([^{}]+)\{([^{}]*)\}/g;
-        let rule = ruleRegex.exec(css);
-        while (rule !== null) {
-            if (rule[1].includes('.ck-content')) {
-                contentRules.push(`${rule[1].trim()}{${rule[2]}}`);
-            }
-            rule = ruleRegex.exec(css);
-        }
-
-        return contentRules.join('\n');
-    }
-
     // eslint-disable-next-line max-lines-per-function
     public static async getArticleHTMLContent(
         token: string, articleId: number, ticketId: number, reduceContent: boolean, resolveInlineCSS: boolean,
@@ -169,7 +95,6 @@ export class ArticleViewUtil {
 
             // ignore kix styling (not needed in placeholder context, where reduce is used)
             if (!reduceContent) {
-
                 content = HTMLUtil.buildHtmlStructur(content, additionalHeader, useKixCss);
             }
         }
@@ -433,5 +358,77 @@ export class ArticleViewUtil {
         }
 
         return content;
+    }
+
+    private static async getCKEditorCss(): Promise<string | null> {
+        if (ArticleViewUtil.ckEditorCss !== null || ArticleViewUtil.ckEditorCssLoadFailed) {
+            return ArticleViewUtil.ckEditorCss;
+        }
+
+        const candidates = [
+            path.resolve(process.cwd(), ArticleViewUtil.CKEDITOR_CSS_RELPATH),
+            path.resolve(__dirname, '..', '..', '..', '..', '..', ArticleViewUtil.CKEDITOR_CSS_RELPATH)
+        ];
+
+        for (const cssPath of candidates) {
+            try {
+                const rawCss = await fs.promises.readFile(cssPath, 'utf8');
+                ArticleViewUtil.ckEditorCss = ArticleViewUtil.prepareCKEditorCss(rawCss);
+                return ArticleViewUtil.ckEditorCss;
+            } catch (e) {
+                LoggingService.getInstance().error(`CKEditor CSS not readable at ${cssPath}.`, e);
+            }
+        }
+
+        ArticleViewUtil.ckEditorCssLoadFailed = true;
+        return null;
+    }
+
+    private static prepareCKEditorCss(css: string): string {
+        // 1. collect custom properties, drop :root blocks (juice cannot inline them)
+        const variables = new Map<string, string>();
+        css = css.replace(/:root\s*\{([^{}]*)\}/g, (_match, block: string) => {
+            const declarationRegex = /(--[\w-]+)\s*:\s*([^;]+)/g;
+            let declaration = declarationRegex.exec(block);
+            while (declaration !== null) {
+                variables.set(declaration[1], declaration[2].trim());
+                declaration = declarationRegex.exec(block);
+            }
+            return '';
+        });
+
+        // 2. resolve var(...) usage (variables may reference other variables)
+        const resolveValue = (value: string, depth = 0): string => {
+            if (depth > 8 || !value.includes('var(')) {
+                return value;
+            }
+            return value.replace(
+                /var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*))?\)/g,
+                (_match, name: string, fallback?: string) => {
+                    const defined = variables.get(name);
+                    if (defined !== undefined) {
+                        return resolveValue(defined, depth + 1);
+                    }
+                    return fallback !== undefined ? resolveValue(fallback.trim(), depth + 1) : 'inherit';
+                }
+            );
+        };
+        css = css.replace(/var\([^)]*\)/g, (match) => resolveValue(match));
+
+        // 3. drop at-rule blocks useless for inline styling
+        css = css.replace(/@(?:media|keyframes|font-face)[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
+
+        // 4. keep only content-relevant rules
+        const contentRules: string[] = [];
+        const ruleRegex = /([^{}]+)\{([^{}]*)\}/g;
+        let rule = ruleRegex.exec(css);
+        while (rule !== null) {
+            if (rule[1].includes('.ck-content')) {
+                contentRules.push(`${rule[1].trim()}{${rule[2]}}`);
+            }
+            rule = ruleRegex.exec(css);
+        }
+
+        return contentRules.join('\n');
     }
 }
