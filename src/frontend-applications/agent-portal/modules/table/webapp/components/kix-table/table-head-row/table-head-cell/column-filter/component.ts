@@ -66,6 +66,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     public onDestroy(): void {
         super.onDestroy();
         OverlayService.getInstance().unregisterOverlayListener(this.column.getColumnId());
+        OverlayService.getInstance().unregisterOverlayListener(super.getEventSubscriberId());
     }
 
     private setActiveState(): void {

@@ -6,7 +6,8 @@ the enclosed file LICENSE for license information (GPL3). If you
 did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
-<if(input.cell)>
+
+<if(state.cell)>
     <td
         class=[
             "content-cell",
@@ -23,10 +24,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <div>
             <if(!state.loading)>
                 <if(state.showDefaultCell)>
-                    <default-cell-content cell=input.cell/>
+                    <default-cell-content cell=state.cell/>
                 </if>
                 <else>
-                    <${component.getCellTemplate()} cell=input.cell/>
+                    <${component.getCellTemplate()} cell=state.cell/>
                 </else>
             </if>
         </div>

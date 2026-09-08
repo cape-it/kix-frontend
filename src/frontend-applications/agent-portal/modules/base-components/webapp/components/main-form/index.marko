@@ -35,7 +35,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     "form-page": true,
                 }>
                     <for|group| of=page.groups>
+                        ${" "}
                         <if(page.groups.length > 1 || page.showSingleGroup)>
+                            ${" "}
                             <widget
                                 contextInstanceId=(
                                     input.contextInstanceId ||
@@ -51,16 +53,21 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 key=group.name
                             >
                                 <@content>
-                                    <field-container
-                                        fields=group.formFields
-                                        formId=state.formId
-                                        additionalFieldControlsNeeded=state.additionalFieldControlsNeeded
-                                        draggable=group.draggableFields
-                                        contextInstanceId=(
-                                            input.contextInstanceId ||
-                                            component.contextInstanceId
-                                        )
-                                    />
+                                    <fieldset
+                                        aria-label=group.name
+                                        aria-description=group.description
+                                    >
+                                        <field-container
+                                            fields=group.formFields
+                                            formId=state.formId
+                                            additionalFieldControlsNeeded=state.additionalFieldControlsNeeded
+                                            draggable=group.draggableFields
+                                            contextInstanceId=(
+                                                input.contextInstanceId ||
+                                                component.contextInstanceId
+                                            )
+                                        />
+                                    </fieldset>
                                 </@content>
                             </widget>
                             <if(group.separatorString)>
@@ -70,25 +77,25 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             </if>
                         </if>
                         <else>
-                            <field-container
-                                fields=group.formFields
-                                formId=state.formId
-                                additionalFieldControlsNeeded=state.additionalFieldControlsNeeded
-                                draggable=group.draggableFields
-                                contextInstanceId=(
-                                    input.contextInstanceId ||
-                                    component.contextInstanceId
-                                )
-                            />
+                            <fieldset
+                                aria-label=page.name
+                                aria-description=page.description
+                            >
+                                <field-container
+                                    fields=group.formFields
+                                    formId=state.formId
+                                    additionalFieldControlsNeeded=state.additionalFieldControlsNeeded
+                                    draggable=group.draggableFields
+                                    contextInstanceId=(
+                                        input.contextInstanceId ||
+                                        component.contextInstanceId
+                                    )
+                                />
+                            </fieldset>
                         </else>
                     </for>
                 </div>
             </for>
         </if>
     </form>
-    <form-page-menu
-        pages=component.getValidPages()
-        activePageIndex=state.activePageIndex
-        on-showPage("showPage")
-    />
 </div>

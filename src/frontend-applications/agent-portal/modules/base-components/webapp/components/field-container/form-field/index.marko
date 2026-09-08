@@ -154,16 +154,18 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             component.hasChildren(),
     )>
         <div class="sub-field-container">
-            <field-container
-                level=state.level + 1
-                fields=state.field.children
-                formId=state.formId
-                additionalFieldControlsNeeded=input.additionalFieldControlsNeeded
-                draggable=state.field.draggableFields
-                contextInstanceId=(
-                    input.contextInstanceId || component.contextInstanceId
-                )
-            />
+            <fieldset aria-labelledby=`${state.field.instanceId}-label`>
+                <field-container
+                    level=state.level + 1
+                    fields=state.field.children
+                    formId=state.formId
+                    additionalFieldControlsNeeded=input.additionalFieldControlsNeeded
+                    draggable=state.field.draggableFields
+                    contextInstanceId=(
+                        input.contextInstanceId || component.contextInstanceId
+                    )
+                />
+            </fieldset>
         </div>
     </if>
 </if>

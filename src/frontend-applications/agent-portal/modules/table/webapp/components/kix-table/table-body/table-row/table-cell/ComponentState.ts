@@ -9,6 +9,7 @@
 
 import { RoutingConfiguration } from '../../../../../../../../model/configuration/RoutingConfiguration';
 import { AbstractComponentState } from '../../../../../../../base-components/webapp/core/AbstractComponentState';
+import { Cell } from '../../../../../../model/Cell';
 
 export class ComponentState extends AbstractComponentState {
 
@@ -19,7 +20,8 @@ export class ComponentState extends AbstractComponentState {
         public showDefaultCell: boolean = true,
         public stateClasses: string[] = null,
         public loading: boolean = true,
-        public noLink: boolean = false
+        public noLink: boolean = false,
+        public cell: Cell = null
     ) {
         super();
     }
