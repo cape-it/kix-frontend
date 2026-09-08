@@ -20,7 +20,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     on-click("doAction")
     key=state.key
 >
-    <div
+    <span
         key=state.key + "-actiondiv"
         class=[
             "action d-flex align-items-center overflow-hidden",
@@ -33,5 +33,5 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <if(state.displayText)>
             <span class="text text-nowrap text-truncate">${state.text}</span>
         </if>
-    </div>
+    </span>
 </button>
