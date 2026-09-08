@@ -104,8 +104,7 @@ class Component extends FormInputComponent<string, ComponentState> {
 
                     const wrapper = this.codeMirror.getWrapperElement();
 
-                    this.editorEscapeManager = new EditorEscapeManager();
-                    this.editorEscapeManager.handleEscCodemirror(wrapper, this.codeMirror);
+                    this.editorEscapeManager = new EditorEscapeManager(wrapper, this.codeMirror);
 
                     this.codeMirror.on('blur', (instance: any, changeObject: any) => {
                         this.handleValueChanged(instance.getValue());

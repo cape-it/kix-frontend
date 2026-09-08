@@ -548,8 +548,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                     const editor = new JSONEditor(container, options);
                     this.optionEditor.set(value.instanceId, editor);
                     editor?.set(value.value.additionalOptions);
-                    this.editorEscapeManager = new EditorEscapeManager();
-                    this.editorEscapeManager.handleEsc(container);
+                    this.editorEscapeManager = new EditorEscapeManager(container);
                 }, 100);
             } else {
                 this.optionEditor.get(value.instanceId).destroy();

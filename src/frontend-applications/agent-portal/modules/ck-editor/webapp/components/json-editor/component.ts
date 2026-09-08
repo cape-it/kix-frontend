@@ -58,8 +58,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         };
         this.editor = new JSONEditor(container, options);
 
-        this.editorEscapeManager = new EditorEscapeManager();
-        this.editorEscapeManager.handleEsc(container);
+        this.editorEscapeManager = new EditorEscapeManager(container);
         this.editor?.set(this.value || {});
         this.addFullscreenButton();
 

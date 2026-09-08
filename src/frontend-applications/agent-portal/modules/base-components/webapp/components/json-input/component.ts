@@ -59,8 +59,7 @@ class Component extends FormInputComponent<string, ComponentState> {
             this.editor = new JSONEditor(container, options);
             // TODO: schema from field options?
             // this.editor?.setSchema(schema, schemaRefs);
-            this.editorEscapeManager = new EditorEscapeManager();
-            this.editorEscapeManager.handleEsc(container);
+            this.editorEscapeManager = new EditorEscapeManager(container);
         }
     }
 

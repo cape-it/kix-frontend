@@ -4,10 +4,15 @@ export class EditorEscapeManager {
     private mousedownListener: any;
     private listenerElement: HTMLElement;
 
-    constructor() { }
+    constructor(listenerElement: HTMLElement, codeMirror?: any) {
+        if (listenerElement && codeMirror) {
+            this.handleEscCodemirror(listenerElement, codeMirror);
+        } else if (listenerElement) {
+            this.handleEsc(listenerElement);
+        }
+    }
 
-    public handleEsc(listenerElement: HTMLElement): void {
-
+    private handleEsc(listenerElement: HTMLElement): void {
         if (listenerElement) {
             this.listenerElement = listenerElement;
             let shouldEscape = false;
@@ -44,7 +49,7 @@ export class EditorEscapeManager {
 
     }
 
-    public handleEscCodemirror(listenerElement: HTMLElement, codeMirror: any): void {
+    private handleEscCodemirror(listenerElement: HTMLElement, codeMirror: any): void {
 
         if (listenerElement) {
             this.listenerElement = listenerElement;
