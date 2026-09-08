@@ -9,6 +9,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
 <if(state.node.visible)>
     <li
+        id=state.nodeId
+        key=state.nodeId
         class=[
             "tree-node",
             {
@@ -18,7 +20,16 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 "not-clickable": !state.node.selectable,
             },
         ]
-        tabindex=state.node.selectable && !state.node.showAsInvalid ? "0" : "-1"
+        role="option"
+        aria-label=state.node.label
+        aria-selected=state.node.selected ? "true" : "false"
+        aria-disabled=state.node.selectable ? "false" : "true"
+        aria-expanded=state.node.expanded ? "true" : "false" // ist laut w3c validator and li bzw. role="option" nicht erlaubt, man müsste das zum tree machen
+        aria-description=(
+            state.node.modalDescriptor || state.node.overlay
+                ? state.translations[state.description]
+                : ""
+        )
         on-keydown("keydown", true)
     >
         <span class="tree-icon">
@@ -33,22 +44,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 />
             </if>
         </span>
-        <button
-            tabindex="-1"
-            id=state.nodeId
-            key=state.nodeId
-            on-keydown("keydown")
+        <div
             on-click("nodeClicked")
             class="node-value tab-target"
-            aria-label=state.node.label
-            aria-selected=`${!!state.node.selected}`
-            aria-disabled=`${!state.node.selectable}`
-            aria-expanded=state.node.expanded ? "true" : "false"
-            aria-description=(
-                state.node.modalDescriptor || state.node.overlay
-                    ? state.translations[state.description]
-                    : ""
-            )
         >
             <icon icon=state.node.icon showUnknown/>
             <span class=["node-title", state.node.expanded ? "expanded" : ""]>
@@ -89,7 +87,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     }
                 />
             </else-if>
-        </button>
+        </div>
         <if(component.hasChildren())>
             <div id=`sub-${state.nodeId}` role="listbox" tabindex="-1">
                 <ul class="form-list-tree" role="presentation">
