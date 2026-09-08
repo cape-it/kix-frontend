@@ -62,8 +62,6 @@
                 font-size: @tree-node-size;
             }
 
-            margin-bottom: .5rem;
-
             .node-title {
                 .shorten-text;
             }
@@ -83,25 +81,41 @@
             }
         }
 
-        &:hover:not(.active):not(.show-as-invalid) {
+        &:hover:not(.active):not(.active-parent):not(.show-as-invalid) {
             >.node-value {
                 background: @secondary-5;
             }
         }
 
-        &.active {
+        &.active-parent {
+            >.tree-icon {
+
+                [class^="kix-icon-"],
+                [class*=" kix-icon-"] {
+                    background-color: color-mix(in srgb, @primary-2, #FFFFFF 50%);
+                    color: @default-dark-font-color;
+                }
+            }
+
+            >.node-value {
+                background-color: color-mix(in srgb, @primary-2, #FFFFFF 50%);
+                color: @default-dark-font-color;
+            }
+        }
+
+        &.active:not(.active-parent) {
             >.tree-icon {
 
                 [class^="kix-icon-"],
                 [class*=" kix-icon-"] {
                     background-color: @primary-2;
-                    color: @secondary-6;
+                    color: @default-light-font-color;
                 }
             }
 
             >.node-value {
                 background-color: @primary-2;
-                color: @secondary-6;
+                color: @default-light-font-color;
             }
         }
 
@@ -144,18 +158,35 @@
                     }
                 }
 
-                &.active {
+                &.active-parent {
+                    >.tree-icon {
+
+                        [class^="kix-icon-"],
+                        [class*=" kix-icon-"] {
+                            background-color: color-mix(in srgb, @primary-2, #FFFFFF 50%);
+                            color: @default-dark-font-color;
+                        }
+                    }
+
+                    >.node-value {
+                        background-color: color-mix(in srgb, @primary-2, #FFFFFF 50%);
+                        color: @default-dark-font-color;
+                    }
+                }
+
+                &.active:not(.active-parent) {
                     >.tree-icon {
 
                         [class^="kix-icon-"],
                         [class*=" kix-icon-"] {
                             background-color: @primary-2;
-                            color: @secondary-6;
+                            color: @default-light-font-color;
                         }
                     }
 
                     >.node-value {
-                        color: @secondary-6;
+                        background-color: @primary-2;
+                        color: @default-light-font-color;
                     }
                 }
             }
