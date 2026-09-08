@@ -31,7 +31,10 @@
         border-radius: @border-radius;
         padding: 0 @margin-small;
         white-space: nowrap;
-        cursor: default;
+
+        &:not([type=button]) {
+            cursor: default;
+        }
 
         &.toggled {
             border: 1px solid @secondary-7;

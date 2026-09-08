@@ -8,15 +8,15 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <macro name="header-title">
-    <div class="me-auto fw-bold fs-4">
+    <span class="me-auto fw-bold fs-4">
         [#${input.articleCountNumber}] ${state.article.Subject}
-    </div>
+    </span>
 </macro>
 
 <macro name="header-right">
-    <div class="header-right d-flex flex-row align-items-center">
+    <span class="header-right d-flex flex-row align-items-center">
         <if(state.article.CustomerVisible)>
-            <div class="me-3">
+            <span class="me-3">
                 <icon
                     icon="kix-icon-men"
                     tooltip=(
@@ -24,7 +24,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             "Translatable#Visible in customer portal"
                         ]
                     )/>
-            </div>
+            </span>
         </if>
         <if(state.channelIcon)>
             <span class="channel-icon me-3">
@@ -41,7 +41,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             </span>
         </if>
         <if(state.article.AttachmentCount > 0)>
-            <div
+            <span
                 on-click("attachmentsClicked")
                 title=(
                     state.translations["Translatable#Download all attachments"]
@@ -49,7 +49,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 class="zip-download me-3">
                 <span class="kix-icon-attachement"/>
                 ${" "}(${state.article.AttachmentCount})
-            </div>
+            </span>
         </if>
         <if(state.createTimeString)>
             <span title=state.changeTitle>
@@ -58,7 +58,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     : ""}
             </span>
         </if>
-        <div style="width: 3.5rem">
+        <span style="width: 3.5rem">
             <if(Array.isArray(state.actions))>
                 <action-list
                     contextInstanceId=input.contextInstanceId
@@ -68,7 +68,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     on-actionListClicked("actionListClicked")/>
             </if>
             <else>
-                <div class="action d-flex justify-content-end overflow-hidden">
+                <span class="action d-flex justify-content-end overflow-hidden">
                     <button
                         type="button"
                         class="btn d-flex align-items-center"
@@ -76,14 +76,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         on-click("loadActions")>
                         <icon icon="kix-icon-dots" style="font-size: 1.25rem"/>
                     </button>
-                </div>
+                </span>
             </else>
-        </div>
-    </div>
+        </span>
+    </span>
 </macro>
 
 <macro name="header-from">
-    <div class="me-auto header-from">
+    <span class="me-auto header-from">
         <span title=state.from>
             ${state.from}
         </span>
@@ -94,11 +94,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 | ${input.fromDisplayName}
             </span>
         </if>
-    </div>
+    </span>
 </macro>
 
 <macro name="header-accounted-time">
-    <div
+    <span
         title=(state.translations["Translatable#Accounted Time"])
         style="margin-right: 3.5rem">
         <if(state.timeUnits)>
@@ -106,16 +106,16 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 pattern="Translatable#Accounted Time: {0}"
                 placeholders=[state.timeUnits]/>
         </if>
-    </div>
+    </span>
 </macro>
 
 <if(state.article)>
-    <div class="d-flex">
+    <span class="d-flex">
         <header-title/>
         <header-right/>
-    </div>
-    <div class="d-flex">
+    </span>
+    <span class="d-flex">
         <header-from/>
         <header-accounted-time/>
-    </div>
+    </span>
 </if>

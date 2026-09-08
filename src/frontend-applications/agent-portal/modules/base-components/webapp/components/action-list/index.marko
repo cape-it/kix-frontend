@@ -41,7 +41,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             aria-label=(state.translations["Translatable#Action list"])
             aria-expanded="false"
         >
-            <div
+            <span
                 class=["action d-flex overflow-hidden", { "ms-1": inExpansion }]
                 key=state.key + groupKey + "-button-div"
             >
@@ -56,7 +56,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         ${text}
                     </span>
                 </if>
-            </div>
+            </span>
         </button>
         <ul class="dropdown-menu p-0" key=state.key + groupKey + "-list">
             <for|action| of=actions>

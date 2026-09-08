@@ -45,13 +45,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         <if(state.label.text)>
                             <if(input.translatable)>
                                 <span class="label-text">
-                                    <translation-string pattern=state.label
-                                        .text/>
+                                    <translation-string pattern=state.label.text/>
                                 </span>
                                 <if(state.label.additionalText)>
                                     <span>
-                                        <translation-string pattern=state.label
-                                            .additionalText/>
+                                        <translation-string pattern=state.label.additionalText/>
                                     </span>
                                 </if>
                             </if>
@@ -67,8 +65,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     </button>
                 </if>
                 <if(state.label.modalDescriptor)>
-                    <info-modal-tray modalDescriptor=state.label
-                        .modalDescriptor/>
+                    <info-modal-tray modalDescriptor=state.label.modalDescriptor/>
                 </if>
                 <else-if(state.label.infoOverlay)>
                     <overlay-icon
@@ -99,7 +96,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         </div>
     </if>
     <else>
-        <span
+        <div
             class=["label-item-container", state.label.classes]
             on-click("labelClicked")
         >
@@ -122,8 +119,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         </span>
                         <if(state.label.additionalText)>
                             <span>
-                                <translation-string pattern=state.label
-                                    .additionalText/>
+                                <translation-string pattern=state.label.additionalText/>
                             </span>
                         </if>
                     </if>
@@ -135,8 +131,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     </else>
                 </if>
                 <if(state.label.modalDescriptor)>
-                    <info-modal-tray modalDescriptor=state.label
-                        .modalDescriptor/>
+                    <info-modal-tray modalDescriptor=state.label.modalDescriptor/>
                 </if>
                 <else-if(state.label.infoOverlay)>
                     <overlay-icon
@@ -163,6 +158,6 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     />
                 </if>
             </div>
-        </span>
+        </div>
     </else>
 </if>
