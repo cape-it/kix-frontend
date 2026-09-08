@@ -56,7 +56,8 @@ class Component extends AbstractMarkoComponent<ComponentState, SearchContext> {
         this.state.translations = await TranslationService.createTranslationObject([
             'Translatable#Attributes', 'Translatable#Restore Search Template', 'Translatable#Cancel',
             'Translatable#Detailed search results', 'Translatable#Start search',
-            'Translatable#New Search', 'Translatable#Edit Search', 'Translatable#Descending:'
+            'Translatable#New Search', 'Translatable#Edit Search', 'Translatable#Descending:',
+            'Translatable#Search Criteria', 'Translatable#Search Sort'
         ]);
 
         await this.prepareActions();

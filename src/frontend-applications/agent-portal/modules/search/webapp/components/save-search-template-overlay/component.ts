@@ -33,7 +33,7 @@ class Component extends AbstractMarkoComponent<ComponentState, SearchContext> {
         await super.onMount();
         this.state.translations = await TranslationService.createTranslationObject([
             'Translatable#Title', 'Translatable#Cancel', 'Translatable#Save',
-            'Translatable#Search Title'
+            'Translatable#Search Title', 'Translatable#Save Search'
         ]);
 
         const cache = this.context?.getSearchCache();

@@ -9,21 +9,25 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
 <div class="bulk-form">
     <if(state.prepared && state.bulkManager)>
-        <h3 class="mt-3 fw-bold">
+        <h3 class="mt-3 fw-bold" id=`${state.componentId}-properties`>
             <translation-string pattern="Translatable#Properties"/>
         </h3>
-        <dynamic-form-field-container
-            manager=state.bulkManager
-            key=state.componentId
-        />
+        <fieldset aria-labelledby=`${state.componentId}-properties`>
+            <dynamic-form-field-container
+                manager=state.bulkManager
+                key=state.componentId
+            />
+        </fieldset>
         <if(state.linkManager)>
-            <h3 class="mt-3 fw-bold">
+            <h3 class="mt-3 fw-bold" id=`${state.componentId}-links`>
                 <translation-string pattern="Translatable#Links"/>
             </h3>
-            <dynamic-form-field-container
-                manager=state.linkManager
-                key=state.componentId + "LinkManager"
-            />
+            <fieldset aria-labelledby=`${state.componentId}-links`>
+                <dynamic-form-field-container
+                    manager=state.linkManager
+                    key=state.componentId + "LinkManager"
+                />
+            </fieldset>
         </if>
         <div class="dialog-button-container">
             <button
