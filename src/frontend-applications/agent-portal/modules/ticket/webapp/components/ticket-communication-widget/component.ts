@@ -63,26 +63,20 @@ export class Component extends AbstractMarkoComponent<ComponentState, TicketDeta
             'Translatable#Search communication history'
         ]);
 
-        const container = document.getElementsByClassName('communication-list')[0];
-        const wrapper = document.getElementsByClassName('content-wrapper')[0];
+        const container = (this as any).getEl('communication-list');
+        const wrapper = document.getElementById('main-content');
         if (container && wrapper) {
             this.prepareObserver(wrapper, container);
-            if (this.resizeObserver) {
-                this.resizeObserver.observe(container);
-            }
         } else {
 
             // prepare anew if context was switched too quickly, before preparation could be finished
             super.registerEventSubscriber(
                 async (data: Context, eventId: string): Promise<void> => {
                     if (data?.instanceId === this.contextInstanceId && !this.resizeObserver) {
-                        const container = document.getElementsByClassName('communication-list')[0];
-                        const wrapper = document.getElementsByClassName('content-wrapper')[0];
+                        const container = (this as any).getEl('communication-list');
+                        const wrapper = document.getElementById('main-content');
                         if (container && wrapper) {
                             this.prepareObserver(wrapper, container);
-                            if (this.resizeObserver) {
-                                this.resizeObserver.observe(container);
-                            }
                         }
                         // remove event handling, not needed anymore
                         EventService.getInstance().unsubscribe(
@@ -107,9 +101,10 @@ export class Component extends AbstractMarkoComponent<ComponentState, TicketDeta
                 if (goToTopButton?.isConnected) {
                     if (wrapper.scrollHeight > wrapper.clientHeight) {
                         goToTopButton.setAttribute('style', `left: ${container.clientWidth - 10}px;`);
+                        this.state.showTop = true;
                     }
                     else {
-                        goToTopButton.setAttribute('style', 'display: none;');
+                        this.state.showTop = false;
                     }
                 }
             });
@@ -117,7 +112,9 @@ export class Component extends AbstractMarkoComponent<ComponentState, TicketDeta
             console.error(e);
         }
 
-        this.resizeObserver.observe(container);
+        if (this.resizeObserver) {
+            this.resizeObserver.observe(container);
+        }
         this.initListener();
 
         await this.setArticleIDs();
