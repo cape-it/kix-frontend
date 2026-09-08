@@ -12,6 +12,7 @@ import { BrowserUtil } from '../../../../../base-components/webapp/core/BrowserU
 import { Table } from '../../../../model/Table';
 import { TableEvent } from '../../../../model/TableEvent';
 import { TableEventData } from '../../../../model/TableEventData';
+import { TableFactoryService } from '../../../core/factory/TableFactoryService';
 import { ComponentState } from './ComponentState';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
@@ -21,6 +22,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     public toggleEnabled: boolean;
 
     private table: Table;
+    private updateTimeout: any;
 
     public onCreate(input: any): void {
         super.onCreate(input, 'kix-table/table-body');
@@ -38,7 +40,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
         const isChanged = this.table?.isDifferent(input.table);
         if (!this.table || isChanged) {
-            this.prepareTable(input?.table);
+            this.table = input.table;
+            this.prepareTable();
         }
     }
 
@@ -48,7 +51,11 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         super.registerEventSubscriber(
             async function (data: TableEventData, eventId: string, subscriberId?: string): Promise<void> {
                 if (data.tableId === this.table?.getTableId()) {
-                    this.prepareTable();
+                    if (this.updateTimeout) {
+                        clearTimeout(this.updateTimeout);
+                    }
+
+                    this.updateTimeout = setTimeout(() => this.prepareTable(), 250);
                 }
             },
             [
@@ -109,7 +116,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         super.onDestroy();
     }
 
-    private prepareTable(table?: Table): void {
+    private prepareTable(): void {
+        const table = TableFactoryService.getInstance().getTable(this.contextInstanceId, this.table.getTableId());
         if (table) {
             this.table = table;
         }

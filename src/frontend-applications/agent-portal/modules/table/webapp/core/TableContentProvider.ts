@@ -132,7 +132,7 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
                     this.table.setSort(sort[0], sort[1] ? SortOrder.DOWN : SortOrder.UP);
                 }
             }
-            this.table.reload(true);
+            this.table.reload(true).then(() => null);
         }
     }
 
