@@ -8,83 +8,93 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <form>
-    <div class="row">
-        <div class="mb-3">
-            <label for="search-select" class="form-label">
-                <translation-string pattern="Translatable#Title"/>
-            </label>
+    <fieldset>
+        <legend>
+            <translation-string pattern="Translatable#Save Search"/>
+        </legend>
+        <div class="row">
+            <div class="mb-3">
+                <label for="search-select" class="form-label">
+                    <translation-string pattern="Translatable#Title"/>
+                </label>
+                <input
+                    class=[
+                        {
+                            "is-invalid": state.error,
+                        },
+                        "form-control mb-2",
+                    ]
+                    type="text"
+                    value=state.name
+                    placeholder=(
+                        state.translations["Translatable#Search Title"]
+                    )
+                    on-input("nameChanged")
+                    on-keydown("keyPressed")
+                    on-click("inputClicked")
+                >
+                <if(state.error)>
+                    <span class="text-danger">${state.error}</span>
+                </if>
+            </div>
+        </div>
+        <div class="form-check form-switch">
             <input
-                class=[
-                    {
-                        "is-invalid": state.error,
-                    },
-                    "form-control mb-2",
-                ]
-                type="text"
-                value=state.name
-                placeholder=(state.translations["Translatable#Search Title"])
-                on-input("nameChanged")
-                on-keydown("keyPressed")
-                on-click("inputClicked")>
-            <if(state.error)>
-                <span class="text-danger">
-                    ${state.error}
-                </span>
-            </if>
+                class="form-check-input"
+                type="checkbox"
+                role="switch"
+                value=""
+                id="share-search-new"
+                checked=state.newSearch
+                readonly=!component.loadedSearchId
+                disabled=!component.loadedSearchId
+                on-change("newChanged")
+            >
+            <label class="form-check-label" for="share-search-new">
+                <translation-string pattern="Translatable#Create new search template"/>
+            </label>
+            <p/>
         </div>
-    </div>
-    <div class="form-check form-switch">
-        <input
-            class="form-check-input"
-            type="checkbox"
-            role="switch"
-            value=""
-            id="share-search-new"
-            checked=state.newSearch
-            readonly=!component.loadedSearchId
-            disabled=!component.loadedSearchId
-            on-change("newChanged")>
-        <label class="form-check-label" for="share-search-new">
-            <translation-string pattern="Translatable#Create new search template"/>
-        </label>
-        <p/>
-    </div>
-    <div class="form-check form-switch">
-        <input
-            class="form-check-input"
-            type="checkbox"
-            role="switch"
-            value=""
-            id="share-search-changed"
-            checked=state.share
-            on-change("shareChanged")>
-        <label class="form-check-label" for="share-search-changed">
-            <translation-string pattern="Translatable#Share_Search_Template"/>
-        </label>
-        <p/>
-    </div>
-    <translation-string pattern="Translatable#Find this saved search within the Dropdown Bookmarks, located in the header menu right besides the New-button or in the left sidebar"/>
-    <div class="row p-0 m-0 mt-3">
-        <div class="col-6 text-end p-0 pe-2">
-            <button
-                type="button"
-                on-click("closeOverlay", false)
-                title=(state.translations["Translatable#Cancel"])
-                class="kix-button cancel-button">
-                <span class="kix-icon-close" aria-hidden="true"/>
-                <translation-string pattern="Translatable#Cancel"/>
-            </button>
+        <div class="form-check form-switch">
+            <input
+                class="form-check-input"
+                type="checkbox"
+                role="switch"
+                value=""
+                id="share-search-changed"
+                checked=state.share
+                on-change("shareChanged")
+            >
+            <label class="form-check-label" for="share-search-changed">
+                <translation-string pattern="Translatable#Share_Search_Template"/>
+            </label>
+            <p/>
         </div>
-        <div class="col-6 p-0 ">
-            <button
-                type="button"
-                on-click("closeOverlay", true)
-                title=(state.translations["Translatable#Save"])
-                class="kix-button submit-button"
-                disabled=state.error>
-                <span class="kix-icon-check" aria-hidden="true"/>
-                <translation-string pattern="Translatable#Save"/>
-            </button>
+        <translation-string pattern="Translatable#Find this saved search within the Dropdown Bookmarks, located in the header menu right besides the New-button or in the left sidebar"/>
+        <div class="row p-0 m-0 mt-3">
+            <div class="col-6 text-end p-0 pe-2">
+                <button
+                    type="button"
+                    on-click("closeOverlay", false)
+                    title=(state.translations["Translatable#Cancel"])
+                    class="kix-button cancel-button"
+                >
+                    <span class="kix-icon-close" aria-hidden="true"/>
+                    <translation-string pattern="Translatable#Cancel"/>
+                </button>
+            </div>
+            <div class="col-6 p-0 ">
+                <button
+                    type="button"
+                    on-click("closeOverlay", true)
+                    title=(state.translations["Translatable#Save"])
+                    class="kix-button submit-button"
+                    disabled=state.error
+                >
+                    <span class="kix-icon-check" aria-hidden="true"/>
+                    <translation-string pattern="Translatable#Save"/>
+                </button>
+            </div>
         </div>
-    </div>
+    </fieldset>
 </form>
