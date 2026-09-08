@@ -50,7 +50,7 @@ export class ArticleViewUtil {
     public static async getArticleHTMLContent(
         token: string, articleId: number, ticketId: number, reduceContent: boolean, resolveInlineCSS: boolean,
         linesCount?: number, prepareInline: boolean = true, relevantOrganisationID?: number,
-        clientRequestId: string = 'ArticleViewUtil'
+        clientRequestId: string = 'ArticleViewUtil', application: string = 'agent-portal'
     ): Promise<string> {
         const loadingOptions = new KIXObjectLoadingOptions();
         loadingOptions.includes.push(ArticleProperty.ATTACHMENTS, ArticleProperty.PLAIN);
@@ -95,7 +95,7 @@ export class ArticleViewUtil {
 
             // ignore kix styling (not needed in placeholder context, where reduce is used)
             if (!reduceContent) {
-                content = HTMLUtil.buildHtmlStructur(content, additionalHeader, useKixCss);
+                content = HTMLUtil.buildHtmlStructur(content, additionalHeader, useKixCss, application);
             }
         }
         return content;
