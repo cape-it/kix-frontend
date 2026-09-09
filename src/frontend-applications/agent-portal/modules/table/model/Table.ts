@@ -956,7 +956,7 @@ export class Table implements Table {
         return selectionState;
     }
 
-    public async reload(
+    public reload(
         keepSelection: boolean = false, sort: boolean = true, relevantHandlerConfigIds?: string[]
     ): Promise<void> {
         if (this.reloadPromise) {

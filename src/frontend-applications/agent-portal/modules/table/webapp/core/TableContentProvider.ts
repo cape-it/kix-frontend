@@ -118,7 +118,7 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
 
     private objectChanged(id: number | string, object: KIXObject, objectType: KIXObjectType | string): void {
         if (objectType === this.getContextObjectType()) {
-            this.table.reload(true);
+            this.table.reload(true).then(() => null);
         }
 
     }
