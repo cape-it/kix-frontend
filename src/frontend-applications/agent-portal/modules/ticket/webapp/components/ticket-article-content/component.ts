@@ -101,6 +101,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 BrowserUtil.setFrameHeight(this.state.frameId);
                 BrowserUtil.prepareFrameLinks(frameDocument);
                 frame.contentDocument.body.style.overflow = 'auto';
+                BrowserUtil.checkAndAdjustIframe(frame);
             });
         }
     }
