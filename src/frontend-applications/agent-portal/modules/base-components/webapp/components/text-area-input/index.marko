@@ -30,10 +30,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         >${state.currentValue}</textarea>
     </if>
     <else>
-        <span no-update>
-            <textarea key=state.field.instanceId class="input-style">${
-                state.currentValue
-            }</textarea>
-        </span>
+        <div no-update>
+            <div
+                key=state.field.instanceId
+                class=["cm-host", "input-style", { invalid: state.invalid }]
+            />
+        </div>
     </else>
 </if>

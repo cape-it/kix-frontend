@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 /**
  * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
  * --
@@ -11,17 +12,17 @@ import { ComponentState } from './ComponentState';
 import { TranslationService } from '../../../../../modules/translation/webapp/core/TranslationService';
 import { FormInputComponent } from '../../../../../modules/base-components/webapp/core/FormInputComponent';
 import { FormFieldOptions } from '../../../../../model/configuration/FormFieldOptions';
-import { EditorEscapeManager } from '../../../../../model/EditorEscapeManager';
+import {
+    CodeMirrorEditor,
+    DEFAULT_LINE_HEIGHT_PX
+} from '../../../../base-components/webapp/core/CodeMirrorEditor';
+import { SqlSchemaConfig } from '../../../../base-components/webapp/core/CodeMirrorLanguage';
 
-declare let CodeMirror: any;
+const LOG_PREFIX = '[text-area-input]';
 
 class Component extends FormInputComponent<string, ComponentState> {
 
-    private codeMirror: any;
-
-    private editorEscapeManager: EditorEscapeManager;
-
-    private createEditorTimeout: any;
+    private editor: CodeMirrorEditor = null;
 
     public onCreate(input: any): void {
         super.onCreate(input);
@@ -31,8 +32,6 @@ class Component extends FormInputComponent<string, ComponentState> {
     public onInput(input: any): void {
         super.onInput(input);
         this.state.labelId = input.labelId;
-
-        this.initCodeEditor();
     }
 
     public async onMount(): Promise<void> {
@@ -47,15 +46,14 @@ class Component extends FormInputComponent<string, ComponentState> {
             : this.state.field?.required ? this.state.field?.label : '';
 
         this.state.placeholder = await TranslationService.translate(placeholderText);
-        if (this.state.field && this.state.field?.options) {
-            const rowOption = this.state.field?.options.find(
-                (o) => o.option === 'ROWS'
+
+        if (this.state.field?.options) {
+            const rowOption = this.state.field.options.find(
+                (o) => o.option === FormFieldOptions.ROWS
             );
-            if (rowOption && !isNaN(Number(rowOption.value)) && rowOption.value > 0) {
-                this.state.rows = Number(rowOption.value);
-            } else {
-                this.state.rows = 5;
-            }
+            this.state.rows = rowOption && !isNaN(Number(rowOption.value)) && Number(rowOption.value) > 0
+                ? Number(rowOption.value)
+                : 5;
 
             this.state.prepared = true;
 
@@ -68,93 +66,102 @@ class Component extends FormInputComponent<string, ComponentState> {
             (o) => o.option === FormFieldOptions.LANGUAGE
         );
 
-        if (languageOption?.value) {
-            this.state.useEditor = true;
-
-            if (this.codeMirror) {
-                this.codeMirror.options.mode = languageOption.value;
-                this.codeMirror.refresh();
-                return;
-            }
-
-            if (this.createEditorTimeout) {
-                window.clearTimeout(this.createEditorTimeout);
-            }
-            this.createEditorTimeout = setTimeout(() => {
-                const textareaElement = (this as any).getEl(this.state.field?.instanceId);
-                if (textareaElement) {
-
-                    this.codeMirror = CodeMirror.fromTextArea(
-                        textareaElement,
-                        {
-                            value: this.state.currentValue,
-                            lineNumbers: true,
-                            mode: languageOption.value,
-                            readOnly: this.state.field?.readonly,
-                            lineWrapping: true,
-                            foldGutter: true,
-                            gutters: ['CodeMirror-linenumbers', 'CodeMirror-foldgutter'],
-                            extraKeys: {
-                                'Ctrl-Space': 'autocomplete',
-                                'Tab': false,
-                                'Shift-Tab': false
-                            }
-                        }
-                    );
-
-                    const wrapper = this.codeMirror.getWrapperElement();
-
-                    this.editorEscapeManager = new EditorEscapeManager(wrapper, this.codeMirror);
-
-                    this.codeMirror.on('blur', (instance: any, changeObject: any) => {
-                        this.handleValueChanged(instance.getValue());
-                    });
-
-                    const inputfield = this.codeMirror.getInputField();
-                    inputfield.setAttribute('aria-labelledby', this.state.labelId);
-
-                    CodeMirror.commands.autocomplete = (cm): void => {
-                        CodeMirror.showHint(cm, CodeMirror.hint.sql, {
-                            tables: {
-                                'table1': ['col_A', 'col_B', 'col_C'],
-                                'table2': ['other_columns1', 'other_columns2']
-                            }
-                        });
-                    };
-
-                    this.createEditorTimeout = null;
-                }
-            }, 500);
+        if (!languageOption?.value) {
+            return;
         }
+
+        this.state.useEditor = true;
+
+        // Laufzeit-Rekonfiguration statt Neuerzeugung: CM6 ist immutable,
+        // der Alt-Code schrieb direkt auf cm.options.mode (wirkungslos).
+        if (this.editor) {
+            this.editor.setLanguage(String(languageOption.value));
+            this.editor.setSqlSchema(this.buildSqlSchema());
+            this.editor.setReadOnly(Boolean(this.state.field?.readonly));
+            this.editor.setPlaceholder(this.state.placeholder);
+            return;
+        }
+
+        this.editor = new CodeMirrorEditor({
+            language: String(languageOption.value),
+            sqlSchema: this.buildSqlSchema(),
+            readOnly: Boolean(this.state.field?.readonly),
+            lineWrapping: true,
+            lineNumbers: true,
+            foldGutter: true,
+            autocompletion: true,
+            placeholder: this.state.placeholder,
+            height: `${Math.max(this.state.rows, 1) * DEFAULT_LINE_HEIGHT_PX}px`,
+            doc: this.state.currentValue ?? '',
+            ariaLabelledBy: this.state.labelId,
+            ariaDescribedBy: this.state.labelId
+                ? `${this.state.labelId}-error ${this.state.labelId}-field-description`
+                : undefined,
+            onBlur: (value): void => this.handleValueChanged(this.normalizeValue(value))
+        });
+
+        this.editor.mount({
+            resolveHost: () => (this as any).getEl(this.state.field?.instanceId) as HTMLElement,
+            onMountFailed: (): void => {
+                // Degradation statt Crash: das Template rendert die native Textarea.
+                console.error(`${LOG_PREFIX} Editor nicht verfuegbar, falle auf Textarea zurueck.`);
+                this.editor?.destroy();
+                this.editor = null;
+                this.state.useEditor = false;
+            }
+        });
     }
 
-    public onDestroy(): void {
-        super.onDestroy();
-        if (this.editorEscapeManager) {
-            this.editorEscapeManager.removeEventListeners();
+    private buildSqlSchema(): SqlSchemaConfig | null {
+        const schemaOption = this.state.field?.options?.find(
+            (o) => o.option === 'EDITOR_SCHEMA'
+        );
+
+        if (!schemaOption?.value) {
+            return null;
         }
+
+        try {
+            const parsed = typeof schemaOption.value === 'string'
+                ? JSON.parse(schemaOption.value)
+                : schemaOption.value;
+
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                return parsed as SqlSchemaConfig;
+            }
+
+            console.warn(`${LOG_PREFIX} EDITOR_SCHEMA hat unerwartetes Format, wird ignoriert.`);
+        } catch (error) {
+            console.error(`${LOG_PREFIX} EDITOR_SCHEMA ist kein gueltiges JSON:`, error);
+        }
+
+        return null;
+    }
+
+    private normalizeValue(value?: string): string | null {
+        const trimmed = typeof value === 'string' ? value.trim() : '';
+        return trimmed !== '' ? trimmed : null;
     }
 
     public async setCurrentValue(): Promise<void> {
         const formInstance = await this.context?.getFormManager()?.getFormInstance();
-        const value = formInstance.getFormFieldValue<string>(this.state.field?.instanceId);
+        const value = formInstance?.getFormFieldValue<string>(this.state.field?.instanceId);
+
         if (value) {
             this.state.currentValue = value.value;
         }
+
+        this.editor?.setValue(this.state.currentValue ?? '', { scrollToEnd: false });
     }
 
     public valueChanged(event: any): void {
-        if (event) {
-            this.handleValueChanged(
-                event.target && event.target.value.trim() !== '' ? event.target.value.trim() : null
-            );
+        if (event?.target) {
+            this.handleValueChanged(this.normalizeValue(event.target.value));
         }
     }
 
-    private handleValueChanged(value: string): void {
-        if (!this.codeMirror) {
-            this.state.currentValue = value;
-        }
+    private handleValueChanged(value: string | null): void {
+        this.state.currentValue = value;
 
         (this as any).emit('valueChanged', value);
         super.provideValue(value);
@@ -162,6 +169,12 @@ class Component extends FormInputComponent<string, ComponentState> {
 
     public async focusLost(event: any): Promise<void> {
         await super.focusLost();
+    }
+
+    public onDestroy(): void {
+        this.editor?.destroy();
+        this.editor = null;
+        super.onDestroy();
     }
 
 }
