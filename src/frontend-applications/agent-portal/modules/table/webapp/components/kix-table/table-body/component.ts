@@ -22,7 +22,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     public toggleEnabled: boolean;
 
     private table: Table;
-    private updateTimeout: any;
+    private updateTimeout: ReturnType<typeof setTimeout> | null;
 
     public onCreate(input: any): void {
         super.onCreate(input, 'kix-table/table-body');
@@ -38,10 +38,12 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             this.toggleEnabled = t.getTableConfiguration().toggle;
         }
 
-        const isChanged = this.table?.isDifferent(input.table);
-        if (!this.table || isChanged) {
-            this.table = input.table;
-            this.prepareTable();
+        if (input.table) {
+            const isChanged = this.table?.isDifferent(input.table);
+            if (!this.table || isChanged) {
+                this.table = input.table;
+                this.prepareTable();
+            }
         }
     }
 
@@ -114,10 +116,15 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public onDestroy(): void {
         super.onDestroy();
+
+        if (this.updateTimeout) {
+            clearTimeout(this.updateTimeout);
+            this.updateTimeout = null;
+        }
     }
 
     private prepareTable(): void {
-        const table = TableFactoryService.getInstance().getTable(this.contextInstanceId, this.table.getTableId());
+        const table = TableFactoryService.getInstance().getTable(this.contextInstanceId, this.table?.getTableId());
         if (table) {
             this.table = table;
         }
