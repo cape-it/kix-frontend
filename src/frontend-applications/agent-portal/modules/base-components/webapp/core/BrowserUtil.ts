@@ -744,5 +744,36 @@ export class BrowserUtil {
         return canvasContext.measureText(text).width;
     }
 
+    public static checkAndAdjustIframe(iframe: HTMLIFrameElement): void {
+        try {
+            const contentWindow = iframe.contentWindow;
+            if (!contentWindow) {
+                return;
+            }
+            const iframeDoc = contentWindow.document;
+            const root = iframeDoc.documentElement ?? iframeDoc.body;
+            if (!root) {
+                return;
+            }
+            const focusableSelectors = [
+                'a[href]', 'area[href]', 'input:not([disabled])',
+                'select:not([disabled])', 'textarea:not([disabled])',
+                'button:not([disabled])', 'iframe', 'object', 'embed',
+                '[contenteditable]', '[tabindex]:not([tabindex="-1"])'
+            ].join(',');
+
+            const hasFocusable = root.querySelectorAll(focusableSelectors).length > 0;
+
+            if (!hasFocusable) {
+                iframe.setAttribute('tabindex', '-1');
+            } else {
+                iframe.removeAttribute('tabindex');
+            }
+        } catch (error) {
+            console.warn('checkAndAdjustIframe: iframe content could not be inspected:', error);
+        }
+    }
+
+
 
 }
