@@ -77,6 +77,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                     BrowserUtil.setFrameHeight(this.state.frameId, this.state.extraSpace);
                     BrowserUtil.prepareFrameLinks(frameDocument);
                 }
+                BrowserUtil.checkAndAdjustIframe(frame);
             });
             if (this.state.removeScrolling && frame.contentDocument) {
                 const innerHtmlElement = frame.contentDocument.documentElement;
