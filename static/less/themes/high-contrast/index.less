@@ -1,14 +1,249 @@
 /**
- * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
  * did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
  * --
  */
+.high-contrast() {
 
-html, body, * {
-    color: #000 !important;
-    background-color: #fff !important;
-    background-image: none !important;
+    .kix-default-colors();
+    --primary-6: 76, 131, 52;
+    --tertiary-1: 172, 86, 12;
+    --tertiary-5: 0, 128, 60;
+
+    --ticket-closed-color: 117, 117, 117;
+
+    --focus-outline: 4px solid @tertiary-0;
+
+    @import "./bootstrap.less";
+    .high-contrast-bootstrap();
+
+    @import "main-menu.less";
+    @import "widget.less";
+    @import "table.less";
+    @import "form.less";
+    @import "header.less";
+
+    a,
+    a:visited,
+    a:hover,
+    a:active {
+        color: @kix-black;
+    }
+
+    .overlay-icon {
+        color: @kix-black;
+    }
+
+    .tree-list {
+        .tree-node {
+            background-color: @secondary-5;
+        }
+    }
+
+    footer>div {
+        color: @kix-black  !important;
+    }
+
+    .notes-container .widget-content>.scroll-container>.empty-notes {
+        color: @kix-black;
+        border-color: @kix-black;
+    }
+
+    // Action list (dropdown)
+    .list-group-item:hover {
+        color: @secondary-6;
+        background-color: @secondary-0;
+    }
+
+    .action-list .btn:hover {
+        background-color: @secondary-0;
+        color: @secondary-6;
+    }
+
+    .header-right {
+        .action {
+            >button.btn:hover {
+                background-color: @secondary-0;
+                color: @secondary-6;
+            }
+        }
+
+    }
+
+    footer {
+        a {
+            color: @primary-0;
+        }
+    }
+
+    .communication-container {
+        background-color: @secondary-0;
+
+        .message-content-container {
+
+            .right-avatar,
+            .left-avatar {
+                .avatar-container .contact-avatar {
+                    border: 2px solid @secondary-2;
+                    box-shadow: none;
+                    color: @secondary-6;
+                }
+            }
+        }
+    }
+
+    // Tree View
+    .tree-list .tree-node:hover:not(.active):not(.show-as-invalid)>.node-value {
+        background-color: @primary-2;
+        color: @secondary-6;
+    }
+
+    .selected-nodes>.selected-node {
+        background-color: @secondary-5;
+        color: @kix-black;
+
+        .selected-node-remove {
+            color: @kix-black;
+        }
+    }
+
+    .form-list-tree .tree-node.active>.node-value {
+        background-color: @secondary-0;
+        color: @secondary-6;
+    }
+
+    .form-list-tree .tree-node.active:hover>.node-value,
+    .form-list-tree .tree-node.active.navigation-node>.node-value {
+        background-color: @secondary-0;
+        color: @secondary-6;
+    }
+
+    .tree-list .tree-node.show-as-invalid>.node-value {
+        color: @secondary-0;
+    }
+
+    button.kix-button.form-blank-submit-button.disabled,
+    button.kix-button.submit-button.disabled {
+        color: @secondary-0;
+        border-color: @secondary-0;
+
+        [class^="kix-icon-"] {
+            background-color: @secondary-0;
+            border-color: @secondary-0;
+        }
+    }
+
+    .object-avatar-label .object-avatar-description .object-avatar-description-text {
+        color: @kix-black;
+    }
+
+    .file-upload>.file-upload-notice {
+        color: @secondary-0;
+    }
+
+    .label-list {
+        border-color: @kix-black;
+
+        .label-item-container .label-item {
+            background-color: @secondary-0;
+            color: @secondary-6;
+
+            .label-item-remove {
+                background-color: @secondary-6;
+                color: @secondary-0;
+            }
+        }
+    }
+
+    .toggle {
+        .line {
+            background-color: @secondary-2;
+        }
+    }
+
+    .content-widget>.widget-header>.header-right>.action-list-wrapper>.action-list {
+
+        button .action:not(.inactive) {
+            color: @secondary-6;
+        }
+
+        .is-expansion {
+            background-color: @secondary-0;
+            color: @secondary-6;
+
+            .dropdown-menu .list-group-item {
+                background-color: @secondary-0;
+
+                >button>div {
+                    color: @secondary-6;
+                    background-color: @secondary-0;
+                }
+            }
+        }
+
+    }
+
+    .content-widget>.widget-content>div.content-actions {
+        .btn.disabled {
+            color: @secondary-0;
+        }
+    }
+
+    // personal kanban
+    .kix-kanban-container .kix-kanban-board .kanban-container .kanban-board .kanban-board-header {
+        color: @secondary-6;
+    }
+
+    .kanban-board {
+        background-color: @secondary-0;
+
+        .kanban-board-header {
+            color: @secondary-6;
+        }
+
+        div.kix-kanban-item {
+            .kanban-item-header .kanban-item-sub-title {
+                color: @kix-black;
+            }
+
+            .extra-content div.kanban-item-details-button {
+                color: @kix-black;
+            }
+        }
+    }
+
+    .release-dashboard .slider-widget>.slider-block>.slider-content>.slider-content-buttons.start-buttons>button:last-child {
+        color: @primary-1;
+        border-color: @primary-1;
+
+        [class^="kix-icon-"] {
+            background-color: @primary-1;
+            border-color: @primary-1;
+        }
+    }
+
+    .login-footer {
+        color: @secondary-0;
+    }
+
+    .invalid-object {
+        color: @secondary-0;
+    }
+}
+
+[data-bs-theme=kix] {
+    .kix-default-colors();
+}
+
+[data-bs-theme=high-contrast] {
+    .high-contrast()
+}
+
+@media (prefers-contrast: more) {
+    :root {
+        .high-contrast();
+    }
 }

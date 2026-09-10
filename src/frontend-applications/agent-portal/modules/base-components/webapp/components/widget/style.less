@@ -178,7 +178,7 @@
                         color: @header-color;
 
                         .dropdown-menu .list-group-item {
-                            background-color: fade(@header-background, 85%);
+                            background-color: ~"color-mix(in srgb, @{header-background} 85%, transparent)";
                             color: @header-color;
                             border-color: @header-background;
                         }

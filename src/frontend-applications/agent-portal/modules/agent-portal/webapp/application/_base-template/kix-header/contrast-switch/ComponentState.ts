@@ -7,4 +7,14 @@
  * --
  */
 
-@import "./high-contrast/index.less";
+import { AbstractComponentState } from '../../../../../../base-components/webapp/core/AbstractComponentState';
+
+export class ComponentState extends AbstractComponentState {
+
+    public constructor(
+        public checked: boolean = false
+    ) {
+        super();
+    }
+
+}

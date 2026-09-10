@@ -37,7 +37,7 @@
                 cursor: pointer;
 
                 &:hover {
-                    color: darken(@secondary-6, 20%);
+                    color: ~"color-mix(in srgb, @{secondary-6}, #000 20%)";
                 }
             }
         }
@@ -56,7 +56,7 @@
                 min-width: 3rem;
 
                 &:hover {
-                    background-color: fade(@secondary-6, 20%);
+                    background-color: ~"color-mix(in srgb, @{secondary-6} 20%, transparent)";
                 }
             }
 

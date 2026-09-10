@@ -22,20 +22,13 @@
         &.navigation-node,
         &:hover {
             >.node-value {
-                background: @secondary-5;
+                outline: @focus-outline;
             }
         }
 
         &.active {
             >.node-value {
-                background: fade(@tertiary-4, 70%);
-            }
-
-            &:hover,
-            &.navigation-node {
-                >.node-value {
-                    background: @tertiary-4;
-                }
+                background: ~"color-mix(in srgb, @{tertiary-4} 70%, transparent)";
             }
         }
 

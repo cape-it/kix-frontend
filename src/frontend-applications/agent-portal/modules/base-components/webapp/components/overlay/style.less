@@ -70,7 +70,7 @@
                                 color: @secondary-6;
 
                                 .dropdown-menu .list-group-item {
-                                    background-color: fade(@tertiary-1, 85%);
+                                    background-color:~"color-mix(in srgb, @{tertiary-1} 85%, transparent)";
                                     color: @secondary-6;
                                     border-color: @tertiary-1;
                                 }
@@ -319,7 +319,7 @@
 
                     .toast-content {
                         .toast-icon {
-                            background-color: lighten(@secondary-1, 10%);
+                            background-color:~"color-mix(in srgb, @{secondary-1}, #fff 10%)";
                             color: @secondary-6;
                         }
                     }
@@ -328,13 +328,13 @@
 
             &.info-toast {
                 >.overlay-widget {
-                    .shadow-2(darken(@primary-2, 20%));
+                    .shadow-2(~"color-mix(in srgb, @{secondary-2}, #000 20%)"; );
                     border-color: @primary-2;
 
                     .widget-content {
                         .toast-content {
                             .toast-icon {
-                                background-color: lighten(@primary-2, 10%);
+                                background-color:~"color-mix(in srgb, @{primary-2}, #fff 10%)";
                             }
                         }
                     }
@@ -343,13 +343,13 @@
 
             &.reload-toast {
                 >.overlay-widget {
-                    .shadow-2(darken(@tertiary-0, 20%));
+                    .shadow-2(~"color-mix(in srgb, @{tertiary-0}, #000 20%)"; );
                     border-color: @tertiary-0;
 
                     .widget-content {
                         .toast-content {
                             .toast-icon {
-                                background-color: lighten(@tertiary-0, 10%);
+                                background-color:~"color-mix(in srgb, @{tertiary-0}, #fff 10%)";
                             }
                         }
                     }
@@ -358,13 +358,13 @@
 
             &.success-toast {
                 >.overlay-widget {
-                    .shadow-2(darken(@primary-6, 20%));
+                    .shadow-2(~"color-mix(in srgb, @{primary-6}, #000 20%)");
                     border-color: @primary-6;
 
                     .widget-content {
                         .toast-content {
                             .toast-icon {
-                                background-color: lighten(@primary-6, 10%);
+                                background-color:~"color-mix(in srgb, @{primary-6}, #fff 10%)";
                             }
                         }
                     }
@@ -376,7 +376,7 @@
                     .widget-content {
                         .toast-content {
                             .toast-icon {
-                                background-color: lighten(@tertiary-0, 10%);
+                                background-color:~"color-mix(in srgb, @{tertiary-0}, #fff 10%)";
                             }
                         }
                     }
