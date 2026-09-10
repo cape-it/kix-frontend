@@ -47,11 +47,21 @@ export class ObjectLinkModalAction extends AbstractAction {
             content.appendTo(modalArea);
 
             const templateModal = new bootstrap.Modal('#object-links-modal', {});
+
+            const handleEsc = (event: any): void => {
+                if (event.key === 'Escape') {
+                    templateModal?.hide();
+                }
+            };
+
+            document.addEventListener('keydown', handleEsc);
+
             templateModal?.show();
 
             const modalElement = document.getElementById('object-links-modal');
             modalElement.addEventListener('hidden.bs.modal', (event) => {
                 modalElement?.remove();
+                document.removeEventListener('keydown', handleEsc);
                 if (focusOnCloseElement instanceof HTMLElement) {
                     if (focusOnCloseElement !== document.activeElement) {
                         (focusOnCloseElement as any).focus({ focusVisible: true });

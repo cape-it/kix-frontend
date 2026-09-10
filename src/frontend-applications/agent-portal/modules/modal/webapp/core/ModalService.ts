@@ -24,7 +24,7 @@ export class ModalService {
             const content = template?.default?.renderSync(componentData || {});
             content.appendTo(modalArea);
 
-            const templateModal = new bootstrap.Modal('#' + modalHTMLElementId, {});
+            const templateModal = new bootstrap.Modal('#' + modalHTMLElementId, { keyboard: true });
             templateModal?.show();
 
             const modalElement = document.getElementById(modalHTMLElementId);

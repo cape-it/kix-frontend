@@ -108,6 +108,17 @@ export class ToastUtil {
             templateModal.show();
 
             modalElement = document.getElementById(confirmModalId);
+            const handleKeydown = (event: any): void => {
+                if (event.key === 'Escape') {
+                    if (cancelCallback) {
+                        cancelCallback();
+                    }
+                    modalElement.removeEventListener('keydown', handleKeydown);
+                    templateModal?.hide();
+                    modalElement?.remove();
+                }
+            };
+            modalElement?.addEventListener('keydown', handleKeydown);
             modalElement?.addEventListener('hidden.bs.modal', (event) => {
                 if (focusOnCloseElement instanceof HTMLElement) {
                     if (focusOnCloseElement !== document.activeElement) {
