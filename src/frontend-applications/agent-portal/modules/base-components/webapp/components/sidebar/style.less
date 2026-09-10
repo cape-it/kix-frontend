@@ -32,7 +32,7 @@ section {
         min-height: 2.5rem;
         padding: 0.5rem;
         background-color: #ededed;
-        box-shadow: 0 1px 0 fade(#000, 8%);
+        box-shadow: 0 1px 0 ~"color-mix(in srgb, #000 8%, transparent)";
 
         &:focus-visible {
             outline: @focus-outline;
@@ -135,7 +135,7 @@ section {
             width: 100%;
 
             &:hover {
-                background-color: darken(@secondary-3, 5%);
+                background-color:~"color-mix(in srgb, @{secondary-3}, #000 5%)";
             }
         }
 
@@ -155,10 +155,10 @@ section {
         margin-right: 0;
 
         &.sidebars-shown {
-            background-color: fade(@secondary-3, 90%);
+            background-color:~"color-mix(in srgb, @{secondary-3} 90%, transparent)";
 
             .sidebar-toggle:not(:hover) {
-                background-color: fade(@secondary-3, 90%);
+                background-color:~"color-mix(in srgb, @{secondary-3} 90%, transparent)";
             }
         }
 
@@ -187,11 +187,11 @@ section {
         margin-left: 0;
 
         &.sidebars-shown {
-            background-color: fade(@secondary-3, 90%);
+            background-color:~"color-mix(in srgb, @{secondary-3} 90%, transparent)";
 
 
             .sidebar-toggle:not(:hover) {
-                background-color: fade(@secondary-3, 90%);
+                background-color:~"color-mix(in srgb, @{secondary-3} 90%, transparent)";
             }
         }
 

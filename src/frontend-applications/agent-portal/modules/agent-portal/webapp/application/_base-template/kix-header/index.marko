@@ -8,7 +8,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <header#kix-header aria-label="header">
-    <a.skip-to-main href="#main-content" on-mousedown("skipToMain") on-keydown("skipToMain")>
+    <a.skip-to-main
+        href="#main-content"
+        on-mousedown("skipToMain")
+        on-keydown("skipToMain")
+    >
         <translation-string pattern="Translatable#Skip to main content"/>
     </a>
     <div.left>
@@ -24,6 +28,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <if(state.isMobile)>
             <create-object-dropdown/>
         </if>
+        ${" "}
     </div>
     <div.right>
         <if(state.isMobile)>
@@ -37,6 +42,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             <div.header-separator/>
             <personal-toolbar/>
             <div.header-separator/>
+            <contrast-switch/>
             <application-toolbar/>
         </else>
     </div>

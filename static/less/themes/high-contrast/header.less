@@ -1,0 +1,59 @@
+/**
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
+ * --
+ * This software comes with ABSOLUTELY NO WARRANTY. For details, see
+ * the enclosed file LICENSE for license information (GPL3). If you
+ * did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
+ * --
+ */
+
+.new-object-dropdown-container {
+    &:hover {
+        .selected-value {
+            background-color: @secondary-6;
+        }
+    }
+
+    .selected-value {
+        color: @kix-black;
+        background-color: @secondary-6;
+    }
+}
+
+.search-object-dropdown-container .search-button {
+    background-color: @secondary-6;
+    color: @primary-2;
+
+    &:hover {
+        color: @secondary-6;
+    }
+}
+
+.new-object-dropdown-container:hover ul li:hover,
+.bookmark-dropdown-container:hover ul li:hover,
+.application-search:hover>ul li:hover {
+    background-color: @secondary-0;
+    color: @secondary-6;
+}
+
+.notification-dropdown-container.notification-warning {
+    color: @secondary-6;
+}
+
+.notification-dropdown-container.notification-important {
+    color: @secondary-6;
+}
+
+@media only screen and (min-width: 1141px) {
+    .kix-toolbar>div.toolbar-group {
+        background-color: @secondary-6;
+        color: @primary-2;
+
+        >div:hover {
+            background-color: @primary-2;
+            color: @secondary-6;
+        }
+    }
+
+
+}

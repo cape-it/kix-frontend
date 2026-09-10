@@ -52,10 +52,10 @@
 
                         &:hover {
                             &:not(.active) {
-                                background-color: lighten(@primary-4, 20%);
+                                background-color: ~"color-mix(in srgb, @{primary-4}, #fff 20%)";
                             }
 
-                            color: lighten(@primary-0, 20%);
+                            color: ~"color-mix(in srgb, @{primary-0}, #fff 20%)";
                         }
 
                         @media only screen and(max-width: 1280px) {

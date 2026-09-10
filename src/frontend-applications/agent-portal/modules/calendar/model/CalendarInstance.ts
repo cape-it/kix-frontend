@@ -13,6 +13,7 @@ import { FilterType } from '../../../model/FilterType';
 import { KIXObjectProperty } from '../../../model/kix/KIXObjectProperty';
 import { KIXObjectType } from '../../../model/kix/KIXObjectType';
 import { KIXObjectLoadingOptions } from '../../../model/KIXObjectLoadingOptions';
+import { AgentPortalService } from '../../agent-portal/webapp/core/AgentPortalService';
 import { BrowserUtil } from '../../base-components/webapp/core/BrowserUtil';
 import { DateTimeUtil } from '../../base-components/webapp/core/DateTimeUtil';
 import { KIXModulesService } from '../../base-components/webapp/core/KIXModulesService';
@@ -214,7 +215,7 @@ export class CalendarInstance {
 
         const calendars: any[] = [];
         for (const u of userIdMap) {
-            const bgColor = await BrowserUtil.getUserColor(u[0]);
+            const bgColor = await AgentPortalService.getUserColor(u[0]);
             const overlay = await LabelService.getInstance().getOverlayIcon(
                 KIXObjectType.USER, u[0]
             );
@@ -363,7 +364,7 @@ export class CalendarInstance {
             const p = new Promise<void>(async (resolve) => {
                 const title = await LabelService.getInstance().getObjectText(ticket, true);
                 const isPending = ticket.StateType === 'pending reminder';
-                const bgColor = await BrowserUtil.getUserColor(ticket.OwnerID);
+                const bgColor = await AgentPortalService.getUserColor(ticket.OwnerID);
 
                 const base: any = {
                     id: String(ticket.TicketID),
