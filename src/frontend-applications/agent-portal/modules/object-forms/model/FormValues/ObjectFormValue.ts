@@ -132,6 +132,7 @@ export class ObjectFormValue<T = any> {
         }
     }
 
+    // eslint-disable-next-line max-lines-per-function
     public async reset(
         ignoreProperties: string[] = [], ignoreFormValueProperties: string[] = [], ignoreFormValueReset: string[] = []
     ): Promise<void> {
@@ -147,7 +148,10 @@ export class ObjectFormValue<T = any> {
                 let key = iter.next();
                 while (key?.value) {
                     if (!ignoreFormValueProperties.some((p) => p === key.value)) {
-                        if (this[key.value] !== this.initialState.get(key.value)) {
+                        const oldValue = JSON.stringify(this.initialState.get(key.value));
+                        const newValue = JSON.stringify(this[key.value]);
+
+                        if (newValue !== oldValue) {
                             if (key.value === FormValueProperty.ENABLED) {
                                 // call disable if enabled is reseted
                                 if (this.enabled) {
@@ -438,7 +442,6 @@ export class ObjectFormValue<T = any> {
         if ((force || !this.readonly) && !this.isSameValue(value)) {
             this.value = value;
             this.objectValueMapper.validateFormValue(this);
-
         }
     }
 

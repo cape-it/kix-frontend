@@ -25,7 +25,7 @@ export class ComponentState extends AbstractComponentState {
         public noResult: boolean = true,
         public searchPlaceholder: string = 'search ...',
         public hasFilter: boolean = false,
-        public readonly: boolean = null,
+        public readonly: boolean = false,
         public dropdownAttributes: any = {},
         public selectAll: boolean = true,
         public isInvalid = false,
