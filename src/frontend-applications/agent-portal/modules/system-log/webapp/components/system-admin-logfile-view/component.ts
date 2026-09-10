@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 /**
  * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
  * --
@@ -17,15 +18,21 @@ import { KIXObjectType } from '../../../../../model/kix/KIXObjectType';
 import { KIXObjectLoadingOptions } from '../../../../../model/KIXObjectLoadingOptions';
 import { LogFileProperty } from '../../../model/LogFileProperty';
 import { LogTier } from '../../../model/LogTier';
+import { CodeMirrorEditor } from '../../../../base-components/webapp/core/CodeMirrorEditor';
 
-declare let CodeMirror: any;
-
+const LOG_PREFIX = '[system-admin-logfile-view]';
+const FILTER_DEBOUNCE_MS = 250;
+const MIN_REFRESH_INTERVAL_SEC = 1;
+const MAX_REFRESH_INTERVAL_SEC = 3600;
+const DEFAULT_TAIL_COUNT = 100;
 class Component extends AbstractMarkoComponent<ComponentState> {
 
-    private logFile: LogFile;
-    private logLevel: string[];
-    private intervalId: number;
-    private codeMirror: any;
+    private logFile: LogFile = null;
+    private logLevel: string[] = [];
+    private intervalId: number = null;
+    private editor: CodeMirrorEditor = null;
+    private filterDebounce: ReturnType<typeof setTimeout> = null;
+    private availableLogLevelCount: number = 0;
 
     public onCreate(input: any): void {
         super.onCreate(input);
@@ -34,6 +41,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
+
         this.logLevel = [];
         this.state.loadLogLevelNodes = this.loadLogLevelNodes.bind(this);
         this.state.loadWrapLinesNodes = this.loadWrapLinesNodes.bind(this);
@@ -49,43 +57,76 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             'Translatable#Filter Log Level'
         ]);
 
-        await this.initCodeEditor();
+        this.initCodeEditor();
+        await this.loadLogFile();
+        this.setRefreshInterval();
         this.state.title = `${this.state.translations['Translatable#View Log File']}: ${this.logFile?.DisplayName || ''}`;
-
+        this.editor?.setAriaLabel(this.buildEditorLabel());
         this.state.prepared = true;
     }
 
     public onDestroy(): void {
         if (this.intervalId) {
             window.clearInterval(this.intervalId);
+            this.intervalId = null;
         }
+
+        if (this.filterDebounce) {
+            clearTimeout(this.filterDebounce);
+            this.filterDebounce = null;
+        }
+
+        this.editor?.destroy();
+        this.editor = null;
+
+        super.onDestroy();
     }
 
-    private async initCodeEditor(): Promise<void> {
-        const textareaElement = (this as any).getEl(this.state.editorId);
-        if (textareaElement) {
-            this.codeMirror = CodeMirror.fromTextArea(
-                textareaElement,
-                {
-                    value: '',
-                    lineNumbers: true,
-                    readOnly: true,
-                    lineWrapping: true,
-                    foldGutter: true,
-                    gutters: ['CodeMirror-linenumbers', 'CodeMirror-foldgutter'],
-                }
-            );
+    /**
+     * Erzeugt die Editor-Fassade.
+     *
+     * Bewusst keine Language-Extension: der Log-Inhalt ist Plain Text.
+     * Bewusst kein foldGutter: Plain Text liefert keine Fold-Information, die
+     * Option war bereits in CM5 wirkungslos (foldcode.js wurde in der
+     * application/index.marko nie geladen).
+     *
+     * Die Hoehe kommt ausschliesslich aus style.less (.content); die Fassade
+     * fuellt den Host mit 100%. Das ersetzt setSize('100%', '65vh') und
+     * beseitigt den Konflikt mit dem zusaetzlich gesetzten height: 700px.
+     */
+    private initCodeEditor(): void {
+        this.editor = new CodeMirrorEditor({
+            readOnly: true,
+            lineNumbers: true,
+            lineWrapping: true,
+            height: '100%',
+            doc: '',
+            focusable: true,
+            ariaLabel: this.buildEditorLabel()
+        });
 
-            this.codeMirror.setSize('100%', '65vh');
+        this.editor.mount({
+            resolveHost: () => (this as any).getEl(this.state.editorId) as HTMLElement,
+            onMountFailed: () => {
+                // Degradation statt Crash: das Template rendert ein <pre>.
+                console.error(`${LOG_PREFIX} Editor nicht verfuegbar, falle auf <pre> zurueck.`);
+                this.editor?.destroy();
+                this.editor = null;
+                this.state.editorAvailable = false;
+            }
+        });
+    }
 
-            await this.loadLogFile();
-            this.setRefreshInterval();
-        }
+    private buildEditorLabel(): string {
+        const title = this.state.translations?.['Translatable#View Log File'] ?? 'View Log File';
+        const displayName = this.logFile?.DisplayName;
+        return displayName ? `${title}: ${displayName}` : title;
     }
 
     public async loadLogLevelNodes(): Promise<TreeNode[]> {
         let nodes: TreeNode[] = [];
         const tier = this.context?.getAdditionalInformation('TIER');
+
         if (tier === LogTier.FRONTEND) {
             nodes = [
                 new TreeNode('info', 'Info'),
@@ -101,111 +142,219 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 new TreeNode('Debug', 'Debug')
             ];
         }
+
         nodes.forEach((n) => { n.selected = true; });
+        this.availableLogLevelCount = nodes.length;
+
         return nodes;
     }
 
     public async loadWrapLinesNodes(): Promise<TreeNode[]> {
         const nodes: TreeNode[] = [
             new TreeNode(true, this.getString('yes')),
-            new TreeNode(false, this.getString('no')),
+            new TreeNode(false, this.getString('no'))
         ];
         nodes[0].selected = true;
         return nodes;
     }
 
+    /**
+     * Fix: "alle ausgewaehlt" wird gegen die GESAMTmenge geprueft und fuer
+     * beide Tiers identisch behandelt.
+     *
+     * Alt-Code:
+     *   this.logLevel = tier === LogTier.FRONTEND && nodes.length === this.logLevel.length
+     *       ? [] : nodes.map((n) => n.id);
+     * Eine gleich grosse, aber inhaltlich andere Auswahl setzte den Filter
+     * fuer FRONTEND still auf [] (= alles laden); fuer BACKEND griff die
+     * Logik nie.
+     */
     public logLevelFilterChanged(nodes: TreeNode[]): void {
-        const tier = this.context.getAdditionalInformation('TIER');
+        const selected = (nodes ?? []).map((n) => String(n.id));
 
-        this.logLevel = tier === LogTier.FRONTEND && nodes.length === this.logLevel.length
+        this.logLevel = this.availableLogLevelCount > 0 && selected.length >= this.availableLogLevelCount
             ? []
-            : nodes.map((n) => n.id);
+            : selected;
 
-        this.context.setAdditionalInformation('LOG_LEVEL', this.logLevel);
-        this.loadLogFile();
+        this.context?.setAdditionalInformation('LOG_LEVEL', this.logLevel);
+
+        this.loadLogFile().catch((error) => {
+            console.error(`${LOG_PREFIX} Laden nach Level-Filter fehlgeschlagen:`, error);
+        });
     }
 
+    /**
+     * Fix: persistiert die Tail-Anzahl. Der Alt-Code schrieb hier
+     * this.logLevel unter den Schluessel 'TAIL_COUNT' und legte zudem einen
+     * string in ein number-Feld.
+     */
     public tailCountChanged(event: any): void {
-        this.state.tailCount = event.target.value;
-        this.context.setAdditionalInformation('TAIL_COUNT', this.logLevel);
-        this.loadLogFile();
+        const parsed = Number(event?.target?.value);
+
+        this.state.tailCount = Number.isFinite(parsed) && parsed > 0
+            ? Math.trunc(parsed)
+            : DEFAULT_TAIL_COUNT;
+
+        this.context?.setAdditionalInformation('TAIL_COUNT', this.state.tailCount);
+
+        this.loadLogFile().catch((error) => {
+            console.error(`${LOG_PREFIX} Laden nach Tail-Aenderung fehlgeschlagen:`, error);
+        });
     }
 
     public refreshIntervalChanged(event: any): void {
-        this.state.refreshInterval = event.target.value;
+        const parsed = Number(event?.target?.value);
+
+        this.state.refreshInterval = Number.isFinite(parsed) && parsed >= MIN_REFRESH_INTERVAL_SEC
+            ? Math.min(Math.trunc(parsed), MAX_REFRESH_INTERVAL_SEC)
+            : 0;
+
         this.setRefreshInterval();
     }
 
+    /**
+     * Fix: lineWrapping ist in CM6 eine Extension, kein mutierbares
+     * Option-Feld. CM5 `setOption('lineWrapping', ...)` wird ueber die
+     * Fassade als Compartment-Rekonfiguration ausgefuehrt.
+     */
     public wrapLinesChanged(nodes: TreeNode[]): void {
-        if (nodes.length) {
-            this.codeMirror?.setOption('lineWrapping', nodes[0].id);
+        if (!nodes?.length) {
+            return;
         }
+
+        this.editor?.setLineWrapping(Boolean(nodes[0].id));
     }
 
+    /** Fix: entprellt statt pro Tastendruck das Dokument zu ersetzen. */
     public filterChanged(event: any): void {
-        this.state.filter = event.target.value;
-        this.filterContent();
+        this.state.filter = event?.target?.value ?? '';
+
+        if (this.filterDebounce) {
+            clearTimeout(this.filterDebounce);
+        }
+
+        this.filterDebounce = setTimeout(() => {
+            this.filterDebounce = null;
+            this.filterContent();
+        }, FILTER_DEBOUNCE_MS);
     }
 
     public keydown(event: any): void {
-        if (event.keyCode === 13 || event.key === 'Enter') {
+        if (event?.keyCode === 13 || event?.key === 'Enter') {
+            // Enter filtert sofort, ohne die Entprellung abzuwarten.
+            if (this.filterDebounce) {
+                clearTimeout(this.filterDebounce);
+                this.filterDebounce = null;
+            }
             this.filterChanged(event);
         }
     }
 
+    /**
+     * Filtert den Log-Inhalt und schreibt ihn in den Editor.
+     *
+     * Deduplizierung, Pufferung vor dem Mount und Sticky-Tail-Scrolling sind
+     * in CodeMirrorEditor.setValue() gekapselt. Der Alt-Code scrollte bei
+     * jedem Aufruf - also alle refreshInterval Sekunden - ans Ende und riss
+     * den Nutzer damit aus der Leseposition.
+     */
     public filterContent(): void {
-        let lines = this.getContent()?.split('\n') || [];
-        if (this.state.filter) {
-            lines = lines.filter((l) => {
-                const matches = l.toLowerCase().match(new RegExp(this.state.filter.toLowerCase()));
-                return matches && matches.length > 0;
-            });
+        const content = this.getContent();
+        const lines = content ? content.split('\n') : [];
+        const matcher = this.buildFilterMatcher();
+        const filtered = matcher ? lines.filter((line) => matcher(line)) : lines;
+        const text = filtered.join('\n');
+
+        // setValue() puffert auch vor dem Mount, der Aufruf ist immer sicher.
+        if (this.editor) {
+            this.editor.setValue(text);
+            return;
         }
 
-        if (this.codeMirror) {
-            this.codeMirror.setValue(lines.join('\n'));
-            this.codeMirror.refresh();
-            const lastLine = lines?.length > 0 ? lines.length - 1 : 0;
-            this.codeMirror.scrollIntoView({ line: lastLine, char: 0 }, 10);
+        // Fallback, wenn das CodeMirror-Bundle nicht verfuegbar ist.
+        this.state.fallbackContent = text;
+    }
+
+    /**
+     * Fix: Der Alt-Code uebergab die Nutzereingabe ungefangen an
+     * `new RegExp(...)`. Eingabe von "[", "(" oder "\" warf eine SyntaxError
+     * und beendete das Filtern dauerhaft - der Filter-Input wirkte danach tot.
+     *
+     * RegExp-Faehigkeit bleibt erhalten, mit Fallback auf literalen Vergleich.
+     */
+    private buildFilterMatcher(): ((line: string) => boolean) | null {
+        const raw = this.state.filter;
+        if (!raw) {
+            return null;
+        }
+
+        const needle = raw.toLowerCase();
+
+        try {
+            const regex = new RegExp(needle);
+            return (line: string): boolean => regex.test(line.toLowerCase());
+        } catch (error) {
+            console.warn(`${LOG_PREFIX} ${needle}`);
+            return (line: string): boolean => line.toLowerCase().includes(needle);
         }
     }
 
     private getContent(): string {
-        return Buffer.from(this.logFile?.Content, 'base64').toString('utf8');
+        const encoded = this.logFile?.Content;
+        if (!encoded) {
+            return '';
+        }
+
+        try {
+            return Buffer.from(encoded, 'base64').toString('utf8');
+        } catch (error) {
+            // `Buffer.from(undefined, ...)` wirft - ohne Guard bricht der
+            // gesamte Refresh-Zyklus ab.
+            console.error(`${LOG_PREFIX} Log-Inhalt nicht dekodierbar:`, error);
+            return '';
+        }
     }
 
     public async loadLogFile(): Promise<void> {
-        const logFileId = this.context.getObjectId();
-        if (logFileId) {
-            const tier = this.context.getAdditionalInformation('TIER') || LogTier.BACKEND;
-            const files = await KIXObjectService.loadObjects<LogFile>(
-                KIXObjectType.LOG_FILE, [logFileId],
-                new KIXObjectLoadingOptions(null, null, null, [LogFileProperty.CONTENT], null, [
-                    ['Tail', String(this.state.tailCount)],
-                    ['Categories', this.logLevel.join(',')],
-                    ['tier', tier]
-                ]), null, false, false
-            );
+        const logFileId = this.context?.getObjectId();
+        if (!logFileId) {
+            return;
+        }
 
-            if (files && files.length) {
-                this.logFile = files[0];
-                this.filterContent();
-            }
+        const tier = this.context.getAdditionalInformation('TIER') || LogTier.BACKEND;
+
+        const files = await KIXObjectService.loadObjects<LogFile>(
+            KIXObjectType.LOG_FILE, [logFileId],
+            new KIXObjectLoadingOptions(null, null, null, [LogFileProperty.CONTENT], null, [
+                ['Tail', String(this.state.tailCount)],
+                ['Categories', this.logLevel.join(',')],
+                ['tier', tier]
+            ]), null, false, false
+        );
+
+        if (files?.length) {
+            this.logFile = files[0];
+            this.filterContent();
         }
     }
 
     public getString(pattern: string): string {
-        const translation = this.state.translations['Translatable#' + pattern];
+        const translation = this.state.translations?.['Translatable#' + pattern];
         return translation ? translation : pattern;
     }
 
     protected setRefreshInterval(): void {
         if (this.intervalId) {
             window.clearInterval(this.intervalId);
+            this.intervalId = null;
         }
-        if (this.state.refreshInterval > 0) {
+
+        if (this.state.refreshInterval >= MIN_REFRESH_INTERVAL_SEC) {
             this.intervalId = window.setInterval(() => {
-                this.loadLogFile();
+                // Einzelfehler duerfen den Timer nicht unbehandelt lassen.
+                this.loadLogFile().catch((error) => {
+                    console.error(`${LOG_PREFIX} Auto-Refresh fehlgeschlagen:`, error);
+                });
             }, this.state.refreshInterval * 1000);
         }
     }

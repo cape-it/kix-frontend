@@ -7,7 +7,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 <!doctype html>
-<html lang=(input.userLang)>
+<html lang=input.userLang>
     <head>
         <!-- TODO: <title> mit korrektem release -->
         <title>KIX 18</title>
@@ -16,45 +16,47 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <if(input.favIcon)>
             <link
                 rel="shortcut icon"
-                type=(input.favIcon.ContentType)
+                type=input.favIcon.ContentType
                 sizes="32x32"
                 href=(
                     "data:" +
                     input.favIcon.ContentType +
                     ";base64," +
                     input.favIcon.Content
-                )>
+                )
+            >
         </if>
         <else>
             <link
                 rel="shortcut icon"
                 type="image/png"
                 sizes="32x32"
-                href=input.baseRoute + "/static/img/kix_default.png">
+                href=input.baseRoute + "/static/img/kix_default.png"
+            >
         </else>
         <link
             rel="stylesheet"
-            href=input.baseRoute +
-            "/static/thirdparty/bootstrap-5.3.2/css/bootstrap.min.css">
+            href=(
+                input.baseRoute +
+                "/static/thirdparty/bootstrap-5.3.2/css/bootstrap.min.css"
+            )
+        >
         <link
             rel="stylesheet"
-            href=input.baseRoute + "/static/font-awesome/css/all.min.css">
+            href=input.baseRoute + "/static/font-awesome/css/all.min.css"
+        >
         <link
             rel="stylesheet"
-            href=input.baseRoute + "/static/codemirror/codemirror.css">
+            href=input.baseRoute + "/static/codemirror/codemirror.css"
+        >
         <link
             rel="stylesheet"
-            href=input.baseRoute + "/static/codemirror/hint/show-hint.css">
+            href=input.baseRoute + "/static/codemirror/hint/show-hint.css"
+        >
         <link
             rel="stylesheet"
-            href=input.baseRoute + "/static/thirdparty/ckeditor5/ckeditor5.css">
-        <script src=input.baseRoute + "/static/codemirror/codemirror.js"/>
-        <script src=input.baseRoute + "/static/codemirror/hint/show-hint.js"/>
-        <script src=input.baseRoute + "/static/codemirror/mode/sql.js"/>
-        <script src=input.baseRoute + "/static/codemirror/mode/perl.js"/>
-        <script src=input.baseRoute + "/static/codemirror/mode/javascript.js"/>
-        <script src=input.baseRoute + "/static/codemirror/mode/yaml.js"/>
-        <script src=input.baseRoute + "/static/codemirror/hint/sql-hint.js"/>
+            href=input.baseRoute + "/static/thirdparty/ckeditor5/ckeditor5.css"
+        >
         <script src=input.baseRoute + "/static/thirdparty/jsoneditor.js"/>
         <!-- Muss aus der kix-font.less entfernt und hier eingefügt werden. -->
         <style>
@@ -98,9 +100,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             @font-face {
                 font-family: Carlito;
                 src:
-                    url("${input.baseRoute}/static/font/carlito-bold-italic.woff")
+                    url("${
+                            input.baseRoute
+                        }/static/font/carlito-bold-italic.woff")
                         format("woff"),
-                    url("${input.baseRoute}/static/font/carlito-bold-italic.ttf")
+                    url("${
+                            input.baseRoute
+                        }/static/font/carlito-bold-italic.ttf")
                         format("truetype");
                 font-weight: bold;
                 font-style: italic;
@@ -111,18 +117,25 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <body>
         <_base-template ...input/>
 
-        <script src=input.baseRoute +
-        "/static/thirdparty/bootstrap-5.3.2/js/bootstrap.bundle.min.js"/>
+        <script src=(
+            input.baseRoute +
+            "/static/thirdparty/bootstrap-5.3.2/js/bootstrap.bundle.min.js"
+        )/>
         <script src=input.baseRoute + "/static/thirdparty/chart.min.js"/>
         <script src=input.baseRoute + "/static/thirdparty/d3/d3-min.js"/>
-        <script src=input.baseRoute +
-        "/static/thirdparty/d3/d3-selection-multi-min.js"/>
+        <script src=(
+            input.baseRoute + "/static/thirdparty/d3/d3-selection-multi-min.js"
+        )/>
         <script src=input.baseRoute + "/static/thirdparty/jquery-3.6.0.min.js"/>
         <script type="importmap">
             {
                 "imports": {
-                    "ckeditor5": "${input.baseRoute}/static/thirdparty/ckeditor5/ckeditor5.js",
-                    "ckeditor5/": "${input.baseRoute}/static/thirdparty/ckeditor5/"
+                    "ckeditor5": "${
+                        input.baseRoute
+                    }/static/thirdparty/ckeditor5/ckeditor5.js",
+                    "ckeditor5/": "${
+                        input.baseRoute
+                    }/static/thirdparty/ckeditor5/"
                 }
             }
         </script>
