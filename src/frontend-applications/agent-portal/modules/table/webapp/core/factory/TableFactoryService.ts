@@ -112,6 +112,10 @@ export class TableFactoryService {
         return factory as T;
     }
 
+    public getTable(contextInstanceId: string, tableKey: string): Table {
+        return this.contextTableInstances?.get(contextInstanceId)?.get(tableKey);
+    }
+
     // eslint-disable-next-line max-lines-per-function
     public async createTable(
         tableKey: string, objectType: KIXObjectType | string, tableConfiguration?: TableConfiguration,
