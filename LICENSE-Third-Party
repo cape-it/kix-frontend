@@ -2855,7 +2855,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.425
+├─ electron-to-chromium@1.5.426
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -4959,7 +4959,7 @@
 │  ├─ url: sindresorhus.com
 │  ├─ path: node_modules/repeating
 │  └─ licenseFile: node_modules/repeating/license
-├─ require-addon@1.2.0
+├─ require-addon@1.3.0
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/holepunchto/require-addon
 │  ├─ publisher: Holepunch
