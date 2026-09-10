@@ -7,3 +7,26 @@
  * --
  */
 
+// Hoehe, Gutter-Farben, Line-Height und Autocomplete-Tooltips liegen im
+// EditorView.theme von CodeMirrorEditor. Hier bleibt nur die Anbindung an
+// das KIX-Formular-Layout.
+
+.cm-host {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+
+    &.invalid {
+        .cm-editor {
+            border-color: @tertiary-0;
+        }
+
+        .cm-editor.cm-focused {
+            border-color: @tertiary-0;
+        }
+    }
+
+    .cm-editor {
+        height: 100%;
+    }
+}

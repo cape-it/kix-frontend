@@ -86,9 +86,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 </div>
             </if>
             <else>
-                <pre class="content content-fallback">${
-                    state.fallbackContent
-                }</pre>
+                <pre
+                    class="content content-fallback"
+                    tabindex="0"
+                    role="document"
+                    aria-label=state.title
+                >${state.fallbackContent}</pre>
             </else>
         </div>
     </@content>

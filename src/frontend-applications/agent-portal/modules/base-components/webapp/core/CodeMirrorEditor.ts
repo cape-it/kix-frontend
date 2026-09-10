@@ -37,6 +37,15 @@ const SCROLL_BOTTOM_TOLERANCE_PX = 24;
 const DEFAULT_MAX_MOUNT_ATTEMPTS = 10;
 const DEFAULT_MOUNT_RETRY_DELAY_MS = 50;
 
+/**
+ * Fokus-Ring angelehnt an Bootstrap 5.3 `.form-control:focus`.
+ * Bootstrap 5.3.2 ist global eingebunden, daher konsistente Optik.
+ * WCAG 2.4.7 (Fokus sichtbar, Level AA) - darf NICHT auf outline:none
+ * reduziert werden.
+ */
+const FOCUS_RING_BOX_SHADOW = '0 0 0 0.25rem rgba(13, 110, 253, 0.25)';
+const FOCUS_RING_BORDER_COLOR = '#86b7fe';
+
 const LOG_PREFIX = '[CodeMirrorEditor]';
 
 export interface ICodeMirrorEditorOptions {
@@ -59,9 +68,33 @@ export interface ICodeMirrorEditorOptions {
     fontSize?: string;
     lineHeight?: string;
     doc?: string;
+
+    /**
+     * BITV/WCAG 2.1.1 (Tastatur, Level A).
+     *
+     * Default true: der Editor ist per TAB erreichbar. `editable.of(false)`
+     * macht .cm-content zu einem normalen <div>, das der Browser nicht
+     * fokussieren kann - ohne tabindex waere der Editor fuer Tastaturnutzer
+     * vollstaendig unerreichbar (kein Scrollen, kein Kopieren).
+     *
+     * Nur auf false setzen, wenn der Editor bewusst aus der Tab-Reihenfolge
+     * excluded werden soll (z. B. reine Deko-Ansicht).
+     */
+    focusable?: boolean;
+
+    /**
+     * BITV/WCAG 4.1.2 (Name, Rolle, Wert, Level A).
+     * Zugänglicher Name, wenn kein sichtbares Label-Element existiert.
+     * Wird ignoriert, wenn ariaLabelledBy gesetzt ist.
+     */
+    ariaLabel?: string;
     ariaLabelledBy?: string;
     ariaDescribedBy?: string;
+    /** BITV/WCAG 4.1.2: Validierungszustand fuer assistive Technologien. */
+    ariaInvalid?: boolean;
+
     onBlur?: (value: string) => void;
+    onFocus?: () => void;
     onChange?: (value: string) => void;
 }
 
@@ -93,12 +126,20 @@ export interface ISetValueOptions {
  * Zentrale CodeMirror-6-Fassade fuer alle KIX-Webapp-Komponenten.
  *
  * Kapselt View-Lifecycle, Compartment-Rekonfiguration, Deduplizierung von
- * Inhalts-Updates, ARIA-Zuordnung und Sticky-Tail-Scrolling. Diese Klasse ist
- * der einzige Ort ausserhalb von CodeMirrorBundle, der CM6 direkt beruehrt.
+ * Inhalts-Updates, ARIA-Zuordnung, Tastaturerreichbarkeit und
+ * Sticky-Tail-Scrolling. Diese Klasse ist der einzige Ort ausserhalb von
+ * CodeMirrorBundle, der CM6 direkt beruehrt.
  *
  * Instanzbasiert: es werden keine globalen Register mutiert (der CM5-Alt-Code
  * ueberschrieb CodeMirror.commands.autocomplete bei jeder Instanz), mehrere
  * Editoren auf einer Seite sind damit erstmals sicher.
+ *
+ * TASTATUR / BITV:
+ * Tab wird von CM6 absichtlich NICHT gebunden, um das WCAG-Kriterium
+ * "keine Tastaturfalle" zu erfuellen. `indentWithTab` darf daher nicht
+ * unbedacht hinzugefuegt werden - falls doch, MUSS einer der Escape-Hatches
+ * (Escape gefolgt von Tab, oder toggleTabFocusMode via Ctrl-m) in der
+ * Nutzerdoku erwaehnt werden.
  */
 export class CodeMirrorEditor {
 
@@ -111,6 +152,7 @@ export class CodeMirrorEditor {
     private wrapCompartment: CodeMirrorCompartment = null;
     private placeholderCompartment: CodeMirrorCompartment = null;
     private themeCompartment: CodeMirrorCompartment = null;
+    private contentAttributesCompartment: CodeMirrorCompartment = null;
 
     private mountConfig: ICodeMirrorMountConfig = null;
     private mountTimeout: ReturnType<typeof setTimeout> = null;
@@ -198,6 +240,7 @@ export class CodeMirrorEditor {
         this.wrapCompartment = new cm.Compartment();
         this.placeholderCompartment = new cm.Compartment();
         this.themeCompartment = new cm.Compartment();
+        this.contentAttributesCompartment = new cm.Compartment();
 
         // CM6 uebernimmt das Host-Element; vorhandenen Inhalt entfernen.
         host.textContent = '';
@@ -209,8 +252,6 @@ export class CodeMirrorEditor {
                 extensions: this.buildExtensions()
             })
         });
-
-        this.applyAriaAttributes();
     }
 
     /**
@@ -239,6 +280,7 @@ export class CodeMirrorEditor {
         this.wrapCompartment = null;
         this.placeholderCompartment = null;
         this.themeCompartment = null;
+        this.contentAttributesCompartment = null;
         this.renderedDoc = null;
         this.mountConfig = null;
     }
@@ -278,6 +320,8 @@ export class CodeMirrorEditor {
             if (typeof cm.drawSelection === 'function') {
                 extensions.push(cm.drawSelection());
             }
+            // Guard: fehlt der Export im Bundle, bleibt der Editor bedienbar -
+            // nur ohne Undo. validateBundle() meldet die Ursache in der Console.
             if (typeof cm.history === 'function') {
                 extensions.push(cm.history());
             }
@@ -295,6 +339,8 @@ export class CodeMirrorEditor {
             );
         }
 
+        // BITV/WCAG 2.1.2: defaultKeymap bindet Tab bewusst NICHT
+        // (kein indentWithTab), damit der Editor keine Tastaturfalle ist.
         const keymaps: CodeMirrorKeyBinding[] = [];
 
         if (foldable && Array.isArray(cm.foldKeymap)) {
@@ -325,12 +371,18 @@ export class CodeMirrorEditor {
                 this.options.lineWrapping ? cm.EditorView.lineWrapping : []
             ),
             this.placeholderCompartment.of(this.buildPlaceholder()),
-            this.themeCompartment.of(this.buildTheme())
+            this.themeCompartment.of(this.buildTheme()),
+            // BITV/WCAG 2.1.1 + 4.1.2: tabindex und ARIA ueber die von CM6
+            // vorgesehene Facet statt per manuellem setAttribute.
+            this.contentAttributesCompartment.of(
+                cm.EditorView.contentAttributes.of(this.buildContentAttributes())
+            )
         );
 
-        if (this.options.onBlur) {
+        if (this.options.onBlur || this.options.onFocus) {
             extensions.push(cm.EditorView.domEventHandlers({
-                blur: (): void => this.options.onBlur(this.getValue())
+                blur: (): void => this.options.onBlur?.(this.getValue()),
+                focus: (): void => this.options.onFocus?.()
             }));
         }
 
@@ -344,6 +396,49 @@ export class CodeMirrorEditor {
         }
 
         return extensions;
+    }
+
+    /**
+     * Attribute fuer .cm-content (view.contentDOM).
+     *
+     * BITV/WCAG 2.1.1 (Tastatur, Level A):
+     * `EditorView.editable.of(false)` macht .cm-content zu einem regulaeren
+     * <div>, das der Browser nicht fokussieren kann. DOM-Elemente ohne Fokus
+     * erhalten keine Tastaturevents - ohne tabindex koennte ein Tastaturnutzer
+     * den read-only Log-Viewer weder per TAB erreichen noch mit Pfeiltasten
+     * scrollen oder mit Strg+C kopieren.
+     *
+     * BITV/WCAG 4.1.2 (Name, Rolle, Wert, Level A):
+     * Rolle und Wert liefert CM6 (contentDOM als Textbox mit Dokumentinhalt);
+     * der Name muss explizit gesetzt werden - per aria-labelledby, wenn ein
+     * sichtbares Label existiert, sonst per aria-label.
+     */
+    private buildContentAttributes(): Record<string, string> {
+        const attributes: Record<string, string> = {};
+
+        attributes.tabindex = this.options.focusable === false ? '-1' : '0';
+
+        // aria-labelledby hat Vorrang: ein sichtbares Label ist gegenueber
+        // aria-label bevorzugt (BITV 1.3.1 / 3.3.2).
+        if (this.options.ariaLabelledBy) {
+            attributes['aria-labelledby'] = this.options.ariaLabelledBy;
+        } else if (this.options.ariaLabel) {
+            attributes['aria-label'] = this.options.ariaLabel;
+        }
+
+        if (this.options.ariaDescribedBy) {
+            attributes['aria-describedby'] = this.options.ariaDescribedBy;
+        }
+
+        if (this.options.readOnly) {
+            attributes['aria-readonly'] = 'true';
+        }
+
+        if (this.options.ariaInvalid) {
+            attributes['aria-invalid'] = 'true';
+        }
+
+        return attributes;
     }
 
     private buildLanguage(): CodeMirrorExtension {
@@ -370,6 +465,11 @@ export class CodeMirrorEditor {
             : [];
     }
 
+    /**
+     * Farbwerte entsprechen dem bisherigen static/codemirror/codemirror.css,
+     * damit die Migration optisch neutral bleibt. CM6 bringt kein CSS mit -
+     * Styling laeuft ausschliesslich ueber EditorView.theme.
+     */
     private buildTheme(): CodeMirrorExtension {
         const cm = getCodeMirror();
         if (!cm) {
@@ -383,9 +483,19 @@ export class CodeMirrorEditor {
                 height: this.options.height ?? '100%',
                 fontSize: this.options.fontSize ?? '0.8125rem'
             },
-            '&.cm-focused': { outline: 'none' },
+            // BITV/WCAG 2.4.7 (Fokus sichtbar, Level AA).
+            // Der Alt-Code setzte hier outline:none und entfernte damit den
+            // einzigen Fokus-Indikator. Stattdessen ein sichtbarer Ring
+            // analog Bootstrap 5.3 .form-control:focus.
+            '&.cm-focused': {
+                outline: '0',
+                borderColor: FOCUS_RING_BORDER_COLOR,
+                boxShadow: FOCUS_RING_BOX_SHADOW
+            },
             '.cm-scroller': { overflow: 'auto', fontFamily: 'monospace' },
             '.cm-content': { lineHeight, caretColor: '#000' },
+            // Sichtbarer Rahmen als Anker fuer den Fokus-Ring.
+            '.cm-editor': { border: '1px solid #ced4da', borderRadius: '0.25rem' },
             '.cm-gutters': {
                 backgroundColor: '#f7f7f7',
                 borderRight: '1px solid #ddd',
@@ -410,26 +520,6 @@ export class CodeMirrorEditor {
                 color: '#fff'
             }
         });
-    }
-
-    /**
-     * ARIA gehoert auf view.contentDOM (.cm-content, traegt contenteditable),
-     * nicht auf das Host-Element. CM5 nutzte dafuer getInputField().
-     */
-    private applyAriaAttributes(): void {
-        const content = this.view?.contentDOM;
-        if (!content) {
-            return;
-        }
-        if (this.options.ariaLabelledBy) {
-            content.setAttribute('aria-labelledby', this.options.ariaLabelledBy);
-        }
-        if (this.options.ariaDescribedBy) {
-            content.setAttribute('aria-describedby', this.options.ariaDescribedBy);
-        }
-        if (this.options.readOnly) {
-            content.setAttribute('aria-readonly', 'true');
-        }
     }
 
     // ------------------------------------------------------------------
@@ -497,8 +587,27 @@ export class CodeMirrorEditor {
         });
     }
 
+    // ------------------------------------------------------------------
+    // Fokus (BITV/WCAG 2.1.1, 2.4.3)
+    // ------------------------------------------------------------------
+
+    /** Setzt den Fokus auf den Editor, falls er per TAB erreichbar ist. */
     public focus(): void {
-        this.view?.focus();
+        if (!this.view) {
+            return;
+        }
+        if (this.options.focusable === false) {
+            console.warn(
+                `${LOG_PREFIX} focus() ignoriert: Editor ist mit focusable=false ` +
+                'konfiguriert und damit nicht per Tastatur erreichbar.'
+            );
+            return;
+        }
+        this.view.focus();
+    }
+
+    public hasFocus(): boolean {
+        return Boolean(this.view?.hasFocus);
     }
 
     // ------------------------------------------------------------------
@@ -516,15 +625,17 @@ export class CodeMirrorEditor {
         this.reconfigure(this.languageCompartment, this.buildLanguage());
     }
 
+    /**
+     * Aendert readOnly. Aktualisiert zwingend auch die contentAttributes,
+     * weil aria-readonly Teil des zugänglichen Zustands ist (WCAG 4.1.2).
+     */
     public setReadOnly(readOnly: boolean): void {
         this.options.readOnly = readOnly;
         this.reconfigure(this.readOnlyCompartment, this.buildReadOnly());
-        this.applyAriaAttributes();
+        this.applyContentAttributes();
     }
 
-    /**
-     * Ersetzt CM5 `setOption('lineWrapping', bool)`.
-     */
+    /** Ersetzt CM5 `setOption('lineWrapping', bool)`. */
     public setLineWrapping(lineWrapping: boolean): void {
         const cm = getCodeMirror();
         if (!cm) {
@@ -549,7 +660,42 @@ export class CodeMirrorEditor {
 
     public setAriaLabelledBy(id: string): void {
         this.options.ariaLabelledBy = id;
-        this.applyAriaAttributes();
+        this.applyContentAttributes();
+    }
+
+    public setAriaLabel(label: string): void {
+        this.options.ariaLabel = label;
+        this.applyContentAttributes();
+    }
+
+    /** BITV/WCAG 4.1.2: Validierungszustand fuer assistive Technologien. */
+    public setAriaInvalid(invalid: boolean): void {
+        this.options.ariaInvalid = invalid;
+        this.applyContentAttributes();
+    }
+
+    /**
+     * BITV/WCAG 2.1.1: Fokussierbarkeit zur Laufzeit umschalten.
+     */
+    public setFocusable(focusable: boolean): void {
+        this.options.focusable = focusable;
+        this.applyContentAttributes();
+    }
+
+    /**
+     * ARIA und tabindex laufen ueber die contentAttributes-Facet, nicht ueber
+     * setAttribute auf contentDOM: CM6 verwaltet diese Attribute selbst und
+     * kann manuelle Setzungen bei einer Neuberechnung ueberschreiben.
+     */
+    private applyContentAttributes(): void {
+        const cm = getCodeMirror();
+        if (!cm || !this.contentAttributesCompartment) {
+            return;
+        }
+        this.reconfigure(
+            this.contentAttributesCompartment,
+            cm.EditorView.contentAttributes.of(this.buildContentAttributes())
+        );
     }
 
     private reconfigure(

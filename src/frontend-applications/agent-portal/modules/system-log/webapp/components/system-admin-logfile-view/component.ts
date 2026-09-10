@@ -21,34 +21,17 @@ import { LogTier } from '../../../model/LogTier';
 import { CodeMirrorEditor } from '../../../../base-components/webapp/core/CodeMirrorEditor';
 
 const LOG_PREFIX = '[system-admin-logfile-view]';
-
-/**
- * Entprellung der Filter-Eingabe: der Alt-Code filterte pro Tastendruck und
- * ersetzte dabei das gesamte Dokument inkl. RegExp-Kompilierung.
- */
 const FILTER_DEBOUNCE_MS = 250;
-
-/** Unterer/oberer Rahmen fuer das Auto-Refresh, um API-Last zu begrenzen. */
 const MIN_REFRESH_INTERVAL_SEC = 1;
 const MAX_REFRESH_INTERVAL_SEC = 3600;
-
 const DEFAULT_TAIL_COUNT = 100;
-
 class Component extends AbstractMarkoComponent<ComponentState> {
 
     private logFile: LogFile = null;
     private logLevel: string[] = [];
     private intervalId: number = null;
-
-    /** Zentrale CodeMirror-6-Fassade. Ersetzt `declare let CodeMirror: any`. */
     private editor: CodeMirrorEditor = null;
-
     private filterDebounce: ReturnType<typeof setTimeout> = null;
-
-    /**
-     * Gesamtzahl verfuegbarer Log-Level des aktuellen Tiers. Benoetigt, um
-     * "alle ausgewaehlt" korrekt zu erkennen.
-     */
     private availableLogLevelCount: number = 0;
 
     public onCreate(input: any): void {
@@ -75,29 +58,13 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         ]);
 
         this.initCodeEditor();
-
-        // Der Alt-Code rief loadLogFile() NUR innerhalb von initCodeEditor()
-        // auf, wenn getEl() ein Element lieferte. War das DOM noch nicht
-        // bereit, wurde der Log-Inhalt nie geladen und der Viewer blieb
-        // dauerhaft leer. Die Fassade puffert setValue() bis zur Erzeugung.
         await this.loadLogFile();
         this.setRefreshInterval();
-
-        // Titel benoetigt das geladene logFile, daher bewusst nachgelagert.
-        this.state.title =
-            `${this.state.translations['Translatable#View Log File']}: ${this.logFile?.DisplayName || ''}`;
-
+        this.state.title = `${this.state.translations['Translatable#View Log File']}: ${this.logFile?.DisplayName || ''}`;
+        this.editor?.setAriaLabel(this.buildEditorLabel());
         this.state.prepared = true;
     }
 
-    /**
-     * Baut Timer, Entprellung, Editor UND den EventService-Subscriber der
-     * Basisklasse ab.
-     *
-     * Der Alt-Code rief super.onDestroy() nicht auf - dadurch leakte der
-     * Subscriber bei jedem Schliessen des Log-Views. Ebenso wurde der
-     * CM5-Editor nie zerstoert.
-     */
     public onDestroy(): void {
         if (this.intervalId) {
             window.clearInterval(this.intervalId);
@@ -133,7 +100,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             lineNumbers: true,
             lineWrapping: true,
             height: '100%',
-            doc: ''
+            doc: '',
+            focusable: true,
+            ariaLabel: this.buildEditorLabel()
         });
 
         this.editor.mount({
@@ -146,6 +115,12 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 this.state.editorAvailable = false;
             }
         });
+    }
+
+    private buildEditorLabel(): string {
+        const title = this.state.translations?.['Translatable#View Log File'] ?? 'View Log File';
+        const displayName = this.logFile?.DisplayName;
+        return displayName ? `${title}: ${displayName}` : title;
     }
 
     public async loadLogLevelNodes(): Promise<TreeNode[]> {
@@ -319,10 +294,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             const regex = new RegExp(needle);
             return (line: string): boolean => regex.test(line.toLowerCase());
         } catch (error) {
-            console.warn(
-                `${LOG_PREFIX} Filter ist keine gueltige RegExp, ` +
-                `wird als literaler Text behandelt: ${needle}`
-            );
+            console.warn(`${LOG_PREFIX} ${needle}`);
             return (line: string): boolean => line.toLowerCase().includes(needle);
         }
     }

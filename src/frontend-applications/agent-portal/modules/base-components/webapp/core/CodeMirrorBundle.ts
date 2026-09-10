@@ -29,6 +29,14 @@ export interface ICodeMirrorBundle {
     highlightActiveLine: typeof import('@codemirror/view').highlightActiveLine;
     highlightSpecialChars: typeof import('@codemirror/view').highlightSpecialChars;
     editorPlaceholder: typeof import('@codemirror/view').placeholder;
+    /**
+     * Attribute fuer .cm-content (das fokussierbare Element).
+     * Zwingend fuer BITV: ueber diese Facet wird tabindex gesetzt, damit ein
+     * read-only Editor per TAB erreichbar bleibt.
+     */
+    contentAttributes: typeof import('@codemirror/view').EditorView.contentAttributes;
+    /** Attribute fuer den Editor-Root (.cm-editor). */
+    editorAttributes: typeof import('@codemirror/view').EditorView.editorAttributes;
 
     foldGutter: typeof import('@codemirror/language').foldGutter;
     foldKeymap: typeof import('@codemirror/language').foldKeymap;
@@ -125,20 +133,14 @@ function validateBundle(bundle: ICodeMirrorBundle): void {
     const missingRequired = collectMissing(bundle, REQUIRED_BUNDLE_SYMBOLS);
     if (missingRequired.length) {
         console.error(
-            `${LOG_PREFIX} Bundle ist unvollstaendig. Fehlende Symbole: ` +
-            `${missingRequired.join(', ')}. ` +
-            'Ursache: static/codemirror6/codemirror6.min.js wurde nach einer ' +
-            'Aenderung an build-codemirror.js nicht neu erzeugt, oder die ' +
-            'npm-Abhaengigkeit fehlt. Abhilfe: `rm -rf node_modules/@codemirror ' +
-            '&& npm install && npm run build-codemirror && rm -rf .cache/lasso`.'
+            `${LOG_PREFIX} Bundle ist unvollstaendig. Fehlende Symbole: ${missingRequired.join(', ')}`
         );
     }
 
     const missingOptional = collectMissing(bundle, OPTIONAL_BUNDLE_SYMBOLS);
     if (missingOptional.length) {
         console.warn(
-            `${LOG_PREFIX} Optionale Symbole fehlen, betroffene Funktionen ` +
-            `degradieren: ${missingOptional.join(', ')}.`
+            `${LOG_PREFIX} ${missingOptional.join(', ')}.`
         );
     }
 }

@@ -61,6 +61,7 @@ class Component extends FormInputComponent<string, ComponentState> {
         }
     }
 
+    // eslint-disable-next-line max-lines-per-function
     private initCodeEditor(): void {
         const languageOption = this.state.field?.options?.find(
             (o) => o.option === FormFieldOptions.LANGUAGE
@@ -72,13 +73,12 @@ class Component extends FormInputComponent<string, ComponentState> {
 
         this.state.useEditor = true;
 
-        // Laufzeit-Rekonfiguration statt Neuerzeugung: CM6 ist immutable,
-        // der Alt-Code schrieb direkt auf cm.options.mode (wirkungslos).
         if (this.editor) {
             this.editor.setLanguage(String(languageOption.value));
             this.editor.setSqlSchema(this.buildSqlSchema());
             this.editor.setReadOnly(Boolean(this.state.field?.readonly));
             this.editor.setPlaceholder(this.state.placeholder);
+            this.editor.setAriaInvalid(Boolean(this.state.invalid));
             return;
         }
 
@@ -97,13 +97,13 @@ class Component extends FormInputComponent<string, ComponentState> {
             ariaDescribedBy: this.state.labelId
                 ? `${this.state.labelId}-error ${this.state.labelId}-field-description`
                 : undefined,
+            ariaInvalid: Boolean(this.state.invalid),
             onBlur: (value): void => this.handleValueChanged(this.normalizeValue(value))
         });
 
         this.editor.mount({
             resolveHost: () => (this as any).getEl(this.state.field?.instanceId) as HTMLElement,
             onMountFailed: (): void => {
-                // Degradation statt Crash: das Template rendert die native Textarea.
                 console.error(`${LOG_PREFIX} Editor nicht verfuegbar, falle auf Textarea zurueck.`);
                 this.editor?.destroy();
                 this.editor = null;
@@ -175,6 +175,11 @@ class Component extends FormInputComponent<string, ComponentState> {
         this.editor?.destroy();
         this.editor = null;
         super.onDestroy();
+    }
+
+    protected async setInvalidState(): Promise<void> {
+        await super.setInvalidState();
+        this.editor?.setAriaInvalid(Boolean(this.state.invalid));
     }
 
 }
