@@ -26,7 +26,6 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     private isMouseOnClear: boolean;
 
     private valueUpdateTimeout: any;
-    private selectedNodesUpdateTimeout: any;
 
     public onCreate(input: any): void {
         super.onCreate(input, 'inputs/select-form-input');
@@ -39,7 +38,6 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
         this.state.searchPlaceholder = await TranslationService.translate('Translatable#search ...');
         this.state.hasFilter = this.formValue.isAutoComplete || this.formValue.hasFilter;
-        this.state.prepared = true;
         this.state.noFilter = this.state.hasFilter ? false : true;
 
         setTimeout(() => {
@@ -97,6 +95,14 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             'Translatable#Clear Value', 'Translatable#Remove node'
         ]);
 
+        if (!this.state.readonly) {
+            this.state.dropdownAttributes = {
+                'data-bs-toggle': 'dropdown',
+                'aria-expanded': 'false'
+            };
+        }
+
+        this.state.prepared = true;
     }
 
     public onDestroy(): void {
@@ -138,23 +144,12 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                 }
 
                 this.valueUpdateTimeout = setTimeout(async () => {
-                    this.state.selectedNodes = await this.formValue.getSelectedTreeNodes();
+                    this.state.selectedNodes = await this.formValue.getSelectedTreeNodes(true);
                     if (!this.formValue.multiselect) {
                         this.apply();
                     }
                 }, 150);
-            }),
-            this.formValue.addPropertyBinding('selectedNodes', async () => {
-                if (this.selectedNodesUpdateTimeout) {
-                    clearTimeout(this.selectedNodesUpdateTimeout);
-                }
-
-                this.selectedNodesUpdateTimeout = setTimeout(async () => {
-                    this.state.prepared = false;
-                    this.state.selectedNodes = await this.formValue.getSelectedTreeNodes();
-                    setTimeout(() => this.state.prepared = true, 20);
-                }, 150);
-            }),
+            })
         );
 
         this.state.multiselect = this.formValue?.multiselect;
@@ -162,7 +157,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         this.state.autoComplete = this.formValue?.isAutoComplete;
         await this.prepareAutocompleteHint();
 
-        this.state.selectedNodes = await this.formValue?.getSelectedTreeNodes() || [];
+        this.state.selectedNodes = await this.formValue?.getSelectedTreeNodes(true) || [];
         this.setSelectAllButtonValue();
 
         this.setReadonly(Boolean(this.formValue?.readonly));
@@ -170,8 +165,6 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
     private setReadonly(readonly: boolean): void {
         if (this.state.readonly !== readonly) {
-            this.state.prepared = false;
-
             this.state.readonly = readonly;
             if (!readonly) {
                 this.state.dropdownAttributes = {
@@ -181,8 +174,6 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             } else {
                 this.state.dropdownAttributes = {};
             }
-
-            setTimeout(() => this.state.prepared = true, 5);
         }
     }
 
@@ -257,7 +248,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public selectInputClicked(event: any): void {
-        if (this.state.prepared && this.formValue?.multiselect || this.state.readonly) {
+        if (this.formValue?.multiselect || this.state.readonly) {
             this.stopPropagation(event);
         }
     }
