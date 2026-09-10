@@ -48,7 +48,7 @@
     --unnamed-color-c8c8c8: 200, 200, 200;
     --unnamed-color-bebebe: 190, 190, 190;
     --unnamed-color-707070: 112, 112, 112;
-    --unnamed-color-000000: 0, 0, 0;
+    --kix-black: 0, 0, 0;
     --unnamed-color-dfebf0: 223, 235, 240;
     --unnamed-color-ecf4f8: 236, 244, 248;
     --unnamed-color-f7f8e4: 247, 248, 228;
@@ -56,37 +56,19 @@
     --unnamed-color-96c924: 150, 201, 36;
     --unnamed-color-ea6140: 234, 97, 64;
     --unnamed-color-04537d: 4, 83, 125;
-}
 
-.high-contrast() {
-    .kix-default-colors();
-    --primary-0: 4, 125, 99;
-    --primary-1: 27, 130, 108;
-    --primary-2: 31, 166, 137;
-    --primary-3: 8, 120, 96;
+    --ticket-closed-color: 158, 158, 158;
+    --ticket-removed-color: var(--ticket-closed-color);
+    --ticket-merged-color: var(--ticket-closed-color);
 
-    --secondary-0: 94, 87, 87;
-    --secondary-1: 166, 148, 148;
-    --secondary-2: 201, 171, 171;
+    --focus-outline: 2px solid @tertiary-0;
 }
 
 :root {
     .kix-default-colors();
 }
 
-[data-bs-theme=kix] {
-    .kix-default-colors();
-}
-
-[data-bs-theme=high-contrast] {
-    .high-contrast()
-}
-
-@media (prefers-contrast: more) {
-    :root {
-        .high-contrast();
-    }
-}
+@import "../themes/high-contrast/index.less";
 
 // Map colors to less
 // primary colors
@@ -129,7 +111,10 @@
 @default-light-font-color: @secondary-6;
 @config-color: @tertiary-3;
 
+@focus-outline: var(--focus-outline);
+
 // new colors
+@kix-black: ~"rgb(var(--kix-black))";
 @unnamed-color-71af21: ~"rgb(var(--unnamed-color-71af21))";
 @unnamed-color-ffffff: ~"rgb(var(--unnamed-color-ffffff))";
 @unnamed-color-f5f5f5: ~"rgb(var(--unnamed-color-f5f5f5))";
@@ -140,7 +125,6 @@
 @unnamed-color-c8c8c8: ~"rgb(var(--unnamed-color-c8c8c8))";
 @unnamed-color-bebebe: ~"rgb(var(--unnamed-color-bebebe))";
 @unnamed-color-707070: ~"rgb(var(--unnamed-color-707070))";
-@unnamed-color-000000: ~"rgb(var(--unnamed-color-000000))";
 @unnamed-color-dfebf0: ~"rgb(var(--unnamed-color-dfebf0))";
 @unnamed-color-ecf4f8: ~"rgb(var(--unnamed-color-ecf4f8))";
 @unnamed-color-f7f8e4: ~"rgb(var(--unnamed-color-f7f8e4))";

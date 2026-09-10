@@ -45,10 +45,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         </else>
                     </div>
                     <h1>${component.getString("Welcome to KIX")}</h1>
-                    <div class="ms-auto">
-                        <login-contrast-switch/>
-                    </div>
                 </header>
+                <login-contrast-switch/>
                 <if(
                     state.error ||
                         state.unsupportedBrowser ||

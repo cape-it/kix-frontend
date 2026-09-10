@@ -31,8 +31,6 @@ import { ClientStorageService } from './ClientStorageService';
 
 export class BrowserUtil {
 
-    private static userColors: Map<number, string> = new Map();
-
     public static readonly URL_REGEX = /(https?|ftps?|sftp):\/\/[^\s]+/;
     private static readonly HYPERLINK_REGEX = /((https?:\/\/[^\s]+)|(mailto:[^\s]+)|([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}))/g;
 
@@ -303,30 +301,6 @@ export class BrowserUtil {
             color += letters[Math.floor(Math.random() * 16)];
         }
         return color;
-    }
-
-    public static async getUserColor(userId: number): Promise<string> {
-        if (!this.userColors.has(userId)) {
-            let color = this.getRandomColor();
-
-            if (userId === 1) {
-                color = '#99a';
-            } else {
-                const colorConfig = await SysConfigService.getInstance().getUIConfiguration<DefaultColorConfiguration>(
-                    DefaultColorConfiguration.CONFIGURATION_ID
-                );
-                if (Array.isArray(colorConfig?.defaultColors) && colorConfig.defaultColors.length) {
-                    const configuredColor = colorConfig.defaultColors[userId % colorConfig.defaultColors.length];
-                    if (configuredColor) {
-                        color = configuredColor;
-                    }
-                }
-            }
-
-            this.userColors.set(userId, color);
-        }
-
-        return this.userColors.get(userId);
     }
 
     public static replaceInlineContent(value: string, inlineContent: InlineContent[]): string {

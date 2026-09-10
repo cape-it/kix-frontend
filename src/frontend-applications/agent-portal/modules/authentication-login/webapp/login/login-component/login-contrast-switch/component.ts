@@ -30,6 +30,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
         const highContrastEnabled = BrowserUtil.isBooleanTrue(ClientStorageService.getOption('login-high-contrast'));
         this.state.checked = await AgentPortalService.isHighContrastEnabled() || highContrastEnabled;
+        AgentPortalService.setHighContrast(this.state.checked);
     }
 
 
