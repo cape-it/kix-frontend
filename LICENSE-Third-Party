@@ -1422,7 +1422,7 @@
 │  ├─ repository: https://github.com/DefinitelyTyped/DefinitelyTyped
 │  ├─ path: node_modules/@types/mdurl
 │  └─ licenseFile: node_modules/@types/mdurl/LICENSE
-├─ @types/node@22.20.1
+├─ @types/node@22.20.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/DefinitelyTyped/DefinitelyTyped
 │  ├─ path: node_modules/@types/node
@@ -5868,7 +5868,7 @@
 │  ├─ email: eemeli@gmail.com
 │  ├─ path: node_modules/yaml
 │  └─ licenseFile: node_modules/yaml/LICENSE
-└─ zod@4.5.4
+└─ zod@4.6.1
    ├─ licenses: MIT
    ├─ repository: https://github.com/colinhacks/zod
    ├─ publisher: Colin McDonnell
