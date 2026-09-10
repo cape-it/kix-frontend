@@ -37,7 +37,7 @@ export class JobRunCleanUpAction extends AbstractAction<Table> {
                 const content = template?.default?.renderSync({});
                 content.appendTo(modalArea);
 
-                const templateModal = new bootstrap.Modal('#job-run-cleanup-modal', {});
+                const templateModal = new bootstrap.Modal('#job-run-cleanup-modal', { keyboard: true });
                 templateModal?.show();
 
                 const modalElement = document.getElementById('job-run-cleanup-modal');

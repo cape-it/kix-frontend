@@ -150,7 +150,7 @@ class Component extends AbstractMarkoComponent<ComponentState, SearchContext> {
                 });
                 content.appendTo(modalArea);
 
-                const templateModal = new bootstrap.Modal('#search-overwrite-modal', {});
+                const templateModal = new bootstrap.Modal('#search-overwrite-modal', { keyboard: true });
                 templateModal?.show();
 
                 const modalElement = document.getElementById('search-overwrite-modal');
