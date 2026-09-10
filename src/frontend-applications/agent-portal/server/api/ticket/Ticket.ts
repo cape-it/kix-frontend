@@ -69,7 +69,7 @@ async function getArticlePage(req: FastifyRequest, reply: FastifyReply): Promise
     const content = await ArticleViewUtil.getArticleHTMLContent(
         token, articleId, ticketId, reduceContent === 'true',
         Number(resolveInlineCSS) === 1, linesCount, prepareInline === 'true',
-        RelevantOrganisationID, profileRequestId
+        RelevantOrganisationID, profileRequestId, application
     );
 
     return (reply as any).marko(template, { content: content });
