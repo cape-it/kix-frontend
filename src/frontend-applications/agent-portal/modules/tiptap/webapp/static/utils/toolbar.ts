@@ -227,7 +227,11 @@ export function createToolbar(editor: any): HTMLDivElement {
     editor.on('selectionUpdate', updateActiveButtons);
     editor.on('update', updateActiveButtons);
     editor.on('transaction', ({ transaction }) => {
-        if (transaction.docChanged || transaction.selectionSet) {
+        if (
+            transaction.docChanged ||
+            transaction.selectionSet ||
+            transaction.storedMarksSet
+        ) {
             updateActiveButtons();
         }
     });
@@ -346,6 +350,7 @@ export function createToolbar(editor: any): HTMLDivElement {
 
             command();
             updateActiveButtons();
+            closeOtherToolbarOverlays();
         });
 
         button.addEventListener('keydown', (ev: KeyboardEvent): void => {
@@ -369,6 +374,37 @@ export function createToolbar(editor: any): HTMLDivElement {
         (button as any)._checkActive = checkActive;
 
         return button;
+    };
+
+    const closeOtherToolbarOverlays = (except?: HTMLElement): void => {
+        const overlaySelector = [
+            '.dropdown-menu',
+            '.tiptap-color-dropdown-menu',
+            '.image-dropdown-menu',
+            '.tiptap-specialchars-menu',
+        ].join(', ');
+
+        toolbar.querySelectorAll<HTMLElement>(overlaySelector).forEach((menu) => {
+            if (menu !== except) {
+                menu.style.display = 'none';
+            }
+        });
+
+        toolbar
+            .querySelectorAll<HTMLElement>('[aria-expanded="true"]')
+            .forEach((control) => {
+                const belongsToExcept =
+                    !!except &&
+                    (
+                        control.contains(except) ||
+                        control.parentElement?.contains(except)
+                    );
+
+                if (!belongsToExcept) {
+                    setAriaExpanded(false, control);
+                    control.classList.remove('is-active');
+                }
+            });
     };
 
     function createDropdown(
@@ -407,8 +443,9 @@ export function createToolbar(editor: any): HTMLDivElement {
             width: 'auto',
             flexWrap: 'nowrap',
             gap: '8px',
-            minHeight: '36px',
+            minHeight: '36px'
         });
+        setAriaExpanded(false, button);
 
         const labelSpan = document.createElement('span');
         labelSpan.className = `${classPrefix}-button-label`;
@@ -509,18 +546,30 @@ export function createToolbar(editor: any): HTMLDivElement {
         });
 
         button.onclick = (): void => {
-            menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+            const isVisible = menu.style.display !== 'none';
+
+            closeOtherToolbarOverlays(menu);
+
+            menu.style.display = isVisible ? 'none' : 'block';
+            setAriaExpanded(!isVisible, button);
         };
 
         document.addEventListener('click', (e) => {
             if (!wrapper.contains(e.target as Node)) {
                 menu.style.display = 'none';
+                setAriaExpanded(false, button);
             }
         });
 
         wrapper.appendChild(button);
         wrapper.appendChild(menu);
         return wrapper;
+    }
+
+    function setAriaExpanded(expand: boolean, element: HTMLElement): void {
+        if (element) {
+            element.setAttribute('aria-expanded', expand.toString());
+        }
     }
 
     const buttons: Array<{
@@ -1121,9 +1170,11 @@ export function createToolbar(editor: any): HTMLDivElement {
         renderColorDropdownItems();
     };
 
-    const colorButtonWrapper = document.createElement('button');
-    colorButtonWrapper.type = 'button';
-    colorButtonWrapper.classList.add(
+    const textColorWrapper = document.createElement('div');
+    textColorWrapper.className = 'custom-dropdown-wrapper tiptap-text-color-dropdown-wrapper position-relative d-inline-block';
+    const textColorButton = document.createElement('button');
+    textColorButton.type = 'button';
+    textColorButton.classList.add(
         'btn',
         'btn-sm',
         'position-relative',
@@ -1133,12 +1184,27 @@ export function createToolbar(editor: any): HTMLDivElement {
         'color-picker-wrapper',
         'tiptap-text-color-button'
     );
-    colorButtonWrapper.style.padding = '0 6px';
-    colorButtonWrapper.style.height = '32px';
-    colorButtonWrapper.title = 'Text color';
-    colorButtonWrapper.setAttribute('aria-label', 'Text color');
-    colorButtonWrapper.setAttribute('aria-haspopup', 'true');
-    colorButtonWrapper.setAttribute('aria-expanded', 'false');
+    Object.assign(textColorButton.style, {
+        padding: '4px 12px',
+        border: '1px solid #ced4da',
+        borderRadius: '8px',
+        backgroundColor: '#fff',
+        cursor: 'pointer',
+        textAlign: 'left',
+        position: 'relative',
+        display: 'inline-flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        fontSize: '14px',
+        width: 'auto',
+        flexWrap: 'nowrap',
+        gap: '8px',
+        minHeight: '36px'
+    });
+    textColorButton.title = 'Text color';
+    textColorButton.setAttribute('aria-label', 'Text color');
+    textColorButton.setAttribute('aria-haspopup', 'true');
+    setAriaExpanded(false, textColorButton);
 
     const iconWrapper = document.createElement('span');
     iconWrapper.className = 'tiptap-text-color-icon';
@@ -1178,7 +1244,7 @@ export function createToolbar(editor: any): HTMLDivElement {
 
     contentWrapper.appendChild(iconWrapper);
     contentWrapper.appendChild(caretSpan);
-    colorButtonWrapper.appendChild(contentWrapper);
+    textColorButton.appendChild(contentWrapper);
 
     const nativeColorInput = document.createElement('input');
     nativeColorInput.type = 'color';
@@ -1196,7 +1262,7 @@ export function createToolbar(editor: any): HTMLDivElement {
         }
     });
 
-    colorButtonWrapper.appendChild(nativeColorInput);
+    textColorButton.appendChild(nativeColorInput);
 
     const colorDropdown = document.createElement('div');
     colorDropdown.className = 'tiptap-color-dropdown-menu';
@@ -1365,27 +1431,20 @@ export function createToolbar(editor: any): HTMLDivElement {
     const showColorDropdown = (): void => {
         renderColorDropdownItems();
         colorDropdown.style.display = 'block';
-        colorButtonWrapper.setAttribute('aria-expanded', 'true');
-        colorButtonWrapper.classList.add('is-active');
+        setAriaExpanded(true, textColorButton);
+        textColorButton.classList.add('is-active');
     };
 
     const hideColorDropdown = (): void => {
         colorDropdown.style.display = 'none';
-        colorButtonWrapper.setAttribute('aria-expanded', 'false');
-        colorButtonWrapper.classList.remove('is-active');
+        setAriaExpanded(false, textColorButton);
+        textColorButton.classList.remove('is-active');
     };
 
     const toggleColorDropdown = (): void => {
         const isVisible = colorDropdown.style.display === 'block';
 
-        document.querySelectorAll('.tiptap-color-dropdown-menu').forEach((el): void => {
-            (el as HTMLElement).style.display = 'none';
-        });
-
-        document.querySelectorAll('.tiptap-text-color-button').forEach((el): void => {
-            el.classList.remove('is-active');
-            el.setAttribute('aria-expanded', 'false');
-        });
+        closeOtherToolbarOverlays(colorDropdown);
 
         if (isVisible) {
             hideColorDropdown();
@@ -1394,7 +1453,7 @@ export function createToolbar(editor: any): HTMLDivElement {
         }
     };
 
-    colorButtonWrapper.addEventListener('click', (e: MouseEvent): void => {
+    textColorButton.addEventListener('click', (e: MouseEvent): void => {
         if ((e.target as HTMLElement).closest('.tiptap-color-dropdown-menu')) return;
         e.stopPropagation();
         toggleColorDropdown();
@@ -1406,8 +1465,9 @@ export function createToolbar(editor: any): HTMLDivElement {
         }
     });
 
-    colorButtonWrapper.appendChild(colorDropdown);
-    toolbar.appendChild(colorButtonWrapper);
+    textColorButton.appendChild(colorDropdown);
+    textColorWrapper.appendChild(textColorButton);
+    toolbar.appendChild(textColorWrapper);
 
     const updateColorIndicator = (): void => {
         const currentColor = getCurrentTextColor();
@@ -1484,6 +1544,7 @@ export function createToolbar(editor: any): HTMLDivElement {
         minWidth: '160px',
         zIndex: '1000',
     });
+    setAriaExpanded(false, imageDropdown);
 
     imageDropdown.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1554,15 +1615,18 @@ export function createToolbar(editor: any): HTMLDivElement {
         e.stopPropagation();
         const isVisible = imageDropdown.style.display === 'block';
 
-        document.querySelectorAll('.image-dropdown-menu').forEach((el) => {
-            (el as HTMLElement).style.display = 'none';
-        });
+        closeOtherToolbarOverlays(imageDropdown);
 
         imageDropdown.style.display = isVisible ? 'none' : 'block';
+        setAriaExpanded(!isVisible, imageDropdown);
     };
 
-    document.addEventListener('click', () => {
-        imageDropdown.style.display = 'none';
+    document.addEventListener('click', (e) => {
+        if (!imageButtonWrapper.contains(e.target as Node)) {
+            imageDropdown.style.display = 'none';
+            setAriaExpanded(false, imageDropdown);
+        }
+
     });
 
     imageButtonWrapper.appendChild(imageDropdown);
@@ -1570,7 +1634,22 @@ export function createToolbar(editor: any): HTMLDivElement {
     toolbar.appendChild(resizableImageInput);
 
     // === Special Characters ===
-    toolbar.appendChild(createSpecialCharsDropdown(editor));
+    const specialChars = createSpecialCharsDropdown(editor, toolbar);
+    const specialCharsButton: HTMLButtonElement = specialChars.button;
+    const specialCharsMenu: HTMLDivElement = specialChars.menu;
+    const specialCharsDropdown: HTMLDivElement = specialChars.wrapper;
+
+    specialCharsButton?.addEventListener(
+        'click',
+        (): void => {
+            if (specialCharsMenu && specialCharsMenu.style.display === 'none') {
+                closeOtherToolbarOverlays(specialCharsMenu);
+            }
+        },
+        true
+    );
+
+    toolbar.appendChild(specialCharsDropdown);
 
     // === Buttons ===
     buttons.forEach(({ icon, action, tooltip, checkActive, shortcut }: any) => {
