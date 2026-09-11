@@ -1,30 +1,42 @@
- /**
- * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
- * --
- * This software comes with ABSOLUTELY NO WARRANTY. For details, see
- * the enclosed file LICENSE for license information (GPL3). If you
- * did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
- * --
- */
+/**
+* Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
+* --
+* This software comes with ABSOLUTELY NO WARRANTY. For details, see
+* the enclosed file LICENSE for license information (GPL3). If you
+* did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
+* --
+*/
 
- .high-contrast-bootstrap {
-     --bs-secondary-rgb: 91, 91, 91;
-     --bs-secondary-border-subtle: @kix-black;
-     --bs-border-color: @kix-black;
+.high-contrast-bootstrap {
+    --bs-secondary-rgb: 91, 91, 91;
+    --bs-secondary-border-subtle: @kix-black;
+    --bs-border-color: @kix-black;
 
-     --bs-warning: #946F00;
-     --bs-warning-rgb: 148, 111, 0;
+    --bs-warning: #946F00;
+    --bs-warning-rgb: 148, 111, 0;
 
-     .btn {
-         --bs-btn-disabled-opacity: 1;
+    .btn {
+        --bs-btn-disabled-opacity: 1;
 
-         &:hover,
-         &:focus-visible {
-             color: @kix-black;
-         }
-     }
+        &:hover,
+        &:focus-visible {
+            color: @kix-black;
+        }
+    }
 
-     .btn.btn-outline-success:hover {
-         color: @secondary-6;
-     }
- }
+    .btn.btn-outline-success {
+
+        &:hover,
+        &:focus-visible {
+            color: @secondary-6;
+        }
+    }
+
+    .btn.btn-outline-secondary {
+
+        &:hover,
+        &:focus-visible {
+            color: @secondary-6;
+        }
+    }
+}
