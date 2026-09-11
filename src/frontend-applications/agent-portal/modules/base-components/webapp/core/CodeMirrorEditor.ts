@@ -479,6 +479,7 @@ export class CodeMirrorEditor {
      * damit die Migration optisch neutral bleibt. CM6 bringt kein CSS mit -
      * Styling laeuft ausschliesslich ueber EditorView.theme.
      */
+    // eslint-disable-next-line max-lines-per-function
     private buildTheme(): CodeMirrorExtension {
         const cm = getCodeMirror();
         if (!cm) {
@@ -508,7 +509,7 @@ export class CodeMirrorEditor {
             '.cm-gutters': {
                 backgroundColor: '#f7f7f7',
                 borderRight: '1px solid #ddd',
-                color: '#999'
+                color: 'black'
             },
             '.cm-lineNumbers .cm-gutterElement': {
                 padding: '0 3px 0 5px',
