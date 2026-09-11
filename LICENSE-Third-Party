@@ -2502,7 +2502,7 @@
 │  ├─ repository: https://github.com/jshttp/compressible
 │  ├─ path: node_modules/compressible
 │  └─ licenseFile: node_modules/compressible/LICENSE
-├─ compression@1.8.1
+├─ compression@1.8.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/expressjs/compression
 │  ├─ path: node_modules/compression
