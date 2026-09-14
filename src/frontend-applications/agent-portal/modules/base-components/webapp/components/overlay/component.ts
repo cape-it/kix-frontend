@@ -89,7 +89,7 @@ class OverlayComponent extends AbstractMarkoComponent {
         type: OverlayType, widgetInstanceId: string, content: ComponentContent<T>, title: string,
         icon: string | ObjectIcon, closeButton: boolean, position: [number, number],
         newListenerId: string, large: boolean, autoSize: boolean, toastTimeoutMillis: number = 2000,
-        autoClose: boolean = true, focusOnCloseElement?: HTMLElement
+        autoClose: boolean = true, focusOnCloseElement?: HTMLElement, focusOverlay: boolean = true
     ): void {
         if (this.currentListenerId) {
             this.closeOverlay();
@@ -187,7 +187,7 @@ class OverlayComponent extends AbstractMarkoComponent {
                         button.focus({ focusVisible: true });
                     }
                 }, 100);
-            } else {
+            } else if (focusOverlay) {
                 this.toastTimeout = setTimeout(() => {
                     BrowserUtil.focusFirstFocusableChildElement((this as any).getEl('overlay'), true);
                 }, 100);

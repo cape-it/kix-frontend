@@ -31,7 +31,7 @@ export class OverlayService {
         <T extends KIXObject>(
             type: OverlayType, instanceId: string, content: IWidgetContent<T>, title: string, icon: string | ObjectIcon,
             closeButton: boolean, position: [number, number], listenerId: string, large: boolean, autoSize?: boolean,
-            toastTimeoutMillis?: number, autoClose?: boolean, focusOnCloseElement?: HTMLElement
+            toastTimeoutMillis?: number, autoClose?: boolean, focusOnCloseElement?: HTMLElement, focusOverlay?: boolean
         ) => void;
 
     public registerOverlayComponentListener(
@@ -40,7 +40,8 @@ export class OverlayService {
                 type: OverlayType, instanceId: string, content: IWidgetContent<T>, title: string,
                 icon: string | ObjectIcon, closeButton: boolean, position: [number, number],
                 listenerId: string, large: boolean, autoSize?: boolean,
-                toastTimeoutMillis?: number, autoClose?: boolean, focusOnCloseElement?: HTMLElement
+                toastTimeoutMillis?: number, autoClose?: boolean, focusOnCloseElement?: HTMLElement,
+                focusOverlay?: boolean
             ) => void
     ): void {
         this.overlayComponentListener = listener;
@@ -58,12 +59,12 @@ export class OverlayService {
         type: OverlayType, instanceId: string, content: IWidgetContent<T>, title: string, icon?: string | ObjectIcon,
         closeButton: boolean = false, position?: [number, number], listenerId?: string, large?: boolean,
         autoSize?: boolean, toastTimeoutMillis?: number, autoClose: boolean = true,
-        focusOnCloseElement?: HTMLElement
+        focusOnCloseElement?: HTMLElement, focusOverlay: boolean = true
     ): void {
         if (this.overlayComponentListener) {
             this.overlayComponentListener(
                 type, instanceId, content, title, icon, closeButton, position, listenerId,
-                large, autoSize, toastTimeoutMillis, autoClose, focusOnCloseElement
+                large, autoSize, toastTimeoutMillis, autoClose, focusOnCloseElement, focusOverlay
             );
         }
     }

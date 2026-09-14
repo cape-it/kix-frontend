@@ -63,8 +63,14 @@ export class TreeNavigationHandler {
 
         switch (event.key) {
             case 'ArrowUp':
+                if (event.preventDefault) {
+                    event.preventDefault();
+                }
                 return this.navigateUp(event.shiftKey);
             case 'ArrowDown':
+                if (event.preventDefault) {
+                    event.preventDefault();
+                }
                 return this.navigateDown(event.shiftKey);
             case 'ArrowLeft':
                 return this.collapseNode(filterValue);

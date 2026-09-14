@@ -18,8 +18,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 "not-clickable": !state.node.selectable,
             },
         ]
-        tabindex=state.node.selectable && !state.node.showAsInvalid ? "0" : "-1"
-        on-keydown("keydown", true)
+        role="option"
+        aria-selected=state.node.selected ? "true" : "false"
     >
         <span class="tree-icon">
             <if(component.hasChildren())>
@@ -37,13 +37,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             tabindex="-1"
             id=state.nodeId
             key=state.nodeId
-            on-keydown("keydown")
             on-click("nodeClicked")
-            class="node-value tab-target"
+            class="node-value"
             aria-label=state.node.label
-            aria-selected=`${!!state.node.selected}`
-            aria-disabled=`${!state.node.selectable}`
-            aria-expanded=state.node.expanded ? "true" : "false"
+            aria-disabled=state.node.selectable ? "false" : "true"
+            aria-expanded=component.hasChildren() ? (state.node.expanded ? "true" : "false") : null
             aria-description=(
                 state.node.modalDescriptor || state.node.overlay
                     ? state.translations[state.description]

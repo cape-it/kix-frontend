@@ -146,6 +146,16 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                     this.toggleList(false);
                 }
             }
+        } else if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && event.preventDefault) {
+            event.preventDefault();
+        }
+    }
+
+    public tabPressed(event: KeyboardEvent): void {
+        if (event.key === 'Tab' && this.state.expanded) {
+            if (event.shiftKey || !this.state.multiselect) {
+                this.toggleList(true);
+            }
         }
     }
 

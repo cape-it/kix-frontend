@@ -161,7 +161,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
         this.state.translations = await TranslationService.createTranslationObject([
             'Translatable#Remove parameter', 'Translatable#Input for the value of:', 'Translatable#Empty',
-            'Translatable#From', 'Translatable#to', 'Translatable#Date Input', 'Translatable#Time Input'
+            'Translatable#From', 'Translatable#to', 'Translatable#Date Input', 'Translatable#Time Input',
+            'Translatable#Select attribute', 'Translatable#Select operator', 'Translatable#Select value'
         ]);
         if (this.manager) {
             this.manager.init();

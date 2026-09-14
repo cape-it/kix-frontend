@@ -49,8 +49,12 @@ class TreeNodeComponent {
             if (this.state.node.navigationNode) {
                 BrowserUtil.scrollIntoViewIfNeeded(element);
                 const parentElement = document.getElementById(this.focusField);
+                const inputElement = document.getElementById('form-list-input-' + this.treeId);
                 if (parentElement) {
                     parentElement.setAttribute('aria-activedescendant', this.state.nodeId);
+                }
+                if (inputElement) {
+                    inputElement.setAttribute('aria-activedescendant', this.state.nodeId);
                 }
             }
         }
@@ -85,29 +89,6 @@ class TreeNodeComponent {
     public nodeClicked(): void {
         if (this.treeHandler && this.state.node.selectable) {
             this.treeHandler.setSelection([this.state.node], !this.state.node.selected);
-        }
-    }
-
-    public keydown(isListItem: boolean = false, event: KeyboardEvent): void {
-        if (isListItem && event.key === 'Tab') {
-            let li;
-            const target = event.target as HTMLElement;
-            if (target.tagName === 'BUTTON') {
-                li = target.parentElement;
-            } else {
-                li = target;
-            }
-            if (li === li.parentElement.firstElementChild && event.shiftKey ||
-                li === li.parentElement.lastElementChild && !event.shiftKey) {
-                const target = document.getElementsByClassName('source-target')[0] as HTMLElement;
-                if (target) {
-                    event.preventDefault();
-                    target.focus();
-                }
-            }
-        }
-        if (isListItem && event.key === 'Enter') {
-            this.nodeClicked();
         }
     }
 

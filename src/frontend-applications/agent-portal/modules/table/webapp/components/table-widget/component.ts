@@ -210,13 +210,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         this.prepareTitle();
     }
 
-    public resetFilter(event: any): void {
+    public resetFilter(): void {
         this.state.table.resetFilter(true);
-        let focusElement: any;
-        const isEnterKey = event?.key === 'Enter';
-        if (isEnterKey) {
-            focusElement = document.activeElement;
-        }
         const filterComponent = (this as any).getComponent('table-widget-filter');
         if (filterComponent) {
             filterComponent.reset();
@@ -225,12 +220,6 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         this.state.filterValue = null;
         this.setObjectList();
         this.prepareTitle();
-        if (isEnterKey) {
-            if (focusElement) {
-                const closestFilter = focusElement.closest('div.widget-filter').querySelector('button.kix-icon-filter');
-                (closestFilter as any).focus({ focusVisible: true });
-            }
-        }
     }
 
     private prepareContextDependency(settings: TableWidgetConfiguration): void {

@@ -12,7 +12,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     {
         invalid: state.invalid,
     },
-]>
+]
+aria-live="polite">
     <if(
         component.canDraggable() &&
         state.dynamicValues.length > 1 &&
@@ -48,7 +49,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             draggable=(state.draggableValueId === dynamicValue.id).toString()
             on-dragstart("handleDragStart", dynamicValue.id, index)
             on-dragend("handleDragEnd", dynamicValue.id)
-            aria-details=`${dynamicValue.id}-error`>
+            aria-details=(
+                !dynamicValue.value.valid &&
+                Array.isArray(dynamicValue.value.validErrorMessages) &&
+                dynamicValue.value.validErrorMessages.length
+            ) ? `${dynamicValue.id}-error` : "">
             <if(Array.isArray(state.options) && state.options.length)>
                 <div>
                     <for|option| of=state.options>
@@ -74,6 +79,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     canRemoveNode=false
                     readonly=dynamicValue.readonly
                     placeholder=dynamicValue.propertiesPlaceholder
+                    label=state.translations["Translatable#Select attribute"]
                     on-nodesChanged("propertyChanged", dynamicValue)/>
             </else>
             <if(!dynamicValue.operationIsNone && dynamicValue.value.property)>
@@ -95,6 +101,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         canRemoveNode=false
                         readonly=dynamicValue.readonly
                         placeholder=dynamicValue.operationsPlaceholder
+                        label=state.translations["Translatable#Select operator"]
                         on-nodesChanged("operationChanged", dynamicValue)/>
                 </else>
             </if>
@@ -121,6 +128,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             invalid=!dynamicValue.value.valid
                             autoCompleteConfiguration=dynamicValue.autoCompleteConfiguration
                             searchCallback=dynamicValue.autoCompleteCallback
+                            label=state.translations["Translatable#Select value"]
                             on-nodesChanged("treeValueChanged", dynamicValue)/>
                     </if>
                     <else-if(dynamicValue.isWithin)>
@@ -131,6 +139,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 canRemoveNode=false
                                 readonly=dynamicValue.readonly
                                 invalid=!dynamicValue.value.valid
+                                label=state.translations["Translatable#Select value"]
                                 on-nodesChanged(
                                     "setWithinStartType",
                                     dynamicValue,
@@ -172,6 +181,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     !dynamicValue.changeable
                                 )
                                 invalid=!dynamicValue.value.valid
+                                label=state.translations["Translatable#Select value"]
                                 on-nodesChanged(
                                     "setWithinStartUnit",
                                     dynamicValue,
@@ -192,6 +202,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     !dynamicValue.changeable
                                 )
                                 invalid=!dynamicValue.value.valid
+                                label=state.translations["Translatable#Select value"]
                                 on-nodesChanged(
                                     "setWithinEndType",
                                     dynamicValue,
@@ -232,6 +243,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     !dynamicValue.changeable
                                 )
                                 invalid=!dynamicValue.value.valid
+                                label=state.translations["Translatable#Select value"]
                                 on-nodesChanged(
                                     "setWithinEndUnit",
                                     dynamicValue,
@@ -273,6 +285,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     !dynamicValue.changeable
                                 )
                                 invalid=!dynamicValue.value.valid
+                                label=state.translations["Translatable#Select value"]
                                 on-nodesChanged(
                                     "setRelativeUnitValue",
                                     dynamicValue,

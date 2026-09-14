@@ -8,13 +8,14 @@
  */
 
 import { ComponentState } from './ComponentState';
-import { TreeService, TreeNode } from '../../core/tree';
+import { TreeHandler, TreeService, TreeNode } from '../../core/tree';
 import { IdService } from '../../../../../model/IdService';
 
 class TreeComponent {
 
     private state: ComponentState;
     private updateTimeout: any;
+    private treeHandler: TreeHandler;
 
     public onCreate(input: any): void {
         this.state = new ComponentState();
@@ -28,16 +29,28 @@ class TreeComponent {
     }
 
     public async onMount(): Promise<void> {
-        const treeHandler = TreeService.getInstance().getTreeHandler(this.state.treeId);
-        if (treeHandler) {
-            treeHandler.registerListener(
+        this.treeHandler = TreeService.getInstance().getTreeHandler(this.state.treeId);
+        const containerElement = document.getElementsByClassName('source-target')[0] as HTMLElement;
+        if (this.treeHandler) {
+            this.treeHandler.active = true;
+            if (containerElement) {
+                this.treeHandler.setKeyListenerElement(containerElement);
+                this.state.focusField = containerElement.id;
+            }
+            this.treeHandler.registerListener(
                 IdService.generateDateBasedId(this.state.treeId),
                 (nodes: TreeNode[]) => {
-                    this.state.nodes = treeHandler.getTree();
+                    this.state.nodes = this.treeHandler.getTree();
                 }
             );
 
-            this.state.nodes = treeHandler.getTree();
+            this.state.nodes = this.treeHandler.getTree();
+        }
+    }
+
+    public onDestroy(): void {
+        if (this.treeHandler) {
+            this.treeHandler.active = false;
         }
     }
 
