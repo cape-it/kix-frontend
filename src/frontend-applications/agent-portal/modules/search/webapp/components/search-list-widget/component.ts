@@ -57,13 +57,13 @@ export class Component extends AbstractMarkoComponent<ComponentState, SearchCont
 
     private async loadSearches(): Promise<void> {
         this.state.prepared = false;
-        let searches = await SearchAPIClient.loadAllSearches() || [];
-        searches = searches.filter((s) => s.objectType === this.objectType);
+        const searches = await SearchAPIClient.loadAllSearches() || [];
+        this.state.searches = searches.filter((s) => s.objectType === this.objectType);
 
-        const userSearches = searches.filter((s) => !s.userId);
+        const userSearches = this.state.searches.filter((s) => !s.userId);
         this.state.userSearches = this.prepareNodes(userSearches);
 
-        const sharedSearches = searches.filter((s) => s.userId);
+        const sharedSearches = this.state.searches.filter((s) => s.userId);
         this.state.sharedSearches = this.prepareNodes(sharedSearches);
 
         this.setActiveNode();
@@ -76,7 +76,7 @@ export class Component extends AbstractMarkoComponent<ComponentState, SearchCont
         for (const search of searches) {
             const icon = SearchService.getInstance().getSearchIcon(this.objectType);
             const label = search.userDisplayText ? `(${search.userDisplayText}) - ${search.name}` : search.name;
-            nodes.push(new TreeNode(search, label, icon));
+            nodes.push(new TreeNode(search.id, label, icon));
         }
 
         nodes = SortUtil.sortObjects(nodes, 'label');
@@ -86,9 +86,9 @@ export class Component extends AbstractMarkoComponent<ComponentState, SearchCont
     private setActiveNode(): void {
         const searchId = this.context.getSearchCache()?.id;
         if (searchId) {
-            let node = this.state.sharedSearches.find((s) => s.id?.id === searchId);
+            let node = this.state.sharedSearches.find((s) => s.id === searchId);
             if (!node) {
-                node = this.state.userSearches.find((s) => s.id?.id === searchId);
+                node = this.state.userSearches.find((s) => s.id === searchId);
             }
 
             this.state.activeNode = node;
@@ -96,13 +96,16 @@ export class Component extends AbstractMarkoComponent<ComponentState, SearchCont
     }
 
     public searchClicked(node: TreeNode): void {
-        node.id?.reset();
-        this.context.setSearchCache(node.id);
-        this.context.setSearchResult([]);
+        const search = this.state.searches.find((s) => s.id === node.id);
+        if (search) {
+            search.reset();
+            this.context.setSearchCache(search);
+            this.context.setSearchResult([]);
 
-        EventService.getInstance().publish(SearchEvent.SHOW_CRITERIA, { instanceId: this.contextInstanceId });
-        if ((this.context.getConfiguration() as SearchContextConfiguration).enableSidebarAutoSearch) {
-            EventService.getInstance().publish(SearchEvent.CALL_SEARCH, { instanceId: this.contextInstanceId });
+            EventService.getInstance().publish(SearchEvent.SHOW_CRITERIA, { instanceId: this.contextInstanceId });
+            if ((this.context.getConfiguration() as SearchContextConfiguration).enableSidebarAutoSearch) {
+                EventService.getInstance().publish(SearchEvent.CALL_SEARCH, { instanceId: this.contextInstanceId });
+            }
         }
     }
 
