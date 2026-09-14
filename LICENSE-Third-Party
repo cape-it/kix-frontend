@@ -2213,7 +2213,7 @@
 │  ├─ email: t.jameson.little@gmail.com
 │  ├─ path: node_modules/base64-js
 │  └─ licenseFile: node_modules/base64-js/LICENSE
-├─ baseline-browser-mapping@2.11.22
+├─ baseline-browser-mapping@2.11.23
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/web-platform-dx/baseline-browser-mapping
 │  ├─ path: node_modules/baseline-browser-mapping
@@ -4261,7 +4261,7 @@
 │  ├─ url: https://sindresorhus.com
 │  ├─ path: node_modules/make-dir
 │  └─ licenseFile: node_modules/less/node_modules/make-dir/license
-├─ markdown-it@14.3.1
+├─ markdown-it@14.3.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/markdown-it/markdown-it
 │  ├─ path: node_modules/markdown-it
@@ -4447,7 +4447,7 @@
 │  ├─ repository: https://github.com/vercel/ms
 │  ├─ path: node_modules/ms
 │  └─ licenseFile: node_modules/ms/license.md
-├─ multer@2.3.0
+├─ multer@2.4.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/expressjs/multer
 │  ├─ path: node_modules/multer
@@ -6081,14 +6081,14 @@
 │  ├─ url: http://blog.izs.me/
 │  ├─ path: node_modules/yallist
 │  └─ licenseFile: node_modules/yallist/LICENSE
-├─ yaml@2.9.0
+├─ yaml@2.9.1
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/eemeli/yaml
 │  ├─ publisher: Eemeli Aro
 │  ├─ email: eemeli@gmail.com
 │  ├─ path: node_modules/yaml
 │  └─ licenseFile: node_modules/yaml/LICENSE
-└─ zod@4.6.2
+└─ zod@4.6.5
    ├─ licenses: MIT
    ├─ repository: https://github.com/colinhacks/zod
    ├─ publisher: Colin McDonnell
