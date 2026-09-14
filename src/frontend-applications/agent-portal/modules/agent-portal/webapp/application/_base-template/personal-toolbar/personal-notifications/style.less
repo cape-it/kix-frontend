@@ -37,13 +37,10 @@
 
     &:hover,
     &.active {
-        width: 3rem;
         background-color: @secondary-6;
         color: @secondary-0;
         border-top-left-radius: 3px;
         border-top-right-radius: 3px;
-        align-items: center;
-        justify-content: center;
 
         .notification-group-list {
             position: absolute;
@@ -154,5 +151,28 @@
             color: @tertiary-6;
         }
 
+    }
+}
+
+// not "mobile"
+@media only screen and (min-width: @mobile-breakpoint + 1px) {
+    .notification-dropdown-container {
+
+        &:hover,
+        &.active {
+            width: 3rem;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+}
+
+// "mobile"
+@media only screen and (max-width: @mobile-breakpoint) {
+    .notification-dropdown-container {
+
+        >.action-icon .fas {
+            line-height: 3rem;
+        }
     }
 }

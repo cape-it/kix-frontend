@@ -23,7 +23,14 @@
                     grid-auto-columns: max-content;
                     overflow: hidden;
 
+                    // probably needed between "zoom" and "zoom2"
+                    @media (max-width:500px) {
+                        grid-auto-columns: auto;
+                        overflow-x: auto;
+                    }
+
                     >li {
+
                         .shadow-1-with-inset(@primary-0, @primary-2);
                         background-color: @primary-4;
                         color: @primary-0;
@@ -52,10 +59,10 @@
 
                         &:hover {
                             &:not(.active) {
-                                background-color: ~"color-mix(in srgb, @{primary-4}, #fff 20%)";
+                                background-color:~"color-mix(in srgb, @{primary-4}, #fff 20%)";
                             }
 
-                            color: ~"color-mix(in srgb, @{primary-0}, #fff 20%)";
+                            color:~"color-mix(in srgb, @{primary-0}, #fff 20%)";
                         }
 
                         @media only screen and(max-width: 1280px) {
@@ -99,10 +106,19 @@
                                 }
                             }
                         }
-                        
+
                         &:focus-within:has(button:focus-visible) {
                             outline: @focus-outline;
                             outline-offset: -0.2rem;
+                        }
+
+                        // probably needed between "zoom" and "zoom2"
+                        @media (max-width:500px) {
+                            min-width: unset;
+
+                            span.no-icon button {
+                                max-width: 4rem;
+                            }
                         }
                     }
                 }

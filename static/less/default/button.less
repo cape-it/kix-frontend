@@ -88,7 +88,12 @@ button.kix-button {
 
     &:not(.button-without-text) {
         .shorten-text;
-        min-width: @button-min-width;
+
+        // not "zoom2"
+        @media (min-width: @zoom2-breakpoint + 1px) {
+            min-width: @button-min-width;
+        }
+
         padding-left: .625rem+@default-button-icon-width;
         padding-right: .625rem;
         max-width: @button-max-width;

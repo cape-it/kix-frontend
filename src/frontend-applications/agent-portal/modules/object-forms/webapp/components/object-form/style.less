@@ -11,7 +11,12 @@
 @readonly-input-item-background: @secondary-5;
 
 .form-submission-buttons {
-    position: sticky;
+
+    // not "mobile"
+    @media only screen and (min-width: @mobile-breakpoint + 1px) {
+        position: sticky;
+    }
+
     display: flex;
     bottom: 0;
     right: 0;

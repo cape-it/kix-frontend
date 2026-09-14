@@ -93,10 +93,13 @@
 
    .left-avatar,
    .right-avatar {
-      @avatar_min_width: 7rem;
       display: grid;
-      min-width: @avatar_min_width;
-      width: @avatar_min_width + 1;
+
+      // "zoom"
+      @media (min-width: @zoom-breakpoint + 1px) {
+         min-width: 7rem;
+      }
+
       gap: @margin-small;
       overflow: hidden;
       height: 100%;

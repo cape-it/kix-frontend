@@ -237,7 +237,7 @@ export class BrowserUtil {
     public static focusFirstFocusableChildElement(element: any, withFocusVisible: boolean = false): void {
         if (element) {
             const focusableElements: any[] = Array.from(element
-                .querySelectorAll('button, input, textarea, select, [tabindex], [contenteditable], [role="button"]'))
+                .querySelectorAll('a, button, input, textarea, select, [tabindex], [contenteditable], [role="button"]'))
                 .filter((element: any) =>
                     // only use elements, that are visible and focusable
                     element.offsetParent && (element.tabIndex > -1 || element.contentEditable === 'true')

@@ -164,6 +164,20 @@ class TabLaneComponent extends AbstractMarkoComponent<ComponentState> {
 
         ClientStorageService.setOption(this.tabContainerPrefId, this.state.activeTab?.instanceId);
 
+        const root: HTMLElement = (this as any).getEl(this.state.componentId);
+        // scroll into view if tab-list (ul) is scrollable (see style.less)
+        if (root && window.innerWidth <= 500) {
+            const activeTabIndex = this.state.tabWidgets.findIndex(
+                (tw) => tw.instanceId === this.state.activeTab.instanceId
+            );
+            if (activeTabIndex !== -1) {
+                const activeTab = root.getElementsByTagName('li').item(activeTabIndex);
+                if (activeTab) {
+                    BrowserUtil.scrollIntoViewIfNeeded(activeTab, { inline: 'center' });
+                }
+            }
+        }
+
         if (!silent) {
             (this as any).emit('tabChanged', tab);
         }

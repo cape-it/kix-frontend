@@ -19,6 +19,7 @@ import { QueueInformation } from './QueueInformation';
 class Component extends ContextMenuStateComponent<ComponentState> {
 
     private myTeamsEventHandler: MyTeamsEventHandler;
+    private resizeListener: EventListener;
 
     public onCreate(input: any): void {
         super.onCreate(input, 'personal-toolbar/my-teams');
@@ -42,13 +43,14 @@ class Component extends ContextMenuStateComponent<ComponentState> {
 
         this.myTeamsEventHandler.init();
 
-        window.addEventListener('resize', this.resizeHandling.bind(this), false);
+        this.resizeListener = (): void => { this.resizeHandling(); };
+        window.addEventListener('resize', this.resizeListener, false);
         this.resizeHandling();
     }
 
     public onDestroy(): void {
         super.onDestroy();
-        window.removeEventListener('resize', this.resizeHandling.bind(this), false);
+        window.removeEventListener('resize', this.resizeListener, false);
         this.myTeamsEventHandler?.destroy();
     }
 

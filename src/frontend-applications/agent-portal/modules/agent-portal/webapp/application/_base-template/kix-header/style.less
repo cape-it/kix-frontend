@@ -12,7 +12,7 @@
 
 @mobile-header-icon-width: 5rem;
 @mobile-header-icon-gap: .5rem;
-@mobile-header-min-width: (4 * @mobile-header-icon-width + 4rem + 4 * @mobile-header-icon-gap);
+@mobile-header-min-width: (4 * @mobile-header-icon-width + 4 * @mobile-header-icon-gap);
 
 #kix-header {
     background: @primary-1;
@@ -91,17 +91,35 @@
         }
 
         .header-icon {
-            height: header-height;
+            height: 4rem;
             box-sizing: border-box;
             font-size: 4rem;
-            line-height: @header-height;
+            line-height: 4rem;
             color: @secondary-6;
             transition: color .25s;
+            border-radius: @border-radius;
 
             &:hover {
                 color: @primary-4;
             }
         }
+    }
+
+    .skip-to-main {
+        width: 100%;
+    }
+}
+
+// "zoom2"
+@media only screen and (max-width: @zoom2-breakpoint) {
+    #kix-header .mobile-refresh-icon {
+        background: rgb(var(--primary-1));
+        height: 2rem;
+        line-height: 2rem;
+        font-size: 2rem;
+        position: absolute;
+        right: 1rem;
+        top: 5.25rem;
     }
 
     .skip-to-main {

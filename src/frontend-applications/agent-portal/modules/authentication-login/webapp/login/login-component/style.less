@@ -41,13 +41,13 @@
             position: relative;
             width: 100%;
             max-width: 640px;
-            margin: 180px auto 33px;
+            margin: 10rem auto 2rem;
             border: 3px solid @primary-3;
             border-radius: @border-radius;
             box-shadow: 0 0 10px 0 @secondary-1;
             box-sizing: border-box;
             background-color: @secondary-6;
-            min-width: 360px;
+            min-width: 300px;
 
             .portal-notifications {
                 overflow: auto;
@@ -83,6 +83,10 @@
                         border-bottom-right-radius: 1rem;
                     }
                 }
+            }
+
+            #high-contrast-switch:focus-visible {
+                outline: var(--focus-outline);
             }
 
             .dialog-message-area {
@@ -202,20 +206,38 @@
                 }
             }
         }
+    }
+}
 
-        >.login-footer {
-            position: absolute;
-            bottom: 0;
+// "zoom" (200%, 1280px width)
+@media only screen and (max-width: @zoom-breakpoint) {
+    .login-wrapper {
+
+        .login-page {
+            min-height: unset;
+
+            .login-dialog {
+
+                margin-top: 2rem;
+            }
         }
     }
 }
 
-// "mobile"
-@media only screen and (max-width: 400px) {
+// "zoom2" (400%, 1280px width)
+@media only screen and (max-width: 512px) {
     .login-wrapper {
 
         .login-page .login-dialog {
+            margin-top: 0;
+        }
+    }
+}
 
+@media only screen and (max-width: @zoom2-breakpoint) {
+    .login-wrapper {
+
+        .login-page .login-dialog {
             min-height: 20rem;
 
             .dialog-header {

@@ -14,26 +14,43 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             <tabbar/>
         </if>
     </div>
-    <div class=["main-menu-wrapper", {
-        active: state.activeMobile === 1 
-    }]>
+    <div
+        key="main-menu-wrapper"
+        class=[
+            "main-menu-wrapper",
+            {
+                active: state.activeMobile === 1,
+            },
+        ]
+    >
         <main-menu/>
     </div>
 </if>
-<div class=["sidebar-left-wrapper", {
-        active: state.activeMobile === 2
-    }]
-    style="max-width: 29.5rem">
+<div
+    key="sidebar-left-wrapper"
+    class=[
+        "sidebar-left-wrapper",
+        {
+            active: state.activeMobile === 2,
+        },
+    ]
+    style="max-width: 29.5rem"
+>
     <sidebar isLeft/>
 </div>
 <div#main-content class="content-wrapper mt-3" tabindex="-1" role="main">
     <router-outlet id="base-router"/>
 </div>
 <div
-    class=["sidebar-right-wrapper", {
-        active: state.activeMobile === 3
-    }]
-    style="max-width: 29.5rem">
+    key="sidebar-right-wrapper"
+    class=[
+        "sidebar-right-wrapper",
+        {
+            active: state.activeMobile === 3,
+        },
+    ]
+    style="max-width: 29.5rem"
+>
     <sidebar/>
 </div>
 <if(!state.reload)>
@@ -44,7 +61,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <overlay/>
     <if(state.isMobile)>
         <if(state.activeMobile === 4)>
-            <div class="mobile-toolbar-wrapper active">
+            <div
+                key="mobile-toolbar-wrapper"
+                class="mobile-toolbar-wrapper active"
+            >
                 <div class="application-toolbar-wrapper">
                     <application-toolbar/>
                 </div>

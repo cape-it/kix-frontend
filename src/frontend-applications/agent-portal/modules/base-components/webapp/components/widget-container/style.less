@@ -119,14 +119,19 @@
 
     .widget-container-content {
 
-        .widget-frame {
-            width: 100%;
-        }
-
         display: grid;
         grid-auto-rows: auto;
         grid-gap: @margin-default;
         grid-auto-flow: row;
+
+        // "mobile"
+        @media only screen and (max-width: @mobile-breakpoint) {
+            display: block;
+
+            >.widget-frame {
+                margin-bottom: @margin-default;
+            }
+        }
 
         // not "mobile"
         @media only screen and (min-width: @mobile-breakpoint + 1px) {
@@ -203,7 +208,8 @@
                 }
             }
 
-            &.large, &.advanced-mode {
+            &.large,
+            &.advanced-mode {
                 grid-column: first-line / last-line;
             }
         }

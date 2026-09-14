@@ -39,7 +39,7 @@
         border-top-right-radius: @border-radius;
         display: grid;
         grid-template-columns: 6fr 4fr;
-        grid-gap: @widget-header-grid-gap;
+        gap: @widget-header-grid-gap;
         grid-template-rows: @widget-header-height;
 
         &.minimizable {
@@ -49,7 +49,6 @@
         >.header-left {
             display: grid;
             grid-auto-flow: column;
-            grid-gap: @widget-header-grid-gap;
             grid-template-columns: minmax(auto, max-content) min-content auto;
 
             >[class^="kix-icon-"],
@@ -114,9 +113,6 @@
             }
 
             >.widget-filter {
-                justify-self: end;
-                display: grid;
-                grid-auto-flow: column;
                 min-width: 0;
 
                 .filter-count {
@@ -131,14 +127,7 @@
         }
 
         >.header-right {
-            justify-self: end;
-            width: 100%;
             min-width: 0;
-            display: grid;
-            grid-gap: @widget-header-grid-gap - .25rem;
-            grid-template-columns: auto;
-            grid-auto-columns: max-content;
-            grid-auto-flow: column;
             line-height: @widget-header-height;
             text-align: right;
 

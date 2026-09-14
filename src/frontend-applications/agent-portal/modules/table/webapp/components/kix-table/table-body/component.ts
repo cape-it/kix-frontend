@@ -9,6 +9,7 @@
 
 import { AbstractMarkoComponent } from '../../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { BrowserUtil } from '../../../../../base-components/webapp/core/BrowserUtil';
+import { TranslationService } from '../../../../../translation/webapp/core/TranslationService';
 import { Table } from '../../../../model/Table';
 import { TableEvent } from '../../../../model/TableEvent';
 import { TableEventData } from '../../../../model/TableEventData';
@@ -49,6 +50,10 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
+
+        this.state.translations = await TranslationService.createTranslationObject([
+            'Translatable#Load more'
+        ]);
 
         super.registerEventSubscriber(
             async function (data: TableEventData, eventId: string, subscriberId?: string): Promise<void> {

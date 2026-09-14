@@ -277,36 +277,37 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
             for (const action of [...this.actionsToShow]) {
                 if (!listExpansion.length) {
-                    let actionWidth = BrowserUtil.getTextWidth(
-                        TranslationService.prepareValue(action.text),
-                        fontFamily, fontSize, fontWeight
-                    );
+                    const actionText = !(action instanceof ActionGroup) ?
+                        await TranslationService.translate(action.text) : action.text;
+                    if (actionText) {
+                        let actionWidth = BrowserUtil.getTextWidth(actionText, fontFamily, fontSize, fontWeight);
 
-                    // ignore action if no actionWidth given
-                    if (actionWidth) {
-                        if (action.icon) {
-                            actionWidth += iconAndMargin;
-                        }
-                        if (action instanceof ActionGroup) {
-                            actionWidth += groupIconAndMargins;
-                        }
+                        // ignore action if no actionWidth given
+                        if (actionWidth) {
+                            if (action.icon) {
+                                actionWidth += iconAndMargin;
+                            }
+                            if (action instanceof ActionGroup) {
+                                actionWidth += groupIconAndMargins;
+                            }
 
-                        // padding left/right on button (.btn)
-                        actionWidth += 2 * 0.75 * this.fontSize;
+                            // padding left/right on button (.btn)
+                            actionWidth += 2 * 0.75 * this.fontSize;
 
-                        actionWidth = Math.ceil(actionWidth);
+                            actionWidth = Math.ceil(actionWidth);
 
-                        if (actionWidth < this.actionMinWidth) {
-                            actionWidth = this.actionMinWidth;
-                        } else if (actionWidth > this.actionMaxWidth) {
-                            actionWidth = this.actionMaxWidth;
-                        }
+                            if (actionWidth < this.actionMinWidth) {
+                                actionWidth = this.actionMinWidth;
+                            } else if (actionWidth > this.actionMaxWidth) {
+                                actionWidth = this.actionMaxWidth;
+                            }
 
-                        if (actionsWidth + actionWidth < maxWidth) {
-                            listDefault.push([action, actionWidth]);
-                            actionsWidth += actionWidth;
-                        } else {
-                            listExpansion.push(action);
+                            if (actionsWidth + actionWidth < maxWidth) {
+                                listDefault.push([action, actionWidth]);
+                                actionsWidth += actionWidth;
+                            } else {
+                                listExpansion.push(action);
+                            }
                         }
                     }
                 } else {

@@ -19,18 +19,18 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         >
         <span.kix-icon-search.icon.ps-2.fs-5.me-0 aria-hidden="true"/>
     </div>
-    <div class="d-flex flex-row justify-content-between align-items-center">
+    <div class="d-flex flex-row flex-wrap justify-content-between align-items-center">
         <!-- TODO: for performance reasons currently not active -->
         <!-- <div.filter-action>
-         <input#filter-with-attachments
-            type="checkbox"
-            checked=state.filterAttachment
-            on-click("filterChanged", "attachment")
-         >
-         <label for="filter-with-attachments">
-            <translation-string pattern="Translatable#With attachments"/>
-         </label>
-      </div> -->
+           <input#filter-with-attachments
+              type="checkbox"
+              checked=state.filterAttachment
+              on-click("filterChanged", "attachment")
+           >
+           <label for="filter-with-attachments">
+              <translation-string pattern="Translatable#With attachments"/>
+           </label>
+        </div> -->
         <if(input.useExternal || typeof input.useExternal === "undefined")>
             <div class="ms-4 form-check">
                 <input
@@ -40,7 +40,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     id=`filter-external-${state.Id}`
                     class="form-check-input"
                 >
-                <label for=`filter-external-${state.Id}` class="form-check-label">
+                <label
+                    for=`filter-external-${state.Id}`
+                    class="form-check-label"
+                >
                     <translation-string pattern="Translatable#From external"/>
                 </label>
             </div>
@@ -54,14 +57,17 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     id=`filter-internal-${state.Id}`
                     class="form-check-input"
                 >
-                <label for=`filter-internal-${state.Id}` class="form-check-label">
+                <label
+                    for=`filter-internal-${state.Id}`
+                    class="form-check-label"
+                >
                     <translation-string pattern="Translatable#From internal"/>
                 </label>
             </div>
         </if>
         <if(
             input.useCustomerPortal ||
-            typeof input.useCustomerPortal === "undefined"
+                typeof input.useCustomerPortal === "undefined",
         )>
             <div class="ms-4 form-check">
                 <input
@@ -71,7 +77,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     id=`filter-customer-${state.Id}`
                     class="form-check-input"
                 >
-                <label for=`filter-customer-${state.Id}` class="form-check-label">
+                <label
+                    for=`filter-customer-${state.Id}`
+                    class="form-check-label"
+                >
                     <translation-string pattern="Translatable#Visible in Self Service Portal"/>
                 </label>
             </div>
@@ -94,18 +103,33 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             <div class="ms-4 d-flex flex-row justify-content-between align-items-center">
                 <button.btn-until.me-3
                     type="button"
-                    title=(state.translations[state.isFilterDateBefore ? "Translatable#until" : "Translatable#since"])
+                    title=(
+                        state.translations[
+                            state.isFilterDateBefore
+                                ? "Translatable#until"
+                                : "Translatable#since"
+                        ]
+                    )
                     on-click("selectDateOrder")
-                    aria-label=(state.translations[state.isFilterDateBefore ? "Translatable#until" : "Translatable#since"])>
+                    aria-label=(
+                        state.translations[
+                            state.isFilterDateBefore
+                                ? "Translatable#until"
+                                : "Translatable#since"
+                        ]
+                    )
+                >
                     <i
                         class=[
-                        "fas",
+                            "fas",
                             {
                                 "fa-less-than-equal": state.isFilterDateBefore,
-                                "fa-greater-than-equal": !state.isFilterDateBefore,
+                                "fa-greater-than-equal":
+                                    !state.isFilterDateBefore,
                             },
                         ]
-                        aria-hidden="true"/>
+                        aria-hidden="true"
+                    />
                 </button>
 
                 <input
@@ -115,7 +139,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     value=state.selectedDate
                     class="input-style date-input"
                     aria-placeholder="mm/dd/yyyy"
-                    aria-label=state.translations["Translatable#Date Input"]
+                    aria-label=(state.translations["Translatable#Date Input"])
                 >
             </div>
         </if>
@@ -134,7 +158,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         aria-labelledby=`my-articles-switch-label-${state.Id}`
                     >
                 </div>
-                <span id=`my-articles-switch-label-${state.Id}`><translation-string pattern="Translatable#My Articles"/></span>
+                <span id=`my-articles-switch-label-${state.Id}`>
+                    <translation-string pattern="Translatable#My Articles"/>
+                </span>
             </div>
         </if>
     </div>

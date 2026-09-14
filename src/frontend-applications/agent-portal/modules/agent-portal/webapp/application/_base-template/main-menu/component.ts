@@ -23,6 +23,7 @@ import { ClientStorageService } from '../../../../../base-components/webapp/core
 class Component extends AbstractMarkoComponent {
 
     public state: ComponentState;
+    private resizeListener: EventListener;
 
     public onCreate(input: any): void {
         super.onCreate(input, 'main-menu');
@@ -45,7 +46,8 @@ class Component extends AbstractMarkoComponent {
             beforeDestroy: () => null
         });
 
-        window.addEventListener('resize', this.resizeHandling.bind(this), false);
+        this.resizeListener = (): void => { this.resizeHandling(); };
+        window.addEventListener('resize', this.resizeListener, false);
         this.resizeHandling();
 
         super.registerEventSubscriber(
@@ -64,7 +66,7 @@ class Component extends AbstractMarkoComponent {
     public onDestroy(): void {
         super.onDestroy();
         ContextService.getInstance().unregisterListener('main-menu-listener');
-        window.removeEventListener('resize', this.resizeHandling.bind(this), false);
+        window.removeEventListener('resize', this.resizeListener, false);
     }
 
     private resizeHandling(): void {

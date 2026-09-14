@@ -7,6 +7,7 @@
  * --
  */
 
+import { KIXStyle } from '../../../../base-components/model/KIXStyle';
 import { AbstractMarkoComponent } from '../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { BrowserUtil } from '../../../../base-components/webapp/core/BrowserUtil';
 import { ClientStorageService } from '../../../../base-components/webapp/core/ClientStorageService';
@@ -126,8 +127,14 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     private setTableHeight(): void {
         const tableConfiguration = this.state.table?.getTableConfiguration();
 
+        // ignore container on small screens (height of window too small => tables too small)
+        // comparison of height with width-breakpoint is currently sufficient
+        // TODO: rework table height calculation (preferably without special handling (admin/report) and
+        // usable for most screen heights/widths and zoom levels
+        const ignoreContainer = Boolean(window.innerHeight <= KIXStyle.ZOOM_BREAKPOINT);
+
         const allRows: Row[] = this.state.table?.getRows(false) || [];
-        if (allRows.length === 0 || !this.isLarge) {
+        if (allRows.length === 0 || !this.isLarge || ignoreContainer) {
             this.state.tableStyle = 'height: auto;';
             return;
         }
@@ -169,7 +176,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
             const isReportingContext = this.context.getConfiguration()?.id === 'reporting';
 
-            if (isReportingContext) {
+            if (isReportingContext && maxheight) {
                 // gap is the gap between tables
                 // with the x2 at the end because of the height of the second widget's header
                 const gap = this.browserFontSize * Number(tableConfiguration.rowHeight) * 2;

@@ -38,6 +38,7 @@ import { BackendNotification } from '../../../../../model/BackendNotification';
 import { NotificationHandler } from '../../../../base-components/webapp/core/NotificationHandler';
 import { AdminContext } from '../../../../../modules/admin/webapp/core/AdminContext';
 import { ContextEvents } from '../../../../../modules/base-components/webapp/core/ContextEvents';
+import { KIXStyle } from '../../../../base-components/model/KIXStyle';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
 
@@ -48,6 +49,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     private contextListener: IContextListener;
     private prepareTitleTimeout: any;
     private formBindingIds: Map<string, string>;
+    private resizeListener: EventListener;
 
     public resetFilterTitle: string;
 
@@ -92,7 +94,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             await this.initViews(settings?.objectType);
 
             this.state.showFilter = typeof settings.showFilter !== 'undefined' ? settings.showFilter : true;
-            this.state.showFilterInBody = Boolean(settings.showFilterInBody);
+            this.state.showFilterInBody =
+                Boolean(settings.showFilterInBody || window.innerWidth <= KIXStyle.ZOOM_2_BREAKPOINT);
             this.state.icon = this.state.widgetConfiguration.icon;
             this.state.predefinedTableFilter = settings.predefinedTableFilters ? settings.predefinedTableFilters : [];
             await this.prepare();
@@ -102,9 +105,18 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             this.prepareContextDependency(settings);
             await this.prepareFormDependency();
             this.state.loading = false;
+
+            this.resizeListener = (): void => {
+                this.state.showFilterInBody =
+                    Boolean(settings.showFilterInBody || window.innerWidth <= KIXStyle.ZOOM_2_BREAKPOINT);
+            };
+            window.addEventListener('resize', this.resizeListener, false);
         } else {
-            this.state.error = await TranslationService.translate(`Translatable#No widget configuration available: ${this.state.instanceId}!`);
+            this.state.error = await TranslationService.translate(
+                `Translatable#No widget configuration available: ${this.state.instanceId}!`
+            );
         }
+
     }
 
     private async initViews(objectType: KIXObjectType | string): Promise<void> {
@@ -356,6 +368,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         super.onDestroy();
         this.context.widgetService.unregisterActions(this.state.instanceId);
         this.context?.unregisterListener('table-widget-' + this.state.instanceId);
+        window.removeEventListener('resize', this.resizeListener, false);
     }
 
     private async prepareHeader(): Promise<void> {
