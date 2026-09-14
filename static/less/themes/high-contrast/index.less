@@ -37,10 +37,9 @@
         color: @kix-black;
     }
 
-    .tree-list {
-        .tree-node {
-            background-color: @secondary-5;
-        }
+    .tree-list .tree-node:hover:not(.active):not(.active-parent):not(.show-as-invalid)>.node-value {
+        background-color: @primary-2;
+        color: @secondary-6;
     }
 
     footer>div {
@@ -93,12 +92,6 @@
                 }
             }
         }
-    }
-
-    // Tree View
-    .tree-list .tree-node:hover:not(.active):not(.show-as-invalid)>.node-value {
-        background-color: @primary-2;
-        color: @secondary-6;
     }
 
     .selected-nodes>.selected-node {

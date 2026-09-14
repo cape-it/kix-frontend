@@ -6,49 +6,49 @@ the enclosed file LICENSE for license information (GPL3). If you
 did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
-
-<if(
-    state.freeText ||
-        component.hasManyNodes() ||
-        state.autocompleteConfiguration,
-)>
-    <input
-        type="search"
-        role="searchbox"
-        aria-controls=input.treeId
-        aria-activedescendant=""
-        placeholder=state.placeholder
-        aria-label=state.placeholder
-        aria-labelledby=input.labelId
-        aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
-        value=state.filterValue
-        aria-autocomplete="list"
-        id="form-list-input-" + input.treeId
-        key="form-list-input"
-        on-keyup("keyup")
-        on-keydown("keydown")
-        on-focus("stopEvent")
-        onblur("stopEvent")
-        no-update
-        class="input-style"
-    >
-    <if(state.loading)>
-        <div class="form-list-loading">
-            <loading-spinner/>
-        </div>
-    </if>
+<if(state.prepared)>
     <if(
-        state.autocompleteConfiguration &&
-            (!state.tree || state.tree.length === 0),
+        state.freeText ||
+            component.hasManyNodes() ||
+            state.autocompleteConfiguration,
     )>
-        <div class="form-list-autocomplete-no-results">
-            <span>${state.autocompleteNotFoundText}</span>
-        </div>
+        <input
+            type="search"
+            aria-controls=input.treeId
+            aria-activedescendant=null
+            placeholder=state.placeholder
+            aria-label=state.placeholder
+            aria-labelledby=input.labelId
+            aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
+            value=state.filterValue
+            aria-autocomplete="list"
+            id="form-list-input-" + input.treeId
+            key="form-list-input"
+            on-keyup("keyup")
+            on-keydown("keydown")
+            on-focus("stopEvent")
+            on-blur("stopEvent")
+            no-update
+            class="input-style"
+        >
+        <if(state.loading)>
+            <div class="form-list-loading">
+                <loading-spinner/>
+            </div>
+        </if>
+        <if(
+            state.autocompleteConfiguration &&
+                (!state.tree || state.tree.length === 0),
+        )>
+            <div class="form-list-autocomplete-no-results">
+                <span>${state.autocompleteNotFoundText}</span>
+            </div>
+        </if>
     </if>
+    <input
+        type="text"
+        key="hidden-filter-input"
+        on-keydown("keydown")
+        class="d-none"
+    >
 </if>
-<input
-    type="text"
-    key="hidden-filter-input"
-    on-keydown("keydown")
-    class="d-none"
->

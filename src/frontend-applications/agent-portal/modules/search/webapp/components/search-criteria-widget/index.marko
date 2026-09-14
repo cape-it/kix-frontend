@@ -33,13 +33,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         <fieldset aria-label=(
                             state.translations["Translatable#Search Sort"]
                         )>
-                            <span>
+                            <span id=state.labelId>
                                 <translation-string pattern="Translatable#Sort attribute:"/>
                             </span>
                             <form-list
                                 treeId=state.sortTreeId
                                 on-nodesChanged("sortAttributeChanged")
                                 class="input-style"
+                                labelId=state.labelId
                             />
                             <span
                                 id=`${state.instanceId}-sortDescending-label`

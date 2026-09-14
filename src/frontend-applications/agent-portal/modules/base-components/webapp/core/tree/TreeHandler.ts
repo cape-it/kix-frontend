@@ -92,7 +92,7 @@ export class TreeHandler {
                     }
                     break;
                 case 'Enter':
-                    if (event.preventDefault && event.stopPropagation) {
+                    if (event.preventDefault && event.stopPropagation && this.navigationHandler.findNavigationNode()) {
                         event.preventDefault();
                         event.stopPropagation();
                     }
