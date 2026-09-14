@@ -33,14 +33,47 @@
         }
     }
 
+    // Einzige Quelle fuer die Hoehe; ersetzt setSize('100%', '65vh') und den
+    // Konflikt mit dem zuvor zusaetzlich gesetzten height: 700px.
     .content {
-        height: 700px;
+        height: 65vh;
+        min-height: 240px;
+
+        .cm-host,
+        .cm-editor {
+            height: 100%;
+        }
+
+        .cm-focused {
+            border: 2px solid @primary-6;
+            box-shadow: unset;
+        }
     }
 
-    .content.nowrap {
-        white-space: pre;
+    // Fallback, wenn das CodeMirror-Bundle nicht verfuegbar ist.
+    .content-fallback {
         overflow: auto;
+        margin: 0;
+        padding: 0.25rem 0.5rem;
+        border: 1px solid #ced4da;
+        border-radius: 0.25rem;
+        font-family: monospace;
+        font-size: 0.8125rem;
+        white-space: pre-wrap;
+        word-break: break-all;
+
+        // BITV/WCAG 2.4.7 (Fokus sichtbar, Level AA): das <pre> ist per
+        // tabindex="0" fokussierbar und braucht einen erkennbaren Fokus-Ring.
+        &:focus {
+            outline: 0;
+            border-color: #86b7fe;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
+
+        &:focus-visible {
+            outline: 0;
+            border-color: #86b7fe;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
     }
-
-
 }

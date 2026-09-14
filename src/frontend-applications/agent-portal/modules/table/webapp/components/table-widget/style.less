@@ -11,7 +11,7 @@
     .btn:hover,
     .btn.show {
         color: @secondary-7;
-        background: fade(#000, 5%);
+        background: ~"color-mix(in srgb, #000 5%, transparent)";
     }
 
     .btn:focus-visible {
@@ -27,7 +27,7 @@
         &:hover,
         &.show {
             color: @secondary-7;
-            background: fade(#000, 5%);
+            background: ~"color-mix(in srgb, #000 5%, transparent)";
         }
 
         &::after {

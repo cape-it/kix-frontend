@@ -29,10 +29,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     </fieldset>
                 </div>
                 <if(state.sortTreeId)>
-                    <fieldset aria-label=(
-                        state.translations["Translatable#Search Sort"]
-                    )>
-                        <div class="search-sort">
+                    <div class="search-sort">
+                        <fieldset aria-label=(
+                            state.translations["Translatable#Search Sort"]
+                        )>
                             <span>
                                 <translation-string pattern="Translatable#Sort attribute:"/>
                             </span>
@@ -41,22 +41,24 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 on-nodesChanged("sortAttributeChanged")
                                 class="input-style"
                             />
-                            <span class="search-sort-descending">
+                            <span
+                                id=`${state.instanceId}-sortDescending-label`
+                                class="search-sort-descending"
+                            >
                                 <translation-string pattern="Translatable#Descending:"/>
                             </span>
-                            <input
-                                type="checkbox"
-                                aria-label=(
-                                    state.translations[
-                                        "Translatable#Descending:"
-                                    ]
-                                )
-                                checked=state.sortDescending
-                                on-input("sortDescendingChanged")
-                                class="input-style"
-                            >
-                        </div>
-                    </fieldset>
+                            <div class="form-check form-switch">
+                                <input
+                                    type="checkbox"
+                                    checked=state.sortDescending
+                                    on-keydown("preventDefault")
+                                    on-click("sortDescendingChanged")
+                                    class="form-check-input checkbox-input"
+                                    aria-labelledby=`${state.instanceId}-sortDescending-label`
+                                >
+                            </div>
+                        </fieldset>
+                    </div>
                 </if>
                 <div class="search-button-container">
                     <button

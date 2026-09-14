@@ -66,6 +66,8 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
 
     protected loadObjectsSeparately: boolean;
 
+    private loadSelectedValuesPromise: Promise<void> = null;
+
     public constructor(
         public property: string,
         object: any,
@@ -114,7 +116,6 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
         await super.reset(ignoreProperties, ignoreFormValueProperties, ignoreFormValueReset);
         if (this.enabled) {
             await this.loadSelectableValues();
-            await this.loadSelectedValues();
         }
     }
 
@@ -552,56 +553,67 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
         return this.selectedNodes || [];
     }
 
+    // eslint-disable-next-line max-lines-per-function
     public async loadSelectedValues(): Promise<void> {
-        const valueDefined = typeof this.value !== 'undefined' && this.value !== null;
-        let selectedNodes: TreeNode[] = [];
+        if (this.loadSelectedValuesPromise) {
+            return this.loadSelectedValuesPromise;
+        }
+        // eslint-disable-next-line max-lines-per-function
+        this.loadSelectedValuesPromise = new Promise<void>(async (resolve, reject) => {
+            const valueDefined = typeof this.value !== 'undefined' && this.value !== null;
+            let selectedNodes: TreeNode[] = [];
 
-        if (valueDefined && this.treeHandler) {
-            let objectIds: Array<T> = Array.isArray(this.value)
-                ? this.value
-                : this.value ? [this.value] : [];
-            objectIds = objectIds.filter((id) => id !== null && typeof id !== 'undefined');
+            if (valueDefined && this.treeHandler) {
+                let objectIds: Array<T> = Array.isArray(this.value)
+                    ? this.value
+                    : this.value ? [this.value] : [];
+                objectIds = objectIds.filter((id) => id !== null && typeof id !== 'undefined');
 
-            if (Array.isArray(this.possibleValues)) {
-                const allowedValues = this.possibleValues;
+                if (Array.isArray(this.possibleValues)) {
+                    const allowedValues = this.possibleValues;
 
-                if (this.additionalValues?.length) {
-                    allowedValues.push(...this.additionalValues);
+                    if (this.additionalValues?.length) {
+                        allowedValues.push(...this.additionalValues);
+                    }
+
+                    objectIds = objectIds.filter(
+                        (id) => allowedValues.some((pv) => pv.toString() === id.toString())
+                    );
                 }
 
-                objectIds = objectIds.filter(
-                    (id) => allowedValues.some((pv) => pv.toString() === id.toString())
+                // ignore text values if ids are no texts themself (handle them like freetext), ignore placeholders
+                // and collect ids only if objectType is given (relevant if "additional node" is selected/current value)
+                const idsToLoad = this.objectType
+                    ? !this.useTextAsId ? objectIds.filter((id) => !isNaN(Number(id)))
+                        : objectIds.filter((id) => !id.toString().match(/<KIX_.+>/))
+                    : [];
+                if (idsToLoad.length) {
+                    // use true, to show selected values (even if they otherwise hidden as selectABLE values)
+                    selectedNodes = await this.loadNodes(idsToLoad, true);
+                }
+
+                if (this.freeText || idsToLoad.length !== objectIds.length) {
+                    const freeTextNodes = objectIds
+                        .filter((oid) => !selectedNodes.some((sn) => sn.id.toString() === oid.toString()))
+                        .map((v) => new TreeNode(v, v?.toString()));
+                    selectedNodes = [...selectedNodes, ...freeTextNodes];
+                }
+
+                selectedNodes = selectedNodes.filter(
+                    (node, index) => selectedNodes.findIndex((n) => n.id?.toString() === node.id?.toString()) === index
                 );
+                this.treeHandler?.setSelection(selectedNodes, true, true, undefined, true);
+            } else {
+                this.treeHandler?.selectNone(true);
             }
 
-            // ignore text values if ids are no texts themself (handle them like freetext), ignore placeholders
-            // and collect ids only if objectType is given (relevant if "additional node" is selected/current value)
-            const idsToLoad = this.objectType
-                ? !this.useTextAsId ? objectIds.filter((id) => !isNaN(Number(id)))
-                    : objectIds.filter((id) => !id.toString().match(/<KIX_.+>/))
-                : [];
-            if (idsToLoad.length) {
-                // use true, to show selected values (even if they otherwise hidden as selectABLE values)
-                selectedNodes = await this.loadNodes(idsToLoad, true);
-            }
+            selectedNodes = await this.prepareOverlayIcons(selectedNodes);
+            this.selectedNodes = selectedNodes.sort((a, b) => a.id - b.id);
+            resolve();
+            this.loadSelectedValuesPromise = null;
+        });
 
-            if (this.freeText || idsToLoad.length !== objectIds.length) {
-                const freeTextNodes = objectIds
-                    .filter((oid) => !selectedNodes.some((sn) => sn.id.toString() === oid.toString()))
-                    .map((v) => new TreeNode(v, v?.toString()));
-                selectedNodes = [...selectedNodes, ...freeTextNodes];
-            }
-
-            selectedNodes = selectedNodes.filter(
-                (node, index) => selectedNodes.findIndex((n) => n.id?.toString() === node.id?.toString()) === index
-            );
-            this.treeHandler?.setSelection(selectedNodes, true, true, undefined, true);
-        } else {
-            this.treeHandler?.selectNone(true);
-        }
-
-        selectedNodes = await this.prepareOverlayIcons(selectedNodes);
-        this.selectedNodes = selectedNodes.sort((a, b) => a.id - b.id);
+        return this.loadSelectedValuesPromise;
     }
 
     protected async loadNodes(idsToLoad: T[], showInvalidNodes: boolean = this.showInvalidNodes): Promise<TreeNode[]> {

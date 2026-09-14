@@ -7,8 +7,14 @@
  * --
  */
 
-html, body, * {
-    color: blue !important;
-    background-color: green !important;
-    background-image: none !important;
+import { AbstractComponentState } from '../../../../../base-components/webapp/core/AbstractComponentState';
+
+export class ComponentState extends AbstractComponentState {
+
+    public constructor(
+        public checked: boolean = false
+    ) {
+        super();
+    }
+
 }

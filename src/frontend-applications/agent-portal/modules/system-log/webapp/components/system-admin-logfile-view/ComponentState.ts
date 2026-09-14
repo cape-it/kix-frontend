@@ -22,7 +22,9 @@ export class ComponentState extends AbstractComponentState {
         public refreshInterval: number = 10,
         public run: boolean = false,
         public prepared: boolean = false,
-        public editorId: string = IdService.generateDateBasedId('logview-')
+        public editorId: string = IdService.generateDateBasedId('logview-'),
+        public editorAvailable: boolean = true,
+        public fallbackContent: string = ''
     ) {
         super();
     }

@@ -18,6 +18,8 @@ export class APIClient {
 
     public static readonly API_PREFIX = '/api/v1';
 
+    public static HANDLE_API_ERROR: boolean = true;
+
     public static async executeRequest(
         method: RequestMethod, relativeUrl: string,
         body?: any, query?: any, objectIds?: Array<string | number>,
@@ -46,7 +48,7 @@ export class APIClient {
             throw e;
         });
 
-        if (handleError && response.status >= 400) {
+        if ((this.HANDLE_API_ERROR && handleError) && response.status >= 400) {
             if (response.status === 401) {
                 window.location.replace('/auth');
                 return;

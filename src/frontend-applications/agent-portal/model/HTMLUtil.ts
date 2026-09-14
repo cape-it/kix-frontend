@@ -7,10 +7,12 @@
  * --
  */
 
+import { ConfigurationService } from '../../../server/services/ConfigurationService';
 import { LoggingService } from '../../../server/services/LoggingService';
 
 export class HTMLUtil {
 
+    // eslint-disable-next-line max-lines-per-function
     public static sanitizeContent(
         content: string, prepareLinkTargets?: boolean, prepareFigures?: boolean
     ): any {
@@ -87,17 +89,25 @@ export class HTMLUtil {
         }
     }
 
-    public static buildHtmlStructur(content: string, additionalHeader: string[] = []): string {
+    public static buildHtmlStructur(
+        content: string, additionalHeader: string[] = [], useKixCss?: boolean,
+        application: string = 'agent-portal'
+    ): string {
+        const baseRoute = application === 'SSP'
+            ? ConfigurationService.getEnvString('BASE_ROUTE_SSP') || ''
+            : ConfigurationService.getEnvString('BASE_ROUTE') || '';
+
         return `
-                    <!DOCTYPE html>
-                    <html>
-                        <head>
-                            ${additionalHeader.join('\n')}
-                        </head>
-                        <body>
-                            ${content}
-                        </body>
-                    </html>
+            <!DOCTYPE html>
+            <html>
+                <head>
+                    ${additionalHeader.join('\n')}
+                    ${useKixCss ? `<link rel="stylesheet" href="${baseRoute}/static/applications/application/lasso-less.css">` : ''}
+            </head>
+            <body>
+                    ${content}
+        </body>
+            </html>
                 `;
     }
 

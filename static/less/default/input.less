@@ -38,7 +38,7 @@
     &:focus:not(:disabled):not(:read-only),
     &:hover:not(:disabled):not(:read-only) {
         &:not(.invalid) {
-            border-color: darken(@secondary-3, 20%);
+            border-color: ~"color-mix(in srgb, @{secondary-3}, #000 20%)";
         }
 
         background-color: @secondary-4;
@@ -75,7 +75,7 @@ textarea.input-style {
 
     &:focus:not(:disabled):not(:-moz-read-only),
     &:hover:not(:disabled):not(:-moz-read-only) {
-        border-color: darken(@secondary-3, 20%);
+        border-color: ~"color-mix(in srgb, @{secondary-3}, #000 20%)";
     }
 }
 
@@ -91,7 +91,7 @@ textarea.input-style {
         right: auto;
         top: auto;
 
-        border: 1px solid darken(@secondary-3, 20%);
+        border: 1px solid ~"color-mix(in srgb, @{secondary-3}, #000 20%)";
         background-color: @secondary-6;
         padding: .25rem;
         box-sizing: border-box;
@@ -175,14 +175,14 @@ textarea.input-style {
 
         &:hover:not(.readonly),
         &.list-shown {
-            border-color: darken(@secondary-3, 20%);
+            border-color: ~"color-mix(in srgb, @{secondary-3}, #000 20%)";
             background-color: @secondary-4;
             color: #000;
 
             >input.input-style:not(:disabled),
             >input.input-style:not(:disabled)~.form-input-control-list>.form-list-button,
             >.selected-nodes~.form-input-control-list>.form-list-button {
-                border-color: darken(@secondary-3, 20%);
+                border-color: ~"color-mix(in srgb, @{secondary-3}, #000 20%)";
             }
         }
 
@@ -193,13 +193,13 @@ textarea.input-style {
         }
 
         >input.input-style:focus:not(:disabled)~.form-input-control-list>.form-list-button {
-            border-color: darken(@secondary-3, 20%);
+            border-color: ~"color-mix(in srgb, @{secondary-3}, #000 20%)";
         }
 
         &:not(.readonly)>input.input-style:not(:disabled)~.form-input-control-list>.form-list-button:hover,
         &:not(.readonly)>.selected-nodes~.form-input-control-list>.form-list-button:hover {
-            background-color: darken(@secondary-4, 10%);
-            color: darken(@secondary-2, 10%);
+            background-color: ~"color-mix(in srgb, @{secondary-4}, #000 10%)";
+            color: ~"color-mix(in srgb, @{secondary-2}, #000 10%)";
             cursor: pointer;
         }
 
@@ -248,7 +248,7 @@ textarea.input-style {
                     cursor: pointer;
 
                     &:hover {
-                        color: darken(@secondary-2, 20%);
+                        color: ~"color-mix(in srgb, @{secondary-2}, #000 20%)";
                     }
                 }
             }
@@ -274,8 +274,8 @@ textarea.input-style {
                     cursor: pointer;
 
                     &:hover {
-                        border-color: darken(@secondary-2, 10%);
-                        color: darken(@secondary-2, 10%);
+                        border-color: ~"color-mix(in srgb, @{secondary-2}, #000 10%)";
+                        color: ~"color-mix(in srgb, @{secondary-2}, #000 10%)";
                     }
 
                     &.toggled {
@@ -283,8 +283,8 @@ textarea.input-style {
                         color: @primary-1;
 
                         &:hover {
-                            border-color: darken(@primary-1, 15%);
-                            color: darken(@primary-1, 15%);
+                            border-color: ~"color-mix(in srgb, @{primary-1}, #000 15%)";
+                            color: ~"color-mix(in srgb, @{primary-1}, #000 15%)";
                         }
                     }
 
@@ -308,6 +308,16 @@ textarea.input-style {
                 border: 1px solid @secondary-3;
                 margin: -1px;
             }
+        }
+    }
+}
+
+input[type=date],
+input[type=time] {
+    &.form-control {
+        &:focus,
+        &:focus-visible {
+            outline-offset: -.2rem;
         }
     }
 }

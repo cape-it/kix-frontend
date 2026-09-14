@@ -94,6 +94,10 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     private input: any;
     private editorContentElement: any;
 
+    private toolbarShortcutHandler?: (event: KeyboardEvent) => void;
+    private toolbarKeydownHandler?: (event: KeyboardEvent) => void;
+    private toolbarFocusOutHandler?: (event: FocusEvent) => void;
+
     public onCreate(input: any): void {
         super.onCreate(input);
         this.state = new ComponentState();
@@ -309,11 +313,14 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
         this.accessibilityLayer = createEditorAccessibilityLayer(
             this.state.editorId,
-            () => this.editor,
+            () => {
+                return TiptapEditorService.getInstance().getActiveEditor() || this.editor;
+            },
         );
-
-        mountElement.appendChild(this.accessibilityLayer.hint);
-        document.body.appendChild(this.accessibilityLayer.dialog);
+        if (this.accessibilityLayer) {
+            mountElement.appendChild(this.accessibilityLayer.hint);
+            document.body.appendChild(this.accessibilityLayer.dialog);
+        }
 
         const wrapper = createWrapper();
         const tableBubbleMenu = document.createElement('div');
@@ -832,6 +839,10 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                     comp._lastEmittedValue = preparedHtml;
                     (comp as any).emit('valueChanged', preparedHtml);
                 },
+
+                onFocus: ({ editor, event }): void => {
+                    TiptapEditorService.getInstance().setActiveEditor(editor);
+                },
             });
 
         try {
@@ -1038,11 +1049,395 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
         this.toolbar = createToolbar(this.editor);
 
-        this.toolbar
-            .querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]')
-            .forEach((element) => {
+        const toolbarControlSelector = [
+            'button',
+            '[href]',
+            'input',
+            'select',
+            'textarea',
+            '[tabindex]',
+            '[role="button"]',
+            '[role="menuitem"]',
+            '.dropdown-item',
+            '.tiptap-specialchars-char',
+        ].join(', ');
+
+        const toolbarMenuSelector = [
+            '[role="menu"]',
+            '.dropdown-menu',
+            '.image-dropdown-menu',
+            '.tiptap-color-dropdown-menu',
+            '.tiptap-specialchars-menu',
+        ].join(', ');
+
+        const getToolbarElements = (): HTMLElement[] =>
+            Array.from(
+                this.toolbar.querySelectorAll<HTMLElement>(toolbarControlSelector)
+            ).filter((element) => {
+                if (element instanceof HTMLInputElement) {
+                    return !['hidden', 'file', 'color'].includes(element.type);
+                }
+
+                return true;
+            });
+
+        const isAvailable = (element: HTMLElement): boolean => {
+            if (
+                element.hasAttribute('disabled') ||
+                element.getAttribute('aria-disabled') === 'true'
+            ) {
+                return false;
+            }
+
+            const style = window.getComputedStyle(element);
+
+            return style.display !== 'none' &&
+                style.visibility !== 'hidden' &&
+                element.getClientRects().length > 0;
+        };
+
+        const getToolbarItems = (): HTMLElement[] =>
+            getToolbarElements().filter((element) =>
+                !element.closest(toolbarMenuSelector) && isAvailable(element)
+            );
+
+        const getMenuItems = (menu: HTMLElement): HTMLElement[] =>
+            getToolbarElements().filter((element) =>
+                menu.contains(element) && isAvailable(element)
+            );
+
+        const resetToolbarFocus = (): void => {
+            getToolbarElements().forEach((element) => {
                 element.tabIndex = -1;
             });
+        };
+
+        const focusElement = (element?: HTMLElement): void => {
+            if (!element) {
+                return;
+            }
+
+            resetToolbarFocus();
+            element.tabIndex = 0;
+            element.focus();
+        };
+
+        const hideOpenMenus = (): void => {
+            this.toolbar
+                .querySelectorAll<HTMLElement>(toolbarMenuSelector)
+                .forEach((menu) => {
+                    menu.style.display = 'none';
+                });
+
+            this.toolbar
+                .querySelectorAll<HTMLElement>('[aria-expanded="true"]')
+                .forEach((element) => {
+                    element.setAttribute('aria-expanded', 'false');
+                    element.classList.remove('is-active');
+                });
+        };
+
+        const leaveToolbar = (): void => {
+            hideOpenMenus();
+            resetToolbarFocus();
+            this.editor?.commands?.focus?.();
+        };
+
+        const getControl = (target: EventTarget | null): HTMLElement | null => {
+            if (!(target instanceof HTMLElement)) {
+                return null;
+            }
+
+            const control = target.closest(toolbarControlSelector) as HTMLElement | null;
+
+            return control && this.toolbar.contains(control) ? control : null;
+        };
+
+        const getAssociatedMenu = (control: HTMLElement): HTMLElement | null => {
+            const nestedMenu = control.querySelector<HTMLElement>(toolbarMenuSelector);
+            if (nestedMenu) {
+                return nestedMenu;
+            }
+
+            const parent = control.parentElement;
+            if (!parent || parent === this.toolbar) {
+                return null;
+            }
+
+            return parent.querySelector<HTMLElement>(toolbarMenuSelector);
+        };
+
+        const getGridWidth = (value: string): number => {
+            if (!value?.length) return 1;
+            const repeatMatch = value.match(/repeat\(\s*(\d+)/i);
+            if (repeatMatch) {
+                return Number(repeatMatch[1]);
+            }
+            const params = value.trim().split(/\s+/);
+
+            return params.length > 0 && params[0] !== '' ? params.length : 1;
+        };
+
+        const mapToolbarItemsToGroups = (menu: HTMLElement, items: HTMLElement[]): Map<number, HTMLElement[]> => {
+            if (!menu || !items?.length) throw new Error('Toolbar menu or items are missing!');
+            const mapedItemRows: Map<number, HTMLElement[]> = new Map<number, HTMLElement[]>();
+            if (items.every((item: HTMLElement) => item.parentElement === menu)) {
+                mapedItemRows.set(0, items);
+                return mapedItemRows;
+            }
+            let groupIndex = 0;
+            let currentParent: HTMLElement = menu;
+            items.forEach((item: HTMLElement) => {
+                if (item.parentElement !== currentParent) {
+                    currentParent = item.parentElement;
+                    if (mapedItemRows.has(groupIndex)) {
+                        groupIndex++;
+                    }
+                }
+                if (currentParent === menu) {
+                    mapedItemRows.set(groupIndex, [item]);
+                } else {
+                    if (mapedItemRows.has(groupIndex)) {
+                        const groupItems = mapedItemRows.get(groupIndex);
+                        groupItems.push(item);
+                    } else {
+                        mapedItemRows.set(groupIndex, [item]);
+                    }
+                }
+            });
+            return mapedItemRows;
+        };
+
+        const getGroupLengthOfItem = (itemsMap: Map<number, HTMLElement[]>, item: HTMLElement): number => {
+            let length = 0;
+            itemsMap.forEach((items, key) => {
+                if (items.some((i) => i === item)) {
+                    length = items.length;
+                }
+            });
+            return length;
+        };
+
+        const getGroupIndexOfItem = (itemsMap: Map<number, HTMLElement[]>, item: HTMLElement): number => {
+            let index = -1;
+            itemsMap.forEach((items, key) => {
+                if (items.some((i) => i === item)) {
+                    index = key;
+                }
+            });
+            return index;
+        };
+
+        const getIndexOfItemInGroup = (itemsMap: Map<number, HTMLElement[]>, item: HTMLElement): number => {
+            let gIndex = -1;
+            itemsMap.forEach((items, key) => {
+                const index = items.findIndex((i) => i === item);
+                if (index !== -1) gIndex = index;
+            });
+            return gIndex;
+        };
+
+        const getAdditionValue = (
+            itemsMap: Map<number, HTMLElement[]>,
+            item: HTMLElement, isAddition: boolean
+        ): number => {
+            const itemIndexInGroup = getIndexOfItemInGroup(itemsMap, item);
+            const groupIndexOfItem = getGroupIndexOfItem(itemsMap, item);
+            if (itemIndexInGroup === -1 || groupIndexOfItem === -1) return 0;
+            const numOfColumns = getGridWidth(item.parentElement.style.getPropertyValue('grid-template-columns'));
+            const potentialIndex = isAddition ? itemIndexInGroup + numOfColumns : itemIndexInGroup - numOfColumns;
+            const groupLengthOfItem = getGroupLengthOfItem(itemsMap, item);
+            if (isAddition) {
+                if (potentialIndex > groupLengthOfItem) {
+                    const difference = potentialIndex - groupLengthOfItem;
+                    const nextGroupLength = groupIndexOfItem + 1 > itemsMap.size ?
+                        itemsMap.get(0).length : itemsMap.get(groupIndexOfItem + 1).length;
+                    if (difference > nextGroupLength) {
+                        return (groupLengthOfItem - itemIndexInGroup - 1) + nextGroupLength;
+                    } else {
+                        return groupLengthOfItem % numOfColumns;
+                    }
+                } else {
+                    return numOfColumns;
+                }
+            } else {
+                if (potentialIndex < 0) {
+                    const difference = potentialIndex * -1;
+                    const nextGroupIndex = groupIndexOfItem - 1 < 0 ? itemsMap.size - 1 : groupIndexOfItem - 1;
+                    const previousGroupLength = itemsMap.get(nextGroupIndex).length;
+                    if (difference >= previousGroupLength) {
+                        return itemIndexInGroup + 1;
+                    } else {
+                        const previousGroupMenu = itemsMap.get(nextGroupIndex)[0].parentElement;
+                        const previousGroupNumOfColumns = getGridWidth(
+                            previousGroupMenu.style.getPropertyValue('grid-template-columns')
+                        );
+                        const numOfItemsInTheLastRowOfPreviousGroup = previousGroupLength % previousGroupNumOfColumns;
+                        return Math.abs(
+                            numOfColumns - (previousGroupNumOfColumns - numOfItemsInTheLastRowOfPreviousGroup)
+                        );
+                    }
+                } else {
+                    return numOfColumns;
+                }
+            }
+        };
+
+        resetToolbarFocus();
+
+        const toolbarShortcuts = 'Alt+1';
+        this.toolbar.setAttribute('aria-keyshortcuts', toolbarShortcuts);
+        this.editor.view.dom.setAttribute('aria-keyshortcuts', toolbarShortcuts);
+
+        this.toolbarShortcutHandler = (event: KeyboardEvent): void => {
+            const isToolbarShortcut =
+                event.altKey &&
+                !event.ctrlKey &&
+                !event.metaKey &&
+                !event.shiftKey &&
+                event.code === 'Digit1';
+
+            if (isToolbarShortcut) {
+                const firstItem = getToolbarItems()[0];
+                if (!firstItem) {
+                    return;
+                }
+
+                event.preventDefault();
+                event.stopPropagation();
+                focusElement(firstItem);
+            }
+        };
+
+        this.editor.view.dom.addEventListener('keydown', this.toolbarShortcutHandler);
+        this.toolbar.addEventListener('keydown', this.toolbarShortcutHandler);
+
+        this.toolbarKeydownHandler = (event: KeyboardEvent): void => {
+            const currentControl = getControl(event.target);
+            if (!currentControl) {
+                return;
+            }
+
+            if (event.key === 'Tab' || event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                leaveToolbar();
+                return;
+            }
+
+            const menu = currentControl.closest(toolbarMenuSelector) as HTMLElement | null;
+            if (menu) {
+                const items = getMenuItems(menu);
+                const itemsMap = mapToolbarItemsToGroups(menu, items);
+                const currentIndex = items.indexOf(currentControl);
+
+                if (currentIndex === -1) {
+                    return;
+                }
+
+                let nextIndex: number | null = null;
+
+                if (event.key === 'ArrowRight') {
+                    nextIndex = (currentIndex + 1) % items.length;
+                } else if (event.key === 'ArrowDown') {
+                    const additionValue = getAdditionValue(itemsMap, items[currentIndex], true);
+                    nextIndex = (currentIndex + additionValue + items.length) % items.length;
+                } else if (event.key === 'ArrowUp') {
+                    const additionValue = getAdditionValue(itemsMap, items[currentIndex], false);
+                    nextIndex = (currentIndex - additionValue + items.length) % items.length;
+                } else if (event.key === 'ArrowLeft') {
+                    nextIndex = (currentIndex - 1 + items.length) % items.length;
+                } else if (event.key === 'Home') {
+                    nextIndex = 0;
+                } else if (event.key === 'End') {
+                    nextIndex = items.length - 1;
+                } else if (
+                    (event.key === 'Enter' || event.key === ' ') &&
+                    !currentControl.matches('button, a[href], input, select, textarea')
+                ) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    currentControl.click();
+                    return;
+                } else {
+                    return;
+                }
+
+                event.preventDefault();
+                event.stopPropagation();
+                focusElement(items[nextIndex]);
+                return;
+            }
+
+            if (
+                event.key === 'ArrowDown' ||
+                event.key === 'ArrowUp' ||
+                event.key === 'Enter' ||
+                event.key === ' '
+            ) {
+                const associatedMenu = getAssociatedMenu(currentControl);
+
+                if (associatedMenu) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    if (window.getComputedStyle(associatedMenu).display === 'none') {
+                        currentControl.click();
+                    }
+
+                    const items = getMenuItems(associatedMenu);
+                    focusElement(event.key === 'ArrowUp' ? items[items.length - 1] : items[0]);
+                    return;
+                }
+
+                if (
+                    (event.key === 'Enter' || event.key === ' ') &&
+                    !currentControl.matches('button, a[href], input, select, textarea')
+                ) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    currentControl.click();
+                    return;
+                }
+            }
+
+            const items = getToolbarItems();
+            const currentIndex = items.indexOf(currentControl);
+            if (currentIndex === -1) {
+                return;
+            }
+
+            let nextIndex: number | null = null;
+
+            if (event.key === 'ArrowRight') {
+                nextIndex = (currentIndex + 1) % items.length;
+            } else if (event.key === 'ArrowLeft') {
+                nextIndex = (currentIndex - 1 + items.length) % items.length;
+            } else if (event.key === 'Home') {
+                nextIndex = 0;
+            } else if (event.key === 'End') {
+                nextIndex = items.length - 1;
+            }
+
+            if (nextIndex !== null) {
+                event.preventDefault();
+                event.stopPropagation();
+                focusElement(items[nextIndex]);
+            }
+        };
+
+        this.toolbar.addEventListener('keydown', this.toolbarKeydownHandler);
+
+        this.toolbarFocusOutHandler = (event: FocusEvent): void => {
+            const nextTarget = event.relatedTarget as Node | null;
+
+            if (!nextTarget || !this.toolbar.contains(nextTarget)) {
+                hideOpenMenus();
+                resetToolbarFocus();
+            }
+        };
+
+        this.toolbar.addEventListener('focusout', this.toolbarFocusOutHandler);
 
         mountElement.appendChild(this.toolbar);
         mountElement.appendChild(this.tableBubbleMenu);
@@ -1112,6 +1507,28 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         if (this.accessibilityLayer) {
             this.accessibilityLayer.destroy();
             this.accessibilityLayer = undefined;
+        }
+
+        if (this.toolbarShortcutHandler) {
+            this.editor?.view?.dom?.removeEventListener(
+                'keydown',
+                this.toolbarShortcutHandler
+            );
+            this.toolbar?.removeEventListener(
+                'keydown',
+                this.toolbarShortcutHandler
+            );
+            this.toolbarShortcutHandler = undefined;
+        }
+
+        if (this.toolbarKeydownHandler && this.toolbar) {
+            this.toolbar.removeEventListener('keydown', this.toolbarKeydownHandler);
+            this.toolbarKeydownHandler = undefined;
+        }
+
+        if (this.toolbarFocusOutHandler && this.toolbar) {
+            this.toolbar.removeEventListener('focusout', this.toolbarFocusOutHandler);
+            this.toolbarFocusOutHandler = undefined;
         }
 
         if (

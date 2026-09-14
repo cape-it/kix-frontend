@@ -19,10 +19,10 @@ import { KIXObjectLoadingOptions } from '../../../../../../model/KIXObjectLoadin
 import { KIXObjectService } from '../../../../../base-components/webapp/core/KIXObjectService';
 import { ObjectIcon } from '../../../../../icon/model/ObjectIcon';
 import { ObjectIconLoadingOptions } from '../../../../../../server/model/ObjectIconLoadingOptions';
-import { BrowserUtil } from '../../../../../base-components/webapp/core/BrowserUtil';
 import { User } from '../../../../../user/model/User';
 import { Ticket } from '../../../../../ticket/model/Ticket';
 import { KIXObjectProperty } from '../../../../../../model/kix/KIXObjectProperty';
+import { AgentPortalService } from '../../../../../agent-portal/webapp/core/AgentPortalService';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
 
@@ -116,7 +116,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
             this.state.contactTooltip = contact.Fullname;
 
-            this.state.userColor = await BrowserUtil.getUserColor(this.state.ticket.OwnerID);
+            this.state.userColor = await AgentPortalService.getUserColor(this.state.ticket.OwnerID);
         }
     }
 

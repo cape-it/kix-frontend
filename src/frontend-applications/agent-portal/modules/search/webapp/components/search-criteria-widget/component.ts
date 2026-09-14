@@ -297,6 +297,11 @@ class Component extends AbstractMarkoComponent<ComponentState, SearchContext> {
         }
     }
 
+    public preventDefault(event: KeyboardEvent): void {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+        }
+    }
 
     public onInput(input: any): void {
         super.onInput(input);

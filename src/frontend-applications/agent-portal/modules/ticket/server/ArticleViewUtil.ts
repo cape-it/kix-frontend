@@ -7,6 +7,16 @@
  * --
  */
 
+/* eslint-disable max-lines-per-function */
+/**
+ * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * --
+ * This software comes with ABSOLUTELY NO WARRANTY. For details, see
+ * the enclosed file LICENSE for license information (GPL3). If you
+ * did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
+ * --
+ */
+
 import { ConfigurationService } from '../../../../../server/services/ConfigurationService';
 import { LoggingService } from '../../../../../server/services/LoggingService';
 import { HTMLUtil } from '../../../model/HTMLUtil';
@@ -22,15 +32,34 @@ import { Article } from '../model/Article';
 import { ArticleLoadingOptions } from '../model/ArticleLoadingOptions';
 import { ArticleProperty } from '../model/ArticleProperty';
 import { TicketAPIService } from './TicketService';
+import fs from 'fs';
+import path from 'path';
 import juice from 'juice';
 
 export class ArticleViewUtil {
+
+    private static readonly CKEDITOR_CSS_RELPATH = path.join(
+        'static', 'thirdparty', 'ckeditor5', 'ckeditor5.css'
+    );
+
+    private static ckEditorCss: string | null = null;
+    private static ckEditorCssLoadFailed = false;
+
+    private static readonly JUICE_INLINE_OPTIONS = {
+        applyStyleTags: true,
+        removeStyleTags: true,
+        preserveMediaQueries: false,
+        preserveFontFaces: false,
+        insertPreservedExtraCss: false,
+        applyAttributesTableElements: false,
+        inlinePseudoElements: false
+    };
 
     // eslint-disable-next-line max-lines-per-function
     public static async getArticleHTMLContent(
         token: string, articleId: number, ticketId: number, reduceContent: boolean, resolveInlineCSS: boolean,
         linesCount?: number, prepareInline: boolean = true, relevantOrganisationID?: number,
-        clientRequestId: string = 'ArticleViewUtil'
+        clientRequestId: string = 'ArticleViewUtil', application: string = 'agent-portal'
     ): Promise<string> {
         const loadingOptions = new KIXObjectLoadingOptions();
         loadingOptions.includes.push(ArticleProperty.ATTACHMENTS, ArticleProperty.PLAIN);
@@ -46,10 +75,12 @@ export class ArticleViewUtil {
 
         let content = '';
         let isPlainText = false;
+        let useKixCss = false;
         if (articleResponse?.objects?.length) {
             const article = new Article(articleResponse.objects[0]);
-
+            useKixCss = article.Channel === 'note';
             if (article.bodyAttachment) {
+
                 content = await this.getHTMLContent(
                     token, ticketId, article, reduceContent, resolveInlineCSS,
                     linesCount, prepareInline, relevantOrganisationID
@@ -73,7 +104,7 @@ export class ArticleViewUtil {
 
             // ignore kix styling (not needed in placeholder context, where reduce is used)
             if (!reduceContent) {
-                content = HTMLUtil.buildHtmlStructur(content, additionalHeader);
+                content = HTMLUtil.buildHtmlStructur(content, additionalHeader, useKixCss, application);
             }
         }
         return content;
@@ -275,13 +306,38 @@ export class ArticleViewUtil {
         }
 
         if (editorType === 'ckeditor5' && body) {
-            body = Article.MAIL_STYLE + body;
-            body = await this.replaceInlineStyle(body, true);
+            const ckEditorCss = await ArticleViewUtil.getCKEditorCss();
+
+            if (ckEditorCss) {
+                // wrap so the .ck-content-scoped selectors of the editor CSS match;
+                // unwrap after inlining to keep the original body structure
+                const wrapped = `<div class="ck-content">${body}</div>`;
+                try {
+                    body = juice.inlineContent(wrapped, ckEditorCss, ArticleViewUtil.JUICE_INLINE_OPTIONS);
+                    body = body.replace(/^<div class="ck-content"[^>]*>/, '').replace(/<\/div>\s*$/, '');
+                } catch (e) {
+                    LoggingService.getInstance().error('Error inlining CKEditor CSS.', e);
+                    body = ArticleViewUtil.inlineWithMailStyle(body);
+                }
+            } else {
+                // fallback: previous behaviour if CSS file is not available
+                body = ArticleViewUtil.inlineWithMailStyle(body);
+            }
+
             const cleanHTML = HTMLUtil.sanitizeContent(body, false, true);
             body = cleanHTML?.content || body;
         }
 
         return body;
+    }
+
+    private static inlineWithMailStyle(body: string): string {
+        try {
+            return juice(Article.MAIL_STYLE + body);
+        } catch (e) {
+            LoggingService.getInstance().error('Error resolving inline css (MAIL_STYLE fallback).', e);
+            return body;
+        }
     }
 
     public static async replaceInlineStyle(content: string, create: boolean = false): Promise<string> {
@@ -311,5 +367,77 @@ export class ArticleViewUtil {
         }
 
         return content;
+    }
+
+    private static async getCKEditorCss(): Promise<string | null> {
+        if (ArticleViewUtil.ckEditorCss !== null || ArticleViewUtil.ckEditorCssLoadFailed) {
+            return ArticleViewUtil.ckEditorCss;
+        }
+
+        const candidates = [
+            path.resolve(process.cwd(), ArticleViewUtil.CKEDITOR_CSS_RELPATH),
+            path.resolve(__dirname, '..', '..', '..', '..', '..', ArticleViewUtil.CKEDITOR_CSS_RELPATH)
+        ];
+
+        for (const cssPath of candidates) {
+            try {
+                const rawCss = await fs.promises.readFile(cssPath, 'utf8');
+                ArticleViewUtil.ckEditorCss = ArticleViewUtil.prepareCKEditorCss(rawCss);
+                return ArticleViewUtil.ckEditorCss;
+            } catch (e) {
+                LoggingService.getInstance().error(`CKEditor CSS not readable at ${cssPath}.`, e);
+            }
+        }
+
+        ArticleViewUtil.ckEditorCssLoadFailed = true;
+        return null;
+    }
+
+    private static prepareCKEditorCss(css: string): string {
+        // 1. collect custom properties, drop :root blocks (juice cannot inline them)
+        const variables = new Map<string, string>();
+        css = css.replace(/:root\s*\{([^{}]*)\}/g, (_match, block: string) => {
+            const declarationRegex = /(--[\w-]+)\s*:\s*([^;]+)/g;
+            let declaration = declarationRegex.exec(block);
+            while (declaration !== null) {
+                variables.set(declaration[1], declaration[2].trim());
+                declaration = declarationRegex.exec(block);
+            }
+            return '';
+        });
+
+        // 2. resolve var(...) usage (variables may reference other variables)
+        const resolveValue = (value: string, depth = 0): string => {
+            if (depth > 8 || !value.includes('var(')) {
+                return value;
+            }
+            return value.replace(
+                /var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*))?\)/g,
+                (_match, name: string, fallback?: string) => {
+                    const defined = variables.get(name);
+                    if (defined !== undefined) {
+                        return resolveValue(defined, depth + 1);
+                    }
+                    return fallback !== undefined ? resolveValue(fallback.trim(), depth + 1) : 'inherit';
+                }
+            );
+        };
+        css = css.replace(/var\([^)]*\)/g, (match) => resolveValue(match));
+
+        // 3. drop at-rule blocks useless for inline styling
+        css = css.replace(/@(?:media|keyframes|font-face)[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
+
+        // 4. keep only content-relevant rules
+        const contentRules: string[] = [];
+        const ruleRegex = /([^{}]+)\{([^{}]*)\}/g;
+        let rule = ruleRegex.exec(css);
+        while (rule !== null) {
+            if (rule[1].includes('.ck-content')) {
+                contentRules.push(`${rule[1].trim()}{${rule[2]}}`);
+            }
+            rule = ruleRegex.exec(css);
+        }
+
+        return contentRules.join('\n');
     }
 }

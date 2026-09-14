@@ -47,6 +47,9 @@ export function createEditorAccessibilityLayer(
     editorId: string,
     getEditor: () => any
 ): TiptapAccessibilityLayer {
+    if (document.querySelector('div.tiptap-a11y-dialog')) {
+        return;
+    }
     const hint = document.createElement('div');
     hint.id = `${editorId}-accessibility-help-hint`;
     hint.className = 'sr-only';
@@ -99,7 +102,13 @@ export function createEditorAccessibilityLayer(
             </button>
         </div>
 
-        <div style="padding:14px 18px;overflow:auto;flex:1 1 auto;">
+        <div
+            class="tiptap-a11y-content"
+            tabindex="0"
+            role="document"
+            aria-label="Accessibility help content"
+            style="padding:14px 18px;overflow:auto;flex:1 1 auto;"
+        >
             <p style="margin:0 0 14px 0;">
                 Below you can find keyboard shortcuts available in the editor.
             </p>
@@ -154,10 +163,13 @@ export function createEditorAccessibilityLayer(
             <table style="width:100%;border-collapse:collapse;">
                 <tbody>
                     <tr><th scope="row" style="${rowStyle}">Open accessibility help</th><td style="${cellStyle}">Alt + 0</td></tr>
+                    <tr><th scope="row" style="${rowStyle}">Focus editor toolbar</th><td style="${cellStyle}">Alt + 1</td></tr>
+                    <tr><th scope="row" style="${rowStyle}">Move through toolbar controls</th><td style="${cellStyle}">Left / Right Arrow</td></tr>
+                    <tr><th scope="row" style="${rowStyle}">Move to first / last toolbar control</th><td style="${cellStyle}">Home / End</td></tr>
+                    <tr><th scope="row" style="${rowStyle}">Navigate dropdown options</th><td style="${cellStyle}">Up / Down Arrow</td></tr>
+                    <tr><th scope="row" style="${rowStyle}">Activate focused toolbar control</th><td style="${cellStyle}">Enter / Space</td></tr>
+                    <tr><th scope="row" style="${rowStyle}">Return to editor</th><td style="${cellStyle}">Escape / Tab</td></tr>
                     <tr><th scope="row" style="${rowStyle}">Close dialog or menu</th><td style="${cellStyle}">Escape</td></tr>
-                    <tr><th scope="row" style="${rowStyle}">Activate focused toolbar button</th><td style="${cellStyle}">Enter / Space</td></tr>
-                    <tr><th scope="row" style="${rowStyle}">Move between controls</th><td style="${cellStyle}">Tab / Shift + Tab</td></tr>
-                    <tr><th scope="row" style="${rowStyle}">Focus toolbar</th><td style="${cellStyle}">Alt + F10</td></tr>
                 </tbody>
             </table>
         </div>
@@ -166,6 +178,7 @@ export function createEditorAccessibilityLayer(
     overlay.appendChild(dialog);
 
     const closeButton = dialog.querySelector('.tiptap-a11y-close') as HTMLButtonElement;
+    const content = dialog.querySelector('.tiptap-a11y-content') as HTMLElement;
 
     const close = (): void => {
         overlay.style.display = 'none';
@@ -174,7 +187,7 @@ export function createEditorAccessibilityLayer(
 
     const open = (): void => {
         overlay.style.display = 'flex';
-        closeButton.focus();
+        content.focus();
     };
 
     const focusToolbar = (): void => {
@@ -184,7 +197,10 @@ export function createEditorAccessibilityLayer(
             'button:not([disabled]), [tabindex="0"]'
         ) as HTMLElement | null;
 
-        firstControl?.focus();
+        if (firstControl) {
+            firstControl.tabIndex = 0;
+            firstControl.focus();
+        }
     };
 
     const openLinkDialog = (editor: any): void => {
@@ -202,7 +218,7 @@ export function createEditorAccessibilityLayer(
         const editor = getEditor();
         const key = event.key.toLowerCase();
 
-        if (event.altKey && key === '0') {
+        if (event.altKey && event.code === 'Digit0') {
             event.preventDefault();
             open();
             return;
@@ -222,7 +238,13 @@ export function createEditorAccessibilityLayer(
             return;
         }
 
-        if (event.altKey && event.key === 'F10') {
+        if (
+            event.altKey &&
+            !event.ctrlKey &&
+            !event.metaKey &&
+            !event.shiftKey &&
+            event.code === 'Digit1'
+        ) {
             event.preventDefault();
             focusToolbar();
             return;
@@ -278,8 +300,42 @@ export function createEditorAccessibilityLayer(
     overlay.addEventListener('keydown', (event: KeyboardEvent): void => {
         if (event.key === 'Escape') {
             event.preventDefault();
+            event.stopPropagation();
             close();
+            return;
         }
+
+        if (
+            (event.key === 'Enter' || event.key === ' ') &&
+            event.target === closeButton
+        ) {
+            event.preventDefault();
+            event.stopPropagation();
+            close();
+            return;
+        }
+
+        if (event.key !== 'Tab') {
+            return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        const focusTargets = [content, closeButton];
+        const currentIndex = focusTargets.indexOf(
+            document.activeElement as HTMLElement
+        );
+
+        const nextIndex = event.shiftKey
+            ? currentIndex <= 0
+                ? focusTargets.length - 1
+                : currentIndex - 1
+            : currentIndex === -1 || currentIndex === focusTargets.length - 1
+                ? 0
+                : currentIndex + 1;
+
+        focusTargets[nextIndex].focus();
     });
 
     overlay.addEventListener('click', (event: MouseEvent): void => {

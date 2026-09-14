@@ -75,6 +75,9 @@ export default defineConfig(
             'no-case-declarations': 0,
             'guard-for-in': 2,
             '@typescript-eslint/prefer-for-of': 2,
+            'prefer-const': ['error', {
+                'ignoreReadBeforeAssign': true
+            }]
         },
     },
 );

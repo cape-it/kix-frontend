@@ -10,8 +10,6 @@
 import { ComponentState } from './ComponentState';
 import { AbstractMarkoComponent } from '../../../../../modules/base-components/webapp/core/AbstractMarkoComponent';
 import { Label } from '../../../../base-components/webapp/core/Label';
-import { ReportingContext } from '../../core/context/ReportingContext';
-import { ContextService } from '../../../../base-components/webapp/core/ContextService';
 import { SortUtil } from '../../../../../model/SortUtil';
 import { DataType } from '../../../../../model/DataType';
 import { ReportDefinition } from '../../../model/ReportDefinition';

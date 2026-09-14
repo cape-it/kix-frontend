@@ -118,7 +118,7 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
 
     private objectChanged(id: number | string, object: KIXObject, objectType: KIXObjectType | string): void {
         if (objectType === this.getContextObjectType()) {
-            this.table.reload(true);
+            this.table.reload(true).then(() => null);
         }
 
     }
@@ -132,7 +132,7 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
                     this.table.setSort(sort[0], sort[1] ? SortOrder.DOWN : SortOrder.UP);
                 }
             }
-            this.table.reload(true);
+            this.table.reload(true).then(() => null);
         }
     }
 

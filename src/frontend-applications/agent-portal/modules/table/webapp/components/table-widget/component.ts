@@ -242,16 +242,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             filteredObjectListChanged: (): void => { return; },
             objectChanged: (
                 objectId: number, object: KIXObject, objectType: KIXObjectType | string
-            ): void => {
-                if (isContextDependent && objectType === this.objectType) {
-                    this.reloadTable(settings);
-                }
-            },
-            objectListChanged: async (objectType: KIXObjectType | string): Promise<void> => {
-                if (isContextDependent && objectType === this.objectType) {
-                    await this.reloadTable(settings);
-                }
-            },
+            ): void => null,
+            objectListChanged: async (objectType: KIXObjectType | string): Promise<void> => null,
             sidebarRightToggled: (): void => { return; },
             scrollInformationChanged: (objectType: KIXObjectType | string, objectId: string | number): void => {
                 this.scrollToRow(objectType, objectId);

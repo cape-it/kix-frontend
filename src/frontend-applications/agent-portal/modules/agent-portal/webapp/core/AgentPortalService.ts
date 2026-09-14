@@ -7,6 +7,7 @@
  * --
  */
 
+import { appendFileSync } from 'fs';
 import { SessionAPIClient } from '../../../../api-client/session/Session';
 import { AgentPortalConfiguration } from '../../../../model/configuration/AgentPortalConfiguration';
 import { IKIXModuleExtension } from '../../../../model/IKIXModuleExtension';
@@ -18,10 +19,15 @@ import { KIXModulesService } from '../../../base-components/webapp/core/KIXModul
 import { NotificationService } from '../../../notification/webapp/core';
 import { PortalNotificationService } from '../../../portal-notification/webapp/core/PortalNotificationService';
 import { SysConfigService } from '../../../sysconfig/webapp/core';
+import { PersonalSettingsProperty } from '../../../user/model/PersonalSettingsProperty';
+import { AgentService } from '../../../user/webapp/core/AgentService';
+import { DefaultColorConfiguration } from '../../../../model/configuration/DefaultColorConfiguration';
 
 export class AgentPortalService {
 
     private static modules: IKIXModuleExtension[];
+
+    private static userColors: Map<number, string> = new Map();
 
     public static async initApplication(modules: IKIXModuleExtension[]): Promise<void> {
         this.modules = modules;
@@ -31,6 +37,11 @@ export class AgentPortalService {
         await this.checkAuthentication();
 
         ClientStorageService.checkLocalStorage();
+
+        const loginHighContrast = BrowserUtil.isBooleanTrue(ClientStorageService.getOption('login-high-contrast'));
+        if (loginHighContrast || await AgentPortalService.isHighContrastEnabled()) {
+            await AgentPortalService.setHighContrast(true);
+        }
 
         await ContextService.getInstance().initialize();
         PortalNotificationService.getInstance();
@@ -82,6 +93,50 @@ export class AgentPortalService {
             || KIXModulesService.getComponentTemplate('editor');
 
         return editorTemplate;
+    }
+
+    public static async getUserColor(userId: number): Promise<string> {
+        if (!this.userColors.has(userId)) {
+            let color = '#5b5b5b';
+
+            const isHighContrast = await AgentPortalService.isHighContrastEnabled();
+            if (userId !== 1 && !isHighContrast) {
+                const colorConfig = await SysConfigService.getInstance().getUIConfiguration<DefaultColorConfiguration>(
+                    DefaultColorConfiguration.CONFIGURATION_ID
+                );
+                if (Array.isArray(colorConfig?.defaultColors) && colorConfig.defaultColors.length) {
+                    const configuredColor = colorConfig.defaultColors[userId % colorConfig.defaultColors.length];
+                    if (configuredColor) {
+                        color = configuredColor;
+                    }
+                }
+            }
+
+            this.userColors.set(userId, color);
+        }
+
+        return this.userColors.get(userId);
+    }
+
+    public static async isHighContrastEnabled(): Promise<boolean> {
+        const highContrastPreference = await AgentService.getInstance().getUserPreference(
+            PersonalSettingsProperty.HIGH_CONTRAST
+        ).catch(() => null);
+
+        const isPreferenceSet = BrowserUtil.isBooleanTrue(highContrastPreference?.Value);
+
+        const isPrefersContrast = window.matchMedia('(prefers-contrast: more)').matches;
+
+        return isPreferenceSet || isPrefersContrast;
+    }
+
+    public static async setHighContrast(active: boolean): Promise<void> {
+        await AgentService.getInstance().setPreferences([
+            [PersonalSettingsProperty.HIGH_CONTRAST, active]
+        ]).catch(() => null);
+
+        const htmlTag = document.documentElement;
+        htmlTag.dataset.bsTheme = active ? 'high-contrast' : 'kix';
     }
 
 }

@@ -16,12 +16,14 @@ import { TranslationService } from '../../../../../modules/translation/webapp/co
 import { ObjectPropertyValueOption } from '../../../../../model/ObjectPropertyValueOption';
 import { TimeoutTimer } from '../../core/TimeoutTimer';
 import { AbstractMarkoComponent } from '../../core/AbstractMarkoComponent';
+import { EditorEscapeManager } from '../../../../../model/EditorEscapeManager';
 
 declare const JSONEditor: any;
 
 class Component extends AbstractMarkoComponent<ComponentState> {
     private manager: IDynamicFormManager;
     private provideTimeout: any;
+    private editorEscapeManager: EditorEscapeManager;
 
     private advancedOptionsMap: Map<string, boolean>;
     private optionEditor: Map<string, any>;
@@ -175,6 +177,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     public onDestroy(): void {
         if (this.dragoverListener) {
             document.removeEventListener('dragover', this.dragoverListener);
+        }
+        if (this.editorEscapeManager) {
+            this.editorEscapeManager.removeEventListeners();
         }
     }
 
@@ -543,6 +548,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                     const editor = new JSONEditor(container, options);
                     this.optionEditor.set(value.instanceId, editor);
                     editor?.set(value.value.additionalOptions);
+                    this.editorEscapeManager = new EditorEscapeManager(container);
                 }, 100);
             } else {
                 this.optionEditor.get(value.instanceId).destroy();

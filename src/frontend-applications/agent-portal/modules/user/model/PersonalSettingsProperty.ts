@@ -41,6 +41,8 @@ export enum PersonalSettingsProperty {
 
     INITIAL_SITE_URL = 'AgentPortalInitialContextURL',
 
-    AGENT_PORTAL_DASHBOARD_REFRESH_INTERVAL = 'AgentPortalDashboardRefreshInterval'
+    AGENT_PORTAL_DASHBOARD_REFRESH_INTERVAL = 'AgentPortalDashboardRefreshInterval',
+
+    HIGH_CONTRAST = 'HIGH_CONTRAST'
 
 }

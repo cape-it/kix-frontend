@@ -1,0 +1,134 @@
+/**
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
+ * --
+ * This software comes with ABSOLUTELY NO WARRANTY. For details, see
+ * the enclosed file LICENSE for license information (GPL3). If you
+ * did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
+ * --
+ */
+
+.table-container {
+    >.kix-table {
+
+        >tbody {
+            &:not(.with-toggle) {
+                >tr:not(.spacer-rows):not(.opened):not(:hover):not(:focus-visible):nth-of-type(even) {
+                    background-color: @secondary-3;
+
+                    &.fist-column-fixed {
+                        >:first-child:not(.check) {
+                            background-color: @secondary-3;
+                        }
+
+                        >.check+td {
+                            background-color: @secondary-3;
+                        }
+                    }
+
+                    >.check,
+                    >.toggle {
+                        >div {
+                            background-color: @secondary-3;
+                        }
+                    }
+                }
+            }
+
+            &.with-toggle {
+                >tr:not(.spacer-rows):not(.opened):not(:hover):not(:focus-visible):nth-of-type(4n+3) {
+                    background-color: @secondary-3;
+
+                    &.fist-column-fixed {
+                        >:first-child:not(.check) {
+                            background-color: @secondary-3;
+                        }
+
+                        >.check+td {
+                            background-color: @secondary-3;
+                        }
+                    }
+
+                    >.check,
+                    >.toggle {
+                        >div {
+                            background-color: @secondary-3;
+                        }
+                    }
+                }
+            }
+
+            tr {
+
+                &.toggle-row {
+                    background-color: @secondary-6;
+                }
+
+                &:not(.toggle-row) {
+                    &:hover:not(.opened) {
+                        background-color: @secondary-0;
+                        color: @secondary-6;
+                    }
+                }
+
+                &:hover {
+                    .content-cell {
+                        a {
+                            color: @secondary-6;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+.table-container>.kix-table>tbody tr:not(.toggle-row):hover:not(.opened):not(.spacer-rows):not(.empty-row) {
+
+    >.check,
+    >.toggle {
+        >div {
+            background-color: @secondary-0;
+            color: @secondary-6;
+
+            span[class^="kix-icon-"] {
+                color: @secondary-6;
+            }
+        }
+
+    }
+}
+
+.table-container>.kix-table>tbody tr:not(.toggle-row):not(.spacer-rows):not(.empty-row).opened {
+    background-color: @primary-1;
+    color: @secondary-6;
+
+    >.toggle,
+    >.check {
+        background-color: @primary-1;
+        color: @secondary-6;
+    }
+}
+
+.table-container>.kix-table>tbody tr:not(.toggle-row):hover:not(.opened) {
+    .label-list-cell .label-item-container .label-item {
+        background-color: @secondary-1;
+        color: @secondary-6;
+
+        &:hover {
+            background-color: @secondary-2;
+            color: @kix-black;
+        }
+    }
+}
+
+.table-container>.kix-table>tbody tr:not(.toggle-row):not(.spacer-rows):not(.empty-row).opened> {
+
+    .check,
+    .toggle {
+
+        >div {
+            background-color: @primary-1;
+            color: @secondary-6;
+        }
+    }
+}

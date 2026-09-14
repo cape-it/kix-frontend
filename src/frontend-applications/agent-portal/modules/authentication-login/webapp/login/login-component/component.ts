@@ -25,6 +25,7 @@ import { ClientStorageService } from '../../../../base-components/webapp/core/Cl
 import { AbstractMarkoComponent } from '../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { SessionAPIClient } from '../../../../../api-client/session/Session';
 import { MFAAPIClient } from '../../../../../api-client/session/MFA';
+import { APIClient } from '../../../../../api-client/APIClient';
 
 declare const window: Window;
 
@@ -53,6 +54,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public async onMount(): Promise<void> {
+        APIClient.HANDLE_API_ERROR = false;
+
         await super.onMount();
 
         this.initTranslations();

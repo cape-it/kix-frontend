@@ -7,6 +7,16 @@
  * --
  */
 
+/* eslint-disable max-lines-per-function */
+/**
+ * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * --
+ * This software comes with ABSOLUTELY NO WARRANTY. For details, see
+ * the enclosed file LICENSE for license information (GPL3). If you
+ * did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
+ * --
+ */
+
 import { KIXObjectAPIService } from '../../../server/services/KIXObjectAPIService';
 import { KIXObjectServiceRegistry } from '../../../server/services/KIXObjectServiceRegistry';
 import { KIXObjectType } from '../../../model/kix/KIXObjectType';
@@ -22,6 +32,7 @@ import { MacroActionType } from '../model/MacroActionType';
 import { MacroType } from '../model/MacroType';
 import { MacroProperty } from '../model/MacroProperty';
 import { MacroAction } from '../model/MacroAction';
+import { ArticleViewUtil } from '../../ticket/server/ArticleViewUtil';
 
 export class MacroAPIService extends KIXObjectAPIService {
 
@@ -297,6 +308,10 @@ export class MacroAPIService extends KIXObjectAPIService {
 
             const subMacroId = await this.createOrUpdateMacro(token, requestId, macro, update);
             action.Parameters['ElseMacroID'] = subMacroId;
+        }
+
+        if (action.Parameters['Body']) {
+            action.Parameters['Body'] = await ArticleViewUtil.prepareArticleBody(action.Parameters['Body']);
         }
 
         const actionId = await super.executeUpdateOrCreateRequest(

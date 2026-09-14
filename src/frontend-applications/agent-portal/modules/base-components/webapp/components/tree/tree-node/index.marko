@@ -12,6 +12,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         "tree-node",
         {
             active: component.isNodeActive() | component.hasActiveChild(),
+            "active-parent": component.hasActiveChild(),
             "show-as-invalid":
                 !state.node.selectable || state.node.showAsInvalid,
         },
