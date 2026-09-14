@@ -38,7 +38,7 @@
     &:focus:not(:disabled):not(:read-only),
     &:hover:not(:disabled):not(:read-only) {
         &:not(.invalid) {
-            border-color: ~"color-mix(in srgb, @{secondary-3}, #000 20%)";
+            border-color:~"color-mix(in srgb, @{secondary-3}, #000 20%)";
         }
 
         background-color: @secondary-4;
@@ -60,6 +60,36 @@
     }
 }
 
+// let editor toolbar shrink on small screens
+div.article-body {
+
+    // "zoom"
+    @media (max-width: @zoom-breakpoint) {
+
+        div.ck-sticky-panel__placeholder {
+            display: none !important;
+        }
+
+        div.ck-sticky-panel__content {
+            position: unset !important;
+            width: 100% !important;
+        }
+
+        div[role="toolbar"] {
+            max-height: 9rem;
+            position: unset !important;
+            overflow: auto;
+        }
+    }
+
+    // "zoom2"
+    @media (max-width: @zoom2-breakpoint) {
+        div[role="toolbar"] {
+            max-height: 5rem;
+        }
+    }
+}
+
 textarea.input-style {
     height: 8.75rem;
     resize: vertical;
@@ -75,7 +105,7 @@ textarea.input-style {
 
     &:focus:not(:disabled):not(:-moz-read-only),
     &:hover:not(:disabled):not(:-moz-read-only) {
-        border-color: ~"color-mix(in srgb, @{secondary-3}, #000 20%)";
+        border-color:~"color-mix(in srgb, @{secondary-3}, #000 20%)";
     }
 }
 
@@ -91,7 +121,7 @@ textarea.input-style {
         right: auto;
         top: auto;
 
-        border: 1px solid ~"color-mix(in srgb, @{secondary-3}, #000 20%)";
+        border: 1px solid~"color-mix(in srgb, @{secondary-3}, #000 20%)";
         background-color: @secondary-6;
         padding: .25rem;
         box-sizing: border-box;
@@ -175,14 +205,14 @@ textarea.input-style {
 
         &:hover:not(.readonly),
         &.list-shown {
-            border-color: ~"color-mix(in srgb, @{secondary-3}, #000 20%)";
+            border-color:~"color-mix(in srgb, @{secondary-3}, #000 20%)";
             background-color: @secondary-4;
             color: #000;
 
             >input.input-style:not(:disabled),
             >input.input-style:not(:disabled)~.form-input-control-list>.form-list-button,
             >.selected-nodes~.form-input-control-list>.form-list-button {
-                border-color: ~"color-mix(in srgb, @{secondary-3}, #000 20%)";
+                border-color:~"color-mix(in srgb, @{secondary-3}, #000 20%)";
             }
         }
 
@@ -193,13 +223,13 @@ textarea.input-style {
         }
 
         >input.input-style:focus:not(:disabled)~.form-input-control-list>.form-list-button {
-            border-color: ~"color-mix(in srgb, @{secondary-3}, #000 20%)";
+            border-color:~"color-mix(in srgb, @{secondary-3}, #000 20%)";
         }
 
         &:not(.readonly)>input.input-style:not(:disabled)~.form-input-control-list>.form-list-button:hover,
         &:not(.readonly)>.selected-nodes~.form-input-control-list>.form-list-button:hover {
-            background-color: ~"color-mix(in srgb, @{secondary-4}, #000 10%)";
-            color: ~"color-mix(in srgb, @{secondary-2}, #000 10%)";
+            background-color:~"color-mix(in srgb, @{secondary-4}, #000 10%)";
+            color:~"color-mix(in srgb, @{secondary-2}, #000 10%)";
             cursor: pointer;
         }
 
@@ -248,7 +278,7 @@ textarea.input-style {
                     cursor: pointer;
 
                     &:hover {
-                        color: ~"color-mix(in srgb, @{secondary-2}, #000 20%)";
+                        color:~"color-mix(in srgb, @{secondary-2}, #000 20%)";
                     }
                 }
             }
@@ -274,8 +304,8 @@ textarea.input-style {
                     cursor: pointer;
 
                     &:hover {
-                        border-color: ~"color-mix(in srgb, @{secondary-2}, #000 10%)";
-                        color: ~"color-mix(in srgb, @{secondary-2}, #000 10%)";
+                        border-color:~"color-mix(in srgb, @{secondary-2}, #000 10%)";
+                        color:~"color-mix(in srgb, @{secondary-2}, #000 10%)";
                     }
 
                     &.toggled {
@@ -283,8 +313,8 @@ textarea.input-style {
                         color: @primary-1;
 
                         &:hover {
-                            border-color: ~"color-mix(in srgb, @{primary-1}, #000 15%)";
-                            color: ~"color-mix(in srgb, @{primary-1}, #000 15%)";
+                            border-color:~"color-mix(in srgb, @{primary-1}, #000 15%)";
+                            color:~"color-mix(in srgb, @{primary-1}, #000 15%)";
                         }
                     }
 

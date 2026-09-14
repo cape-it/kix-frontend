@@ -30,7 +30,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         on-click("minimizeWidget", false)
         on-mousedown("headerMousedown", false)
     >
-        <span
+        <div
             class=[
                 "header-left",
                 {
@@ -62,24 +62,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         on-mousedown("headerMousedown", true)
                     />
                 </if>
-                <if(state.headingLevel === "h3")>
-                    <h3
-                        on-click("minimizeWidgetForce")
-                        on-mousedown("headerMousedown", true)
-                        class="m-0"
-                    >
-                        <translation-string pattern=state.title/>
-                    </h3>
-                </if>
-                <else>
-                    <h2
-                        on-click("minimizeWidgetForce")
-                        on-mousedown("headerMousedown", true)
-                        class="m-0"
-                    >
-                        <translation-string pattern=state.title/>
-                    </h2>
-                </else>
+                <${state.headingLevel === "h3" ? "h3" : "h2"}
+                    on-click("minimizeWidgetForce")
+                    on-mousedown("headerMousedown", true)
+                    class="m-0"
+                    title=state.title
+                >
+                    <translation-string pattern=state.title/>
+                </>
             </div>
 
             <if(input.headercontent)>
@@ -88,15 +78,15 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
             <if(input.headerfilter)>
                 <div
-                    class="widget-filter"
+                    class="widget-filter ms-auto d-flex"
                     on-click("doNotChangeMinimize")
                     on-keydown("keepHeaderFilterFocus")
                 >
                     <${input.headerfilter}/>
                 </div>
             </if>
-        </span>
-        <span class="header-right">
+        </div>
+        <div class="header-right d-flex gap-2 w-100">
             <action-list
                 contextInstanceId=input.contextInstanceId
                 list=state.actions
@@ -134,7 +124,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                       "Translatable#Collapse widget"
                                   ]
                         )
-                        aria-expanded=(!state.minimized) ? "true" : "false"
+                        aria-expanded=!state.minimized ? "true" : "false"
                         on-click("minimizeWidgetForce")
                     >
                         <if(!state.minimized)>
@@ -157,7 +147,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     />
                 </span>
             </if>
-        </span>
+        </div>
     </div>
 
     <if(input.preserveContentOnMinimize)>

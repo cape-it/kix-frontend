@@ -264,7 +264,9 @@ class OverlayComponent extends AbstractMarkoComponent {
         if (overlay) {
             if (this.position[0]) {
                 if (this.position[0] + overlay.offsetWidth > document.body.offsetWidth + window.scrollX) {
-                    this.position[0] = document.body.offsetWidth + window.scrollX - overlay.offsetWidth - 15;
+                    // -7 to move it more to click target
+                    // but not to much else it could be behind left screen border on small screens / high zoom levels
+                    this.position[0] = document.body.offsetWidth + window.scrollX - overlay.offsetWidth - 7;
                 }
             } else {
                 this.position[0]

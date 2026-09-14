@@ -1041,4 +1041,8 @@ export abstract class Context {
         }
     }
 
+    public isRefreshRequired(): boolean {
+        return this.refreshRequired;
+    }
+
 }

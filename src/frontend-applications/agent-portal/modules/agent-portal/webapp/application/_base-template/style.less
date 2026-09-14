@@ -18,6 +18,16 @@
     grid-template-rows: max-content auto max-content;
     height: 100vh;
 
+    @media only screen and (max-width: @mobile-breakpoint) {
+        overflow: auto;
+        grid-template-rows: unset;
+
+        >.header-wrapper {
+            position: sticky;
+            top: 0;
+        }
+    }
+
     >.app-loading-shield {
         position: fixed;
         top: 0;
@@ -25,7 +35,7 @@
         right: 0;
         bottom: 0;
         z-index: 1000;
-        background: ~"color-mix(in srgb, @{secondary-6} 70%, transparent)";
+        background:~"color-mix(in srgb, @{secondary-6} 70%, transparent)";
         text-align: center;
 
         >.loading-info {
@@ -55,6 +65,12 @@
         display: flex;
         justify-content: center;
         width: 100%;
+
+        @media only screen and (max-width: @mobile-breakpoint) {
+            margin-left: auto;
+            margin-right: auto;
+            position: unset;
+        }
     }
 
     >.sidebar-left-wrapper,
@@ -69,6 +85,11 @@
         overflow: auto;
         z-index: 1; // needed, else scrollbars could overlay other elements with higher z-index and also in mobile modus (overlap sidebar-right-wrapper if not shown)
         margin-bottom: 2rem;
+
+        @media only screen and (max-width: @mobile-breakpoint) {
+            margin-bottom: unset !important;
+            overflow: unset;
+        }
     }
 
     >.content-wrapper {
@@ -96,6 +117,15 @@
 }
 
 @mobile-wrapper-padding: clamp(5px, 3%, 20px);
+
+// "zoom2" (400%, 1280px width)
+@media only screen and (max-width: 450px) {
+
+    .app-wrapper>.main-menu-wrapper.active {
+        margin-bottom: 0;
+        bottom: 0;
+    }
+}
 
 // "mobile"
 @media only screen and (max-width: @mobile-breakpoint) {

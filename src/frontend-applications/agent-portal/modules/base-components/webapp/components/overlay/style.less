@@ -328,7 +328,7 @@
 
             &.info-toast {
                 >.overlay-widget {
-                    .shadow-2(~"color-mix(in srgb, @{secondary-2}, #000 20%)"; );
+                    .shadow-2(~"color-mix(in srgb, @{secondary-2}, #000 20%)");
                     border-color: @primary-2;
 
                     .widget-content {
@@ -343,7 +343,7 @@
 
             &.reload-toast {
                 >.overlay-widget {
-                    .shadow-2(~"color-mix(in srgb, @{tertiary-0}, #000 20%)"; );
+                    .shadow-2(~"color-mix(in srgb, @{tertiary-0}, #000 20%)");
                     border-color: @tertiary-0;
 
                     .widget-content {
@@ -381,6 +381,20 @@
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+// "zoom2" (400%, 1280px width)
+@media only screen and (max-width: @zoom2-breakpoint) {
+    .overlay {
+        >.overlay-content {
+
+            &.content-overlay,
+            &.info-overlay {
+                width: @default-widget-width;
+                min-width: @default-widget-width;
             }
         }
     }

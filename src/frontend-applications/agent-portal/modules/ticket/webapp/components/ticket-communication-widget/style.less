@@ -33,13 +33,26 @@
         }
     }
 
-
     .communication-header {
         background-color: @secondary-2;
         margin-bottom: 1rem;
-        position: sticky;
-        top: 0;
-        z-index: 10;
+
+        // "zoom"
+        @media (min-width: @zoom-breakpoint + 1px) {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+    }
+
+    .communication-list .top {
+        z-index: 100;
+
+        // "zoom"
+        @media (max-width: @zoom-breakpoint) {
+            display: none !important;
+        }
     }
 
 }

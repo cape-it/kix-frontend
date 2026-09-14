@@ -22,6 +22,8 @@ import { SortUtil } from '../../../../../../../model/SortUtil';
 import { DataType } from '../../../../../../../model/DataType';
 import { SortOrder } from '../../../../../../../model/SortOrder';
 import { ContextMenuStateComponent } from '../../../../../../base-components/webapp/core/ContextMenuStateComponent';
+import { EventService } from '../../../../../../base-components/webapp/core/EventService';
+import { MobileShowEvent } from '../../../../../model/MobileShowEvent';
 
 class Component extends ContextMenuStateComponent<ComponentState> {
 
@@ -108,6 +110,10 @@ class Component extends ContextMenuStateComponent<ComponentState> {
                 null, false, undefined, undefined, undefined,
                 root
             );
+            // trigger event to hide toolbar menu because its z-index is higher then the overlay
+            // the z-index musst be higher because the menu should be always visible if opened
+            // but not if the menu opens an overlay => so close menu
+            EventService.getInstance().publish(MobileShowEvent.SHOW_MOBILE, null);
         }
     }
 

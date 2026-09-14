@@ -14,6 +14,7 @@ import { ComponentState } from './ComponentState';
 class Component extends AbstractMarkoComponent<ComponentState> {
 
     public state: ComponentState;
+    private resizeListener: EventListener;
 
     public onCreate(input: any): void {
         super.onCreate(input);
@@ -22,12 +23,13 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
-        window.addEventListener('resize', this.resizeHandling.bind(this), false);
+        this.resizeListener = (): void => { this.resizeHandling(); };
+        window.addEventListener('resize', this.resizeListener, false);
         this.resizeHandling();
     }
 
     public onDestroy(): void {
-        window.removeEventListener('resize', this.resizeHandling.bind(this), false);
+        window.removeEventListener('resize', this.resizeListener, false);
     }
 
     private resizeHandling(): void {

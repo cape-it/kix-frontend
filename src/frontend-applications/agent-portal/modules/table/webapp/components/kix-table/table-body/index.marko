@@ -10,7 +10,6 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 <tbody class={
     "with-toggle": component.toggleEnabled,
 }>
-
     <if(Array.isArray(state.rows))>
         <if(!!state.rows.length)>
             <for|row| of=state.rows>
@@ -26,7 +25,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             </for>
             <tr.empty-row id=state.loadMoreButtonId>
                 <if(state.canLoadMore)>
-                    <td colspan=component.getFullColumnLength()>
+                    <td
+                        colspan=component.getFullColumnLength()
+                        title=(state.translations["Translatable#Load more"])
+                    >
                         <if(state.loadMore)>
                             <loading-spinner/>
                         </if>

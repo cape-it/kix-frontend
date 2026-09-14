@@ -10,8 +10,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 <if(state.activeMobile)>
     <div.app-shield on-click("closeMobile")/>
     <div.app-mobile-background class={
-        "show-right": state.activeMobile === 2
+        "show-right": state.activeMobile === 2,
     }>
-        <span.close-mobile.kix-icon-close on-click("closeMobile")/>
+        <span.close-mobile.kix-icon-close
+            title=(state.translations["Translatable#Close"])
+            role="button"
+            tabindex="0"
+            on-keydown("close")
+            on-click("closeMobile")
+        />
     </div>
 </if>

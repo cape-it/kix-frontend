@@ -91,7 +91,7 @@ export class SuggestedFAQHandler implements IAdditionalTableObjectsHandler {
                 if (ticket && ticket[p] && typeof ticket[p] === 'string') {
                     filter = await this.setFilter(filter, ticket[p], service, minLength, stopWords);
                 } else if (formHandler) {
-                    const formValue = formHandler.getObjectFormCreator().findFormValue(p);
+                    const formValue = formHandler.getObjectFormCreator()?.findFormValue(p);
                     if (typeof formValue?.value === 'string') {
                         filter = await this.setFilter(filter, formValue.value, service, minLength, stopWords);
                     }
