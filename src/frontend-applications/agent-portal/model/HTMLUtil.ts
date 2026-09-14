@@ -90,7 +90,7 @@ export class HTMLUtil {
     }
 
     public static buildHtmlStructur(
-        content: string, additionalHeader: string[] = [], useKixCss?: boolean,
+        content: string, additionalHeader: string[] = [], isNoteArticle?: boolean,
         application: string = 'agent-portal'
     ): string {
         const baseRoute = application === 'SSP'
@@ -102,7 +102,8 @@ export class HTMLUtil {
             <html>
                 <head>
                     ${additionalHeader.join('\n')}
-                    ${useKixCss ? `<link rel="stylesheet" href="${baseRoute}/static/applications/application/lasso-less.css">` : ''}
+                    ${isNoteArticle ? `<link rel="stylesheet" href="${baseRoute}/static/applications/application/lasso-less.css">` : ''}
+                    ${isNoteArticle ? `<link rel="stylesheet" href="${baseRoute}/static/article.css">` : ''}
             </head>
             <body>
                     ${content}
