@@ -497,6 +497,8 @@ export function createToolbar(editor: any): HTMLDivElement {
                 color: '#1f2937',
             });
 
+            item.setAttribute('aria-label', label);
+
             const content = document.createElement('span');
             content.className = `${classPrefix}-item-label`;
 
@@ -1567,7 +1569,6 @@ export function createToolbar(editor: any): HTMLDivElement {
             lineHeight: '1.4',
             height: '36px',
             borderBottom: '1px solid #eee',
-            outline: 'none',
             userSelect: 'none',
         });
 
