@@ -9,6 +9,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
 <if(state.node.visible)>
     <li
+        id=state.nodeId
+        key=state.nodeId
         class=[
             "tree-node",
             {
@@ -18,11 +20,20 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 "not-clickable": !state.node.selectable,
             },
         ]
-        role="option"
+        role="treeitem"
+        aria-label=state.node.label
         aria-selected=state.node.selected ? "true" : "false"
+        aria-disabled=state.node.selectable ? "false" : "true"
+        aria-expanded=state.hasChildren ? (state.node.expanded ? 'true' : 'false') : null
+        aria-owns=state.hasChildren ? `sub-${state.nodeId}` : null
+        aria-description=(
+            state.node.modalDescriptor || state.node.overlay
+                ? state.translations[state.description]
+                : null
+        )
     >
         <span class="tree-icon">
-            <if(component.hasChildren())>
+            <if(state.hasChildren)>
                 <span
                     class=(
                         state.node.expanded
@@ -33,20 +44,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 />
             </if>
         </span>
-        <button
-            tabindex="-1"
-            id=state.nodeId
-            key=state.nodeId
+        <div
             on-click("nodeClicked")
             class="node-value"
-            aria-label=state.node.label
-            aria-disabled=state.node.selectable ? "false" : "true"
-            aria-expanded=component.hasChildren() ? (state.node.expanded ? "true" : "false") : null
-            aria-description=(
-                state.node.modalDescriptor || state.node.overlay
-                    ? state.translations[state.description]
-                    : ""
-            )
         >
             <icon icon=state.node.icon showUnknown/>
             <span class=["node-title", state.node.expanded ? "expanded" : ""]>
@@ -87,9 +87,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     }
                 />
             </else-if>
-        </button>
-        <if(component.hasChildren())>
-            <div id=`sub-${state.nodeId}` role="listbox" tabindex="-1">
+        </div>
+        <if(state.hasChildren)>
+            <div id=`sub-${state.nodeId}` role="group" tabindex="-1">
                 <ul class="form-list-tree" role="presentation">
                     <if(state.node.expanded)>
                         <for|node| of=state.node.children>

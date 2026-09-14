@@ -41,6 +41,8 @@ class TreeNodeComponent {
         this.state.translations = await TranslationService.createTranslationObject(
             [this.state.description]
         );
+
+        this.hasChildren();
     }
 
     public onUpdate(): void {
@@ -64,17 +66,8 @@ class TreeNodeComponent {
         this.state.node = null;
     }
 
-    public hasChildren(): boolean {
-        const hasChildren = (this.state.node.children && this.state.node.children.length > 0);
-        if (hasChildren) {
-            const element = (this as any).getEl(this.state.nodeId);
-            if (element) {
-                element.setAttribute('aria-haspopup', 'listbox');
-                element.setAttribute('aria-owns', `sub-${this.state.nodeId}`);
-                element.setAttribute('aria-controls', `sub-${this.state.nodeId}`);
-            }
-        }
-        return hasChildren;
+    public hasChildren(): void {
+        this.state.hasChildren = (this.state.node.children && this.state.node.children.length > 0);
     }
 
     public getLabel(): string {
