@@ -8,12 +8,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <button.filterable
+    id=`${state.componentId}-column-filter`
     class={
         "filter-active": state.active || state.show,
         "source-target": state.show
     }
     on-click("showFilter")
-    on-keydown("tabNext")
+    on-keydown("closeOverlay")
     on-mouseenter("filterEntered")
     on-mouseleave("filterLeaved")
     aria-label=state.translations["Translatable#Filter Column"]>

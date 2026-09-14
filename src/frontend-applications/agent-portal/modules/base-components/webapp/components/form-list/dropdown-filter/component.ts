@@ -57,6 +57,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             : await TranslationService.translate('Translatable#Filter in list');
 
         this.prepareAutocompleteNotFoundText();
+
+        this.state.prepared = true;
     }
 
     public onUpdate(): void {
@@ -137,6 +139,11 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             node.flags = ['IS_FREE_TEXT'];
             this.handler.setSelection([node], true);
             this.state.filterValue = null;
+        } else if (
+            event.key === 'ArrowUp'
+            || event.key === 'ArrowDown'
+        ) {
+            event.preventDefault();
         }
 
         if (event.key === 'Tab' && !event.shiftKey) {
@@ -146,6 +153,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 target.focus();
             }
         }
+        (this as any).emit('keydown', event);
     }
 
     public hasManyNodes(): boolean {

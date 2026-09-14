@@ -10,7 +10,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 <div
     key=state.listId
     on-click("setKeepExpanded")
-    class="form-list tab-target"
+    class="form-list"
     >
     <if(input.loading)>
         <loading-spinner/>
@@ -29,8 +29,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 ]
                 key="form-list-input-container-" + state.listId
             >
+            <if(input.labelId)>
                 <div
                     tabindex="0"
+                    role="combobox"
                     on-click("focus")
                     on-keydown("pressedKey")
                     key="form-list-selected-nodes"
@@ -38,9 +40,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     title=state.placeholder
                     aria-labelledby=input.labelId
                     aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
-                    aria-label=input.label
+                    aria-activedescendant=null
                     aria-invalid=(state.invalid ? "true" : "false")
-                    aria-owns=state.treeId
+                    aria-controls=state.treeId
                     aria-expanded=state.expanded ? "true" : "false"
                     aria-haspopup="listbox"
                     class="selected-nodes">
@@ -51,11 +53,35 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         invalid=state.invalid
                     />
                 </div>
+            </if>
+            <else>
+                 <div
+                    tabindex="0"
+                    role="combobox"
+                    on-click("focus")
+                    on-keydown("pressedKey")
+                    key="form-list-selected-nodes"
+                    id="form-list-selected-nodes-" + state.listId
+                    title=state.placeholder
+                    aria-label=input.label
+                    aria-controls=state.treeId
+                    aria-expanded=state.expanded ? "true" : "false"
+                    aria-haspopup="listbox"
+                    class="selected-nodes">
+                    <dropdown-selected-nodes-list
+                        treeId=state.treeId
+                        canRemoveNode=state.removeNodes
+                        placeholder=state.placeholder
+                        invalid=state.invalid
+                    />
+                </div>
+            </else>
                 <div class="form-input-control-list">
                     <dropdown-action-list actions=state.actions/>
                     <span
                         on-click("toggleList", true)
                         class="form-list-button kix-icon-sort-down"
+                        aria-hidden="true"
                     />
                 </div>
             </div>
@@ -64,6 +90,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     style=state.treeStyle
                     key="value-list-" + state.treeId
                     class="value-list"
+                    tabindex="-1"
                 >
                     <dropdown-filter
                         autocompleteConfiguration=input.autoCompleteConfiguration
@@ -73,12 +100,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         labelId=input.labelId
                         key="form-list-input-" + state.listId
                         filterByTree=input.filterByTree
+                        on-keydown("tabPressed")
                     />
                     <form-list-tree
                         key=state.treeId
                         treeId=state.treeId
                         tabIndex=-1
-                        focusField=state.focusField
+                        focusField="form-list-selected-nodes-" + state.listId
+                        multiselectable=state.multiselect
                     />
                     <if(state.multiselect && !input.hideSubmitButton)>
                         <dropdown-button-bar
