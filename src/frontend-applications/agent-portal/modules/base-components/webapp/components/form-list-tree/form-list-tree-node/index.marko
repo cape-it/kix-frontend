@@ -24,10 +24,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         aria-label=state.node.label
         aria-selected=state.node.selected ? "true" : "false"
         aria-disabled=state.node.selectable ? "false" : "true"
+        aria-expanded=state.hasChildren ? (state.node.expanded ? 'true' : 'false') : null
+        aria-owns=state.hasChildren ? `sub-${state.nodeId}` : null
         aria-description=(
             state.node.modalDescriptor || state.node.overlay
                 ? state.translations[state.description]
-                : ""
+                : null
         )
     >
         <span class="tree-icon">

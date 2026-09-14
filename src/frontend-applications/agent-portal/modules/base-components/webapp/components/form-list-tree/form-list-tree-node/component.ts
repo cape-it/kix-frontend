@@ -68,13 +68,6 @@ class TreeNodeComponent {
 
     public hasChildren(): void {
         this.state.hasChildren = (this.state.node.children && this.state.node.children.length > 0);
-        if (this.state.hasChildren) {
-            const element = (this as any).getEl(this.state.nodeId);
-            if (element) {
-                element.setAttribute('aria-owns', `sub-${this.state.nodeId}`);
-                element.setAttribute('aria-expanded', this.state.node.expanded ? 'true' : 'false');
-            }
-        }
     }
 
     public getLabel(): string {
