@@ -87,7 +87,7 @@ export class HttpService {
                     LoggingService.getInstance().error('setUserRoleIds: role load failed', e);
                     return new ObjectResponse<Role>();
                 } finally {
-                    this.requestPromises.delete(requestKey);   // ← garantiert in ALLEN Pfaden
+                    this.requestPromises.delete(requestKey);
                 }
             })();
 
