@@ -1567,7 +1567,7 @@
 │  ├─ repository: https://github.com/DefinitelyTyped/DefinitelyTyped
 │  ├─ path: node_modules/@types/d3-scale
 │  └─ licenseFile: node_modules/@types/d3-scale/LICENSE
-├─ @types/d3-selection@3.0.11
+├─ @types/d3-selection@3.0.12
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/DefinitelyTyped/DefinitelyTyped
 │  ├─ path: node_modules/@types/d3-selection
@@ -2245,7 +2245,7 @@
 │  ├─ url: http://dustindiaz.com
 │  ├─ path: node_modules/bowser
 │  └─ licenseFile: node_modules/bowser/LICENSE
-├─ brace-expansion@1.1.18
+├─ brace-expansion@1.1.21
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/juliangruber/brace-expansion
 │  ├─ publisher: Julian Gruber
@@ -2253,7 +2253,7 @@
 │  ├─ url: http://juliangruber.com
 │  ├─ path: node_modules/brace-expansion
 │  └─ licenseFile: node_modules/babel-core/node_modules/brace-expansion/LICENSE
-├─ brace-expansion@2.1.4
+├─ brace-expansion@2.1.7
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/juliangruber/brace-expansion
 │  ├─ publisher: Julian Gruber
@@ -2261,7 +2261,7 @@
 │  ├─ url: http://juliangruber.com
 │  ├─ path: node_modules/brace-expansion
 │  └─ licenseFile: node_modules/@fastify/static/node_modules/brace-expansion/LICENSE
-├─ brace-expansion@5.0.9
+├─ brace-expansion@5.0.12
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/juliangruber/brace-expansion
 │  ├─ path: node_modules/brace-expansion
@@ -3068,7 +3068,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.427
+├─ electron-to-chromium@1.5.428
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -4429,12 +4429,9 @@
 │  ├─ repository: https://github.com/isaacs/node-mkdirp
 │  ├─ path: node_modules/mkdirp
 │  └─ licenseFile: node_modules/raptor-cache/node_modules/mkdirp/LICENSE
-├─ moment@2.30.1
+├─ moment@2.31.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/moment/moment
-│  ├─ publisher: Iskren Ivov Chernev
-│  ├─ email: iskren.chernev@gmail.com
-│  ├─ url: https://github.com/ichernev
 │  ├─ path: node_modules/moment
 │  └─ licenseFile: node_modules/moment/LICENSE
 ├─ ms@2.0.0
@@ -4892,7 +4889,7 @@
 │  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-view
 │  ├─ path: node_modules/prosemirror-view
 │  └─ licenseFile: node_modules/prosemirror-view/LICENSE
-├─ proxy-addr@2.0.7
+├─ proxy-addr@2.0.8
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/jshttp/proxy-addr
 │  ├─ publisher: Douglas Christopher Wilson
