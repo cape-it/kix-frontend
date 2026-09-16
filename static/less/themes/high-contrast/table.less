@@ -64,13 +64,16 @@
                 }
 
                 &:not(.toggle-row) {
-                    &:hover:not(.opened) {
+
+                    &:hover:not(.opened),
+                    &:focus-visible:not(.opened) {
                         background-color: @secondary-0;
                         color: @secondary-6;
                     }
                 }
 
-                &:hover {
+                &:hover,
+                &:focus-visible {
                     .content-cell {
                         a {
                             color: @secondary-6;
@@ -82,19 +85,23 @@
     }
 }
 
-.table-container>.kix-table>tbody tr:not(.toggle-row):hover:not(.opened):not(.spacer-rows):not(.empty-row) {
+.table-container>.kix-table>tbody tr:not(.toggle-row):not(.opened):not(.spacer-rows):not(.empty-row) {
 
-    >.check,
-    >.toggle {
-        >div {
-            background-color: @secondary-0;
-            color: @secondary-6;
+    &:hover,
+    &:focus-visible {
 
-            span[class^="kix-icon-"] {
+        >.check,
+        >.toggle {
+            >div {
+                background-color: @secondary-0;
                 color: @secondary-6;
-            }
-        }
 
+                span[class^="kix-icon-"] {
+                    color: @secondary-6;
+                }
+            }
+
+        }
     }
 }
 
@@ -109,14 +116,19 @@
     }
 }
 
-.table-container>.kix-table>tbody tr:not(.toggle-row):hover:not(.opened) {
-    .label-list-cell .label-item-container .label-item {
-        background-color: @secondary-1;
-        color: @secondary-6;
+.table-container>.kix-table>tbody tr:not(.toggle-row):not(.opened) {
 
-        &:hover {
-            background-color: @secondary-2;
-            color: @kix-black;
+    &:hover,
+    &:focus-visible {
+        .label-list-cell .label-item-container .label-item {
+            background-color: @secondary-1;
+            color: @secondary-6;
+
+            &:hover,
+            &:focus-visible {
+                background-color: @secondary-2;
+                color: @kix-black;
+            }
         }
     }
 }
