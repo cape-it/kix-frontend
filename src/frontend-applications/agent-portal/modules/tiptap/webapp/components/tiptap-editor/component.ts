@@ -23,6 +23,7 @@ import {
     applyLastUsedMarks,
     sanitizeTextmoduleHtml,
     sanitizeKixPlaceholderTextStyles,
+    sanitizeJobVariableTextStyles,
     embedImageSrcIntoWrapper,
     repairImageSrcFromDataAttr,
     isLikelyImageUrl,
@@ -301,8 +302,13 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                     ? rawHtml
                     : preparedHtml;
 
-            const sanitizedHtml =
+            let sanitizedHtml =
                 sanitizeKixPlaceholderTextStyles(finalHtml);
+
+            if (isJobContext()) {
+                sanitizedHtml =
+                    sanitizeJobVariableTextStyles(sanitizedHtml);
+            }
 
             return isEmptyEditorValue(sanitizedHtml)
                 ? ''
