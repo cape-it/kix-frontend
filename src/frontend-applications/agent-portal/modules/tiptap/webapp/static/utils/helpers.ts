@@ -680,6 +680,227 @@ export function sanitizeKixPlaceholderTextStyles(html: string): string {
     }
 }
 
+function splitSpanAroundJobVariableMarker(
+    span: HTMLElement,
+    marker: HTMLElement,
+): void {
+    const parent = span.parentNode;
+
+    if (!parent) {
+        return;
+    }
+
+    const beforeRange = document.createRange();
+    beforeRange.selectNodeContents(span);
+    beforeRange.setEndBefore(marker);
+
+    const afterRange = document.createRange();
+    afterRange.selectNodeContents(span);
+    afterRange.setStartAfter(marker);
+
+    const beforeFragment = beforeRange.cloneContents();
+    const afterFragment = afterRange.cloneContents();
+
+    const beforeSpan = span.cloneNode(false) as HTMLElement;
+    const afterSpan = span.cloneNode(false) as HTMLElement;
+
+    beforeSpan.appendChild(beforeFragment);
+    afterSpan.appendChild(afterFragment);
+
+    if (beforeSpan.childNodes.length) {
+        parent.insertBefore(beforeSpan, span);
+    }
+
+    parent.insertBefore(marker, span);
+
+    if (afterSpan.childNodes.length) {
+        parent.insertBefore(afterSpan, span);
+    }
+
+    span.remove();
+}
+
+function liftJobVariableMarkerOutOfSpans(
+    marker: HTMLElement,
+    root: HTMLElement,
+): void {
+    let parent = marker.parentElement;
+
+    while (parent && parent !== root) {
+        const span = parent.closest('span') as HTMLElement | null;
+
+        if (!span || span === root || !root.contains(span)) {
+            break;
+        }
+
+        splitSpanAroundJobVariableMarker(span, marker);
+        parent = marker.parentElement;
+    }
+}
+
+function sanitizeJobVariableRange(
+    root: HTMLElement,
+    from: number,
+    to: number,
+    variable: string,
+): void {
+    const index = getKixPlaceholderTextIndex(root);
+    const start = resolveKixPlaceholderPosition(index.nodes, from, false);
+    const end = resolveKixPlaceholderPosition(index.nodes, to, true);
+
+    if (!start || !end) {
+        return;
+    }
+
+    const wrappers = collectKixPlaceholderWrappers(
+        root,
+        index.nodes,
+        from,
+        to,
+    );
+
+    const range = document.createRange();
+    range.setStart(start.node, start.offset);
+    range.setEnd(end.node, end.offset);
+
+    if (range.toString() !== variable) {
+        return;
+    }
+
+    range.deleteContents();
+
+    const marker = document.createElement('span');
+    marker.setAttribute('data-kix-job-variable-marker', 'true');
+    marker.textContent = variable;
+
+    range.insertNode(marker);
+
+    liftJobVariableMarkerOutOfSpans(marker, root);
+
+    marker.replaceWith(document.createTextNode(variable));
+
+    wrappers
+        .reverse()
+        .forEach(removeEmptyKixPlaceholderWrapper);
+
+    root.normalize();
+}
+
+interface JobVariableMatch {
+    from: number;
+    to: number;
+    value: string;
+}
+
+function findJobVariableMatches(text: string): JobVariableMatch[] {
+    const matches: JobVariableMatch[] = [];
+    let index = text.indexOf('${');
+
+    while (index !== -1) {
+        const from = index;
+        let depth = 1;
+        let quote: string | null = null;
+        let escaped = false;
+        let to: number | null = null;
+
+        for (let cursor = index + 2; cursor < text.length; cursor++) {
+            const character = text[cursor];
+
+            if (quote) {
+                if (escaped) {
+                    escaped = false;
+                    continue;
+                }
+
+                if (character === '\\') {
+                    escaped = true;
+                    continue;
+                }
+
+                if (character === quote) {
+                    quote = null;
+                }
+
+                continue;
+            }
+
+            if (character === '"' || character === '\'') {
+                quote = character;
+                continue;
+            }
+
+            if (character === '{') {
+                depth++;
+                continue;
+            }
+
+            if (character === '}') {
+                depth--;
+
+                if (depth === 0) {
+                    to = cursor + 1;
+                    break;
+                }
+            }
+        }
+
+        if (to !== null && to > from + 3) {
+            matches.push({
+                from,
+                to,
+                value: text.slice(from, to),
+            });
+        }
+
+        const nextSearchPosition = to ?? index + 2;
+        index = text.indexOf('${', nextSearchPosition);
+    }
+
+    return matches;
+}
+
+function sanitizeJobVariablesInBlock(root: HTMLElement): void {
+    const index = getKixPlaceholderTextIndex(root);
+    const matches = findJobVariableMatches(index.text);
+
+    matches
+        .sort((first, second) => second.from - first.from)
+        .forEach((variableMatch) => {
+            sanitizeJobVariableRange(
+                root,
+                variableMatch.from,
+                variableMatch.to,
+                variableMatch.value,
+            );
+        });
+}
+
+export function sanitizeJobVariableTextStyles(html: string): string {
+    if (!html || !html.includes('${')) {
+        return html;
+    }
+
+    try {
+        const container = document.createElement('div');
+        container.innerHTML = html;
+
+        const blockSelector =
+            'p, h1, h2, h3, h4, h5, h6, li, td, th, blockquote, pre';
+
+        const blocks = Array.from(
+            container.querySelectorAll<HTMLElement>(blockSelector),
+        ).filter((block) => !block.querySelector(blockSelector));
+
+        (blocks.length ? blocks : [container]).forEach(
+            sanitizeJobVariablesInBlock,
+        );
+
+        return container.innerHTML;
+    } catch {
+        return html;
+    }
+}
+
 export function embedImageSrcIntoWrapper(html: string): string {
     if (!html) return html;
 
