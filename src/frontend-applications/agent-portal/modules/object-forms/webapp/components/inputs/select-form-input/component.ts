@@ -178,7 +178,10 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public keydown(event: any): void {
-        if (event.key === 'Enter' && this.formValue.freeText) {
+        if (
+            event.key === 'Enter' && this.formValue.freeText &&
+            !this.formValue.treeHandler?.hasNavigationNode() // prevent set if navigationNode is "marked"
+        ) {
             const value = event?.target?.value?.trim();
             if (Array.isArray(this.formValue.value) && this.formValue.multiselect) {
                 if (!this.formValue.value.some((fv) => fv === value)) {
