@@ -11,7 +11,6 @@ import * as chai from 'chai';
 import chaiAsPromised from 'chai-as-promised';
 import { doSSOLogin } from '../routes/SSOAuthentication';
 import { UserType } from '../../modules/user/model/UserType';
-import { APIHeader } from '../api/APIHeader';
 import { AuthenticationService } from '../../../../server/services/AuthenticationService';
 import { IncomingHttpHeaders } from 'http';
 import { MFAToken } from '../../modules/multifactor-authentication/model/MFAToken';
@@ -30,7 +29,7 @@ describe('SSO Authentication', () => {
 
         const reply = {
             cookie: (name: string, value: any, options: any) => {
-                expect(name).equals('authNegotiationDone');
+                expect(name).equals('agent-portal-authNegotiationDone');
                 expect(value).true;
                 expect(options.httpOnly).true;
                 expect(options.path).equals('/');
@@ -60,12 +59,22 @@ describe('SSO Authentication', () => {
     describe('Request with authNegotiationDone cookie but without authorization', () => {
         const request = {
             cookies: {
-                authNegotiationDone: true
+                'agent-portal-authNegotiationDone': true
             },
             headers: {}
         };
 
-        const reply = {}
+        const reply = {
+            cookie: (name: string, value: any, options: any) => {
+                expect(name).equals('agent-portal-authNoSSO');
+                expect(value).true;
+                expect(options.httpOnly).true;
+                expect(options.path).equals('/');
+            },
+            clearCookie: (name: string) => {
+                expect(name).equals('agent-portal-authNegotiationDone');
+            }
+        }
 
         it('Should return false -> Login Page should be loaded.', async () => {
             const ssoSuccess = await doSSOLogin(request as any, reply as any, true, '', UserType.AGENT, 'agent-portal');
@@ -77,12 +86,19 @@ describe('SSO Authentication', () => {
     describe('Request with authNoSSO cookie but without authorization', () => {
         const request = {
             cookies: {
-                authNoSSO: true
+                'agent-portal-authNoSSO': true
             },
             headers: {}
         };
 
-        const reply = {}
+        const reply = {
+            cookie: (name: string, value: any, options: any) => {
+                expect(name).equals('agent-portal-authNoSSO');
+                expect(value).true;
+                expect(options.httpOnly).true;
+                expect(options.path).equals('/');
+            }
+        }
 
         it('Should return false -> Login Page should be loaded.', async () => {
             const ssoSuccess = await doSSOLogin(request as any, reply as any, true, '', UserType.AGENT, 'agent-portal');
@@ -135,6 +151,9 @@ describe('SSO Authentication', () => {
         };
 
         const reply = {
+            clearCookie: (name: string) => {
+                expect(name).equals('agent-portal-authNegotiationDone');
+            },
             redirect: (route: string) => {
                 expect(route).equals('/tickets/3');
             }
