@@ -53,9 +53,6 @@ async function login(req: FastifyRequest, reply: FastifyReply): Promise<void> {
 
 // eslint-disable-next-line max-lines-per-function
 async function routeToLoginPage(req: FastifyRequest, reply: FastifyReply): Promise<void> {
-    (reply as any).clearCookie('authNegotiationDone');
-    (reply as any).cookie('authNoSSO', true, { httpOnly: true, path: '/' });
-
     if (req.headers['x-forwarded-for']) {
         (reply as any).cookie('x-forwarded-for', req.headers['x-forwarded-for'], { httpOnly: true, path: '/' });
     }

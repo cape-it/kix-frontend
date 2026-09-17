@@ -21,16 +21,18 @@ export async function doSSOLogin(
     let authType = '';
     let negotiationToken = '';
 
-    if (ssoEnabled) {
+    if (ssoEnabled && !(req as any).cookies[`${application}-authNoSSO`]) {
         // check if we already have a negotiate token
         const authorization = req.headers['authorization'];
         if (typeof authorization === 'string' && authorization.split(' ')[0] === 'Negotiate') {
             // already negotiated (SSO)
             negotiationToken = authorization.split(' ')[1];
             authType = 'negotiate token (SSO)';
-        } else if (!(req as any).cookies.authNegotiationDone && !(req as any).cookies.authNoSSO) {
+        } else if (!(req as any).cookies[`${application}-authNegotiationDone`]) {
             // no token - start the negotiation process
-            (reply as any).cookie('authNegotiationDone', true, { httpOnly: true, path: '/' });
+            (reply as any).cookie(
+                `${application}-authNegotiationDone`, true, { httpOnly: true, path: '/' }
+            );
             reply.header('WWW-Authenticate', 'Negotiate');
             reply.status(401);
             reply.type('text/html; charset=utf-8');
@@ -46,6 +48,8 @@ export async function doSSOLogin(
             );
             return true;
         }
+
+        (reply as any).clearCookie(`${application}-authNegotiationDone`);
     }
 
     let user = '';
@@ -62,16 +66,18 @@ export async function doSSOLogin(
             LoggingService.getInstance().error('Error when trying to login with ' + authType);
             return null;
         });
-        if (!token) {
-            return false;
+        if (token) {
+            AuthenticationService.setSessionCookie(req, application, token);
+            const url = APIUtil.getQueryValue(req, 'redirectUrl');
+            const redirectUrl = url ? decodeURIComponent(url) : '/';
+            reply.redirect(`${baseRoute}${redirectUrl}`);
+            return true;
         }
-
-        AuthenticationService.setSessionCookie(req, application, token);
-        const url = APIUtil.getQueryValue(req, 'redirectUrl');
-        const redirectUrl = url ? decodeURIComponent(url) : '/';
-        reply.redirect(`${baseRoute}${redirectUrl}`);
-        return true;
     }
+
+    (reply as any).cookie(
+        `${application}-authNoSSO`, true, { httpOnly: true, path: '/' }
+    );
 
     return false;
 }
