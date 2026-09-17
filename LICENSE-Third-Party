@@ -3769,7 +3769,7 @@
 │  ├─ url: http://ljharb.codes
 │  ├─ path: node_modules/is-callable
 │  └─ licenseFile: node_modules/is-callable/LICENSE
-├─ is-core-module@2.16.2
+├─ is-core-module@2.17.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/inspect-js/is-core-module
 │  ├─ publisher: Jordan Harband
@@ -5979,7 +5979,7 @@
 │  ├─ email: github@smayr.name
 │  ├─ path: node_modules/whatwg-url
 │  └─ licenseFile: node_modules/whatwg-url/LICENSE.txt
-├─ which-typed-array@1.1.22
+├─ which-typed-array@1.1.23
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/inspect-js/which-typed-array
 │  ├─ publisher: Jordan Harband
