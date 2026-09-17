@@ -157,6 +157,10 @@ export class TreeHandler {
         }
     }
 
+    public hasNavigationNode(): boolean {
+        return Boolean(this.navigationHandler.findNavigationNode());
+    }
+
     public setTree(tree: TreeNode[], filterValue?: string, keepSelection?: boolean, filterSelection?: boolean): void {
         this.tree = tree?.filter((n) => n !== null && typeof n !== 'undefined');
         if (!keepSelection) {
