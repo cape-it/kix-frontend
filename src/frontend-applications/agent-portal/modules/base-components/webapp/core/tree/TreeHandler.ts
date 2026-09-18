@@ -371,8 +371,8 @@ export class TreeHandler {
     }
 
     public destroy(): void {
-        if (this.keyListenerElement) {
-            this.keyListenerElement.removeEventListener('keydown', this.navigationHandler);
+        if (this.keyListenerElement && this.keyListener) {
+            this.keyListenerElement.removeEventListener('keydown', this.keyListener);
         }
     }
 

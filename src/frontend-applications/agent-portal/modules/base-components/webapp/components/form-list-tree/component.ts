@@ -16,6 +16,7 @@ class TreeComponent {
     private state: ComponentState;
     private updateTimeout: any;
     private treeHandler: TreeHandler;
+    private containerElement: HTMLElement;
 
     public onCreate(input: any): void {
         this.state = new ComponentState();
@@ -30,12 +31,11 @@ class TreeComponent {
 
     public async onMount(): Promise<void> {
         this.treeHandler = TreeService.getInstance().getTreeHandler(this.state.treeId);
-        const containerElement = document.getElementsByClassName('source-target')[0] as HTMLElement;
+        this.containerElement = document.getElementsByClassName('source-target')[0] as HTMLElement;
         if (this.treeHandler) {
-            this.treeHandler.active = true;
-            if (containerElement) {
-                this.treeHandler.setKeyListenerElement(containerElement);
-                this.state.focusField = containerElement.id;
+            if (this.containerElement) {
+                this.treeHandler.setKeyListenerElement(this.containerElement);
+                this.state.focusField = this.containerElement.id;
             }
             this.treeHandler.registerListener(
                 IdService.generateDateBasedId(this.state.treeId),
@@ -49,8 +49,8 @@ class TreeComponent {
     }
 
     public onDestroy(): void {
-        if (this.treeHandler) {
-            this.treeHandler.active = false;
+        if (this.treeHandler && this.containerElement) {
+            this.treeHandler.destroy();
         }
     }
 
