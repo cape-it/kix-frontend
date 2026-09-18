@@ -2213,7 +2213,7 @@
 │  ├─ email: t.jameson.little@gmail.com
 │  ├─ path: node_modules/base64-js
 │  └─ licenseFile: node_modules/base64-js/LICENSE
-├─ baseline-browser-mapping@2.11.24
+├─ baseline-browser-mapping@2.11.25
 │  ├─ licenses: Apache-2.0
 │  ├─ repository: https://github.com/web-platform-dx/baseline-browser-mapping
 │  ├─ path: node_modules/baseline-browser-mapping
@@ -3068,7 +3068,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.430
+├─ electron-to-chromium@1.5.431
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -4884,7 +4884,7 @@
 │  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-transform
 │  ├─ path: node_modules/prosemirror-transform
 │  └─ licenseFile: node_modules/prosemirror-transform/LICENSE
-├─ prosemirror-view@1.42.3
+├─ prosemirror-view@1.42.4
 │  ├─ licenses: MIT
 │  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-view
 │  ├─ path: node_modules/prosemirror-view
@@ -5597,9 +5597,9 @@
 │  ├─ url: https://sindresorhus.com
 │  ├─ path: node_modules/strip-json-comments
 │  └─ licenseFile: node_modules/strip-json-comments/license
-├─ style-mod@4.1.3
+├─ style-mod@4.1.4
 │  ├─ licenses: MIT
-│  ├─ repository: https://github.com/marijnh/style-mod
+│  ├─ repository: git+https://code.haverbeke.berlin/marijn/style-mod
 │  ├─ publisher: Marijn Haverbeke
 │  ├─ email: marijn@haverbeke.berlin
 │  ├─ path: node_modules/style-mod
