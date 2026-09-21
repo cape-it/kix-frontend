@@ -71,8 +71,8 @@ export class ToastUtil {
     }
 
     public static showConfirmModal(modalSettings: ModalSettings): void {
-        const toastArea = document.getElementById('kix-toast-area');
-        if (toastArea) {
+        const modalArea = document.getElementById('kix-modal-area');
+        if (modalArea) {
             const focusOnCloseElement = document.activeElement;
             const confirmModalId = 'confirm-modal';
 
@@ -102,7 +102,7 @@ export class ToastUtil {
 
             const template = KIXModulesService.getComponentTemplate(confirmModalId);
             const content = template?.default?.renderSync(modalSettings);
-            content.appendTo(toastArea);
+            content.appendTo(modalArea);
 
             templateModal = new bootstrap.Modal(`#${confirmModalId}`);
             templateModal.show();
