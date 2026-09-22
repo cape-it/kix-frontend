@@ -1014,7 +1014,7 @@
 │  ├─ email: marijn@haverbeke.berlin
 │  ├─ path: node_modules/@lezer/common
 │  └─ licenseFile: node_modules/@lezer/common/LICENSE
-├─ @lezer/css@1.3.6
+├─ @lezer/css@1.3.7
 │  ├─ licenses: MIT
 │  ├─ repository: git+https://code.haverbeke.berlin/lezer/css
 │  ├─ publisher: Marijn Haverbeke
@@ -1120,7 +1120,7 @@
 │  ├─ email: dpiercey@ebay.com
 │  ├─ path: node_modules/@marko/fastify
 │  └─ licenseFile: node_modules/@marko/fastify/LICENSE
-├─ @marko/runtime-tags@6.3.51
+├─ @marko/runtime-tags@6.3.52
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ path: node_modules/@marko/runtime-tags
@@ -1142,14 +1142,14 @@
 │  ├─ repository: https://github.com/remirror/remirror
 │  ├─ path: node_modules/@remirror/core-constants
 │  └─ licenseFile: node_modules/@remirror/core-constants/LICENSE
-├─ @scalar/client-side-rendering@0.4.1
+├─ @scalar/client-side-rendering@0.4.2
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/scalar/scalar
 │  ├─ publisher: Scalar
 │  ├─ url: https://github.com/scalar
 │  ├─ path: node_modules/@scalar/client-side-rendering
 │  └─ licenseFile: node_modules/@scalar/client-side-rendering/LICENSE
-├─ @scalar/fastify-api-reference@1.69.2
+├─ @scalar/fastify-api-reference@1.70.0
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/scalar/scalar
 │  ├─ publisher: Scalar
@@ -1170,14 +1170,14 @@
 │  ├─ url: https://github.com/scalar
 │  ├─ path: node_modules/@scalar/json-magic
 │  └─ licenseFile: node_modules/@scalar/json-magic/LICENSE
-├─ @scalar/json-schema-validator@0.1.2
+├─ @scalar/json-schema-validator@0.1.3
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/scalar/scalar
 │  ├─ publisher: Scalar
 │  ├─ url: https://github.com/scalar
 │  ├─ path: node_modules/@scalar/json-schema-validator
 │  └─ licenseFile: node_modules/@scalar/json-schema-validator/LICENSE
-├─ @scalar/openapi-parser@0.29.3
+├─ @scalar/openapi-parser@0.29.4
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/scalar/scalar
 │  ├─ publisher: Scalar
@@ -1198,7 +1198,7 @@
 │  ├─ url: https://github.com/scalar
 │  ├─ path: node_modules/@scalar/openapi-upgrader
 │  └─ licenseFile: node_modules/@scalar/openapi-upgrader/LICENSE
-├─ @scalar/openapi-validator@0.1.2
+├─ @scalar/openapi-validator@0.1.3
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/scalar/scalar
 │  ├─ publisher: Scalar
@@ -1212,7 +1212,7 @@
 │  ├─ url: https://github.com/scalar
 │  ├─ path: node_modules/@scalar/schemas
 │  └─ licenseFile: node_modules/@scalar/schemas/README.md
-├─ @scalar/types@0.20.0
+├─ @scalar/types@0.20.1
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/scalar/scalar
 │  ├─ publisher: Scalar
@@ -3068,7 +3068,7 @@
 │  ├─ url: http://jongleberry.com
 │  ├─ path: node_modules/ee-first
 │  └─ licenseFile: node_modules/ee-first/LICENSE
-├─ electron-to-chromium@1.5.433
+├─ electron-to-chromium@1.5.434
 │  ├─ licenses: ISC
 │  ├─ repository: https://github.com/Kilian/electron-to-chromium
 │  ├─ publisher: Kilian Valkhof
@@ -4279,7 +4279,7 @@
 │  ├─ email: pnidem@gmail.com
 │  ├─ path: node_modules/marko-loader
 │  └─ licenseFile: node_modules/marko-loader/LICENSE
-├─ marko@5.39.40
+├─ marko@5.39.41
 │  ├─ licenses: MIT
 │  ├─ repository: https://github.com/marko-js/marko
 │  ├─ publisher: Patrick Steele-Idem
@@ -4839,7 +4839,7 @@
 │  ├─ repository: https://github.com/prosemirror/prosemirror-keymap
 │  ├─ path: node_modules/prosemirror-keymap
 │  └─ licenseFile: node_modules/prosemirror-keymap/LICENSE
-├─ prosemirror-markdown@1.13.7
+├─ prosemirror-markdown@1.13.8
 │  ├─ licenses: MIT
 │  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-markdown
 │  ├─ path: node_modules/prosemirror-markdown
@@ -4849,7 +4849,7 @@
 │  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-menu
 │  ├─ path: node_modules/prosemirror-menu
 │  └─ licenseFile: node_modules/prosemirror-menu/LICENSE
-├─ prosemirror-model@1.25.11
+├─ prosemirror-model@1.25.12
 │  ├─ licenses: MIT
 │  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-model
 │  ├─ path: node_modules/prosemirror-model
@@ -4884,7 +4884,7 @@
 │  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-transform
 │  ├─ path: node_modules/prosemirror-transform
 │  └─ licenseFile: node_modules/prosemirror-transform/LICENSE
-├─ prosemirror-view@1.42.4
+├─ prosemirror-view@1.42.5
 │  ├─ licenses: MIT
 │  ├─ repository: git+https://code.haverbeke.berlin/prosemirror/prosemirror-view
 │  ├─ path: node_modules/prosemirror-view
