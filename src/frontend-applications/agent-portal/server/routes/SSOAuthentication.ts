@@ -33,6 +33,7 @@ export async function doSSOLogin(
             (reply as any).cookie(
                 `${application}-authNegotiationDone`, true, { httpOnly: true, path: '/' }
             );
+            AuthenticationService.deleteSessionCookie(req, application);
             reply.header('WWW-Authenticate', 'Negotiate');
             reply.status(401);
             reply.type('text/html; charset=utf-8');

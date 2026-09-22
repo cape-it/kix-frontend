@@ -22,6 +22,17 @@ const expect = chai.expect;
 describe('SSO Authentication', () => {
 
     describe('Request with empty cookies and headers (initial site call)', () => {
+        let originalDeleteSessionCookie;
+
+        before(() => {
+            originalDeleteSessionCookie = AuthenticationService.deleteSessionCookie;
+
+            AuthenticationService.deleteSessionCookie = (request: FastifyRequest, application: string): void => {
+                expect(request).not.undefined;
+                expect(application).equals('agent-portal');
+            }
+        });
+
         const request = {
             cookies: {},
             headers: {}
@@ -52,6 +63,10 @@ describe('SSO Authentication', () => {
         it('Should redirect to auth page and start negotiation process.', async () => {
             const ssoSuccess = await doSSOLogin(request as any, reply as any, true, '', UserType.AGENT, 'agent-portal');
             expect(ssoSuccess).true;
+        })
+
+        after(() => {
+            AuthenticationService.deleteSessionCookie = originalDeleteSessionCookie;
         })
 
     });
@@ -156,6 +171,9 @@ describe('SSO Authentication', () => {
             },
             redirect: (route: string) => {
                 expect(route).equals('/tickets/3');
+            },
+            clearCookie: (cookie: string) => {
+                expect(cookie).equals('authNegotiationDone');
             }
         }
 

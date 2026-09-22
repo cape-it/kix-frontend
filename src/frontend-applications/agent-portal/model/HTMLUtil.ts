@@ -104,12 +104,12 @@ export class HTMLUtil {
                     ${additionalHeader.join('\n')}
                     ${isNoteArticle ? `<link rel="stylesheet" href="${baseRoute}/static/applications/application/lasso-less.css">` : ''}
                     ${isNoteArticle ? `<link rel="stylesheet" href="${baseRoute}/static/article.css">` : ''}
-            </head>
-            <body>
+                </head>
+                <body>
                     ${content}
-        </body>
+                </body>
             </html>
-                `;
+        `;
     }
 
 }

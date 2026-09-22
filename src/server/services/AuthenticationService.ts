@@ -227,4 +227,8 @@ export class AuthenticationService {
         (req as any)[`${application}-session`].options({ secure: isHTTPS });
     }
 
+    public static deleteSessionCookie(req: FastifyRequest, application: string): void {
+        (req as any)[`${application}-session`].delete();
+    }
+
 }
