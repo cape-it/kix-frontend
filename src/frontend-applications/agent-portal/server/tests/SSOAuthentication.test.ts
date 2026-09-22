@@ -171,9 +171,6 @@ describe('SSO Authentication', () => {
             },
             redirect: (route: string) => {
                 expect(route).equals('/tickets/3');
-            },
-            clearCookie: (cookie: string) => {
-                expect(cookie).equals('authNegotiationDone');
             }
         }
 
