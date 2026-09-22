@@ -64,6 +64,7 @@ class TabLaneComponent extends AbstractMarkoComponent<ComponentState> {
                     translatedTitle, object
                 );
                 this.tabTitles.set(tab.instanceId, titleWithPlaceholder || translatedTitle);
+                tab['initials'] = this.getTabInitials(tab.instanceId);
             }
 
             if (tabId) {
@@ -101,6 +102,7 @@ class TabLaneComponent extends AbstractMarkoComponent<ComponentState> {
                         const object = await this.context?.getObject();
                         const newTitle = await TranslationService.translate(data.title, object);
                         this.tabTitles.set(tab.instanceId, newTitle);
+                        tab['initials'] = this.getTabInitials(tab.instanceId);
                         if (data.icon) {
                             this.tabIcons.set(tab.instanceId, data.icon);
                         }
@@ -210,6 +212,15 @@ class TabLaneComponent extends AbstractMarkoComponent<ComponentState> {
         return this.tabIcons.has(tab.instanceId)
             ? this.tabIcons.get(tab.instanceId)
             : icon;
+    }
+
+    private getTabInitials(instanceId: string): string {
+        if (this.tabTitles.has(instanceId)) {
+            let title = this.tabTitles.get(instanceId);
+            title = title.replace(/\([^()]*\)\s*/, '').trim();
+            return title.split(/\s+/).map((n) => n.trim().substring(0, 1).toUpperCase()).join('');
+        }
+        return null;
     }
 
     public keydown(event: any): void {
