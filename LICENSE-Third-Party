@@ -742,7 +742,7 @@
 │  ├─ url: http://marijnhaverbeke.nl
 │  ├─ path: node_modules/@codemirror/search
 │  └─ licenseFile: node_modules/@codemirror/search/LICENSE
-├─ @codemirror/state@6.7.5
+├─ @codemirror/state@6.7.6
 │  ├─ licenses: MIT
 │  ├─ repository: git+https://code.haverbeke.berlin/codemirror/state
 │  ├─ publisher: Marijn Haverbeke
@@ -750,7 +750,7 @@
 │  ├─ url: http://marijnhaverbeke.nl
 │  ├─ path: node_modules/@codemirror/state
 │  └─ licenseFile: node_modules/@codemirror/state/LICENSE
-├─ @codemirror/view@6.43.12
+├─ @codemirror/view@6.43.13
 │  ├─ licenses: MIT
 │  ├─ repository: git+https://code.haverbeke.berlin/codemirror/view
 │  ├─ publisher: Marijn Haverbeke
