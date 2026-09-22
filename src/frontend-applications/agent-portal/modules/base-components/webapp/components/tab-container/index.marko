@@ -40,16 +40,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             title=component.getTitle(tab)
                             on-click("tabClicked", tab)
                         >
-                            <if(component.getIcon(tab))>
-                                <icon
-                                    icon=component.getIcon(tab)
-                                    showUnknown=false
-                                />
-                            </if>
+                            <icon
+                                icon=component.getIcon(tab)
+                                showUnknown=false
+                                iconInitials=tab.initials || ""
+                            />
                             <span
-                                class={
-                                    "no-icon": !component.getIcon(tab),
-                                }
                                 role=(
                                     component.isActiveTab(tab.instanceId)
                                         ? "heading"

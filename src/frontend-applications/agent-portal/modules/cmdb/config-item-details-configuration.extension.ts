@@ -118,7 +118,7 @@ class Extension extends KIXExtension implements IConfigurationExtension {
                     )
                 ]
             ),
-            false, true, null, false
+            false, true, 'kix-icon-ci', false
         );
         configurations.push(configItemInfoLaneTab);
 
@@ -171,7 +171,7 @@ class Extension extends KIXExtension implements IConfigurationExtension {
             'table-widget', 'Translatable#Overview Versions',
             ['config-item-version-compare-action', 'config-item-print-selection-action'],
             new ConfigurationDefinition('config-item-details-version-list-table-widget', ConfigurationType.TableWidget),
-            null, false, true, WidgetSize.BOTH, true
+            null, false, true, null, true
         );
         configurations.push(configItemVersionLane);
 

@@ -18,6 +18,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     private icon: ObjectIcon;
     private object: string;
     private objectId: string;
+    private iconInterval: any;
 
     public onCreate(input: any): void {
         super.onCreate(input);
@@ -29,6 +30,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         this.icon = input.icon;
         this.state.showUnknown = typeof input.showUnknown !== 'undefined' ? input.showUnknown : false;
         this.state.tooltip = input.tooltip;
+        this.state.iconInitials = input.iconInitials || null;
         this.setIcon(this.icon);
     }
 
@@ -36,17 +38,37 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         await super.onMount();
         await this.setIcon(this.icon);
         setTimeout(() => this.state.prepared = true, 25);
+
+        if (this.state.showInitials) {
+            this.iconInterval = setInterval(() => {
+                const svg = (this as any).getEl(this.state.iconId);
+                if (svg) {
+                    const bbox = svg.querySelector('text').getBBox();
+                    /* Apply bounding box values to SVG element as viewBox */
+                    svg.setAttribute('viewBox', [bbox.x, bbox.y, bbox.width, bbox.height].join(' '));
+                    clearInterval(this.iconInterval);
+                    this.iconInterval = null;
+
+                }
+            }, 50);
+        }
     }
 
     private async setIcon(icon: ObjectIcon | string): Promise<void> {
-        if (typeof icon === 'string') {
+        if (
+            typeof icon === 'string'
+            && icon !== ''
+        ) {
             this.state.base64 = false;
             this.state.content = icon;
             this.state.srcPath = null;
             this.state.contentType = null;
-        } else if (icon) {
+            this.state.showInitials = false;
+        }
+        else if (icon) {
 
             const contextObject = await this.context?.getObject();
+            this.state.showInitials = false;
 
             if (icon.tooltip) {
                 this.state.tooltip = await PlaceholderService.getInstance().replacePlaceholders(
@@ -76,10 +98,21 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                         );
                         this.state.content = null;
                     }
-                } else {
+                }
+                else {
                     this.setFallback();
                 }
             }
+        }
+        else if (
+            this.state.iconInitials
+            && !this.state.showInitials
+        ) {
+            this.state.showInitials = true;
+            this.state.base64 = false;
+            this.state.content = this.state.iconInitials;
+            this.state.contentType = null;
+            this.state.srcPath = null;
         }
     }
 
@@ -103,9 +136,11 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         return false;
     }
 
-
     public onDestroy(): void {
         super.onDestroy();
+        if (this.iconInterval) {
+            clearInterval(this.iconInterval);
+        }
     }
 
     public async setFallback(): Promise<void> {

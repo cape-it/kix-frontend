@@ -18,6 +18,18 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             class="svg-icon"
         >
     </if>
+    <else-if(state.showInitials)>
+        <svg
+            id=input.id
+            style=input.style
+            class='icon-initial'
+            aria-hidden="true"
+            role="presentation"
+            key=state.iconId
+        >
+            <text>${state.content}</text>
+        </svg>
+    </else-if>
     <else>
         <span
             id=input.id

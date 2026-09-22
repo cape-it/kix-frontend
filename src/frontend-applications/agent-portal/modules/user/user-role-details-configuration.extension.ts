@@ -38,7 +38,7 @@ class Extension extends KIXExtension implements IConfigurationExtension {
         const userRoleInfoWidget = new WidgetConfiguration(
             'user-role-details-info-widget', 'User role info widget', ConfigurationType.Widget,
             'user-role-info-widget', 'Translatable#Role Information', [], null, null,
-            false, true, WidgetSize.BOTH, false
+            false, true, null, false
         );
         configurations.push(userRoleInfoWidget);
 

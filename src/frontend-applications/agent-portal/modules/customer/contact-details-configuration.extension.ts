@@ -343,7 +343,7 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
                         ]
                     )
                 ]
-            ), false, true, null, false
+            ), false, true, 'kix-icon-man-bubble', false
         );
         configurations.push(contactInfoWidget);
 

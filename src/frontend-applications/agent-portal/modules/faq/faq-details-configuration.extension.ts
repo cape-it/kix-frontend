@@ -151,7 +151,7 @@ class Extension extends KIXExtension implements IConfigurationExtension {
                         ]
                     }
                 ]
-            ), false, true, null, false
+            ), false, true, 'kix-icon-faq', false
         );
         configurations.push(faqInfoWidget);
 
