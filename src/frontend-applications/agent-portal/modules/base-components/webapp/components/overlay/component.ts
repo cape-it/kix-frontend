@@ -259,24 +259,33 @@ class OverlayComponent extends AbstractMarkoComponent {
             }
         }
     }
-
+    private leftPositionTimeout: ReturnType<typeof setTimeout> = null;
     private setLeftPosition(overlay: any = (this as any).getEl('overlay')): void {
         if (overlay) {
-            if (this.position[0]) {
-                if (this.position[0] + overlay.offsetWidth > document.body.offsetWidth + window.scrollX) {
-                    // -7 to move it more to click target
-                    // but not to much else it could be behind left screen border on small screens / high zoom levels
-                    this.position[0] = document.body.offsetWidth + window.scrollX - overlay.offsetWidth - 7;
-                }
-            } else {
-                this.position[0]
-                    = Math.floor(document.body.offsetWidth / 2) - Math.floor(overlay.offsetWidth / 2);
+            // small timeout, because overlay class change takes effect with some delay (content could need more width)
+            if (this.leftPositionTimeout) {
+                clearTimeout(this.leftPositionTimeout);
             }
-            overlay.style.left = this.position[0] + 'px';
+            this.leftPositionTimeout = setTimeout(() => {
+                if (!this.position || !this.position.length) {
+                    this.position = [null, null];
+                }
+                if (this.position[0]) {
+                    if (this.position[0] + overlay.offsetWidth > document.body.offsetWidth + window.scrollX) {
+                        // -7 to move it more to click target
+                        // but not to much else it could be behind left screen border on small screens/high zoom levels
+                        this.position[0] = document.body.offsetWidth + window.scrollX - overlay.offsetWidth - 7;
+                    }
+                } else {
+                    this.position[0]
+                        = Math.floor(document.body.offsetWidth / 2) - Math.floor(overlay.offsetWidth / 2);
+                }
+                overlay.style.left = this.position[0] + 'px';
+            }, 10);
         }
     }
 
-    private topPositionTimeout = null;
+    private topPositionTimeout: ReturnType<typeof setTimeout> = null;
     private setTopPosition(overlay: any = (this as any).getEl('overlay')): void {
         if (overlay) {
             // small timeout, because overlay class change takes effect with some delay (content could need more height)
