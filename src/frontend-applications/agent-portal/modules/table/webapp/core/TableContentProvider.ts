@@ -32,6 +32,7 @@ import { Table } from '../../model/Table';
 import { TableValue } from '../../model/TableValue';
 import { TableFactoryService } from './factory/TableFactoryService';
 import { CollectionManager } from '../../../../api-client/object/CollectionManager';
+import { IColumnConfiguration } from '../../../../model/configuration/IColumnConfiguration';
 
 export class TableContentProvider<T = any> implements ITableContentProvider<T> {
 
@@ -167,12 +168,10 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
         if (this.objects) {
             objects = this.objects;
         } else if (this.table.getTableConfiguration().searchId) {
-            const hasDFColumn = this.hasDFColumnConfigured();
-            const includes = hasDFColumn ? [KIXObjectProperty.DYNAMIC_FIELDS] : [];
             const additionalFilter = this.filter ? JSON.parse(this.filter) : undefined;
             objects = await SearchService.getInstance().executeSearchCache(
                 this.table.getTableConfiguration().searchId, undefined, undefined, undefined, undefined,
-                includes, this.currentLoadLimit, this.loadingOptions?.searchLimit, this.sort, additionalFilter
+                undefined, this.currentLoadLimit, this.loadingOptions?.searchLimit, this.sort, additionalFilter
             ).catch(() => []);
             this.totalCount = CollectionManager.getInstance().getCollectionsCount(
                 this.table.getTableConfiguration().searchId
@@ -375,8 +374,14 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
             loadingOptions.query = preparedQuery;
         }
 
-        const hasDFInclude = loadingOptions?.includes?.some((i) => i === KIXObjectProperty.DYNAMIC_FIELDS);
+        this.setDFLoadingOptions(loadingOptions);
 
+        await TableFactoryService.getInstance().prepareTableLoadingOptions(loadingOptions, this.table);
+        return loadingOptions;
+    }
+
+    public setDFLoadingOptions(loadingOptions: KIXObjectLoadingOptions): void {
+        const hasDFInclude = loadingOptions?.includes?.some((i) => i === KIXObjectProperty.DYNAMIC_FIELDS);
         if (!hasDFInclude && this.hasDFColumnConfigured()) {
             if (Array.isArray(loadingOptions.includes)) {
                 loadingOptions.includes.push(KIXObjectProperty.DYNAMIC_FIELDS);
@@ -384,9 +389,13 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
                 loadingOptions.includes = [KIXObjectProperty.DYNAMIC_FIELDS];
             }
         }
+    }
 
-        await TableFactoryService.getInstance().prepareTableLoadingOptions(loadingOptions, this.table);
-        return loadingOptions;
+    protected getDFColumnConfigured(): IColumnConfiguration[] {
+        let columns: IColumnConfiguration[] = [];
+        const tableColumns = this.table?.getTableConfiguration()?.tableColumns || [];
+        columns = tableColumns?.filter((tc) => KIXObjectService.getDynamicFieldName(tc.property));
+        return columns;
     }
 
     private hasDFColumnConfigured(): boolean {

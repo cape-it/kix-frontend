@@ -42,6 +42,9 @@ import { WidgetService } from '../modules/base-components/webapp/core/WidgetServ
 import { LoadingOptionsUtil } from './LoadingOptionsUtil';
 import { ApplicationEvent } from '../modules/base-components/webapp/core/ApplicationEvent';
 import { BrowserUtil } from '../modules/base-components/webapp/core/BrowserUtil';
+import { KIXObjectProperty } from './kix/KIXObjectProperty';
+import { CalendarConfiguration } from '../modules/calendar/webapp/core/CalendarConfiguration';
+import { ConfigurationType } from './configuration/ConfigurationType';
 
 export abstract class Context {
 
@@ -804,6 +807,41 @@ export abstract class Context {
         return contextId === this.descriptor.contextId && objectId === contextObjectId;
     }
 
+    public async prepareDynamicFieldFilter(
+        instanceId?: string
+    ): Promise<string[]> {
+        let widget = null;
+        let dynamicFields: string[] = [];
+        if (!instanceId) {
+            widget = await this.getContent();
+            if (Array.isArray(widget) && widget.length) {
+                widget = widget[0].configuration;
+            }
+        }
+        else {
+            widget = await this.getWidgetConfiguration(instanceId);
+        }
+
+        if (widget) {
+            if (widget?.configuration?.type === ConfigurationType.TableWidget) {
+                const table = widget?.configuration?.configuration as TableConfiguration;
+                const columns = table?.tableColumns?.filter((c) => !!KIXObjectService.getDynamicFieldName(c.property));
+                if (Array.isArray(columns) && columns?.length) {
+                    dynamicFields = columns.map((c) => KIXObjectService.getDynamicFieldName(c.property));
+                }
+            }
+            else {
+                for (const extension of this.contextExtensions) {
+                    const dfNames = await extension.getDynamicFieldFilters(widget?.configuration);
+                    if (Array.isArray(dfNames) && dfNames?.length) {
+                        dynamicFields.push(...dfNames);
+                    }
+                }
+            }
+        }
+        return dynamicFields;
+    }
+
     public async prepareContextLoadingOptions(
         type: KIXObjectType | string, loadingOptions: KIXObjectLoadingOptions
     ): Promise<KIXObjectLoadingOptions> {
@@ -852,6 +890,16 @@ export abstract class Context {
 
         const additionalIncludes = this.getAdditionalInformation(AdditionalContextInformation.INCLUDES) || [];
         loadingOptions.includes.push(...additionalIncludes);
+
+        const dynamicFieldList: string[] = this.getAdditionalInformation(
+            AdditionalContextInformation.DYNAMIC_FIELD_FILTER
+        ) || null;
+        if (Array.isArray(dynamicFieldList) && dynamicFieldList?.length) {
+            loadingOptions.query.push(
+                [AdditionalContextInformation.DYNAMIC_FIELD_FILTER, JSON.stringify(dynamicFieldList)]
+            );
+            loadingOptions.includes.push(KIXObjectProperty.DYNAMIC_FIELDS);
+        }
 
         return loadingOptions;
     }

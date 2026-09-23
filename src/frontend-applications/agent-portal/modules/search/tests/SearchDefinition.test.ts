@@ -74,7 +74,6 @@ describe('SearchDefinition', () => {
         ) => (attribute ? `${type}.${attribute}:${descending ? 'down' : 'up'}` : undefined)) as any;
 
         // Default: keine DynamicField-Properties
-        KIXObjectService.getDynamicFieldName = ((property: string) => undefined) as any;
         KIXObjectService.loadDynamicField = (async () => loadDynamicFieldResult) as any;
 
         TableFactoryService.getInstance = (() => ({
@@ -219,14 +218,37 @@ describe('SearchDefinition', () => {
 
     describe('getLoadingOptions', () => {
 
-        it('uebernimmt Criteria/Limit und setzt DynamicFields-Include', async () => {
+        it('uebernimmt Criteria/Limit und setzt nicht DynamicFields-Include', async () => {
             const definition = new TestSearchDefinition('Ticket');
             const criteria = [
                 new FilterCriteria('Title', SearchOperator.CONTAINS,
                     FilterDataType.STRING, FilterType.AND, 'test')
             ];
 
-            const options = await definition.getLoadingOptions(criteria, 25);
+            const dynamicFieldFilters = definition.getDFNamesByCriteria(criteria);
+            const options = await definition.getLoadingOptions(
+                criteria, 25, null, null, dynamicFieldFilters
+            );
+
+            expect(options.filter).to.deep.equal(criteria);
+            expect(options.limit).to.equal(25);
+            expect(options.includes).to.not.contain(KIXObjectProperty.DYNAMIC_FIELDS);
+            expect(options.sortOrder).to.equal(undefined);
+        });
+
+        it('uebernimmt Criteria/Limit und hat DynamicFields-Include', async () => {
+            const definition = new TestSearchDefinition('Ticket');
+            const criteria = [
+                new FilterCriteria('Title', SearchOperator.CONTAINS,
+                    FilterDataType.STRING, FilterType.AND, 'test'),
+                new FilterCriteria('DynamicFields.PlannedEffort', SearchOperator.CONTAINS,
+                    FilterDataType.STRING, FilterType.AND, 'test')
+            ];
+
+            const dynamicFieldFilters = definition.getDFNamesByCriteria(criteria);
+            const options = await definition.getLoadingOptions(
+                criteria, 25, null, null, dynamicFieldFilters
+            );
 
             expect(options.filter).to.deep.equal(criteria);
             expect(options.limit).to.equal(25);

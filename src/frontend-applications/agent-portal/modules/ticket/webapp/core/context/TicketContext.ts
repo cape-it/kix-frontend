@@ -25,7 +25,6 @@ import { LabelService } from '../../../../base-components/webapp/core/LabelServi
 import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
 import { ContextEvents } from '../../../../base-components/webapp/core/ContextEvents';
 import { ContextPreference } from '../../../../../model/ContextPreference';
-import { KIXObjectProperty } from '../../../../../model/kix/KIXObjectProperty';
 import { AdditionalContextInformation } from '../../../../base-components/webapp/core/AdditionalContextInformation';
 
 export class TicketContext extends Context {
@@ -123,7 +122,7 @@ export class TicketContext extends Context {
         EventService.getInstance().publish(ContextUIEvent.RELOAD_OBJECTS, KIXObjectType.TICKET);
 
         let loadingOptions = new KIXObjectLoadingOptions(
-            [], null, null, [KIXObjectProperty.DYNAMIC_FIELDS, TicketProperty.STATE_TYPE, TicketProperty.UNSEEN]
+            [], null, null, [TicketProperty.STATE_TYPE, TicketProperty.UNSEEN]
         );
 
         if (this.queueId === 0) {
