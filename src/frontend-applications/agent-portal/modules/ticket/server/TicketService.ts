@@ -111,8 +111,10 @@ export class TicketAPIService extends KIXObjectAPIService {
             if (!loadingOptions.query) {
                 loadingOptions.query = [];
             }
-            loadingOptions.query.push(['NoDynamicFieldDisplayValues', 'CheckList,ITSMConfigItemReference,TicketReference']);
 
+            if (loadingOptions?.includes?.some((i) => i === KIXObjectProperty.DYNAMIC_FIELDS)) {
+                loadingOptions.query.push(['NoDynamicFieldDisplayValues', 'CheckList,ITSMConfigItemReference,TicketReference']);
+            }
 
             objectResponse = await super.load(
                 token, KIXObjectType.TICKET, this.RESOURCE_URI, loadingOptions, objectIds, KIXObjectType.TICKET,

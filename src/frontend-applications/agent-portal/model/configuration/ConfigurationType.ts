@@ -45,6 +45,8 @@ export enum ConfigurationType {
 
     MainMenu = 'MainMenu',
 
-    Kanban = 'Kanban'
+    Kanban = 'Kanban',
+
+    Calendar = 'Calendar'
 
 }
