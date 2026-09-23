@@ -56,7 +56,7 @@ export class TicketTypeLabelProvider extends LabelProvider<TicketType> {
                 displayValue = ticketType.Name;
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue, translatable);
+                displayValue = await super.getDisplayText(ticketType, property, displayValue, translatable);
         }
 
         if (displayValue) {

@@ -10,7 +10,7 @@
 import { ComponentState } from './ComponentState';
 import { AbstractMarkoComponent } from '../../../../../../modules/base-components/webapp/core/AbstractMarkoComponent';
 import { TranslationService } from '../../../../../../modules/translation/webapp/core/TranslationService';
-import { TreeHandler, TreeService, TreeNode } from '../../../core/tree';
+import { TreeHandler, TreeService, TreeNode, TreeUtil } from '../../../core/tree';
 import { KIXObjectType } from '../../../../../../model/kix/KIXObjectType';
 import { LabelService } from '../../../../../../modules/base-components/webapp/core/LabelService';
 import { DataType } from '../../../../../../model/DataType';
@@ -92,12 +92,18 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             const service = ServiceRegistry.getServiceInstance<KIXObjectService>(objectType);
             if (service) {
                 const dep = (this.column.getColumnConfiguration() as DefaultDepColumnConfiguration).dep;
+                const filterIds = filter[1][0].value;
                 const nodes = await service.getTreeNodes(
-                    this.column.getColumnId(), false, false, filter[1][0].value,
+                    this.column.getColumnId(), false, false, filterIds,
                     undefined, undefined, dep ? { dep } : undefined
                 );
+
                 if (nodes) {
-                    nodes.forEach((n) => n.selected = true);
+                    nodes.forEach((n) => {
+                        if (filterIds.some((id) => id?.toString() === n?.id?.toString())) {
+                            n.selected = true;
+                        }
+                    });
                     const treeHandler = TreeService.getInstance().getTreeHandler(this.state.treeId);
                     if (treeHandler) {
                         treeHandler.setTree(nodes);
@@ -170,23 +176,11 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         }
     }
 
-    private setActiveFilterNodes(nodes: TreeNode[]): void {
+    private setActiveFilterNodes(tree: TreeNode[]): void {
         const filter = this.column.getFilter();
-        if (Array.isArray(filter) && Array.isArray(filter[1])) {
-            nodes.forEach((n) => {
-                const hasFilterValue = filter[1].some(
-                    (f) => (f.value as []).some((v: any) => {
-                        if (v instanceof KIXObject) {
-                            return v.equals(n.id);
-                        } else {
-                            return v === n.id;
-                        }
-                    })
-                );
-                if (hasFilterValue) {
-                    n.selected = true;
-                }
-            });
+        if (Array.isArray(filter?.[1])) {
+            const values = filter[1].map((fv) => fv.value).flat();
+            TreeUtil.setSelection(tree, values);
         }
     }
 
@@ -217,9 +211,17 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public filterKeyDown(event: any): void {
+        const target = document.getElementsByClassName('source-target')[0] as HTMLElement;
         if (event.keyCode === 13 || event.key === 'Enter') {
             this.state.filterText = event.target.value;
             this.filter();
+            setTimeout(() => target.focus(), 50); // timeout so filter overlay doesn't immediately open again due to enter press
+        } else if (event.key === 'Tab') {
+            if (target) {
+                event.preventDefault();
+                target.focus();
+            }
+            (this as any).emit('closeOverlay');
         }
     }
 

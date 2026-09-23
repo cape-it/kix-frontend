@@ -27,6 +27,7 @@ import { ObjectIcon } from '../../../icon/model/ObjectIcon';
 import { ValidIDProperty } from '../../../base-components/webapp/core/ValidIDProperty';
 import { SysConfigOption } from '../../../sysconfig/model/SysConfigOption';
 import { SysConfigKey } from '../../../sysconfig/model/SysConfigKey';
+import { LabelService } from '../../../base-components/webapp/core/LabelService';
 
 export class OrganisationService extends KIXObjectService<Organisation> {
 
@@ -224,8 +225,10 @@ export class OrganisationService extends KIXObjectService<Organisation> {
                         org.SubOrganisations, showInvalid, invalidClickable, filterIds
                     );
 
+                    const label = await LabelService.getInstance().getObjectText(org);
+
                     const treeNode = new TreeNode(
-                        org.ID, org.Name,
+                        org.ID, label,
                         new ObjectIcon(null, KIXObjectType.ORGANISATION, org.ID),
                         null,
                         subTree,
@@ -311,4 +314,31 @@ export class OrganisationService extends KIXObjectService<Organisation> {
         return hasValidDescendants;
     }
 
+    public async prepareParameters(
+        objectType: KIXObjectType | string, object: Organisation, properties: string[]
+    ): Promise<Array<[string, any]>> {
+        const addInfo: Array<[string, any]> = [];
+
+        for (const property of properties) {
+            switch (property) {
+                case KIXObjectType.ORGANISATION:
+                    addInfo.push(
+                        [property, object]
+                    );
+                    break;
+                case 'OrganisationID':
+                    addInfo.push(
+                        [property, object.ID]
+                    );
+                    break;
+                default:
+                    if (object[property]) {
+                        addInfo.push(
+                            [property, object[property]]
+                        );
+                    }
+            }
+        }
+        return addInfo;
+    }
 }

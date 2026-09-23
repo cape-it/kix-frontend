@@ -54,7 +54,7 @@ export class FormValueBinding {
         return this.value;
     }
 
-    private async valueSetter(val: any): Promise<void> {
+    private valueSetter(val: any): void {
         // no change needed (prevent possible circles)
         if (this.value === val) {
             return;
@@ -63,14 +63,15 @@ export class FormValueBinding {
         this.value = val;
 
         if (this.property === FormValueProperty.VALUE) {
-            await this.formValue.setObjectValue(val);
-            const contextInstanceId = this.formValue.objectValueMapper?.objectFormHandler?.context?.instanceId;
-            EventService.getInstance().publish(
-                ObjectFormEvent.OBJECT_FORM_VALUE_CHANGED,
-                new ObjectFormEventData(
-                    contextInstanceId, this.formValue.objectValueMapper?.instanceId, null, this.formValue
-                )
-            );
+            this.formValue.setObjectValue(val).then(() => {
+                const contextInstanceId = this.formValue.objectValueMapper?.objectFormHandler?.context?.instanceId;
+                EventService.getInstance().publish(
+                    ObjectFormEvent.OBJECT_FORM_VALUE_CHANGED,
+                    new ObjectFormEventData(
+                        contextInstanceId, this.formValue.objectValueMapper?.instanceId, null, this.formValue
+                    )
+                );
+            });
         }
 
         for (const binding of this.elementBindings) {

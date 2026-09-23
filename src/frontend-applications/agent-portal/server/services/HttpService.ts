@@ -33,6 +33,11 @@ import { RequestCounter } from '../../../../server/services/RequestCounter';
 import { HTTPResponse } from './HTTPResponse';
 import { IncomingHttpHeaders } from 'http';
 import { HTTPRequestLogger } from '../../../../server/services/HTTPRequestLogger';
+import { Role } from '../../modules/user/model/Role';
+import { KIXObjectServiceRegistry } from './KIXObjectServiceRegistry';
+import { ObjectResponse } from './ObjectResponse';
+import { UserType } from '../../modules/user/model/UserType';
+import { IdService } from '../../model/IdService';
 
 export class HttpService {
 
@@ -50,15 +55,74 @@ export class HttpService {
     private requestPromises: Map<string, Promise<any>> = new Map();
 
     private constructor() {
+        CacheService.getInstance().adddIgnorePrefixes(['USER_ROLE_IDS']);
         this.apiURL = ConfigurationService.getEnvString('BACKEND_API_URL');
         this.axios = require('axios');
     }
 
-    public setUserRoleIds(user: User): void {
-        if (user) {
-            const roleIds = user.RoleIDs?.sort()?.join(';') || '';
-            CacheService.getInstance().set(`USER_ROLE_IDS_${user.UserID}`, roleIds, 'USER_ROLE_IDS');
+    public async setUserRoleIds(user: User, userType?: string): Promise<number[] | null> {
+        if (!user) {
+            return null;
         }
+
+        const requestKey = `${KIXObjectType.CURRENT_USER}-${KIXObjectType.ROLE}-${user.UserID}`;
+        let requestPromise;
+        if (this.requestPromises.has(requestKey)) {
+            requestPromise = this.requestPromises.get(requestKey);
+        }
+        else {
+            requestPromise = (async (): Promise<ObjectResponse<Role>> => {
+                try {
+                    const userRoleIds = user.RoleIDs ? [...user.RoleIDs].sort() : [];
+                    const beToken = ConfigurationService.getBackendAPIToken();
+                    const roleService = KIXObjectServiceRegistry.getServiceInstance(KIXObjectType.ROLE);
+                    const roleResponse = await roleService.loadObjects<Role>(
+                        beToken, 'HTTPService', KIXObjectType.ROLE, userRoleIds, null, null, false
+                    ).catch((e): ObjectResponse<Role> => {
+                        LoggingService.getInstance().error('setUserRoleIds: role load failed', e);
+                        return new ObjectResponse<Role>();
+                    });
+                    return roleResponse;
+                } catch (e) {
+                    LoggingService.getInstance().error('setUserRoleIds: role load failed', e);
+                    return new ObjectResponse<Role>();
+                } finally {
+                    this.requestPromises.delete(requestKey);
+                }
+            })();
+
+            this.requestPromises.set(requestKey, requestPromise);
+        }
+
+        const loadedRoles = await requestPromise.catch(() => {
+            return null;
+        });
+
+        let typeRoleIds: number[] | null = null;
+        Object.values(UserType).forEach((ut) => {
+            if (
+                userType === null
+                || userType === undefined
+                || userType === ut
+            ) {
+                const usageContext = ut === UserType.AGENT ? 1 : 2;
+                const contextRoles = loadedRoles?.objects?.filter(
+                    (r) => r.UsageContext === usageContext || r.UsageContext === 3
+                );
+                const roleIds = contextRoles?.map((cr) => cr.ID);
+                if (Array.isArray(roleIds) && roleIds.length > 0) {
+                    CacheService.getInstance().set(
+                        HttpService.roleIdsCacheKey(user.UserID, ut), roleIds, 'USER_ROLE_IDS'
+                    );
+
+                    if (userType === ut) {
+                        typeRoleIds = roleIds;
+                    }
+                }
+            }
+        });
+
+        return typeRoleIds;
     }
 
     public async get<T>(
@@ -71,35 +135,43 @@ export class HttpService {
         };
 
         let cacheKey: string;
+        let promiseCacheKey: string;
         if (useCache) {
             cacheKey = await this.buildCacheKey(resource, queryParameters, token, useToken);
-            const cachedObject = await CacheService.getInstance().get(cacheKey, cacheKeyPrefix);
-            if (cachedObject) {
-                return cachedObject;
+
+            if (cacheKey === null) {
+                useCache = false;
+            }
+            else {
+                const cachedObject = await CacheService.getInstance().get(cacheKey, cacheKeyPrefix);
+                if (cachedObject) {
+                    return cachedObject;
+                }
+                promiseCacheKey = `${cacheKeyPrefix};${cacheKey}`;
             }
         }
 
-        if (cacheKey && this.requestPromises.has(cacheKey)) {
-            return this.requestPromises.get(cacheKey);
+        if (useCache && this.requestPromises.has(promiseCacheKey)) {
+            return this.requestPromises.get(promiseCacheKey);
         }
 
         const requestPromise = this.executeRequest<HTTPResponse>(resource, token, clientRequestId, options);
-        if (cacheKey) {
-            this.requestPromises.set(cacheKey, requestPromise);
+        if (useCache) {
+            this.requestPromises.set(promiseCacheKey, requestPromise);
         }
 
         RequestCounter.getInstance().setPendingHTTPRequestCount(this.requestPromises.size, true);
 
         const response = await requestPromise.catch((error) => {
-            if (cacheKey) {
-                this.requestPromises.delete(cacheKey);
+            if (useCache) {
+                this.requestPromises.delete(promiseCacheKey);
             }
             RequestCounter.getInstance().setPendingHTTPRequestCount(this.requestPromises.size);
             throw error;
         });
 
-        if (cacheKey) {
-            this.requestPromises.delete(cacheKey);
+        if (useCache) {
+            this.requestPromises.delete(promiseCacheKey);
         }
 
         RequestCounter.getInstance().setPendingHTTPRequestCount(this.requestPromises.size);
@@ -170,22 +242,23 @@ export class HttpService {
             data: content
         };
 
-        let cacheId = '';
-        if (token) {
-            const backendToken = AuthenticationService.getInstance().getBackendToken(token);
-            const decodedToken = AuthenticationService.getInstance().decodeToken(backendToken);
-            const userId = decodedToken?.UserID;
-            const roleIds = await CacheService.getInstance().get(`USER_ROLE_IDS_${userId}`, 'USER_ROLE_IDS');
-            cacheId = roleIds + decodedToken?.UserType;
+        let cacheId = await this.buildCacheId(token);
+        let useCache = true;
+        if (cacheId === null) {
+            cacheId = IdService.generateDateBasedId('options-');
+            useCache = false;
         }
 
         const cacheKey = cacheId + resource;
         const cacheType = collection === null || typeof collection === 'undefined' || collection
             ? 'OPTION_COLLECTION'
             : RequestMethod.OPTIONS;
-        const cachedObject = await CacheService.getInstance().get(cacheKey, cacheType);
-        if (cachedObject) {
-            return cachedObject;
+
+        if (useCache) {
+            const cachedObject = await CacheService.getInstance().get(cacheKey, cacheType);
+            if (cachedObject) {
+                return cachedObject;
+            }
         }
 
         if (!this.requestPromises.has(cacheKey)) {
@@ -204,7 +277,10 @@ export class HttpService {
         });
 
         const optionsResponse = new OptionsResponse(response.headers, response.data);
-        CacheService.getInstance().set(cacheKey, optionsResponse, cacheType);
+
+        if (useCache) {
+            CacheService.getInstance().set(cacheKey, optionsResponse, cacheType);
+        }
         this.requestPromises.delete(cacheKey);
 
         return optionsResponse;
@@ -335,12 +411,16 @@ export class HttpService {
         }
     }
 
-    private async buildCacheKey(resource: string, query: any, token: string, useToken?: boolean): Promise<string> {
+    private async buildCacheKey(
+        resource: string, query: any, token: string, useToken?: boolean
+    ): Promise<string | null> {
         let cacheId = token;
         if (!useToken) {
-            const backendToken = AuthenticationService.getInstance().getBackendToken(token);
-            const userId = AuthenticationService.getInstance().decodeToken(backendToken)?.UserID;
-            cacheId = await CacheService.getInstance().get(`USER_ROLE_IDS_${userId}`, 'USER_ROLE_IDS');
+            cacheId = await this.buildCacheId(token);
+
+            if (cacheId === null) {
+                return null;
+            }
         }
         const ordered = {};
 
@@ -355,6 +435,41 @@ export class HttpService {
 
         return key;
     }
+
+    private async buildCacheId(token: string): Promise<string | null> {
+        if (!token) {
+            return null;
+        }
+
+        const backendToken = AuthenticationService.getInstance().getBackendToken(token);
+        const decodedToken = AuthenticationService.getInstance().decodeToken(backendToken);
+        const userId = decodedToken?.UserID;
+        const userType = decodedToken?.UserType;
+
+        if (!userId || !userType) {
+            return null;
+        }
+
+        let roleIds = await CacheService.getInstance().get(
+            HttpService.roleIdsCacheKey(userId, userType), 'USER_ROLE_IDS'
+        );
+        if (Array.isArray(roleIds) && roleIds.length > 0) {
+            return roleIds.join(',') + userType;
+        }
+
+        const user = await this.getUserByToken(token);
+        roleIds = await this.setUserRoleIds(user, userType);
+        if (Array.isArray(roleIds) && roleIds.length > 0) {
+            return roleIds.join(',') + userType;
+        }
+
+        return null;
+    }
+
+    private static roleIdsCacheKey(userId: string | number, userType: string): string {
+        return `USER_ROLE_IDS_${userId}_${userType}`;
+    }
+
 
     public async getUserByToken(token: string): Promise<User> {
         const backendToken = AuthenticationService.getInstance().getBackendToken(token);
@@ -406,10 +521,11 @@ export class HttpService {
                     }
                 });
 
-            CacheService.getInstance().set(backendToken, response.data['User'], cacheType);
+            const user = response.data['User'];
+            CacheService.getInstance().set(backendToken, user, cacheType);
             HTTPRequestLogger.getInstance().stop(profileTaskId, response);
             this.requestPromises.delete(requestKey);
-            resolve(response.data['User']);
+            resolve(user);
         });
 
         this.requestPromises.set(requestKey, requestPromise);

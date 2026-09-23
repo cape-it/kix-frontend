@@ -171,12 +171,13 @@ export class SearchService {
         const searchCache = JSON.parse(JSON.stringify(cache));
 
         const searchDefinition = this.getSearchDefinition(searchCache.objectType);
-
+        const dynamicFieldFilter = searchDefinition.getDFNamesByCriteria(searchCache.criteria);
         let preparedCriteria = await searchDefinition.prepareFormFilterCriteria([...searchCache.criteria]);
         preparedCriteria = this.prepareCriteria(preparedCriteria);
 
         let loadingOptions = await searchDefinition.getLoadingOptions(
-            preparedCriteria, null, searchCache.sortAttribute, searchCache.sortDescending
+            preparedCriteria, null, searchCache.sortAttribute, searchCache.sortDescending,
+            dynamicFieldFilter
         );
 
         if (loadingOptions.filter?.length) {
@@ -199,15 +200,6 @@ export class SearchService {
             loadingOptions.limit = limit;
         }
 
-        const hastDFInCriteria = preparedCriteria.some((criteria) => criteria.property.startsWith('DynamicFields.'));
-        if (hastDFInCriteria) {
-            if (Array.isArray(loadingOptions.includes)) {
-                loadingOptions.includes.push(KIXObjectProperty.DYNAMIC_FIELDS);
-            }
-            else {
-                loadingOptions.includes = [KIXObjectProperty.DYNAMIC_FIELDS];
-            }
-        }
         const includes = context?.getAdditionalInformation('INCLUDES');
         if (includes && includes.length > 0) {
             additionalIncludes.push(...includes);
@@ -620,7 +612,7 @@ export class SearchService {
 
             const widgetConfiguration = new WidgetConfiguration(
                 IdService.generateDateBasedId(), name, ConfigurationType.Widget, 'table-widget', name, [], null,
-                tableWidgetConfiguration, false, true, icon, true
+                tableWidgetConfiguration, false, true, icon
             );
             widgetConfiguration.title = searchCache.name;
 

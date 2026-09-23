@@ -6,30 +6,31 @@ the enclosed file LICENSE for license information (GPL3). If you
 did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
-
-<for|info| of=state.footerInformation>
+<footer>
+    <for|info| of=state.footerInformation>
+        <div class="d-flex justify-content-center fs-6 text-secondary">
+            <span>${info}</span>
+        </div>
+    </for>
     <div class="d-flex justify-content-center fs-6 text-secondary">
-        <span>${info}</span>
-    </div>
-</for>
-<div class="d-flex justify-content-center fs-6 text-secondary">
-    <span class="pe-2 me-2 border-2 border-end">
-        ${state.kixVersion}
-    </span>
-    <if(state.currentUserLogin)>
         <span class="pe-2 me-2 border-2 border-end">
-            <translation-string pattern="Translatable#Logged in"/>
-            ${": " + state.currentUserLogin}
+            ${state.kixVersion}
         </span>
-    </if>
-    <span class="pe-2 me-2 border-2 border-end">
-        <translation-string pattern="Translatable#A product by KIX Service Software GmbH"/>
-    </span>
-    <if(state.imprintLink)>
-        <span>
-            <a href=state.imprintLink target="_blank">
-                <translation-string pattern="Translatable#Imprint"/>
-            </a>
+        <if(state.currentUserLogin)>
+            <span class="pe-2 me-2 border-2 border-end">
+                <translation-string pattern="Translatable#Logged in"/>
+                ${": " + state.currentUserLogin}
+            </span>
+        </if>
+        <span class="pe-2 me-2 border-2 border-end">
+            <translation-string pattern="Translatable#A product by KIX Service Software GmbH"/>
         </span>
-    </if>
-</div>
+        <if(state.imprintLink)>
+            <span>
+                <a href=state.imprintLink target="_blank">
+                    <translation-string pattern="Translatable#Imprint"/>
+                </a>
+            </span>
+        </if>
+    </div>
+</footer>

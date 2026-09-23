@@ -28,16 +28,22 @@ export class UserCounterEventHandler {
     }
 
     private readonly subscriber: IEventSubscriber;
+    private notificationTimeout: any;
 
     private constructor() {
-
         this.subscriber = {
             eventSubscriberId: IdService.generateDateBasedId('UserCounterEventHandler'),
             eventPublished: function (data: BackendNotification): void {
                 if (data instanceof BackendNotification && data.Namespace === 'User.Counters') {
                     const userId = Number(ClientStorageService.getOption('UserId'));
                     if (!data.UserID || data.UserID?.toString() === userId?.toString()) {
-                        this.updateCurrentUserCache();
+                        if (this.notificationTimeout) {
+                            clearTimeout(this.notificationTimeout);
+                        }
+                        this.notificationTimeout = setTimeout(() => {
+                            this.notificationTimeout = null;
+                            this.updateCurrentUserCache();
+                        }, 100);
                     }
                 }
             }.bind(this)
@@ -45,7 +51,7 @@ export class UserCounterEventHandler {
         EventService.getInstance().subscribe(ApplicationEvent.OBJECT_UPDATED, this.subscriber);
     }
 
-    public async updateCurrentUserCache(): Promise<void> {
+    private updateCurrentUserCache(): void {
         BrowserCacheService.getInstance().deleteKeys(`${KIXObjectType.USER_COUNTER}`);
         EventService.getInstance().publish(ApplicationEvent.REFRESH_TOOLBAR);
     }

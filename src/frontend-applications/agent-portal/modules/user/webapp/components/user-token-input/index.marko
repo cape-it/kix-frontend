@@ -8,17 +8,22 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <if(state.field)>
-    <div.token-input-container>
-        <input.input-style
+    <div class="token-input-container">
+        <input
             value=state.currentValue
             type="text"
             readonly
             disabled
             aria-labelledby=input.labelId
+            aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
+            aria-details=`${input.labelId}-description`
+            class="input-style"
         >
-        <button.kix-button.form-button.file-upload-button on-click(
-            "generateNewToken",
-        )>
+        <button
+            on-click("generateNewToken")
+            type="button"
+            class="kix-button form-button file-upload-button"
+        >
             <translation-string pattern="Translatable#Generate New Token"/>
         </button>
     </div>

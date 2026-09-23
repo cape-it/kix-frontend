@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -12,6 +12,7 @@ import { LoggingService } from '../../../server/services/LoggingService';
 
 export class HTMLUtil {
 
+    // eslint-disable-next-line max-lines-per-function
     public static sanitizeContent(
         content: string, prepareLinkTargets?: boolean, prepareFigures?: boolean
     ): any {
@@ -80,7 +81,7 @@ export class HTMLUtil {
                 returnData['headers'] = headers;
             }
 
-            returnData['content'] = htmlDOM.window.document.documentElement.innerHTML;
+            returnData['content'] = htmlDOM.window.document.body.innerHTML;
 
             return returnData;
         } catch (e) {
@@ -88,18 +89,27 @@ export class HTMLUtil {
         }
     }
 
-    public static buildHtmlStructur(content: string, additionalHeader: string[] = []): string {
-        const baseRoute = ConfigurationService.getEnvString('BASE_ROUTE') || '';
+    public static buildHtmlStructur(
+        content: string, additionalHeader: string[] = [], isNoteArticle?: boolean,
+        application: string = 'agent-portal'
+    ): string {
+        const baseRoute = application === 'SSP'
+            ? ConfigurationService.getEnvString('BASE_ROUTE_SSP') || ''
+            : ConfigurationService.getEnvString('BASE_ROUTE') || '';
+
         return `
-                    <html style="height: 100%;">
-                        <head>
-                            ${additionalHeader.join('\n')}
-                        </head>
-                        <body style="height: 100%; overflow: auto">
-                            ${content}
-                        </body>
-                    </html>
-                `;
+            <!DOCTYPE html>
+            <html>
+                <head>
+                    ${additionalHeader.join('\n')}
+                    ${isNoteArticle ? `<link rel="stylesheet" href="${baseRoute}/static/applications/application/lasso-less.css">` : ''}
+                    ${isNoteArticle ? `<link rel="stylesheet" href="${baseRoute}/static/article.css">` : ''}
+                </head>
+                <body>
+                    ${content}
+                </body>
+            </html>
+        `;
     }
 
 }

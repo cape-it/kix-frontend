@@ -7,8 +7,17 @@
  * --
  */
 
-import { IConfiguration } from '../../../model/configuration/IConfiguration';
-import { TicketRouteConfiguration } from './TicketRouteConfiguration';
+import {
+    IConfiguration
+}
+
+    from '../../../model/configuration/IConfiguration';
+
+import {
+    TicketRouteConfiguration
+}
+
+    from './TicketRouteConfiguration';
 
 export class TicketModuleConfiguration implements IConfiguration {
 
@@ -16,8 +25,7 @@ export class TicketModuleConfiguration implements IConfiguration {
 
     public application: string = 'agent-portal';
 
-    public constructor(
-        public id: string = TicketModuleConfiguration.CONFIGURATION_ID,
+    public constructor(public id: string = TicketModuleConfiguration.CONFIGURATION_ID,
         public name: string = 'Ticket Module Configuration',
         public type: string = 'Ticket Module',
         public valid: boolean = true,
@@ -25,37 +33,38 @@ export class TicketModuleConfiguration implements IConfiguration {
         public addQueueSignature: QueueSignatureConfiguration = new QueueSignatureConfiguration(),
         public ticketColors = new TicketColorConfiguration(),
         public ticketRouteConfiguration = new TicketRouteConfiguration(),
-        public organisationDeterminesContact: boolean = false
-    ) { }
+        public organisationDeterminesContact: boolean = false) { }
 }
 
 
 export class TicketColorConfiguration {
 
-    public constructor(
-        public stateTypes: any = {
-            open: null,
-            new: null,
-            closed: 'color:#9e9e9e;',
-            'pending reminder': null,
-            'pending reminder reached': null,
-            'pending auto': null,
-            'pending auto reached': null,
-            removed: 'color:#9e9e9e',
-            merged: 'color:#9e9e9e'
-        },
-        public states: any = {},
+    public constructor(public stateTypes: any = {
+        open: null,
+        new: null,
+        closed: 'color:rgb(var(--ticket-closed-color));',
+        'pending reminder': null,
+        'pending reminder reached': null,
+        'pending auto': null,
+        'pending auto reached': null,
+        removed: 'color:rgb(var(--ticket-removed-color))',
+        merged: 'color:rgb(var(--ticket-merged-color))'
+    }
+
+        ,
+        public states: any = {}
+
+        ,
         public flags: any = {
             unseen: 'font-weight:bold;'
         }
+
     ) { }
 }
 
 export class QueueSignatureConfiguration {
 
-    public constructor(
-        public addQueueSignature: boolean = true,
-        public newTicketOnly: boolean = false
-    ) { }
+    public constructor(public addQueueSignature: boolean = true,
+        public newTicketOnly: boolean = false) { }
 
 }

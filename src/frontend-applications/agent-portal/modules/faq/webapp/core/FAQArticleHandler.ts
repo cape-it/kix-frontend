@@ -98,6 +98,7 @@ export class FAQArticleHandler {
         if (Array.isArray(faqArticles) && faqArticles.length) {
             const faqArticle = faqArticles[0];
             attachments = faqArticle.Attachments.filter((a) => a.Disposition !== 'inline');
+            attachments.forEach((a) => a.Disposition = 'attachment');
         }
 
         return attachments;

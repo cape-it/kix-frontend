@@ -31,6 +31,7 @@ export enum ConfigItemClassProperty {
 
     DEFINITION_STRING = 'DefinitionString',
 
-    ICON = 'ICON'
+    ICON = 'ICON',
 
+    ASSIGNED_PERMISSIONS = 'AssignedPermissions'
 }

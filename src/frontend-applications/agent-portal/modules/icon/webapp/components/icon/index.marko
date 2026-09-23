@@ -9,40 +9,60 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 <macro name="kix-icon">
     <if(state.base64)>
         <img
+            id=input.id
             style=input.style
             src="data:" + state.contentType + ";base64," + state.content
             title=state.tooltip
             key=state.iconId
-            alt=state.tooltip
-            class="svg-icon">
+            alt=state.tooltip || ""
+            class="svg-icon"
+        >
     </if>
+    <else-if(state.showInitials)>
+        <svg
+            id=input.id
+            style=input.style
+            class='icon-initial'
+            aria-hidden="true"
+            role="presentation"
+            key=state.iconId
+        >
+            <text>${state.content}</text>
+        </svg>
+    </else-if>
     <else>
         <span
+            id=input.id
             style=input.style
             class=state.content
             title=state.tooltip
-            key=state.iconId>
-            <span class="path1"/>
-            <span class="path2"/>
-            <span class="path3"/>
-            <span class="path4"/>
-            <span class="path5"/>
+            aria-label=state.tooltip || null
+            role=state.tooltip ? "img" : null
+            aria-hidden=state.tooltip ? "false" : "true"
+            key=state.iconId
+        >
+            <span class="path1"/><span class="path2"/><span class="path3"/>
+            <span class="path4"/><span class="path5"/>
         </span>
     </else>
 </macro>
 
-<span class=["icon", input.class]>
-    <if(state.content)>
-        <kix-icon/>
-    </if>
-    <else-if(state.srcPath)>
-        <img
-            src=state.srcPath
-            style=input.style
-            class="svg-icon"
-            on-error("setFallback")
-            title=state.tooltip
-            key=state.iconId
-            alt=state.tooltip>
-    </else-if>
-</span>
+<if(state.prepared)>
+    <span class=["icon", input.class]>
+        <if(state.content)>
+            <kix-icon/>
+        </if>
+        <else-if(state.srcPath)>
+            <img
+                id=input.id
+                src=state.srcPath
+                style=input.style
+                class="svg-icon"
+                on-error("setFallback")
+                title=state.tooltip
+                key=state.iconId
+                alt=state.tooltip || ""
+            >
+        </else-if>
+    </span>
+</if>

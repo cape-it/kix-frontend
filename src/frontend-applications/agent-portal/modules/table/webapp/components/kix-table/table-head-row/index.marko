@@ -7,20 +7,30 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 
-<tr class={
-    "fist-column-fixed": component.firstColumnIsFixed()
-} style=("height: " + component.getHeaderHeight())>
+<tr
+    class={
+        "fist-column-fixed": component.firstColumnIsFixed(),
+    }
+    style="height: " + component.getHeaderHeight()
+>
     <if(component.isSelectable())>
-        <th.check>
-            <input style=("height: " + component.getHeaderHeight()) type="checkbox" on-click("selectionChanged") key="allCheck" aria-label=state.translations["Translatable#Select all"]/>
+        <th.check scope="col">
+            <div>
+                <input
+                    type="checkbox"
+                    on-click("selectionChanged")
+                    key="allCheck"
+                    aria-label=(state.translations["Translatable#Select all"])
+                >
+            </div>
         </th>
     </if>
     <for|column| of=state.columns>
         <table-head-cell height=component.getHeaderHeight() column=column/>
     </for>
-    <th.column-spacer/>
+    <th.column-spacer scope="col"/>
     <if(component.isToggleable())>
-        <th.toggle>
+        <th.toggle scope="col">
             <if(state.toggleAll)>
                 <if(state.closeAll)>
                     <span.kix-icon-all-close on-click("toggleAll", false)/>

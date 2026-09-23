@@ -14,23 +14,33 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             on-keyup("keyUp")
             value=state.filterValue
             placeholder=state.placeholder
-            aria-label=state.placeholder
-            class="input-style">
-        <button
-            type="button"
-            title=(state.translations["Translatable#Help"])
-            aria-label=(state.translations["Translatable#Help"])
-            on-click("showCommandHelp", false)
-            class="kix-button button button-without-text">
+            aria-label=(
+                state.translations[
+                    "Translatable#Search Organisations and Contacts"
+                ]
+            )
+            class="input-style"
+            aria-describedby="customer-dashboard-search-hint"
+        >
+        <div class="kix-button button button-without-text">
             <overlay-icon
                 isHint
                 content="Translatable#Helptext_Customer_Dashboard_Search"
-                title=(state.translations["Translatable#Search"])/>
-        </button>
+                title=(state.translations["Translatable#Search"])
+                domTitle=(state.translations["Translatable#Help"])
+                description=(
+                    state.translations["Translatable#Dashboard_Search_Hint"]
+                )
+            />
+            <span class="d-none" id="customer-dashboard-search-hint">
+                <translation-string pattern="Translatable#Helptext_Customer_Dashboard_Search"/>
+            </span>
+        </div>
         <button
             type="button"
             on-click("search")
-            class="kix-button submit-button">
+            class="kix-button submit-button"
+        >
             <span class="kix-icon-search" aria-hidden="true"/>
             <translation-string pattern="Translatable#Search"/>
         </button>
@@ -38,5 +48,6 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <widget-container
         contextInstanceId=input.contextInstanceId
         widgets=state.contentWidgets
-        contextWidgetList="content"/>
+        contextWidgetList="content"
+    />
 </div>

@@ -19,6 +19,7 @@
         >div {
             display: grid;
             cursor: pointer;
+            outline-offset: -2px;
 
             >.new-icon {
                 vertical-align: super;
@@ -27,9 +28,23 @@
     }
 }
 
+@media only screen and (max-width: 1280px) {
+    .kix-toolbar {
+        max-width: 22rem;
+        overflow: auto;
+    }
+}
+
+@media only screen and (max-width: 1200px) {
+    .kix-toolbar {
+        max-width: 14rem;
+    }
+}
+
 // "mobile"
 @media only screen and (max-width: @mobile-breakpoint) {
     .kix-toolbar {
+        max-width: unset;
         gap: .5rem;
 
         div.toolbar-group {

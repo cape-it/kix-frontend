@@ -8,34 +8,58 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <div
-    class=["notification-dropdown-container", state.notificationClass]
+    class=[
+        "notification-dropdown-container",
+        state.notificationClass,
+        {
+            "active":state.contextMenu
+        }
+    ]
     title=(state.translations["Translatable#Notifications"])
     aria-label=(state.translations["Translatable#Notifications"])
->
+    aria-description=(state.translations[state.description])
+    aria-expanded=state.contextMenu ? "true" : "false"
+    role="button"
+    tabindex="0"
+    aria-controls=`${state.tagPrefix}-list`
+    aria-owns=`${state.tagPrefix}-list`
+    aria-haspopup="menu"
+    key=`${state.tagPrefix}-btn`
+    on-keydown('pressedKey')
+    >
     <div class="action-icon">
         <icon icon=state.notificationIcon/>
     </div>
     <div class="action-text">
         <if(state.isMobile)>
-            ${state.translations["Translatable#Notifications"] +
-            " (" +
-            state.notificationsCount +
-            ")"}
+            ${
+                state.translations["Translatable#Notifications"] +
+                " (" +
+                state.notificationsCount +
+                ")"
+            }
         </if>
         <else>${state.notificationsCount}</else>
     </div>
 
-    <div class="notification-group-list">
+    <div
+        key=`${state.tagPrefix}-list`
+        class="notification-group-list"
+        id=`${state.tagPrefix}-list`
+        role="menu"
+        aria-activedescendant=""
+        tabindex="-1">
         <for|group| of=state.notifications>
             <div class="notification-group">
                 <div class="notification-group-title">
                     <span>
                         <translation-string pattern=group[0]/>
-                         (${group[1].length})
+                        (${group[1].length})
                     </span>
                     <if(component.isGroupRemovable(group[0]))>
                         <div
                             on-click("removeGroup", group[0])
+                            tabindex="-1"
                             class="notification-group-remove"
                         >
                             <span class="kix-icon-close"/>
@@ -46,6 +70,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     <for|notification| of=group[1]>
                         <li
                             on-click("notificationClicked", notification)
+                            role="menuitem"
+                            id=`notification-${group[0]}-${notification.id}`
                             class={
                                 "notification-advise":
                                     notification.type === "advise",
@@ -73,6 +99,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 <div
                                     on-click("removeNotification", notification)
                                     class="notification-remove"
+                                    tabindex="-1"
                                 >
                                     <span class="kix-icon-close"/>
                                 </div>

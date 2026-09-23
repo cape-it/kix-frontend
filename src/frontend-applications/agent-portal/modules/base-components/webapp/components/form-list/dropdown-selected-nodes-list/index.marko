@@ -10,25 +10,47 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 <if(state.nodes.length)>
     <for|node| of=state.nodes>
         <div.selected-node
-            title=(state.translations[node.tooltip] ? state.translations[node.tooltip] : node.tooltip)
-            aria-label=(state.translations[node.tooltip] ? state.translations[node.tooltip] : node.tooltip)
+            title=(
+                state.translations[node.tooltip]
+                    ? state.translations[node.tooltip]
+                    : node.tooltip
+            )
+            aria-label=(
+                state.translations[node.tooltip]
+                    ? state.translations[node.tooltip]
+                    : node.tooltip
+            )
             class={
-                        "show-as-invalid": node.showAsInvalid
-                    }
-            key=("form-list-selected-node-" + component.treeId + "[]")>
+                "show-as-invalid": node.showAsInvalid,
+            }
+            key="form-list-selected-node-" + component.treeId + "[]"
+        >
             <icon icon=node.icon showUnknown=true/>
             <span.item-text>${node.label}</span>
             <if(node.secondaryIcon)>
                 <icon icon=node.secondaryIcon showUnknown=true/>
             </if>
+            <if(node.modalDescriptor)>
+                <info-modal-tray modalDescriptor=node.modalDescriptor/>
+            </if>
             <if(input.canRemoveNode)>
-                <span.kix-icon-close.selected-node-remove tabindex="0" role="button" aria-label=state.translations["Translatable#Remove node"] on-click("removeNode", node) on-focus("stopFocus")/> // not yet clickable with keyboard
+                <span.kix-icon-close.selected-node-remove
+                    tabindex="0"
+                    role="button"
+                    aria-label=(state.translations["Translatable#Remove node"])
+                    on-click("removeNode", node)
+                    on-focus("stopFocus")
+                    on-keydown('removeNode',node)
+                />${" "}
+                // not yet clickable with keyboard
             </if>
         </div>
     </for>
 </if>
 <else>
     <span.form-list-placeholder class={
-        invalid: input.invalid
-    }>${state.placeholder}</span>
+        invalid: input.invalid,
+    }>
+        ${state.placeholder}
+    </span>
 </else>

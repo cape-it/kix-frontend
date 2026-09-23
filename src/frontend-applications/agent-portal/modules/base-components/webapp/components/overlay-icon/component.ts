@@ -18,6 +18,7 @@ import { ObjectIcon } from '../../../../icon/model/ObjectIcon';
 import { EventService } from '../../core/EventService';
 import { ApplicationEvent } from '../../core/ApplicationEvent';
 import { AbstractMarkoComponent } from '../../core/AbstractMarkoComponent';
+import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
     private listenerId: string;
@@ -52,6 +53,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
+        this.state.defaultDescription = await TranslationService.translate(
+            this.isHintOverlay ? 'Translatable#Opens a hint overlay' : this.state.defaultDescription);
         this.listenerId = IdService.generateDateBasedId('icon-');
         OverlayService.getInstance().registerOverlayListener(this.listenerId, this);
     }
@@ -64,6 +67,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public showOverlay(event: any): void {
+        if (event.key && event.key !== 'Enter') {
+            return;
+        }
         if (event) {
             event.stopPropagation();
             event.preventDefault();

@@ -7,6 +7,7 @@
  * --
  */
 
+import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
 import { AbstractMarkoComponent } from '../../core/AbstractMarkoComponent';
 import { ComponentState } from './ComponentState';
 
@@ -31,6 +32,9 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         if (this.state.level > 8) {
             this.state.level = 8;
         }
+        this.state.translations = await TranslationService.createTranslationObject([
+            'Translatable#Expand', 'Translatable#Collapse'
+        ]);
     }
 
     public onDestroy(): void {
@@ -75,6 +79,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             (this as any).emit('fileClicked', attachment, force);
         }
     }
+
 }
 
 module.exports = Component;

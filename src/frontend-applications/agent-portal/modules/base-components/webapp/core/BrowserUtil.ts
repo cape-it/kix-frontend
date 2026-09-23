@@ -17,8 +17,6 @@ import { ValidationSeverity } from './ValidationSeverity';
 import { EventService } from './EventService';
 import { ApplicationEvent } from './ApplicationEvent';
 import { LoadingShieldEventData } from './LoadingShieldEventData';
-import { ContextService } from './ContextService';
-import { PlaceholderService } from './PlaceholderService';
 import { InlineContent } from './InlineContent';
 import { AgentService } from '../../../user/webapp/core/AgentService';
 import { IDownloadableFile } from '../../../../model/IDownloadableFile';
@@ -30,14 +28,11 @@ import { SysConfigService } from '../../../sysconfig/webapp/core/SysConfigServic
 import { DefaultColorConfiguration } from '../../../../model/configuration/DefaultColorConfiguration';
 import { ModalSettings } from '../../../toast/model/ModalSettings';
 import { ClientStorageService } from './ClientStorageService';
-import { APIClient } from '../../../../api-client/APIClient';
-import { APIHeader } from '../../../../server/api/APIHeader';
 
 export class BrowserUtil {
 
-    private static userColors: Map<number, string> = new Map();
-
     public static readonly URL_REGEX = /(https?|ftps?|sftp):\/\/[^\s]+/;
+    private static readonly HYPERLINK_REGEX = /((https?:\/\/[^\s]+)|(mailto:[^\s]+)|([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}))/g;
 
     private static frameIntervals: Map<string, ReturnType<typeof setInterval>> = new Map();
 
@@ -118,9 +113,9 @@ export class BrowserUtil {
 
     public static openPDF(content: string, name?: string): void {
         const pdfWindow = window.open(
-            '', '_blank', 'menubar=no,toolbar=no,location=no,status=no,scrollbars=yes'
+            '', '_blank'
         );
-        if (name) {
+        if (name && pdfWindow) {
             pdfWindow.document.title = name;
         }
         const pdfBuffer = Buffer.from(content, 'base64');
@@ -232,9 +227,25 @@ export class BrowserUtil {
         return blob;
     }
 
-    public static scrollIntoViewIfNeeded(element: any): void {
-        const scrollIntoView = require('scroll-into-view-if-needed');
-        scrollIntoView(element, { behavior: 'smooth', scrollMode: 'if-needed' });
+    public static scrollIntoViewIfNeeded(element: any, options: object = {}): void {
+        if (element) {
+            const scrollIntoView = require('scroll-into-view-if-needed');
+            scrollIntoView(element, { behavior: 'smooth', scrollMode: 'if-needed', ...options });
+        }
+    }
+
+    public static focusFirstFocusableChildElement(element: any, withFocusVisible: boolean = false): void {
+        if (element) {
+            const focusableElements: any[] = Array.from(element
+                .querySelectorAll('a, button, input, textarea, select, [tabindex], [contenteditable], [role="button"]'))
+                .filter((element: any) =>
+                    // only use elements, that are visible and focusable
+                    element.offsetParent && (element.tabIndex > -1 || element.contentEditable === 'true')
+                );
+            if (focusableElements && focusableElements[0]) {
+                focusableElements[0].focus(withFocusVisible ? { focusVisible: true } : undefined);
+            }
+        }
     }
 
     public static encodeHTMLString(value: string): string {
@@ -290,52 +301,6 @@ export class BrowserUtil {
             color += letters[Math.floor(Math.random() * 16)];
         }
         return color;
-    }
-
-    public static async getUserColor(userId: number): Promise<string> {
-        if (!this.userColors.has(userId)) {
-            let color = this.getRandomColor();
-
-            if (userId === 1) {
-                color = '#99a';
-            } else {
-                const colorConfig = await SysConfigService.getInstance().getUIConfiguration<DefaultColorConfiguration>(
-                    DefaultColorConfiguration.CONFIGURATION_ID
-                );
-                if (Array.isArray(colorConfig?.defaultColors) && colorConfig.defaultColors.length) {
-                    const configuredColor = colorConfig.defaultColors[userId % colorConfig.defaultColors.length];
-                    if (configuredColor) {
-                        color = configuredColor;
-                    }
-                }
-            }
-
-            this.userColors.set(userId, color);
-        }
-
-        return this.userColors.get(userId);
-    }
-
-    public static async prepareUrlParameter(params: Array<[string, any]>): Promise<string[]> {
-        const urlParams = [];
-        if (Array.isArray(params)) {
-            for (const param of params) {
-                const paramValue = await this.prepareUrlParameterValue(param[1]);
-                urlParams.push(`${param[0]}=${paramValue}`);
-            }
-        }
-        return urlParams;
-    }
-
-    public static async prepareUrlParameterValue(value: any): Promise<string> {
-        const context = ContextService.getInstance().getActiveContext();
-        const contextObject = await context.getObject();
-
-        let paramValue = JSON.stringify(value);
-        paramValue = await PlaceholderService.getInstance().replacePlaceholders(paramValue, contextObject);
-        paramValue = encodeURI(paramValue);
-
-        return paramValue;
     }
 
     public static replaceInlineContent(value: string, inlineContent: InlineContent[]): string {
@@ -443,7 +408,7 @@ export class BrowserUtil {
         });
     }
 
-    public static isBooleanTrue(value?: string): boolean {
+    public static isBooleanTrue(value?: string | number | boolean): boolean {
         let result = false;
 
         if (typeof value === 'string') {
@@ -506,52 +471,51 @@ export class BrowserUtil {
         }
     }
 
-    public static wrapLinksAndEmailsAndAppendToElement(
-        id: string, text: string
-    ): void {
-        const parent = document.getElementById(id);
-        if (!parent) {
-            console.error('No parent element');
-            return;
-        }
-        parent.innerHTML = '';
-        const regex = /((https?:\/\/[^\s]+)|(mailto:[^\s]+)|([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}))/g;
-
+    public static prepareItemHTML(
+        text: string, prepareHyperlinks: boolean = true
+    ): string {
+        const dummyElement = document.createElement('div');
         let lastIndex = 0;
-        let match;
+        if (prepareHyperlinks) {
+            let match;
+            while ((match = BrowserUtil.HYPERLINK_REGEX.exec(text)) !== null) {
+                const matchText = match[0];
+                const matchIndex = match.index;
 
-        while ((match = regex.exec(text)) !== null) {
-            const matchText = match[0];
-            const matchIndex = match.index;
+                if (lastIndex < matchIndex) {
+                    const plainText = text.slice(lastIndex, matchIndex);
+                    dummyElement.appendChild(document.createTextNode(plainText));
+                }
 
-            if (lastIndex < matchIndex) {
-                const plainText = text.slice(lastIndex, matchIndex);
-                parent.appendChild(document.createTextNode(plainText));
+                const anchorElement: HTMLAnchorElement = this.prepareAnchorElement(matchText);
+
+                dummyElement.appendChild(anchorElement);
+                lastIndex = match.lastIndex;
             }
-
-            let linkEl: HTMLAnchorElement;
-
-            if (matchText.startsWith('http')) {
-                linkEl = document.createElement('a');
-                linkEl.href = matchText;
-                linkEl.target = '_blank';
-                linkEl.rel = 'noopener noreferrer';
-                linkEl.textContent = matchText;
-                linkEl.className = 'link-opacity-50-hover';
-            } else if (matchText.includes('@')) {
-                linkEl = document.createElement('a');
-                linkEl.href = matchText.startsWith('mailto:') ? matchText : `mailto:${matchText}`;
-                linkEl.textContent = matchText.replace(/^mailto:/, '');
-                linkEl.className = 'link-opacity-50-hover';
-            }
-
-            parent.appendChild(linkEl);
-            lastIndex = regex.lastIndex;
         }
 
         if (lastIndex < text.length) {
-            parent.appendChild(document.createTextNode(text.slice(lastIndex)));
+            dummyElement.appendChild(document.createTextNode(text.slice(lastIndex)));
         }
+
+        return dummyElement.innerHTML;
+    }
+
+    private static prepareAnchorElement(matchText: string): HTMLAnchorElement {
+        const anchorElement: HTMLAnchorElement = document.createElement('a');
+        anchorElement.className = 'link-opacity-50-hover';
+
+        if (matchText.startsWith('http')) {
+            anchorElement.href = matchText;
+            anchorElement.target = '_blank';
+            anchorElement.rel = 'noopener noreferrer';
+            anchorElement.textContent = matchText;
+        } else if (matchText.includes('@')) {
+            anchorElement.href = matchText.startsWith('mailto:') ? matchText : `mailto:${matchText}`;
+            anchorElement.textContent = matchText.replace(/^mailto:/, '');
+        }
+
+        return anchorElement;
     }
 
     public static cleanupHTML(htmlDocument: Document): void {
@@ -589,17 +553,16 @@ export class BrowserUtil {
         }
     }
 
-    // OBSOLETE - no call found. Could be removed
-    public static appendKIXStyling(htmlDocument: Document): void {
+    public static appendKIXStyling(html: string): string {
         const baseRoute = ClientStorageService.getBaseRoute();
-
-        const bootstrapLink = htmlDocument.createElement('link');
-        bootstrapLink.rel = 'stylesheet';
-        bootstrapLink.href = `${baseRoute}/static/thirdparty/bootstrap-5.3.2/css/bootstrap.min.css`;
-        htmlDocument.head.appendChild(bootstrapLink);
+        const styles = [
+            `<link rel="stylesheet" href="${baseRoute}/static/thirdparty/bootstrap-5.3.2/css/bootstrap.min.css" />`,
+            `<link rel="stylesheet" href="${baseRoute}/static/applications/application/lasso-less.css" />`
+        ];
+        return html.replace(/<head>([\s\S]*)<\/head>/gm, `<head>${styles.join(' ')}$1</head>`);
     }
 
-    public static async buildHtmlStructur(html: string): Promise<string> {
+    public static async buildHtmlStructur(html: string, useKIXStyle?: boolean): Promise<string> {
         const applicationUrl = ClientStorageService.getApplicationUrl();
         const url = `${applicationUrl}/sanitize-html`;
 
@@ -618,6 +581,10 @@ export class BrowserUtil {
         } else {
             const errorMessage = 'API Error - Sanitize HTML';
             throw errorMessage;
+        }
+
+        if (useKIXStyle) {
+            html = this.appendKIXStyling(html);
         }
 
         return html;
@@ -648,7 +615,7 @@ export class BrowserUtil {
         }
     }
 
-    public static setFrameHeight(frameId: string, extraSpace: number = 20): void {
+    public static setFrameHeight(frameId: string, extraSpace: number = 50): void {
         const frame = document.getElementById(frameId) as HTMLIFrameElement;
 
         const frameInterval = this.frameIntervals.get(frameId);
@@ -660,7 +627,7 @@ export class BrowserUtil {
             const frameHeight = frame?.contentWindow?.document?.body?.scrollHeight || 0;
             if (frameHeight > 0) {
                 if (isNaN(extraSpace)) {
-                    extraSpace = 20;
+                    extraSpace = 50;
                 }
                 frame.style.height = frameHeight + extraSpace + 'px';
 
@@ -696,5 +663,91 @@ export class BrowserUtil {
             }
         });
     }
+
+    public static async retry<T extends (...arg0: any[]) => any>(
+        retryFunction: T, args: Parameters<T>, maxTry: number = 1, retryTimeout = 0, retryCount = 1,
+        silent: boolean = false
+    ): Promise<ReturnType<T>> {
+        return new Promise<Awaited<ReturnType<T>>>(async (resolve, reject) => {
+            const currentRetry = isNaN(retryCount) ? 1 : retryCount;
+            try {
+                const result = await retryFunction(...args);
+                resolve(result);
+            } catch (e) {
+                if (currentRetry > maxTry - 1) {
+                    if (!silent) {
+                        console.error(e);
+                    }
+                    reject(e);
+                } else {
+                    setTimeout(async () => {
+                        BrowserUtil.retry(retryFunction, args, maxTry, retryTimeout, currentRetry + 1, silent)
+                            .then((v) => {
+                                resolve(v);
+                            }, (e) => {
+                                reject(e);
+                            });
+                    }, retryTimeout);
+                }
+            }
+        });
+    }
+
+    private static canvasContextCache = new Map<string, CanvasRenderingContext2D>();
+    public static getTextWidth(
+        text: string,
+        fontFamily: string = 'Carlito,Arial,Helvetica,sans-serif',
+        fontSize: string = '14px',
+        fontWeight: string = '400'
+    ): number {
+        if (this.canvasContextCache.size > 50) {
+            const firstKey = this.canvasContextCache.keys().next().value;
+            this.canvasContextCache.delete(firstKey);
+        }
+        const key = `${fontWeight} ${fontSize} ${fontFamily}`;
+        let canvasContext = this.canvasContextCache.get(key);
+        if (!canvasContext) {
+            canvasContext = document.createElement('canvas').getContext('2d');
+            if (!canvasContext) {
+                console.warn('Could not prepare canvas to get text width.');
+                return 0;
+            }
+            this.canvasContextCache.set(key, canvasContext);
+        }
+        canvasContext.font = key;
+        return canvasContext.measureText(text).width;
+    }
+
+    public static checkAndAdjustIframe(iframe: HTMLIFrameElement): void {
+        try {
+            const contentWindow = iframe.contentWindow;
+            if (!contentWindow) {
+                return;
+            }
+            const iframeDoc = contentWindow.document;
+            const root = iframeDoc.documentElement ?? iframeDoc.body;
+            if (!root) {
+                return;
+            }
+            const focusableSelectors = [
+                'a[href]', 'area[href]', 'input:not([disabled])',
+                'select:not([disabled])', 'textarea:not([disabled])',
+                'button:not([disabled])', 'iframe', 'object', 'embed',
+                '[contenteditable]', '[tabindex]:not([tabindex="-1"])'
+            ].join(',');
+
+            const hasFocusable = root.querySelectorAll(focusableSelectors).length > 0;
+
+            if (!hasFocusable) {
+                iframe.setAttribute('tabindex', '-1');
+            } else {
+                iframe.removeAttribute('tabindex');
+            }
+        } catch (error) {
+            console.warn('checkAndAdjustIframe: iframe content could not be inspected:', error);
+        }
+    }
+
+
 
 }

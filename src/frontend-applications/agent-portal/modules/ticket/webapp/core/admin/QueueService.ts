@@ -55,7 +55,8 @@ export class QueueService extends KIXObjectService<Queue> {
 
     public async loadObjects<O extends KIXObject>(
         objectType: KIXObjectType, objectIds: Array<string | number>,
-        loadingOptions?: KIXObjectLoadingOptions, objectLoadingOptions?: KIXObjectSpecificLoadingOptions
+        loadingOptions?: KIXObjectLoadingOptions, objectLoadingOptions?: KIXObjectSpecificLoadingOptions,
+        cache?: boolean
     ): Promise<O[]> {
         let objects: O[];
         let superLoad = false;
@@ -63,10 +64,12 @@ export class QueueService extends KIXObjectService<Queue> {
             objects = await super.loadObjects<O>(KIXObjectType.FOLLOW_UP_TYPE, null, loadingOptions);
         } else {
             if (!loadingOptions) {
-                objects = await super.loadObjects<O>(objectType, null);
+                objects = await super.loadObjects<O>(objectType, null, undefined, undefined, cache);
             } else {
                 superLoad = true;
-                objects = await super.loadObjects<O>(objectType, objectIds, loadingOptions, objectLoadingOptions);
+                objects = await super.loadObjects<O>(
+                    objectType, objectIds, loadingOptions, objectLoadingOptions, cache
+                );
             }
         }
 
@@ -124,8 +127,7 @@ export class QueueService extends KIXObjectService<Queue> {
         const icon = LabelService.getInstance().getObjectIcon(queue);
         const label = await LabelService.getInstance().getObjectText(queue, false, useTextAsId);
 
-        const queueId = queue.QueueID === -1 ? IdService.generateDateBasedId() : queue.QueueID;
-        const treeNode = new TreeNode(queueId, label, icon);
+        const treeNode = new TreeNode(queue.QueueID, label, icon);
         treeNode.selectable = invalidClickable ? true : queue.ValidID === 1;
         treeNode.showAsInvalid = queue.ValidID !== 1;
 
@@ -158,6 +160,24 @@ export class QueueService extends KIXObjectService<Queue> {
             }
         }
         return hasValidDescendants;
+    }
+
+    public async loadQueues(permissions: string[]): Promise<Queue[]> {
+        const loadingOptions = new KIXObjectLoadingOptions();
+        loadingOptions.query = [];
+
+        if (permissions?.length) {
+            const user = await SessionAPIClient.getCurrentUser();
+            const requiredPermission = {
+                Object: KIXObjectType.USER,
+                ObjectID: user?.UserID,
+                Permission: permissions.join(',')
+            };
+            loadingOptions.query.push(['requiredPermission', JSON.stringify(requiredPermission)]);
+        }
+        const queues = await KIXObjectService.loadObjects<Queue>(KIXObjectType.QUEUE, null, loadingOptions)
+            .catch((): Queue[] => []);
+        return queues;
     }
 
     public async getQueuesHierarchy(
@@ -240,6 +260,7 @@ export class QueueService extends KIXObjectService<Queue> {
         loadingOptions.query.push(['TicketStats.StateType', 'Open']);
         loadingOptions.query.push(['TicketStats.NoEscalatedCount', '1']);
 
+        queueIds = queueIds?.filter((qid) => qid !== -1);
         const ticketStats = await KIXObjectService.loadObjects<TicketStats>(
             KIXObjectType.QUEUE_TICKET_STATS, queueIds, loadingOptions
         ).catch((): TicketStats[] => []);

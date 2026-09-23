@@ -15,24 +15,26 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         {
             "text-center": !state.prepared,
         },
-    ]>
-
+    ]
+>
     <if(state.prepared && Array.isArray(state.pages))>
         <if(state.pages.length > 1 || state.isConfigContext)>
             <object-form-page-slider
                 pages=state.pages
                 carouselId=state.carouselId
-                contextInstanceId=component.contextInstanceId/>
+                contextInstanceId=component.contextInstanceId
+            />
         </if>
         <div class=component.getLayoutClasses()>
             <for|page| of=state.pages>
                 <object-form-page
                     page=page
-                    contextInstanceId=input.contextInstanceId/>
+                    contextInstanceId=input.contextInstanceId
+                />
             </for>
             <object-form-other-information contextInstanceId=input.contextInstanceId/>
         </div>
-        <if(!state.isConfigContext)>
+        <if(!state.isConfigContext && state.isButtonBarEnabled)>
             <object-form-buttonbar contextInstanceId=input.contextInstanceId/>
         </if>
     </if>
@@ -43,7 +45,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 width="24"
                 height="24"
                 role="img"
-                aria-label=state.translations["Translatable#Danger"]>
+                aria-label=(state.translations["Translatable#Danger"])
+            >
                 <use xlink:href="#exclamation-triangle-fill"/>
             </svg>
             <div>

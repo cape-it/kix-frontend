@@ -13,6 +13,7 @@ import { KIXObjectType } from '../../../../../../model/kix/KIXObjectType';
 import { KIXObjectLoadingOptions } from '../../../../../../model/KIXObjectLoadingOptions';
 import { ContextService } from '../../../../../base-components/webapp/core/ContextService';
 import { KIXObjectService } from '../../../../../base-components/webapp/core/KIXObjectService';
+import { FormValueProperty } from '../../../../../object-forms/model/FormValueProperty';
 import { ObjectFormValue } from '../../../../../object-forms/model/FormValues/ObjectFormValue';
 import { ObjectFormValueMapper } from '../../../../../object-forms/model/ObjectFormValueMapper';
 import { Article } from '../../../../model/Article';
@@ -20,6 +21,8 @@ import { ArticleLoadingOptions } from '../../../../model/ArticleLoadingOptions';
 import { ArticleProperty } from '../../../../model/ArticleProperty';
 
 export class ArticleAttachmentFormValue extends ObjectFormValue<Attachment[]> {
+
+    objectBindingId: string;
 
     public options: Array<[string, any]> = [];
     private initDone: boolean = false;
@@ -76,7 +79,46 @@ export class ArticleAttachmentFormValue extends ObjectFormValue<Attachment[]> {
             }
         }
 
+        const channelFV = this.objectValueMapper.findFormValue(ArticleProperty.CHANNEL_ID);
+        if (channelFV?.enabled) {
+            await this.handleEnable(channelFV.value, true);
+        }
+
         await this.setFormValue(newValue, true);
+    }
+
+    public async postInitFormValue(): Promise<void> {
+        this.objectBindingId = this.object?.addBinding(ArticleProperty.CHANNEL_ID, async (value: number) => {
+            this.handleEnable(value);
+        });
+    }
+
+    public destroy(): void {
+        if (this.objectBindingId) {
+            this.objectValueMapper.object.removeBindings([this.objectBindingId]);
+        }
+        super.destroy();
+    }
+
+    private async handleEnable(channelId: number, byInit?: boolean): Promise<void> {
+        if (channelId || this.objectValueMapper.objectFormHandler.configurationMode) {
+
+            // use default if given
+            if (!this.value && this.defaultValue) {
+                await this.setFormValue(this.defaultValue);
+            }
+
+            await this.enable();
+
+            if (this.fieldId) {
+                this.isConfigurable = true;
+            }
+        } else {
+            await this.disable(!byInit);
+            this.setNewInitialState(FormValueProperty.VISIBLE, false);
+            this.setNewInitialState(FormValueProperty.ENABLED, false);
+            this.isConfigurable = false;
+        }
     }
 
     private async getUpdateArticle(): Promise<Article> {
@@ -89,14 +131,18 @@ export class ArticleAttachmentFormValue extends ObjectFormValue<Attachment[]> {
 
     private async getReferencedArticle(): Promise<Article> {
         const context = ContextService.getInstance().getActiveContext();
-        let article = context.getAdditionalInformation('REFERENCED_ARTICLE');
 
         const refArticleId = context?.getAdditionalInformation(ArticleProperty.REFERENCED_ARTICLE_ID);
-        if (!article && refArticleId) {
+        if (refArticleId) {
             const refTicketId = context?.getObjectId();
-            article = await this.loadReferencedArticle(Number(refTicketId), refArticleId);
+            const loadedArticle = await this.loadReferencedArticle(Number(refTicketId), Number(refArticleId));
+
+            if (loadedArticle) {
+                return loadedArticle;
+            }
         }
 
+        const article = context?.getAdditionalInformation('REFERENCED_ARTICLE');
         return article;
     }
 
@@ -120,10 +166,6 @@ export class ArticleAttachmentFormValue extends ObjectFormValue<Attachment[]> {
         }
 
         await super.setFormValue(value, force);
-    }
-
-    public destroy(): void {
-        super.destroy();
     }
 
 }

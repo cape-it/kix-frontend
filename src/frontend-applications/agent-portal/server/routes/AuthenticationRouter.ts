@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -41,9 +41,10 @@ async function routes(fastify: FastifyInstance, options): Promise<void> {
 export default routes;
 
 async function login(req: FastifyRequest, reply: FastifyReply): Promise<void> {
+    const baseRoute = ConfigurationService.getEnvString('BASE_ROUTE') || '';
     const ssoSuccess = await doSSOLogin(
         req, reply, ConfigurationService.isEnvSetTrue('SSO_ENABLED'),
-        ConfigurationService.getEnvString('BASE_ROUTE'), UserType.AGENT
+        baseRoute, UserType.AGENT, 'agent-portal'
     );
     if (!ssoSuccess) {
         return routeToLoginPage(req, reply);
@@ -52,9 +53,6 @@ async function login(req: FastifyRequest, reply: FastifyReply): Promise<void> {
 
 // eslint-disable-next-line max-lines-per-function
 async function routeToLoginPage(req: FastifyRequest, reply: FastifyReply): Promise<void> {
-    (reply as any).clearCookie('authNegotiationDone');
-    (reply as any).cookie('authNoSSO', true, { httpOnly: true, path: '/' });
-
     if (req.headers['x-forwarded-for']) {
         (reply as any).cookie('x-forwarded-for', req.headers['x-forwarded-for'], { httpOnly: true, path: '/' });
     }
@@ -80,8 +78,11 @@ async function routeToLoginPage(req: FastifyRequest, reply: FastifyReply): Promi
             const url = req.query['redirectUrl'];
             const redirectUrl = url ? decodeURIComponent(url) : '/';
 
+            const userLang = await APIUtil.getPageLanguage(req);
+
             const favIcon = await APIUtil.getIcon('agent-portal-icon');
             const logo = await APIUtil.getIcon('agent-portal-logo');
+            const pageTitle = await APIUtil.getPageTitle('Welcome to KIX', userLang);
 
             const error = !!req.query['error'];
 
@@ -97,7 +98,7 @@ async function routeToLoginPage(req: FastifyRequest, reply: FastifyReply): Promi
                 application: 'agent-portal',
                 imprintLink, redirectUrl, favIcon, logo,
                 mfaConfig, pwResetEnabled, pwResetState, error, baseRoute,
-                authMethods
+                authMethods, pageTitle, userLang
             });
         } catch (error) {
             console.error(error);

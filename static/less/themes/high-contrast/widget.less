@@ -1,0 +1,78 @@
+/**
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
+ * --
+ * This software comes with ABSOLUTELY NO WARRANTY. For details, see
+ * the enclosed file LICENSE for license information (GPL3). If you
+ * did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
+ * --
+ */
+
+@media only screen and (min-width: 1141px) {
+    .sidebar .sidebar-toggle {
+        background-color: @secondary-5;
+
+        &:hover {
+            background-color: @secondary-0;
+            color: @secondary-6;
+        }
+    }
+}
+
+@media only screen and (min-width: 1301px) {
+    .sidebar-left .sidebar-toggle:not(:hover) {
+        background-color: @secondary-5;
+        color: @kix-black;
+    }
+}
+
+.sidebar {
+    background-color: @secondary-5;
+
+    .sidebar-toggle {
+        background-color: @secondary-5;
+
+        &:hover {
+            background-color: @secondary-0;
+            color: @secondary-6;
+        }
+    }
+
+    .show-all {
+        color: @kix-black;
+    }
+}
+
+// widget header for content widgets (mainly in dashboards)
+.content-widget>.widget-header {
+    background: @secondary-0 ;
+    color: @secondary-6;
+
+    .header-right>.action-list-wrapper>.action-list button .action:not(.inactive) {
+        color: @secondary-6 ;
+    }
+}
+
+.content-widget>.widget-header>.header-left .widget-viewbar {
+    .btn.show {}
+
+    .btn:not(.inactive) {
+        color: rgb(var(--secondary-0));
+        background: unset;
+        background-color: rgb(var(--secondary-6));
+    }
+}
+
+// tab widget used in detail pages
+.tab-container>.lane-widget>.widget-header>.header-left>.tab-list>li {
+    background-color: @primary-5;
+    color: @primary-1;
+
+    &.active {
+        color: @primary-0;
+    }
+
+    &:hover:not(.active) {
+        color: @primary-1;
+        background-color: @secondary-6;
+    }
+}

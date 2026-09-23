@@ -23,6 +23,7 @@ export class ComponentState extends AbstractComponentState {
         public inputId: string = IdService.generateDateBasedId(),
         public usePlaceholderDateValue: boolean = false,
         public displayInputChangeButton: boolean = false,
+        public isInvalid = false
     ) {
         super();
     }

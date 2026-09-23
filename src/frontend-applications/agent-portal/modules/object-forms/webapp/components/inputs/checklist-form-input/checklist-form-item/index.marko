@@ -31,8 +31,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 on-change("valueChanged")
                 class="form-control"
                 aria-labelledby=`${state.id}-label`
-                aria-describedby=`${state.id}-description`
-            >
+                aria-describedby=`${state.id}-description`>
         </if>
         <else-if(state.item.input === "TextArea")>
             <textarea
@@ -43,58 +42,82 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 on-change("valueChanged")
                 class="form-control"
                 aria-labelledby=`${state.id}-label`
-                aria-describedby=`${state.id}-description`
-            >${state.item.value}</textarea>
+                aria-describedby=`${state.id}-description`>${state.item
+                    .value}</textarea>
         </else-if>
         <else>
-            <div class=[
-                "form-control p-0 border-0",
-                {
-                    dropdown: !input.readonly,
-                },
-            ]>
+            <div class="form-control p-0 border-0" id=`${state.dropdownId}`>
                 <div
-                    role=!input.readonly && "button"
-                    id=`id_${state.dropdownId}`
-                    data-bs-toggle=!input.readonly && "dropdown"
+                    class=[
+                        "select-input-row btn-group w-100 h-100",
+                        {
+                            dropdown: !input.readonly,
+                        },
+                    ]
                     aria-expanded="false"
-                    class="select-input-row"
                     aria-labelledby=`${state.id}-label`
                     aria-describedby=`${state.id}-description`
-                >
-                    <div class="form-control select-input-container">
-                        <ul class="list-group list-group-horizontal">
+                    aria-haspopup="listbox"
+                    aria-owns=`${state.dropdownId}-list`>
+
+                    <button
+                        class=[
+                            "btn btn-outline-secondary w-100 h-100 rounded-start-0 pb-0",
+                            {
+                                "border-light-subtle": input.readonly,
+                            },
+                        ]
+                        data-bs-toggle=!input.readonly && "dropdown"
+                        disabled=input.readonly>
+                        <ul class="list-group list-group-horizontal flex-wrap">
                             <if(state.selectedNode)>
-                                <li class="list-group-item ps-2 pe-2 pt-0 pb-0">
+                                <li
+                                    class="list-group-item d-flex ps-2 pe-2 pt-0 pb-0 mb-1 me-1 border gap-2"
+                                    title=state.selectedNode.label>
                                     <icon
                                         icon=(state.selectedNode.icon)
-                                        withoutStyle
-                                        class="me-2"
-                                    />
-                                    ${state.selectedNode.label}
+                                        withoutStyle/>
+                                    <span class="text-truncate">
+                                        ${state.selectedNode.label}
+                                    </span>
                                 </li>
                             </if>
                         </ul>
-                    </div>
+                    </button>
                     <if(!input.readonly)>
                         <button
-                            type="button"
-                            class="btn btn-outline-secondary dropdown-toggle"
-                            aria-label=state.translations["Translatable#show dropdown"]
-                        />
+                            tabindex="-1"
+                            data-bs-toggle="dropdown"
+                            class="btn btn-outline-secondary dropdown-toggle dropdown-toggle-split"
+                            title=state.translations[
+                                "Translatable#show dropdown"
+                            ]
+                            aria-label=state.translations[
+                                "Translatable#show dropdown"
+                            ]/>
+                    </if>
+                    <if(!input.readonly)>
+                        <ul
+                            class="dropdown-menu checklist-form-item-list"
+                            id=`${state.dropdownId}-list`>
+                            <for|node| of=state.nodes>
+                                <li class={
+                                    active:
+                                        state.selectedNode &&
+                                        node.id === state.selectedNode.id,
+                                }>
+                                    <a
+                                        class="dropdown-item d-flex ps-2 pe-2 pt-0 pb-0 mb-1 me-1 gap-2"
+                                        href="#"
+                                        on-click("nodeSelected", node)>
+                                        <icon icon=node.icon/>
+                                        <div>${node.label}</div>
+                                    </a>
+                                </li>
+                            </for>
+                        </ul>
                     </if>
                 </div>
-                <if(!input.readonly)>
-                    <div
-                        aria-labelledby=`id_${state.dropdownId}`
-                        class="select-input-list dropdown-menu w-100"
-                    >
-                        <tree-view
-                            nodes=state.nodes
-                            on-nodeSelected("nodeSelected")
-                        />
-                    </div>
-                </if>
             </div>
         </else>
     </div>
@@ -102,8 +125,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <div class="ps-2 pe-2">
             <translation-string
                 pattern="Translatable#(Last Change: {0})"
-                placeholders=[state.lastChangeDate]
-            />
+                placeholders=[state.lastChangeDate]/>
         </div>
     </if>
     <span id=`${state.id}-description` class="ps-2 pe-2">
@@ -115,8 +137,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 <checklist-form-item
                     item=subItem
                     readonly=input.readonly
-                    on-itemValueChanged("itemValueChanged")
-                />
+                    on-itemValueChanged("itemValueChanged")/>
             </for>
         </div>
     </if>

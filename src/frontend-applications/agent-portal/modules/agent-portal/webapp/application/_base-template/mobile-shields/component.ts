@@ -13,10 +13,14 @@ import { MobileShowEvent } from '../../../../model/MobileShowEvent';
 import { ContextEvents } from '../../../../../base-components/webapp/core/ContextEvents';
 import { MobileShowEventData } from '../../../../model/MobileShowEventData';
 import { AbstractMarkoComponent } from '../../../../../base-components/webapp/core/AbstractMarkoComponent';
+import { TranslationService } from '../../../../../translation/webapp/core/TranslationService';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
 
     public state: ComponentState;
+    private focusOnCloseElement: any;
+    private escListener: EventListener;
+    private resizeListener: EventListener;
 
     public onCreate(input: any): void {
         super.onCreate(input, 'mobile-shields');
@@ -26,8 +30,19 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     public async onMount(): Promise<void> {
         await super.onMount();
 
-        window.addEventListener('resize', this.resizeHandling.bind(this), false);
+        this.state.translations = await TranslationService.createTranslationObject(
+            ['Translatable#Close']
+        );
+
+        this.resizeListener = (): void => { this.resizeHandling(); };
+        window.addEventListener('resize', this.resizeListener, false);
         this.resizeHandling();
+
+        this.escListener = (event: KeyboardEvent): void => {
+            if (event?.key === 'Escape') {
+                this.closeMobile();
+            }
+        };
 
         super.registerEventSubscriber(
             function (data: MobileShowEventData, eventId: MobileShowEvent): void {
@@ -36,12 +51,23 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 }
                 else if (data === MobileShowEventData.SHOW_TOOLBAR || data === MobileShowEventData.SHOW_RIGHT_SIDEBAR) {
                     this.state.activeMobile = 2;
+                    this.focusOnCloseElement = document.activeElement;
+                    document.addEventListener('keydown', this.escListener, false);
                 }
                 else if (data) {
                     this.state.activeMobile = 1;
+                    this.focusOnCloseElement = document.activeElement;
+                    document.addEventListener('keydown', this.escListener, false);
                 }
                 else {
                     this.state.activeMobile = null;
+                    if (
+                        this.focusOnCloseElement instanceof HTMLElement &&
+                        this.focusOnCloseElement !== document.activeElement
+                    ) {
+                        this.focusOnCloseElement.focus({ focusVisible: true });
+                    }
+                    document.removeEventListener('keydown', this.escListener, false);
                 }
             },
             [
@@ -55,16 +81,23 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public onDestroy(): void {
         super.onDestroy();
-        window.removeEventListener('resize', this.resizeHandling.bind(this), false);
+        window.removeEventListener('resize', this.resizeListener, false);
+        document.removeEventListener('keydown', this.escListener, false);
     }
 
     private resizeHandling(): void {
         this.closeMobile();
     }
 
+    public close(event: KeyboardEvent): void {
+        if (event instanceof KeyboardEvent && (event?.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            this.closeMobile();
+        }
+    }
+
     public closeMobile(): void {
         EventService.getInstance().publish(MobileShowEvent.SHOW_MOBILE, null);
-        this.state.activeMobile = null;
     }
 
     public onInput(input: any): void {

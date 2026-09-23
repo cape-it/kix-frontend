@@ -11,9 +11,14 @@ import { Error } from '../../../server/model/Error';
 import { RequestMethod } from '../../../server/model/rest/RequestMethod';
 import { IdService } from '../model/IdService';
 import { ClientStorageService } from '../modules/base-components/webapp/core/ClientStorageService';
+import { NotificationWorker } from '../modules/notification/webapp/core/NotificationWorker';
 import { APIHeader } from '../server/api/APIHeader';
 
 export class APIClient {
+
+    public static readonly API_PREFIX = '/api/v1';
+
+    public static HANDLE_API_ERROR: boolean = true;
 
     public static async executeRequest(
         method: RequestMethod, relativeUrl: string,
@@ -43,7 +48,7 @@ export class APIClient {
             throw e;
         });
 
-        if (handleError && response.status >= 400) {
+        if ((this.HANDLE_API_ERROR && handleError) && response.status >= 400) {
             if (response.status === 401) {
                 window.location.replace('/auth');
                 return;
@@ -62,10 +67,14 @@ export class APIClient {
             throw new Error(errorCode, errorMessage, response.status);
         }
 
+        if ([RequestMethod.POST, RequestMethod.PATCH, RequestMethod.DELETE].some((m) => m === method)) {
+            NotificationWorker.getInstance().sendMessage({ forceNotificationLoad: true });
+        }
+
         return response;
     }
 
-    private static prepareBody(options: RequestInit, body?: any): void {
+    protected static prepareBody(options: RequestInit, body?: any): void {
         if (body) {
             if (body instanceof FormData) {
                 options.body = body;
@@ -75,7 +84,7 @@ export class APIClient {
         }
     }
 
-    private static prepareUrl(relativeUrl: string, objectIds: Array<string | number>, query: any): string {
+    protected static prepareUrl(relativeUrl: string, objectIds: Array<string | number>, query: any): string {
         let url = this.getUrl(relativeUrl, objectIds);
         if (query) {
             url += `${this.prepareQueryString(query)}`;
@@ -89,11 +98,10 @@ export class APIClient {
      * @returns full qualified url
      */
     public static getUrl(url: string, objectIds: Array<string | number> = [], params?: any): string {
-        const apiPrefix = '/api/v1';
         if (url.indexOf('/') !== 0) {
             url = '/' + url;
         }
-        const apiUrl = `${ClientStorageService.getApplicationUrl()}${apiPrefix}${url}`;
+        const apiUrl = `${ClientStorageService.getApplicationUrl()}${APIClient.API_PREFIX}${url}`;
 
         const objectIdsString = this.prepareObjectIdsString(objectIds);
         const query = this.prepareQueryString(params);

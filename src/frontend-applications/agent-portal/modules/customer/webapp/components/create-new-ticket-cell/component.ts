@@ -18,6 +18,7 @@ import { KIXObject } from '../../../../../model/kix/KIXObject';
 import { ConfigItem } from '../../../../cmdb/model/ConfigItem';
 import { OrganisationDetailsContext } from '../../core/context/OrganisationDetailsContext';
 import { TicketProperty } from '../../../../ticket/model/TicketProperty';
+import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
 
@@ -42,9 +43,14 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             NewTicketDialogContext.CONTEXT_ID
         );
         this.state.show = this.object && hasContextDescriptor;
+        this.state.title = await TranslationService.translate('Translatable#New Ticket');
     }
 
     public labelClicked(event: any): void {
+        if (event.key && event.key !== 'Enter') {
+            return;
+        }
+
         event.stopPropagation();
         event.preventDefault();
 

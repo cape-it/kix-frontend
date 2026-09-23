@@ -25,6 +25,7 @@ import { ClientStorageService } from '../../../../base-components/webapp/core/Cl
 import { AbstractMarkoComponent } from '../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { SessionAPIClient } from '../../../../../api-client/session/Session';
 import { MFAAPIClient } from '../../../../../api-client/session/MFA';
+import { APIClient } from '../../../../../api-client/APIClient';
 
 declare const window: Window;
 
@@ -53,6 +54,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public async onMount(): Promise<void> {
+        APIClient.HANDLE_API_ERROR = false;
+
         await super.onMount();
 
         this.initTranslations();
@@ -117,6 +120,10 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             ['Requested password reset is confirmed.', 'Angeforderte Passwortrücksetzung ist bestätigt.'],
             ['Invalid or expired token. Please send a new request.', 'Ungültiger oder abgelaufener Token. Bitte senden Sie eine neue Anfrage.'],
             ['Username is required.', 'Nutzername muss angegeben werden.'],
+            ['News', 'Neuigkeiten'],
+            ['Show password', 'Passwort anzeigen'],
+            ['MFA Login', 'MFA Anmelden'],
+            ['Password Reset', 'Passwort zurücksetzen'],
         ];
     }
 
@@ -202,6 +209,14 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             }
         }
         return pattern;
+    }
+
+    public togglePasswordVisibilityByKey(event: any): void {
+        if (event.keyCode === 13 || event.key === 'Enter') {
+            event.stopPropagation();
+            event.preventDefault();
+            this.togglePasswordVisibility();
+        }
     }
 
     public togglePasswordVisibility(): void {

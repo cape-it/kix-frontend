@@ -13,6 +13,9 @@ import { KIXObjectLoadingOptions } from '../../../../../../model/KIXObjectLoadin
 import { KIXObjectType } from '../../../../../../model/kix/KIXObjectType';
 import { KIXObject } from '../../../../../../model/kix/KIXObject';
 import { Table } from '../../../../../table/model/Table';
+import { KIXObjectProperty } from '../../../../../../model/kix/KIXObjectProperty';
+import { AdditionalContextInformation } from '../../../../../base-components/webapp/core/AdditionalContextInformation';
+import { KIXObjectService } from '../../../../../base-components/webapp/core/KIXObjectService';
 
 export class TicketTableContentProvider extends TableContentProvider<Ticket> {
 
@@ -31,17 +34,68 @@ export class TicketTableContentProvider extends TableContentProvider<Ticket> {
     protected async prepareLoadingOptions(): Promise<KIXObjectLoadingOptions> {
         const loadingOptions = await super.prepareLoadingOptions();
 
-        const ignoreDFDisplayValueTypes: [string, string] = [
-            'NoDynamicFieldDisplayValues',
-            'CheckList,ITSMConfigItemReference,TicketReference'
-        ];
+        if (loadingOptions?.includes?.some((i) => i === KIXObjectProperty.DYNAMIC_FIELDS)) {
+            const ignoreDFDisplayValueTypes: [string, string] = [
+                'NoDynamicFieldDisplayValues',
+                'CheckList,ITSMConfigItemReference,TicketReference'
+            ];
 
-        if (loadingOptions?.query) {
-            loadingOptions.query.push(ignoreDFDisplayValueTypes);
-        } else {
-            loadingOptions.query = [ignoreDFDisplayValueTypes];
+            if (loadingOptions?.query) {
+                loadingOptions.query.push(ignoreDFDisplayValueTypes);
+            } else {
+                loadingOptions.query = [ignoreDFDisplayValueTypes];
+            }
         }
 
         return loadingOptions;
     }
+
+    public setDFLoadingOptions(loadingOptions: KIXObjectLoadingOptions): void {
+        const hasDFInclude = loadingOptions?.includes?.findIndex((i) => i === KIXObjectProperty.DYNAMIC_FIELDS);
+        const dfColumns = this.getDFColumnConfigured();
+
+        if (Array.isArray(dfColumns) && dfColumns?.length) {
+            let dfList: string[] = [];
+            const query = loadingOptions?.query?.find(
+                (q) => q[0] === AdditionalContextInformation.DYNAMIC_FIELD_FILTER
+            );
+            for (const col of dfColumns) {
+                dfList.push(KIXObjectService.getDynamicFieldName(col.property));
+            }
+
+            if (query && query[1]) {
+                try {
+                    const existing = JSON.parse(query[1]);
+                    if (Array.isArray(existing)) {
+                        dfList.push(...existing);
+                    }
+                } catch (e) {
+                    console.warn('Invalid DynamicFieldFilter query value, reinitializing', e);
+                }
+                dfList = [...new Set(dfList)];
+                query[1] = JSON.stringify(dfList);
+
+            }
+            else {
+                if (!Array.isArray(loadingOptions?.query)) {
+                    loadingOptions.query = [];
+                }
+                loadingOptions?.query.push(
+                    [AdditionalContextInformation.DYNAMIC_FIELD_FILTER, JSON.stringify(dfList)]
+                );
+            }
+
+            if (hasDFInclude === -1) {
+                if (Array.isArray(loadingOptions.includes)) {
+                    loadingOptions.includes.push(KIXObjectProperty.DYNAMIC_FIELDS);
+                } else {
+                    loadingOptions.includes = [KIXObjectProperty.DYNAMIC_FIELDS];
+                }
+            }
+        }
+        else if (hasDFInclude !== -1) {
+            loadingOptions.includes.splice(hasDFInclude, 1);
+        }
+    }
+
 }

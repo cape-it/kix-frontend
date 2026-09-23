@@ -78,7 +78,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             this.treeHandler.active = false;
         }
 
-        this.treeHandler.registerFinishListener(this.state.treeId, () => this.toggleList(true));
+        this.treeHandler.registerFinishListener(this.state.treeId, () => this.toggleList(
+            true, 'form-list-selected-nodes-' + this.state.listId
+        ));
 
         this.treeHandler.registerSelectionListener(this.state.treeId + '-selection', (nodes: TreeNode[]) => {
             if (!this.state.multiselect && nodes.length > 0 && this.state.expanded) {
@@ -111,6 +113,49 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
         if (!this.state.expanded) {
             this.toggleList(false);
+        }
+    }
+
+    public pressedKey(event: KeyboardEvent): void {
+        if (event.key === 'Tab') {
+            if (event.shiftKey) {
+                const target = document.getElementsByClassName('source-target')[0] as HTMLElement;
+                if (target) {
+                    event.preventDefault();
+                    target.focus();
+                }
+            }
+            else if (!this.state.multiselect && this.state.expanded) {
+                const element = (this as any).getEl();
+                event.preventDefault();
+                event.stopPropagation();
+                this.toggleList(true);
+                element.focus();
+            }
+        }
+        else if (
+            event?.key === ' '
+            || event?.key === 'Enter'
+        ) {
+            const element = (this as any).getEl('form-list-selected-nodes');
+            if (element === event.target) {
+                if (this.state.expanded) {
+                    this.toggleList(true, 'form-list-selected-nodes-' + this.state.listId);
+                }
+                else {
+                    this.toggleList(false);
+                }
+            }
+        } else if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && event.preventDefault) {
+            event.preventDefault();
+        }
+    }
+
+    public tabPressed(event: KeyboardEvent): void {
+        if (event.key === 'Tab' && this.state.expanded) {
+            if (event.shiftKey || !this.state.multiselect) {
+                this.toggleList(true);
+            }
         }
     }
 
@@ -149,7 +194,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         this.toggleList(true);
     }
 
-    private toggleList(close: boolean = true, event?: any, holdFocus: boolean = true): void {
+    private toggleList(close: boolean = true, holdFocusOn: string = 'hidden-form-list-input', event?: any): void {
         if (event) {
             this.toggleButtonClicked = true;
         }
@@ -167,9 +212,11 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                             this.reposition = undefined;
                         }
 
-                        const hiddenInput = (this as any).getEl('hidden-form-list-input');
-                        if (hiddenInput && holdFocus) {
-                            hiddenInput.focus();
+                        if (holdFocusOn) {
+                            const onElement = (this as any).getEl(holdFocusOn);
+                            if (onElement) {
+                                onElement.focus();
+                            }
                         }
 
                         (this as any).emit('nodesSubmitted', this.treeHandler.getSelectedNodes());
@@ -194,7 +241,6 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                     this.toggleTimeout = null;
                 }
             }, 75);
-
         }
     }
 
@@ -250,7 +296,6 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         if (list) { list.style = 'grid-row: 2'; }
         if (buttons) { buttons.style = 'grid-row: 3'; }
     }
-
 }
 
 module.exports = Component;

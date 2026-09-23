@@ -18,6 +18,7 @@ import { KIXObjectService } from '../../../../base-components/webapp/core/KIXObj
 import { ConfigItemProperty } from '../../../../cmdb/model/ConfigItemProperty';
 import { DynamicFieldValue } from '../../../../dynamic-fields/model/DynamicFieldValue';
 import { SearchOperator } from '../../../../search/model/SearchOperator';
+import { AgentService } from '../../../../user/webapp/core/AgentService';
 import { ObjectFormValueMapper } from '../../ObjectFormValueMapper';
 import { ObjectFormValue } from '../ObjectFormValue';
 import { SelectObjectFormValue } from '../SelectObjectFormValue';
@@ -85,6 +86,15 @@ export class DynamicFieldCIReferenceFormValue<T = number> extends SelectObjectFo
         }
 
         this.loadingOptions.filter.push(...dfFilter);
+
+        const currentUser = await AgentService.getInstance().getCurrentUser();
+        const requiredPermission = {
+            Object: KIXObjectType.USER,
+            ObjectID: currentUser?.UserID,
+            Permission: 'READ'
+        };
+        this.loadingOptions.query.push(['requiredPermission', JSON.stringify(requiredPermission)]);
+
         this.structureOption = true;
 
         this.isAutoComplete = true;

@@ -25,7 +25,6 @@ import { LabelService } from '../../../../base-components/webapp/core/LabelServi
 import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
 import { ContextEvents } from '../../../../base-components/webapp/core/ContextEvents';
 import { ContextPreference } from '../../../../../model/ContextPreference';
-import { KIXObjectProperty } from '../../../../../model/kix/KIXObjectProperty';
 import { AdditionalContextInformation } from '../../../../base-components/webapp/core/AdditionalContextInformation';
 
 export class TicketContext extends Context {
@@ -83,6 +82,7 @@ export class TicketContext extends Context {
     }
 
     public async setQueue(queueId: number, history: boolean = true): Promise<void> {
+        if (!queueId) queueId = 0;
         if (this.queueId !== queueId) {
             this.queueId = queueId;
             EventService.getInstance().publish(ContextEvents.CONTEXT_PARAMETER_CHANGED, this);
@@ -122,7 +122,7 @@ export class TicketContext extends Context {
         EventService.getInstance().publish(ContextUIEvent.RELOAD_OBJECTS, KIXObjectType.TICKET);
 
         let loadingOptions = new KIXObjectLoadingOptions(
-            [], null, null, [KIXObjectProperty.DYNAMIC_FIELDS, TicketProperty.STATE_TYPE, TicketProperty.UNSEEN]
+            [], null, null, [TicketProperty.STATE_TYPE, TicketProperty.UNSEEN]
         );
 
         if (this.queueId === 0) {
@@ -206,6 +206,14 @@ export class TicketContext extends Context {
         }
 
         return super.getAdditionalInformation(key);
+    }
+
+    public async getSortOrder(type: string): Promise<string> {
+        let sortOrder = await super.getSortOrder(type);
+        if (!sortOrder && type === KIXObjectType.TICKET) {
+            sortOrder = 'Ticket.-Age:numeric';
+        }
+        return sortOrder;
     }
 
 }

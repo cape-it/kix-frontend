@@ -14,8 +14,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             readonly: state.readonly,
         },
     ]>
-
-        <div class="df-table-input-container table-container">
+        <div
+            class="df-table-input-container table-container"
+            aria-labelledby=input.labelId
+            aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
+            aria-details=`${input.labelId}-description`
+            aria-invalid=state.isInvalid ? "true" : "false"
+        >
             <table class=[
                 "table table-striped",
                 {
@@ -25,9 +30,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 <thead>
                     <tr>
                         <for|col| of=state.columns>
-                            <th scope="col">
-                                ${col}
-                            </th>
+                            <th scope="col">${col}</th>
                         </for>
                         <if(state.hasAction && !state.readonly)>
                             <th scope="col">

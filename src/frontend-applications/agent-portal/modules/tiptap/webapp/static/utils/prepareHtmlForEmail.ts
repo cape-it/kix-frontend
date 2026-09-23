@@ -7,334 +7,565 @@
  * --
  */
 
+function normalizeHeadings(inputHtml: string): string {
+    const root = document.createElement('div');
+    root.innerHTML = inputHtml;
+
+    const headingStyles: Record<string, string> = {
+        h1: 'font-size: 32px; line-height: 1.2; font-weight: 700; margin: 16px 0 10px',
+        h2: 'font-size: 28px; line-height: 1.25; font-weight: 700; margin: 14px 0 9px',
+        h3: 'font-size: 24px; line-height: 1.3; font-weight: 700; margin: 12px 0 8px',
+        h4: 'font-size: 20px; line-height: 1.35; font-weight: 700; margin: 10px 0 7px',
+        h5: 'font-size: 18px; line-height: 1.4; font-weight: 700; margin: 8px 0 6px',
+        h6: 'font-size: 16px; line-height: 1.45; font-weight: 700; margin: 6px 0 5px',
+    };
+
+    Array.from(root.querySelectorAll('h1, h2, h3, h4, h5, h6')).forEach((heading) => {
+        const el = heading as HTMLElement;
+        const tag = el.tagName.toLowerCase();
+
+        appendStyle(el, headingStyles[tag]);
+
+        Array.from(el.querySelectorAll('span[style]')).forEach((span) => {
+            removeStyleProperties(span as HTMLElement, ['font-size', 'line-height']);
+        });
+    });
+
+    return root.innerHTML;
+}
+
+function escapeRegExp(value: string): string {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function appendStyle(el: HTMLElement, declaration: string): void {
+    const current = el.getAttribute('style') || '';
+    const next = current
+        ? `${current.replace(/;?\s*$/, '')}; ${declaration}`
+        : declaration;
+
+    el.setAttribute('style', next);
+}
+
+function removeStyleProperties(el: HTMLElement, properties: string[]): void {
+    const current = el.getAttribute('style') || '';
+
+    if (!current) return;
+
+    const cleaned = current
+        .split(';')
+        .map((s) => s.trim())
+        .filter((s) => {
+            if (!s) return false;
+
+            return !properties.some((property) =>
+                new RegExp(`^${escapeRegExp(property)}\\s*:`, 'i').test(s),
+            );
+        })
+        .join('; ');
+
+    if (cleaned) {
+        el.setAttribute('style', cleaned);
+    } else {
+        el.removeAttribute('style');
+    }
+}
+
+function setStyleProperty(el: HTMLElement, property: string, value: string): void {
+    removeStyleProperties(el, [property]);
+    appendStyle(el, `${property}: ${value}`);
+}
+
+function hasStyleProperty(style: string, property: string): boolean {
+    return new RegExp(`(?:^|;)\\s*${escapeRegExp(property)}\\s*:`, 'i').test(style);
+}
+
+function getStyleValue(style: string, property: string): string | null {
+    const pattern = new RegExp(
+        `(?:^|;)\\s*${escapeRegExp(property)}\\s*:\\s*([^;]+)`,
+        'i',
+    );
+
+    const match = style.match(pattern);
+    return match?.[1]?.trim() ?? null;
+}
+
+function isNoneOrZero(value: string | null): boolean {
+    if (!value) return false;
+
+    return /^(none|0|0px)(?:\s*!important)?$/i.test(value.trim());
+}
+
+function hasBorderlessClassOrData(cell: HTMLTableCellElement): boolean {
+    return (
+        cell.classList.contains('tiptap-cell-no-border') ||
+        cell.getAttribute('data-borderless') === 'true' ||
+        cell.getAttribute('data-kix-borderless') === 'true' ||
+        cell.getAttribute('data-kix-cell-borderless') === 'true'
+    );
+}
+
+type BorderlessSides = {
+    all: boolean;
+    top: boolean;
+    right: boolean;
+    bottom: boolean;
+    left: boolean;
+};
+
+function getBorderlessSides(cell: HTMLTableCellElement): BorderlessSides {
+    const style = cell.getAttribute('style') || '';
+
+    const result: BorderlessSides = {
+        all: false,
+        top: false,
+        right: false,
+        bottom: false,
+        left: false,
+    };
+
+    if (hasBorderlessClassOrData(cell)) {
+        result.all = true;
+        result.top = true;
+        result.right = true;
+        result.bottom = true;
+        result.left = true;
+        return result;
+    }
+
+    const border = getStyleValue(style, 'border');
+    const borderStyle = getStyleValue(style, 'border-style');
+    const borderWidth = getStyleValue(style, 'border-width');
+
+    if (
+        isNoneOrZero(border) ||
+        isNoneOrZero(borderStyle) ||
+        isNoneOrZero(borderWidth)
+    ) {
+        result.all = true;
+        result.top = true;
+        result.right = true;
+        result.bottom = true;
+        result.left = true;
+        return result;
+    }
+
+    (['top', 'right', 'bottom', 'left'] as const).forEach((side) => {
+        const sideBorder = getStyleValue(style, `border-${side}`);
+        const sideStyle = getStyleValue(style, `border-${side}-style`);
+        const sideWidth = getStyleValue(style, `border-${side}-width`);
+
+        if (
+            isNoneOrZero(sideBorder) ||
+            isNoneOrZero(sideStyle) ||
+            isNoneOrZero(sideWidth)
+        ) {
+            result[side] = true;
+        }
+    });
+
+    result.all = result.top && result.right && result.bottom && result.left;
+
+    return result;
+}
+
+function getOwnCells(table: HTMLTableElement): HTMLTableCellElement[] {
+    const cells: HTMLTableCellElement[] = [];
+    const directRows: HTMLTableRowElement[] = [];
+
+    Array.from(table.children).forEach((child) => {
+        const tag = child.tagName.toLowerCase();
+
+        if (tag === 'tr') {
+            directRows.push(child as HTMLTableRowElement);
+            return;
+        }
+
+        if (tag === 'thead' || tag === 'tbody' || tag === 'tfoot') {
+            Array.from(child.children).forEach((row) => {
+                if (row.tagName.toLowerCase() === 'tr') {
+                    directRows.push(row as HTMLTableRowElement);
+                }
+            });
+        }
+    });
+
+    directRows.forEach((row) => {
+        Array.from(row.children).forEach((cell) => {
+            const tag = cell.tagName.toLowerCase();
+
+            if (tag === 'td' || tag === 'th') {
+                cells.push(cell as HTMLTableCellElement);
+            }
+        });
+    });
+
+    return cells;
+}
+
+function normalizeCellWidth(cell: HTMLTableCellElement): void {
+    const style = cell.getAttribute('style') || '';
+
+    const widthFromStyle = style.match(/(?:^|;)\s*width\s*:\s*(\d+)px/i)?.[1];
+    const widthFromAttr = cell.getAttribute('width');
+    const width = widthFromStyle || widthFromAttr;
+
+    if (width) {
+        setStyleProperty(cell, 'width', `${width}px`);
+        cell.setAttribute('width', width);
+    }
+}
+
+function normalizeDirectCellParagraphs(cell: HTMLTableCellElement): void {
+    Array.from(cell.children).forEach((child) => {
+        if (child.tagName.toLowerCase() !== 'p') return;
+
+        const p = child as HTMLElement;
+
+        removeStyleProperties(p, ['padding', 'margin']);
+        appendStyle(p, 'padding: 0');
+        appendStyle(p, 'margin: 0');
+    });
+}
+
+function normalizeCellBorder(cell: HTMLTableCellElement): void {
+    const borderless = getBorderlessSides(cell);
+
+    removeStyleProperties(cell, [
+        'border',
+        'border-top',
+        'border-right',
+        'border-bottom',
+        'border-left',
+        'border-style',
+        'border-width',
+        'border-color',
+        'border-top-style',
+        'border-right-style',
+        'border-bottom-style',
+        'border-left-style',
+        'border-top-width',
+        'border-right-width',
+        'border-bottom-width',
+        'border-left-width',
+        'border-top-color',
+        'border-right-color',
+        'border-bottom-color',
+        'border-left-color',
+        'border-image',
+    ]);
+
+    if (borderless.all) {
+        appendStyle(cell, 'border: none !important');
+        cell.classList.add('tiptap-cell-no-border');
+        return;
+    }
+
+    appendStyle(cell, 'border: 1px solid #bfbfbf');
+
+    if (borderless.top) {
+        appendStyle(cell, 'border-top: none !important');
+    }
+
+    if (borderless.right) {
+        appendStyle(cell, 'border-right: none !important');
+    }
+
+    if (borderless.bottom) {
+        appendStyle(cell, 'border-bottom: none !important');
+    }
+
+    if (borderless.left) {
+        appendStyle(cell, 'border-left: none !important');
+    }
+}
+
+function normalizeTablesPreservingNestedTables(inputHtml: string): string {
+    const root = document.createElement('div');
+    root.innerHTML = inputHtml;
+
+    const tables = Array.from(root.querySelectorAll('table')).reverse() as HTMLTableElement[];
+
+    tables.forEach((table) => {
+        const originalClasses = table.getAttribute('class') || '';
+        const keptClasses = originalClasses
+            .split(/\s+/)
+            .filter(Boolean)
+            .filter((c) => !['table', 'table-bordered', 'w-100', 'align-middle'].includes(c));
+
+        const ownCells = getOwnCells(table);
+        const borderlessCells = ownCells.filter((cell) => getBorderlessSides(cell).all);
+
+        const isFullyBorderless =
+            ownCells.length > 0 && borderlessCells.length === ownCells.length;
+
+        const hasAnyBorderless =
+            borderlessCells.length > 0 && borderlessCells.length < ownCells.length;
+
+        const tableClasses = isFullyBorderless
+            ? ['w-100', 'align-middle']
+            : ['table', 'table-bordered', 'w-100', 'align-middle'];
+
+        table.setAttribute('frame', 'void');
+        table.setAttribute('rules', 'none');
+        table.setAttribute('cellpadding', '6');
+        table.setAttribute('cellspacing', '0');
+        table.setAttribute('width', '100%');
+        table.setAttribute('class', [...tableClasses, ...keptClasses].join(' '));
+
+        removeStyleProperties(table, [
+            'border',
+            'border-top',
+            'border-right',
+            'border-bottom',
+            'border-left',
+            'border-style',
+            'border-width',
+            'border-color',
+            'border-image',
+            'border-collapse',
+            'border-spacing',
+            'width',
+        ]);
+
+        appendStyle(table, hasAnyBorderless ? 'border-collapse: separate' : 'border-collapse: collapse');
+        appendStyle(table, 'border-spacing: 0');
+        appendStyle(table, 'width: 100%');
+        appendStyle(table, 'border: 0 !important');
+        appendStyle(table, 'border-top: 0 !important');
+        appendStyle(table, 'border-right: 0 !important');
+        appendStyle(table, 'border-bottom: 0 !important');
+        appendStyle(table, 'border-left: 0 !important');
+
+        ownCells.forEach((cell) => {
+            const tag = cell.tagName.toLowerCase();
+            const style = cell.getAttribute('style') || '';
+
+            normalizeCellWidth(cell);
+            normalizeDirectCellParagraphs(cell);
+
+            if (tag === 'th' && !hasStyleProperty(style, 'text-align')) {
+                appendStyle(cell, 'text-align: left');
+            }
+
+            normalizeCellBorder(cell);
+        });
+    });
+
+    return root.innerHTML;
+}
+
+function normalizeBlockquotes(inputHtml: string): string {
+    const root = document.createElement('div');
+    root.innerHTML = inputHtml;
+
+    Array.from(root.querySelectorAll('blockquote')).forEach((blockquote) => {
+        const el = blockquote as HTMLElement;
+
+        appendStyle(
+            el,
+            'border-left: 3px solid #ccc; padding-left: 10px; margin: 10px 0; font-style: italic',
+        );
+    });
+
+    return root.innerHTML;
+}
+
+function normalizePreBlocks(inputHtml: string): string {
+    const root = document.createElement('div');
+    root.innerHTML = inputHtml;
+
+    Array.from(root.querySelectorAll('pre')).forEach((pre) => {
+        const preEl = pre as HTMLElement;
+        const style =
+            'background-color: #f4f4f4; font-family: monospace; padding: 10px; border-radius: 4px; white-space: pre-wrap; word-break: break-word';
+
+        appendStyle(preEl, style);
+
+        if (!preEl.querySelector('code')) {
+            const code = document.createElement('code');
+            code.setAttribute('style', style);
+
+            while (preEl.firstChild) {
+                code.appendChild(preEl.firstChild);
+            }
+
+            preEl.appendChild(code);
+        }
+    });
+
+    return root.innerHTML;
+}
+
+function normalizeLinks(inputHtml: string): string {
+    const root = document.createElement('div');
+    root.innerHTML = inputHtml;
+
+    Array.from(root.querySelectorAll('a[href]')).forEach((a) => {
+        const link = a as HTMLAnchorElement;
+
+        let href = (link.getAttribute('href') || '').trim().replace(/"/g, '&quot;');
+
+        if (!/^https?:\/\//i.test(href)) {
+            href = `https://${href}`;
+        }
+
+        try {
+            const urlObj = new URL(href);
+
+            const parts = urlObj.hostname.split('.');
+            if (!urlObj.hostname.startsWith('www.') && parts.length === 2) {
+                urlObj.hostname = `www.${urlObj.hostname}`;
+            }
+
+            href = urlObj.toString();
+        } catch {
+            // noop
+        }
+
+        link.setAttribute('href', href);
+
+        if (!link.getAttribute('target')) {
+            link.setAttribute('target', '_blank');
+        }
+
+        if (!link.getAttribute('rel')) {
+            link.setAttribute('rel', 'noopener noreferrer');
+        }
+
+        const existingClasses = link.getAttribute('class') || '';
+        const classList = existingClasses
+            .split(/\s+/)
+            .filter(Boolean)
+            .filter((c) => c !== 'custom-link-class');
+
+        classList.push('custom-link-class');
+
+        link.setAttribute('class', classList.join(' '));
+    });
+
+    return root.innerHTML;
+}
+
+function normalizeParagraphsOutsideTables(inputHtml: string): string {
+    const root = document.createElement('div');
+    root.innerHTML = inputHtml;
+
+    Array.from(root.querySelectorAll('p')).forEach((p) => {
+        const pEl = p as HTMLElement;
+
+        if (pEl.closest('td, th')) {
+            return;
+        }
+
+        removeStyleProperties(pEl, ['padding', 'margin']);
+    });
+
+    return root.innerHTML;
+}
+
+function removeEmptySpans(inputHtml: string): string {
+    const root = document.createElement('div');
+    root.innerHTML = inputHtml;
+
+    Array.from(root.querySelectorAll('span')).forEach((span) => {
+        const el = span as HTMLElement;
+
+        if ((el.textContent || '').trim()) {
+            return;
+        }
+
+        if (el.querySelector('img, table, br')) {
+            return;
+        }
+
+        el.remove();
+    });
+
+    return root.innerHTML;
+}
+
+function normalizeImages(inputHtml: string): string {
+    const root = document.createElement('div');
+    root.innerHTML = inputHtml;
+
+    Array.from(root.querySelectorAll('img')).forEach((img) => {
+        let src = img.getAttribute('src') || '';
+
+        if (src) {
+            const isData = /^data:image\//i.test(src);
+            const isCid = /^cid:/i.test(src);
+
+            if (!isData && !isCid) {
+                if (/^\/\//.test(src)) {
+                    src = `https:${src}`;
+                } else if (/^https?:\/\//i.test(src)) {
+                    // already ok
+                } else if (/^[\w.-]+\.[a-z]{2,}/i.test(src)) {
+                    src = `https://${src}`;
+                }
+            }
+
+            img.setAttribute('src', src);
+        }
+
+        const style = img.getAttribute('style') || '';
+        const widthFromStyle = style.match(/(?:^|;)\s*width\s*:\s*(\d+)px/i)?.[1];
+        const widthFromAttr = img.getAttribute('width');
+        const widthFromData = img.getAttribute('data-width');
+        const width = widthFromStyle || widthFromAttr || widthFromData;
+
+        const align = img.getAttribute('data-align');
+
+        removeStyleProperties(img, [
+            'width',
+            'display',
+            'margin-left',
+            'margin-right',
+            'float',
+        ]);
+
+        if (width) {
+            appendStyle(img, `width: ${width}px`);
+            img.setAttribute('width', width);
+        }
+
+        appendStyle(img, 'display: block');
+        appendStyle(img, 'margin-bottom: 2px');
+
+        if (align === 'center') {
+            appendStyle(img, 'margin-left: auto');
+            appendStyle(img, 'margin-right: auto');
+            appendStyle(img, 'float: none');
+        } else if (align === 'right') {
+            appendStyle(img, 'margin-left: auto');
+            appendStyle(img, 'margin-right: 0');
+            appendStyle(img, 'float: none');
+        } else if (align === 'left') {
+            appendStyle(img, 'margin-left: 0');
+            appendStyle(img, 'margin-right: auto');
+            appendStyle(img, 'float: none');
+        }
+    });
+
+    return root.innerHTML;
+}
+
 export function prepareHtmlForEmail(rawHtml: string): string {
-    let html = rawHtml;
+    let html = rawHtml || '';
 
     html = html.replace(/<p><br><\/p>/g, '');
     html = html.replace(/ class="[^"]*tiptap-editor-body[^"]*"/g, '');
 
-    html = html.replace(
-        /<table([^>]*)>([\s\S]*?)<\/table>/gi,
-        (_match, attrs, innerHtml) => {
-            const cleanedAttrs = attrs.replace(/\s*style="[^"]*"/gi, '');
+    html = normalizeTablesPreservingNestedTables(html);
+    html = normalizeHeadings(html);
 
-            const classMatch = attrs.match(/class="([^"]*)"/i);
-            const originalClasses = classMatch?.[1] ?? '';
-            const keptClasses = originalClasses
-                .split(/\s+/)
-                .filter((c) => !['table', 'table-bordered', 'w-100', 'align-middle'].includes(c));
-
-            const allCells = Array.from(innerHtml.matchAll(/<(td|th)([^>]*)>/gi));
-            const totalCount = allCells.length;
-            const borderlessCount = allCells.filter(([, , cellAttrs]) =>
-                /style="[^"]*border\s*:\s*none/i.test(cellAttrs)
-            ).length;
-
-            const isFullyBorderless = borderlessCount === totalCount;
-            const hasAnyBorderless = borderlessCount > 0 && borderlessCount < totalCount;
-
-            const tableClasses = ['table', 'w-100', 'align-middle'];
-            if (!isFullyBorderless && !hasAnyBorderless) {
-                tableClasses.splice(1, 0, 'table-bordered');
-            }
-
-            let newInner = innerHtml;
-            if (hasAnyBorderless) {
-                newInner = innerHtml.replace(
-                    /<(td|th)([^>]*)>/gi,
-                    (_cellMatch, tag, cellAttrs) => {
-                        const styleMatch = cellAttrs.match(/style="([^"]*)"/i);
-                        const style = styleMatch?.[1] ?? '';
-
-                        const hasBorderNone = /border\s*:\s*none/i.test(style);
-                        const hasWidth = /width\s*:/i.test(style);
-
-                        if (hasBorderNone || hasWidth) {
-                            return `<${tag}${cellAttrs}>`;
-                        } else {
-                            const cleanedCellAttrs = cellAttrs.replace(/\s*style="[^"]*"/gi, '');
-                            const extraStyle = tag.toLowerCase() === 'th' ? 'text-align: left; ' : '';
-                            return `<${tag}${cleanedCellAttrs} style="${extraStyle}border:1px solid #bfbfbf;">`;
-                        }
-                    }
-                );
-            } else if (!isFullyBorderless) {
-                newInner = innerHtml.replace(
-                    /<(td|th)([^>]*)>/gi,
-                    (_cellMatch, tag, cellAttrs) => {
-                        const cleanedCellAttrs = cellAttrs.replace(/\s*style="[^"]*"/gi, '');
-                        const extraStyle = tag.toLowerCase() === 'th' ? 'text-align: left; ' : '';
-                        return `<${tag}${cleanedCellAttrs} style="${extraStyle}border:1px solid #bfbfbf;">`;
-                    }
-                );
-            }
-
-            const inlineStyles =
-                'border-collapse: collapse; border-spacing: 0;' +
-                ' border: 0 !important; border-top: 0 !important;' +
-                ' border-right: 0 !important; border-bottom: 0 !important; border-left: 0 !important;' +
-                ' height: 0 !important;';
-
-            return `<table frame="void" rules="none" class="${[...tableClasses, ...keptClasses].join(' ')}" cellpadding="6" cellspacing="0" width="100%" height="0 !important" style="${inlineStyles}">${newInner}</table>`;
-        }
-    );
-
-    html = html.replace(
-        /<table([^>]*)style="([^\"]*?)height\s*:\s*100%;?([^\"]*?)"/gi,
-        (_m, before, left, right): string => `<table${before}style="${left}${right}"`
-    );
-
-    html = html.replace(/<blockquote([^>]*)>/gi, (_match, attrs) => {
-        const styleMatch = attrs.match(/style="([^"]*)"/i);
-        const style = 'border-left: 3px solid #ccc; padding-left: 10px; margin: 10px 0; font-style: italic;';
-        if (styleMatch) {
-            const existingStyle = styleMatch[1];
-            const cleaned = existingStyle
-                .split(';')
-                .map((s) => s.trim())
-                .filter((s) => s)
-                .concat(style)
-                .join('; ');
-            return `<blockquote style="${cleaned}">`;
-        } else {
-            return `<blockquote style="${style}">`;
-        }
-    });
-
-    html = html.replace(
-        /<pre([^>]*)>([\s\S]*?)<\/pre>/gi,
-        (_match, preAttrs, content) => {
-            const style = 'background-color: #f4f4f4; font-family: monospace; padding: 10px; border-radius: 4px; white-space: pre-wrap; word-break: break-word;';
-            let updatedAttrs = preAttrs;
-            if (/style="/i.test(updatedAttrs)) {
-                updatedAttrs = updatedAttrs.replace(/style="([^"]*)"/i, (_m, val) => {
-                    return `style="${val}; ${style}"`;
-                });
-            } else {
-                updatedAttrs += ` style="${style}"`;
-            }
-
-            const wrappedContent = content.match(/<code[^>]*>[\s\S]*<\/code>/i)
-                ? content
-                : `<code style="${style}">${content}</code>`;
-
-            return `<pre${updatedAttrs}>${wrappedContent}</pre>`;
-        }
-    );
-
-    html = html.replace(
-        /<a([^>]*)href="([^"]+)"([^>]*)>([\s\S]*?)<\/a>/gi,
-        (_match, beforeHref, href, afterHref, content) => {
-            let finalHref = href.trim().replace(/"/g, '&quot;');
-
-            if (!/^https?:\/\//i.test(finalHref)) {
-                finalHref = 'https://' + finalHref;
-            }
-
-            try {
-                const urlObj = new URL(finalHref);
-
-                const parts = urlObj.hostname.split('.');
-                if (!urlObj.hostname.startsWith('www.') && parts.length === 2) {
-                    urlObj.hostname = 'www.' + urlObj.hostname;
-                    finalHref = urlObj.toString();
-                } else {
-                    finalHref = urlObj.toString();
-                }
-
-            } catch {
-                // If it's not a valid URL, keep it as-is
-            }
-
-            const hasTarget = /target\s*=\s*"_blank"/i.test(beforeHref + afterHref);
-            const hasRel = /rel\s*=\s*"/i.test(beforeHref + afterHref);
-            const classMatch = (beforeHref + afterHref).match(/class="([^"]*)"/i);
-            const existingClasses = classMatch?.[1] ?? '';
-
-            const classList = existingClasses
-                .split(/\s+/)
-                .filter((c) => !!c && c !== 'custom-link-class');
-
-            classList.push('custom-link-class');
-
-            let attrs = `href="${finalHref}" class="${classList.join(' ')}"`;
-
-            if (!hasTarget) {
-                attrs += ' target="_blank"';
-            }
-
-            if (!hasRel) {
-                attrs += ' rel="noopener noreferrer"';
-            }
-
-            return `<a ${attrs}>${content}</a>`;
-        }
-    );
-
-
-    html = html.replace(/<p([^>]*)>/gi, (_m, attrs) => {
-        const styleMatch = attrs.match(/style="([^"]*)"/i);
-        let cleanedStyle = '';
-
-        if (styleMatch) {
-            const styleVal = styleMatch[1];
-            cleanedStyle = styleVal
-                .split(';')
-                .map((s) => s.trim())
-                .filter((s) => s && !/^padding\s*:/i.test(s) && !/^margin\s*:/i.test(s))
-                .join('; ');
-
-            const cleanedAttrs = attrs.replace(/style="[^"]*"/i, '');
-            return `<p${cleanedAttrs} style="${cleanedStyle}">`;
-        }
-
-        return `<p${attrs}>`;
-    });
-
-    html = html.replace(/<span[^>]*>\s*<\/span>/gi, '');
-
-    html = html.replace(
-        /<(td|th)([^>]*)>([\s\S]*?)<\/\1>/gi,
-        (_match, tag, attrs, content) => {
-            let newAttrs = attrs;
-
-            const widthMatchInline = attrs.match(/style="[^"]*width\s*:\s*(\d+)px[^"]*"/i);
-            const widthMatchAttr = attrs.match(/width\s*=\s*"(\d+)"/i);
-            const widthFromAttr = widthMatchInline?.[1] || widthMatchAttr?.[1];
-
-            if (widthFromAttr) {
-                if (/style\s*=\s*"/i.test(newAttrs)) {
-                    newAttrs = newAttrs.replace(/style="([^"]*)"/i, (_s, styleVal) => {
-                        const newStyle = styleVal
-                            .split(';')
-                            .map((s) => s.trim())
-                            .filter((s) => s && !/^width\s*:/i.test(s))
-                            .concat(`width: ${widthFromAttr}px`)
-                            .join('; ');
-                        return `style="${newStyle}"`;
-                    });
-                } else {
-                    newAttrs += ` style="width: ${widthFromAttr}px"`;
-                }
-            }
-
-            if (tag.toLowerCase() === 'th') {
-                if (/style\s*=\s*"/i.test(newAttrs)) {
-                    newAttrs = newAttrs.replace(/style="([^"]*)"/i, (_s, styleVal) => {
-                        const newStyle = styleVal
-                            .split(';')
-                            .map((s) => s.trim())
-                            .filter((s) => s && !/^text-align\s*:/i.test(s))
-                            .concat('text-align: left')
-                            .join('; ');
-                        return `style="${newStyle}"`;
-                    });
-                } else {
-                    newAttrs += 'style="text-align: left"';
-                }
-            }
-
-            const updatedContent = content.replace(
-                /<p([^>]*)>/gi,
-                (_pMatch, pAttrs) => {
-                    const hasStyle = /style\s*=\s*"/i.test(pAttrs);
-                    if (hasStyle) {
-                        return `<p${pAttrs.replace(/style="([^"]*)"/i, (_s, styleVal) => {
-                            const newStyle = styleVal
-                                .split(';')
-                                .filter((s) => s.trim() && !/^padding\s*:/.test(s.trim()) && !/^margin\s*:/.test(s.trim()))
-                                .concat('padding: 0', 'margin: 0')
-                                .join('; ');
-                            return `style="${newStyle}"`;
-                        })}>`;
-                    } else {
-                        return `<p${pAttrs} style="padding: 0; margin: 0;">`;
-                    }
-                }
-            );
-
-            return `<${tag}${newAttrs}>${updatedContent}</${tag}>`;
-        }
-    );
-
-    html = html.replace(
-        /<img([^>]*)>/gi,
-        (_match, attrs, offset: number) => {
-            let newAttrs = attrs;
-
-            const srcMatch = attrs.match(/\s(src)\s*=\s*"([^"]*)"/i);
-            let src = srcMatch?.[2] || '';
-            if (src) {
-                const isData = /^data:image\//i.test(src);
-                const isCid = /^cid:/i.test(src);
-                if (!isData && !isCid) {
-                    if (/^\/\//.test(src)) src = 'https:' + src;
-                    else if (/^https?:\/\//i.test(src)) {/* ok */ }
-                    else if (/^[\w.-]+\.[a-z]{2,}/i.test(src)) src = 'https://' + src;
-                }
-                if (srcMatch) {
-                    newAttrs = newAttrs.replace(srcMatch[0], ` src="${src}"`);
-                } else {
-                    newAttrs += ` src="${src}"`;
-                }
-            }
-
-            const widthMatch = newAttrs.match(/(?:style="[^"]*?\bwidth\s*:\s*(\d+)px[^"]*"|width\s*=\s*"(\d+)"|data-width\s*=\s*"(\d+)")/i);
-            const width = widthMatch?.[1] || widthMatch?.[2] || widthMatch?.[3];
-
-            const styleMatch = newAttrs.match(/style="([^"]*)"/i);
-            const styleVal = styleMatch?.[1] || '';
-            const styles = styleVal
-                .split(';')
-                .map((s) => s.trim())
-                .filter((s) => s && !/^(width|display|margin(-left|-right)?|float)\s*:/i.test(s));
-
-            if (width) styles.push(`width: ${width}px`);
-            styles.push('display: block', 'margin-bottom: 2px');
-
-            let align = (newAttrs.match(/\bdata-align="(center|left|right)"/i)?.[1]) || null;
-
-            if (!align) {
-                const before = html.slice(0, offset);
-                const lastOpenSpan = before.lastIndexOf('<span');
-                const lastCloseSpan = before.lastIndexOf('</span>');
-                if (lastOpenSpan > lastCloseSpan && lastOpenSpan !== -1) {
-                    const windowStart = Math.max(0, lastOpenSpan - 400);
-                    const chunk = before.slice(windowStart, offset);
-                    const m = chunk.match(
-                        /data-type="resizable-image-wrapper"[^>]*\bdata-align="(center|left|right)"/i
-                    );
-                    if (m) align = m[1];
-                }
-            }
-
-            if (align === 'center') {
-                styles.push('margin-left: auto', 'margin-right: auto', 'float: none');
-            } else if (align === 'right') {
-                styles.push('margin-left: auto', 'margin-right: 0', 'float: none');
-            } else if (align === 'left') {
-                styles.push('margin-left: 0', 'margin-right: auto', 'float: none');
-            }
-
-            const finalStyle = styles.join('; ');
-
-            if (styleMatch) {
-                newAttrs = newAttrs.replace(/style="[^"]*"/i, `style="${finalStyle}"`);
-            } else {
-                newAttrs += ` style="${finalStyle}"`;
-            }
-
-            if (width) {
-                if (/\bwidth\s*=\s*"/i.test(newAttrs)) {
-                    newAttrs = newAttrs.replace(/\bwidth\s*=\s*"\d*"/i, `width="${width}"`);
-                } else {
-                    newAttrs += ` width="${width}"`;
-                }
-            }
-
-            return `<img${newAttrs}>`;
-        }
-    );
+    html = normalizeBlockquotes(html);
+    html = normalizePreBlocks(html);
+    html = normalizeLinks(html);
+    html = normalizeParagraphsOutsideTables(html);
+    html = removeEmptySpans(html);
+    html = normalizeImages(html);
 
     return html;
 }

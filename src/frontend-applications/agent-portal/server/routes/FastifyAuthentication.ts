@@ -7,18 +7,19 @@
  * --
  */
 
-import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { FastifyInstance, FastifyReply, FastifyRequest, RouteShorthandOptions } from 'fastify';
 import { AuthenticationService } from '../../../../server/services/AuthenticationService';
 import { APIUtil } from '../api/APIUtil';
 import { ConfigurationService } from '../../../../server/services/ConfigurationService';
 
-function routeConfiguration(fastify: FastifyInstance): any {
+function routeConfiguration(fastify: FastifyInstance, opts: RouteShorthandOptions = {}): any {
     const authMethod = (fastify as any).authenticate;
-    return { onRequest: [authMethod] };
+    opts.onRequest = [authMethod];
+    return opts;
 }
 
 // eslint-disable-next-line max-lines-per-function
-function registerAuthenticationModule(fastify: FastifyInstance): void {
+async function registerAuthenticationModule(fastify: FastifyInstance): Promise<void> {
     fastify.register(require('@fastify/auth'));
 
     fastify.decorate('verifyToken', async (req: FastifyRequest, reply: FastifyReply) => {
@@ -52,6 +53,9 @@ function registerAuthenticationModule(fastify: FastifyInstance): void {
         }
     );
 
+    const agentPortalConfig = await ConfigurationService.loadPortalConfiguration();
+    const useStrictSameSiteCookie = Boolean(agentPortalConfig?.useStrictSameSiteCookie);
+
     const sessionName = 'agent-portal-session';
     fastify.register(require('@fastify/secure-session'), {
         sessionName,
@@ -59,7 +63,8 @@ function registerAuthenticationModule(fastify: FastifyInstance): void {
         salt: AuthenticationService.getInstance().tokenSalt,
         cookie: {
             path: '/',
-            httpOnly: true
+            httpOnly: true,
+            sameSite: useStrictSameSiteCookie ? 'Strict' : 'Lax'
         }
     });
 }

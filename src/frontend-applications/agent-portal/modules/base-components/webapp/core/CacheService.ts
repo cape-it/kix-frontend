@@ -95,10 +95,10 @@ export class BrowserCacheService {
                 for (const key of keys) {
                     this.delete(key, prefix, false);
                 }
-                this.keyIndex.delete(prefix);
-            }
 
-            LabelService.getInstance().clearDisplayValueCache(prefix);
+                LabelService.getInstance().clearDisplayValueCache(prefix);
+            }
+            EventService.getInstance().publish(ApplicationEvent.CACHE_KEYS_DELETED, prefixes);
         }
         EventService.getInstance().publish(ApplicationEvent.CACHE_KEYS_DELETED, prefixes);
         console.groupEnd();
@@ -112,9 +112,11 @@ export class BrowserCacheService {
                 // .filter((e) => e.RequestID !== ClientStorageService.getClientRequestId())
                 .filter((e) => !e.Namespace.startsWith(KIXObjectType.TRANSLATION_PATTERN));
 
-            console.groupCollapsed('Cache Delete');
-            events.forEach((e) => this.deleteKeys(e.Namespace));
-            console.groupEnd();
+            if (events?.length) {
+                console.groupCollapsed('Cache Delete');
+                events.forEach((e) => this.deleteKeys(e.Namespace));
+                console.groupEnd();
+            }
         }
     }
 

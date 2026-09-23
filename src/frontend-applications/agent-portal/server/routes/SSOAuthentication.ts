@@ -13,36 +13,44 @@ import { LoggingService } from '../../../../server/services/LoggingService';
 import { UserType } from '../../modules/user/model/UserType';
 import { APIUtil } from '../api/APIUtil';
 
+// eslint-disable-next-line max-lines-per-function
 export async function doSSOLogin(
-    req: FastifyRequest, reply: FastifyReply, ssoEnabled: boolean, baseRoute: string, userType: UserType
+    req: FastifyRequest, reply: FastifyReply, ssoEnabled: boolean,
+    baseRoute: string, userType: UserType, application: string
 ): Promise<boolean> {
     let authType = '';
     let negotiationToken = '';
 
-    if (ssoEnabled) {
+    if (ssoEnabled && !(req as any).cookies[`${application}-authNoSSO`]) {
         // check if we already have a negotiate token
         const authorization = req.headers['authorization'];
         if (typeof authorization === 'string' && authorization.split(' ')[0] === 'Negotiate') {
             // already negotiated (SSO)
             negotiationToken = authorization.split(' ')[1];
             authType = 'negotiate token (SSO)';
-        } else if (!(reply as any).cookies.authNegotiationDone && !(reply as any).cookies.authNoSSO) {
+        } else if (!(req as any).cookies[`${application}-authNegotiationDone`]) {
             // no token - start the negotiation process
-            (reply as any).cookie('authNegotiationDone', true, { httpOnly: true, path: '/' });
+            (reply as any).cookie(
+                `${application}-authNegotiationDone`, true, { httpOnly: true, path: '/' }
+            );
+            AuthenticationService.deleteSessionCookie(req, application);
             reply.header('WWW-Authenticate', 'Negotiate');
             reply.status(401);
+            reply.type('text/html; charset=utf-8');
             reply.send(
                 `<!DOCTYPE html>
-                <html lang='en'>
-                    <head>
-                        <title>KIX SSO Login</title>
-                        <meta http-equiv='refresh' content='3; URL=${req.url}'>
-                    </head>
-                    <body></body>
-                </html>`
+                    <html lang='en'>
+                        <head>
+                            <title>KIX SSO Login</title>
+                            <meta http-equiv='refresh' content='3; URL=${req.url}'>
+                        </head>
+                        <body></body>
+                    </html>`
             );
             return true;
         }
+
+        (reply as any).clearCookie(`${application}-authNegotiationDone`);
     }
 
     let user = '';
@@ -59,16 +67,18 @@ export async function doSSOLogin(
             LoggingService.getInstance().error('Error when trying to login with ' + authType);
             return null;
         });
-        if (!token) {
-            return false;
+        if (token) {
+            AuthenticationService.setSessionCookie(req, application, token);
+            const url = APIUtil.getQueryValue(req, 'redirectUrl');
+            const redirectUrl = url ? decodeURIComponent(url) : '/';
+            reply.redirect(`${baseRoute}${redirectUrl}`);
+            return true;
         }
-
-        const { application } = APIUtil.getRequestData(req);
-        AuthenticationService.setSessionCookie(req, application, token);
-        const url = req.query['redirectUrl']?.toString();
-        const redirectUrl = decodeURIComponent(url) || '/';
-        reply.redirect(`${baseRoute}${redirectUrl}`);
-        return true;
     }
+
+    (reply as any).cookie(
+        `${application}-authNoSSO`, true, { httpOnly: true, path: '/' }
+    );
+
     return false;
 }

@@ -49,6 +49,8 @@ export enum KIXObjectType {
 
     DYNAMIC_FIELD_TYPE = 'DynamicFieldType',
 
+    DYNAMIC_FIELD_VALUE = 'DynamicFieldValue',
+
     EXEC_PLAN = 'ExecPlan',
 
     EXEC_PLAN_TYPE = 'ExecPlanType',

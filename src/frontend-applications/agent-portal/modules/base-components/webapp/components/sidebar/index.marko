@@ -6,25 +6,27 @@ the enclosed file LICENSE for license information (GPL3). If you
 did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
-
 <for|context| of=state.contextList>
-    <div
+    <section
         key="sidebar-" + context.instanceId + (input.isLeft ? "-left" : "")
         id="sidebar-" + context.instanceId + (input.isLeft ? "-left" : "")
         data-contextinstanceid=context.instanceId
         class=[
             "sidebar",
-            `sidebar-${input.isLeft ? "left" : 'right'}`,
+            `sidebar-${input.isLeft ? "left" : "right"}`,
             {
                 "d-none": !component.isActiveContext(context.instanceId),
-                "sidebars-shown": state.showSidebarArea || state.isMobile,
+                "sidebars-shown": state.showSidebarArea,
             },
-        ]>
+        ]
+        aria-label=(input.isLeft ? state.translations["Translatable#Left Sidebar"] : state.translations["Translatable#Right Sidebar"])
+    >
         <if(state.reloadSidebarId !== context.instanceId)>
             <${component.getSidebarTemplate()}
                 isLeft=input.isLeft
                 contextInstanceId=context.instanceId
-                on-sidebarToggled('sidebarToggled')/>
+                on-sidebarToggled("sidebarToggled")
+            />
         </if>
-    </div>
+    </section>
 </for>

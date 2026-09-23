@@ -30,13 +30,18 @@
             color: #555;
             border-radius: @border-radius;
         }
+
+        &:focus-visible {
+            outline-color: @tertiary-0;
+        }
     }
 
     ul {
         display: none;
     }
 
-    &:hover {
+    &:hover,
+    &.active {
         .selected-value {
             background-color: #A7D857;
         }
@@ -70,6 +75,10 @@
                 &:hover,
                 &.active {
                     background-color: @secondary-3;
+                }
+
+                &[aria-selected="true"] {
+                    outline: @focus-outline;
                 }
             }
         }

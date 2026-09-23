@@ -11,6 +11,7 @@ import { AbstractComponentState } from '../../../../../modules/base-components/w
 import { Label } from '../../../../../modules/base-components/webapp/core/Label';
 import { IAction } from '../../../../../modules/base-components/webapp/core/IAction';
 import { SearchFormManager } from '../../../../base-components/webapp/core/SearchFormManager';
+import { IdService } from '../../../../../model/IdService';
 
 export class ComponentState extends AbstractComponentState {
 
@@ -23,7 +24,8 @@ export class ComponentState extends AbstractComponentState {
         public canSearch: boolean = false,
         public sortAttribute: string = null,
         public sortDescending: boolean = false,
-        public sortTreeId: string = null
+        public sortTreeId: string = null,
+        public labelId: string = IdService.generateDateBasedId('label-')
     ) {
         super();
     }

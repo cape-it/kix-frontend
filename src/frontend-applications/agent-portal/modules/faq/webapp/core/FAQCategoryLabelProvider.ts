@@ -64,7 +64,7 @@ export class FAQCategoryLabelProvider extends LabelProvider<FAQCategory> {
                 displayValue = faqCategory.Name;
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue, translatable);
+                displayValue = await super.getDisplayText(faqCategory, property, displayValue, translatable);
         }
 
         if (displayValue) {

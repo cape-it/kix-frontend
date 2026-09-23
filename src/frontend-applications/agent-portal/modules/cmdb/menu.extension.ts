@@ -24,7 +24,7 @@ class Extension extends KIXExtension implements IMainMenuExtension {
 
     public icon: string = 'kix-icon-cmdb';
 
-    public text: string = 'Translatable#CMDB';
+    public text: string = 'Translatable#Assets';
 
     public permissions: UIComponentPermission[] = [
         new UIComponentPermission('cmdb/configitems', [CRUD.READ])

@@ -32,6 +32,7 @@ import { Table } from '../../model/Table';
 import { TableValue } from '../../model/TableValue';
 import { TableFactoryService } from './factory/TableFactoryService';
 import { CollectionManager } from '../../../../api-client/object/CollectionManager';
+import { IColumnConfiguration } from '../../../../model/configuration/IColumnConfiguration';
 
 export class TableContentProvider<T = any> implements ITableContentProvider<T> {
 
@@ -118,7 +119,7 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
 
     private objectChanged(id: number | string, object: KIXObject, objectType: KIXObjectType | string): void {
         if (objectType === this.getContextObjectType()) {
-            this.table.reload(true);
+            this.table.reload(true).then(() => null);
         }
 
     }
@@ -132,7 +133,7 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
                     this.table.setSort(sort[0], sort[1] ? SortOrder.DOWN : SortOrder.UP);
                 }
             }
-            this.table.reload(true);
+            this.table.reload(true).then(() => null);
         }
     }
 
@@ -155,6 +156,7 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
         await this.table.reload();
     }
 
+    // eslint-disable-next-line max-lines-per-function
     public async loadData(): Promise<Array<RowObject<T>>> {
         let objects = [];
 
@@ -166,12 +168,10 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
         if (this.objects) {
             objects = this.objects;
         } else if (this.table.getTableConfiguration().searchId) {
-            const hasDFColumn = this.hasDFColumnConfigured();
-            const includes = hasDFColumn ? [KIXObjectProperty.DYNAMIC_FIELDS] : [];
             const additionalFilter = this.filter ? JSON.parse(this.filter) : undefined;
             objects = await SearchService.getInstance().executeSearchCache(
                 this.table.getTableConfiguration().searchId, undefined, undefined, undefined, undefined,
-                includes, this.currentLoadLimit, this.loadingOptions?.searchLimit, this.sort, additionalFilter
+                undefined, this.currentLoadLimit, this.loadingOptions?.searchLimit, this.sort, additionalFilter
             ).catch(() => []);
             this.totalCount = CollectionManager.getInstance().getCollectionsCount(
                 this.table.getTableConfiguration().searchId
@@ -201,6 +201,12 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
                 loadingOptions, this.specificLoadingOptions,
                 forceIds, this.useCache, undefined, this.id
             ).catch(() => []);
+
+            if (this.objectIds) {
+                CollectionManager.getInstance().handleResult(
+                    this.id, this.currentLimit, this.currentLimit, this.objectIds.length
+                );
+            }
 
             if (this.currentLoadLimit) {
                 this.totalCount = CollectionManager.getInstance().getCollectionsCount(this.id);
@@ -292,6 +298,7 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
         return;
     }
 
+    // eslint-disable-next-line max-lines-per-function
     protected async prepareLoadingOptions(): Promise<KIXObjectLoadingOptions> {
         const sortOrder = this.sort?.length ?
             await KIXObjectService.getSortOrder(this.sort[0], this.sort[1], this.objectType) :
@@ -308,11 +315,13 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
         );
 
         if (this.useBackendSort && this.objectIds?.length) {
+            let ids = this.objectIds;
+            if (this.currentLimit) {
+                ids = this.objectIds.splice(0, this.currentLimit);
+            }
+
             loadingOptions.filter.push(
-                new FilterCriteria(
-                    'ID', SearchOperator.IN,
-                    FilterDataType.NUMERIC, FilterType.AND, this.objectIds as any
-                )
+                new FilterCriteria('ID', SearchOperator.IN, FilterDataType.NUMERIC, FilterType.AND, ids as any)
             );
         }
 
@@ -365,8 +374,14 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
             loadingOptions.query = preparedQuery;
         }
 
-        const hasDFInclude = loadingOptions?.includes?.some((i) => i === KIXObjectProperty.DYNAMIC_FIELDS);
+        this.setDFLoadingOptions(loadingOptions);
 
+        await TableFactoryService.getInstance().prepareTableLoadingOptions(loadingOptions, this.table);
+        return loadingOptions;
+    }
+
+    public setDFLoadingOptions(loadingOptions: KIXObjectLoadingOptions): void {
+        const hasDFInclude = loadingOptions?.includes?.some((i) => i === KIXObjectProperty.DYNAMIC_FIELDS);
         if (!hasDFInclude && this.hasDFColumnConfigured()) {
             if (Array.isArray(loadingOptions.includes)) {
                 loadingOptions.includes.push(KIXObjectProperty.DYNAMIC_FIELDS);
@@ -374,9 +389,13 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
                 loadingOptions.includes = [KIXObjectProperty.DYNAMIC_FIELDS];
             }
         }
+    }
 
-        await TableFactoryService.getInstance().prepareTableLoadingOptions(loadingOptions, this.table);
-        return loadingOptions;
+    protected getDFColumnConfigured(): IColumnConfiguration[] {
+        let columns: IColumnConfiguration[] = [];
+        const tableColumns = this.table?.getTableConfiguration()?.tableColumns || [];
+        columns = tableColumns?.filter((tc) => KIXObjectService.getDynamicFieldName(tc.property));
+        return columns;
     }
 
     private hasDFColumnConfigured(): boolean {

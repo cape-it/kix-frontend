@@ -122,6 +122,10 @@ export abstract class KIXObjectService<T extends KIXObject = KIXObject> implemen
                 silent, collectionId
             ).catch((error: Error) => {
                 if (!silent && error?.Code !== 'SILENT') {
+                    if (error?.StatusCode === 401) {
+                        window.location.replace('/auth');
+                        return;
+                    }
                     // TODO: Publish event to show an error dialog
                     const content = new ComponentContent('list-with-title',
                         {
@@ -342,9 +346,10 @@ export abstract class KIXObjectService<T extends KIXObject = KIXObject> implemen
     }
 
     public async deleteObject(
-        objectType: KIXObjectType | string, objectId: string | number, cacheKeyPrefix: string = objectType
+        objectType: KIXObjectType | string, objectId: string | number, cacheKeyPrefix: string = objectType,
+        query?: any
     ): Promise<void> {
-        await ObjectAPIClient.deleteObject(objectType, objectId, cacheKeyPrefix);
+        await ObjectAPIClient.deleteObject(objectType, objectId, cacheKeyPrefix, query);
     }
 
     public async prepareFullTextFilter(searchValue: string): Promise<FilterCriteria[]> {
@@ -415,8 +420,8 @@ export abstract class KIXObjectService<T extends KIXObject = KIXObject> implemen
         let nodes: TreeNode[] = [];
         const field = await KIXObjectService.loadDynamicField(name);
         if (field) {
-            if (field.FieldType === DynamicFieldTypes.SELECTION && field.Config && field.Config.PossibleValues) {
-                for (const pv in field.Config.PossibleValues) {
+            if (field.FieldType === DynamicFieldTypes.SELECTION && field.Config?.PossibleValues) {
+                for (const pv of this.getSelectionFieldValueOrder(field.Config)) {
                     if (field.Config.PossibleValues[pv]) {
                         const value = field.Config.PossibleValues[pv];
                         const node = new TreeNode(pv, value);
@@ -437,6 +442,16 @@ export abstract class KIXObjectService<T extends KIXObject = KIXObject> implemen
             }
         }
         return nodes;
+    }
+
+    public getSelectionFieldValueOrder(config: any): string[] {
+        let order = config?.PossibleValuesOrder ? config.PossibleValuesOrder : [];
+        // if no order given yet or because of possible unordered user appended values
+        const possibleValuesKeys = Object.keys(config?.PossibleValues || {});
+        if (order.length < possibleValuesKeys.length) {
+            order = Array.from(new Set([...order, ...possibleValuesKeys]));
+        }
+        return order;
     }
 
     public static async checkFilterValue(
@@ -1110,6 +1125,10 @@ export abstract class KIXObjectService<T extends KIXObject = KIXObject> implemen
         const dfName = KIXObjectService.getDynamicFieldName(property);
         if (dfName) {
             const dynamicField = await KIXObjectService.loadDynamicField(dfName);
+            if (!dynamicField) {
+                return;
+            }
+
             for (const extendedService of this.extendedServices) {
                 const extendedSupport = extendedService.getBackendFilterTypeForDF(dynamicField, dep);
                 if (typeof extendedSupport !== 'undefined' && extendedSupport !== null) {
@@ -1117,7 +1136,7 @@ export abstract class KIXObjectService<T extends KIXObject = KIXObject> implemen
                 }
             }
 
-            switch (dynamicField.FieldType) {
+            switch (dynamicField?.FieldType) {
                 case DynamicFieldTypes.SELECTION:
                     return BackendSearchDataType.NUMERIC;
                 case DynamicFieldTypes.CI_REFERENCE:
@@ -1195,13 +1214,18 @@ export abstract class KIXObjectService<T extends KIXObject = KIXObject> implemen
 
     public async isBackendFilterSupportedForDF(dfName: string, allowDates: boolean = false): Promise<boolean> {
         const dynamicField = await KIXObjectService.loadDynamicField(dfName);
+        if (!dynamicField) {
+            return false;
+        }
+
         for (const extendedService of this.extendedServices) {
             const extendedSupport = extendedService.isBackendFilterSupportedForDF(dynamicField);
             if (typeof extendedSupport !== 'undefined' && extendedSupport !== null) {
                 return extendedSupport;
             }
         }
-        switch (dynamicField.FieldType) {
+
+        switch (dynamicField?.FieldType) {
             case DynamicFieldTypes.DATE:
             case DynamicFieldTypes.DATE_TIME:
                 return allowDates;
@@ -1305,4 +1329,27 @@ export abstract class KIXObjectService<T extends KIXObject = KIXObject> implemen
         }
         return result;
     }
+
+    public static async prepareParameters(
+        objectType: KIXObjectType | string, object: KIXObject, properties: string[]
+    ): Promise<Array<[string, any]>> {
+        const service = ServiceRegistry.getServiceInstance<KIXObjectService>(objectType);
+        if (service) {
+            return service.prepareParameters(objectType, object, properties);
+        }
+    }
+
+    public async prepareParameters(
+        objectType: KIXObjectType | string, object: KIXObject, properties: string[]
+    ): Promise<Array<[string, any]>> {
+        for (const extendedService of this.extendedServices) {
+            const extendedData = await extendedService.prepareParameters(
+                objectType, object, properties);
+            if (extendedData) {
+                return extendedData;
+            }
+        }
+        return [];
+    }
+
 }

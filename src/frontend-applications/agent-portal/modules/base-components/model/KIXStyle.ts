@@ -11,4 +11,12 @@ export class KIXStyle {
 
     public static readonly MOBILE_BREAKPOINT = 1140;
 
+    public static readonly SSP_MOBILE_BREAKPOINT = 991;
+
+    // 200% on 1280p
+    public static readonly ZOOM_BREAKPOINT = 640;
+
+    // 400% on 1280p
+    public static readonly ZOOM_2_BREAKPOINT = 400;
+
 }

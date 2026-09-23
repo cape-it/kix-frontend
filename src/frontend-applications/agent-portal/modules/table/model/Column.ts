@@ -81,6 +81,22 @@ export class Column<T extends KIXObject = any> {
         this.sortOrder = sortOrder;
     }
 
+    public isSortOrderUp(): boolean {
+        if (this.sortOrder === 'Up') {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public isSortOrderDown(): boolean {
+        if (this.sortOrder === 'Down') {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     public getFilterValues(): Array<[T, number]> {
         let values = [];
         const tableFactory = TableFactoryService.getInstance().getTableFactory(this.getTable().getObjectType());

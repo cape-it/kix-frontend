@@ -7,6 +7,7 @@
  * --
  */
 
+import { KIXStyle } from '../../../../base-components/model/KIXStyle';
 import { AbstractMarkoComponent } from '../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { BrowserUtil } from '../../../../base-components/webapp/core/BrowserUtil';
 import { ClientStorageService } from '../../../../base-components/webapp/core/ClientStorageService';
@@ -22,6 +23,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     private browserFontSize: number;
     private resizeHandler: () => void;
+    private isLarge: boolean = true;
 
     public onCreate(input: any): void {
         super.onCreate(input, 'kix-table');
@@ -31,17 +33,17 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public onInput(input: any): void {
         super.onInput(input);
-        if ((!this.state.table && input.table) || this.isTableChanged(input.table)) {
-            if (this.state.table && this.isTableChanged(input.table)) {
+
+        this.isLarge = BrowserUtil.isBooleanTrue(input.isLarge ?? true);
+
+        const isChanged = this.state.table?.isDifferent(input.table);
+        if ((!this.state.table && input.table) || isChanged) {
+            if (this.state.table && isChanged) {
                 this.state.table.destroy();
             }
             this.state.table = input.table;
             this.init(input.table);
         }
-    }
-
-    private isTableChanged(table: Table): boolean {
-        return Boolean(table && this.state.table?.getTableId() !== table.getTableId());
     }
 
     private async init(table: Table): Promise<void> {
@@ -67,6 +69,10 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                         this.setTableHeight();
                     }
 
+                    if (eventId === TableEvent.TABLE_WAITING_END) {
+                        window.requestAnimationFrame(() => this.setTableHeight());
+                    }
+
                     if (eventId === TableEvent.SORTED || eventId === TableEvent.TABLE_FILTERED) {
                         const container = (this as any).getEl(this.state.table.getTableId() + 'table-container');
                         if (container) {
@@ -81,18 +87,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                         if (row) {
                             row.expand(true);
                             EventService.getInstance().publish(TableEvent.REFRESH, this.state.table.getTableId());
-                            let element: any = document.getElementById(row.getRowId());
-                            if (element) {
-                                let top = 0;
-                                if (element.offsetParent) {
-                                    do {
-                                        top += element.offsetTop;
-                                        element = element.offsetParent;
-                                    } while (element !== null);
-                                }
-
-                                window.scroll(0, top);
-                            }
+                            BrowserUtil.scrollIntoViewIfNeeded(document.getElementById(row.getRowId()));
                         }
                     }
                 }
@@ -128,11 +123,18 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         }, 500);
     }
 
+    // eslint-disable-next-line max-lines-per-function
     private setTableHeight(): void {
         const tableConfiguration = this.state.table?.getTableConfiguration();
 
+        // ignore container on small screens (height of window too small => tables too small)
+        // comparison of height with width-breakpoint is currently sufficient
+        // TODO: rework table height calculation (preferably without special handling (admin/report) and
+        // usable for most screen heights/widths and zoom levels
+        const ignoreContainer = Boolean(window.innerHeight <= KIXStyle.ZOOM_BREAKPOINT);
+
         const allRows: Row[] = this.state.table?.getRows(false) || [];
-        if (allRows.length === 0) {
+        if (allRows.length === 0 || !this.isLarge || ignoreContainer) {
             this.state.tableStyle = 'height: auto;';
             return;
         }
@@ -158,7 +160,11 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 const footer = document.querySelector('.footer-wrapper') as HTMLElement;
                 if (footer) {
                     const footerRect = footer.getBoundingClientRect();
-                    bottomLimit = footerRect.top;
+
+                    bottomLimit = Math.min(
+                        viewportHeight,
+                        footerRect.top
+                    );
                 }
 
                 const bottomGap = 16;
@@ -170,7 +176,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
             const isReportingContext = this.context.getConfiguration()?.id === 'reporting';
 
-            if (isReportingContext) {
+            if (isReportingContext && maxheight) {
                 // gap is the gap between tables
                 // with the x2 at the end because of the height of the second widget's header
                 const gap = this.browserFontSize * Number(tableConfiguration.rowHeight) * 2;
@@ -185,20 +191,50 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         let maxHeightByDisplayLimit = maxheight ?? 2000;
         const isAdminContext = this.context.getConfiguration()?.id === 'admin';
         if (!isAdminContext) {
-            const headerRowHeight = this.browserFontSize * Number(tableConfiguration.headerHeight) + 2;
+            if (displayLimit !== 0) {
+                const headerRowHeight = this.browserFontSize * Number(tableConfiguration.headerHeight) + 2;
 
-            const rowHeight = this.browserFontSize * Number(tableConfiguration.rowHeight);
-            maxHeightByDisplayLimit = (displayLimit * rowHeight) + headerRowHeight;
+                const rowHeight = this.browserFontSize * Number(tableConfiguration.rowHeight);
+                maxHeightByDisplayLimit = (displayLimit * rowHeight) + headerRowHeight;
 
-            const expandedRowHeight = (rowHeight + 10) / 2 * this.browserFontSize;
-            const expandedRowCount = rows.filter((r) => r.isExpanded()).length;
+                const expandedRowHeight = (rowHeight + 10) / 2 * this.browserFontSize;
+                const expandedRowCount = rows.filter((r) => r.isExpanded()).length;
 
-            // The 0.5 * this.browserFontSize is accounting for the padding on the bottom of the table
-            maxHeightByDisplayLimit =
-                maxHeightByDisplayLimit + (expandedRowCount * expandedRowHeight) + 0.5 * this.browserFontSize;
+                const contentProvider = this.state.table.getContentProvider();
+                const totalCount = Number(contentProvider?.totalCount) || rows.length;
+                const currentLimit = Number(contentProvider?.currentLimit) || rows.length;
+                const hasMoreRows = currentLimit < totalCount;
+
+                if (hasMoreRows) {
+                    maxHeightByDisplayLimit += rowHeight;
+                }
+
+                if (
+                    container &&
+                    container.scrollWidth > container.clientWidth
+                ) {
+                    const horizontalScrollbarHeight = Math.max(
+                        0,
+                        container.offsetHeight - container.clientHeight
+                    );
+                    maxHeightByDisplayLimit += horizontalScrollbarHeight;
+                }
+
+                // The 0.5 * this.browserFontSize is accounting for the padding on the bottom of the table
+                maxHeightByDisplayLimit =
+                    maxHeightByDisplayLimit + (expandedRowCount * expandedRowHeight) + 0.5 * this.browserFontSize;
+            }
+            else {
+                maxHeightByDisplayLimit = 0;
+            }
         }
 
-        maxheight = isNaN(maxheight) ? maxHeightByDisplayLimit : Math.min(maxheight, maxHeightByDisplayLimit);
+        maxheight = displayLimit > 0
+            ? maxHeightByDisplayLimit
+            : Number.isFinite(maxheight) && maxheight < maxHeightByDisplayLimit
+                ? maxheight
+                : maxHeightByDisplayLimit;
+
 
         if (maxheight > 0) {
             this.state.tableStyle = `height: auto; max-height: ${maxheight}px;`;

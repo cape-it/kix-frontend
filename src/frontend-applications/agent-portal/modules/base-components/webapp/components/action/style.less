@@ -7,13 +7,17 @@
  * --
  */
 
-div.action {
+span.action {
     color: inherit;
 
     &.inactive {
         color: @secondary-1;
         cursor: auto;
     }
+}
+.btn:focus-visible {
+    outline: @focus-outline;
+    outline-offset: -0.2rem;
 }
 
 .list-group-item {

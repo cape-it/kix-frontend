@@ -20,7 +20,6 @@ import { DynamicFieldTypes } from '../../../model/DynamicFieldTypes';
 import { DynamicFieldValue } from '../../../model/DynamicFieldValue';
 import { ComponentState } from './ComponentState';
 import { DynamicFieldService } from '../../core/DynamicFieldService';
-import { IdService } from '../../../../../model/IdService';
 import { BrowserUtil } from '../../../../base-components/webapp/core/BrowserUtil';
 import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
 
@@ -92,36 +91,12 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 else if (this.state.field?.FieldType === DynamicFieldTypes.TABLE) {
                     this.setTableValues(dfValue);
                 }
-                else {
-                    if (this.state.field?.FieldType === DynamicFieldTypes.CI_REFERENCE) {
-                        this.state.labels = await LabelService.getInstance().createLabelsFromDFValue(
-                            this.object.KIXObjectType, dfValue
-                        );
-                    } else {
-                        if (
-                            this.state.field?.FieldType === DynamicFieldTypes.TEXT_AREA
-                        ) {
-                            if (!Array.isArray(this.state.dfValue.Value)) {
-                                this.state.dfValue.Value = [this.state.dfValue.Value];
-                            }
-                            this.state.dfValue.Value.forEach((value, index) => {
-                                const id = IdService.generateDateBasedId(`${this.state.dfValue.Label}-${index}-`);
-                                this.state.textareaIds.push(id);
-                            });
-                        }
-                        let labels = await LabelService.getInstance().createLabelsFromDFValue(
-                            this.object.KIXObjectType, this.state.dfValue
-                        );
-                        if (!labels) {
-                            const value = await LabelService.getInstance().getDFDisplayValues(
-                                this.object.KIXObjectType, this.state.dfValue
-                            );
-                            if (Array.isArray(value[0])) {
-                                labels = value[0].map((v, i) => new Label(null, value[2][i], null, v, null, v));
-                            }
-                        }
-                        this.state.labels = labels;
-                    }
+                else if (this.state.field?.FieldType === DynamicFieldTypes.CI_REFERENCE) {
+                    await this.setAssetValues(dfValue);
+                } else if (this.state.field?.FieldType === DynamicFieldTypes.TEXT_AREA) {
+                    await this.setTextAreaValues(dfValue);
+                } else {
+                    await this.setTextValues(dfValue);
                 }
             }
         }
@@ -139,6 +114,38 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         }
     }
 
+    private async setAssetValues(dfValue: DynamicFieldValue): Promise<void> {
+        this.state.labels = await LabelService.getInstance().createLabelsFromDFValue(
+            this.object.KIXObjectType, dfValue
+        );
+    }
+
+    private async setTextAreaValues(dfValue: DynamicFieldValue): Promise<void> {
+        if (!Array.isArray(this.state.dfValue.Value)) {
+            this.state.dfValue.Value = [this.state.dfValue.Value];
+        }
+        for (const value of this.state.dfValue.Value) {
+            const translatedText = await TranslationService.translate(value);
+            this.state.textareaValues.push(BrowserUtil.prepareItemHTML(translatedText));
+        }
+        await this.setTextValues(dfValue);
+    }
+
+    private async setTextValues(dfValue: DynamicFieldValue): Promise<void> {
+        let labels = await LabelService.getInstance().createLabelsFromDFValue(
+            this.object.KIXObjectType, dfValue
+        );
+        if (!labels) {
+            const value = await LabelService.getInstance().getDFDisplayValues(
+                this.object.KIXObjectType, dfValue
+            );
+            if (Array.isArray(value[0])) {
+                labels = value[0].map((v, i) => new Label(null, value[2][i], null, v, null, v));
+            }
+        }
+        this.state.labels = labels;
+    }
+
     public labelClicked(label: Label): void {
         if (label?.id && label?.object) {
             const contextDescriptorList = ContextService.getInstance().getContextDescriptors(ContextMode.DETAILS);
@@ -150,16 +157,6 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             }
         }
     }
-
-    public getTextareaId(index: number): string {
-        return this.state.textareaIds[index];
-    }
-
-    public async getTextareaValue(index: number): Promise<void> {
-        const translatedText = await TranslationService.translate(this.state.dfValue.Value[index]);
-        BrowserUtil.wrapLinksAndEmailsAndAppendToElement(this.getTextareaId(index), translatedText);
-    }
-
 
     public onDestroy(): void {
         super.onDestroy();

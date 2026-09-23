@@ -14,6 +14,7 @@ import { ContextEvents } from '../../../../base-components/webapp/core/ContextEv
 import { AbstractMarkoComponent } from '../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { TicketEvent } from '../../../model/TicketEvent';
 import { KIXObjectType } from '../../../../../model/kix/KIXObjectType';
+import { AdditionalContextInformation } from '../../../../base-components/webapp/core/AdditionalContextInformation';
 
 class Component extends AbstractMarkoComponent<ComponentState, TicketContext> {
 
@@ -26,7 +27,8 @@ class Component extends AbstractMarkoComponent<ComponentState, TicketContext> {
         await super.onMount();
         this.state.translations = await TranslationService.createTranslationObject([
             'Translatable#Search',
-            'Translatable#Help'
+            'Translatable#Help',
+            'Translatable#Search Tickets'
         ]);
 
         this.state.placeholder = await TranslationService.translate('Translatable#Please enter a search term.');
@@ -58,6 +60,10 @@ class Component extends AbstractMarkoComponent<ComponentState, TicketContext> {
         this.state.prepared = false;
         setTimeout(async () => {
             this.state.contentWidgets = await this.context.getContent();
+            const dfFilter = await this.context.prepareDynamicFieldFilter();
+            if (Array.isArray(dfFilter) && dfFilter.length) {
+                this.context.setAdditionalInformation(AdditionalContextInformation.DYNAMIC_FIELD_FILTER, dfFilter);
+            }
             this.state.prepared = true;
         }, 100);
     }

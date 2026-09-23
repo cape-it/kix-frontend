@@ -7,23 +7,19 @@
  * --
  */
 
-import { KIXObjectLoadingOptions } from '../../../../../../../model/KIXObjectLoadingOptions';
-import { KIXObjectType } from '../../../../../../../model/kix/KIXObjectType';
 import { KIXStyle } from '../../../../../../base-components/model/KIXStyle';
-import { AbstractMarkoComponent } from '../../../../../../base-components/webapp/core/AbstractMarkoComponent';
-import { ApplicationEvent } from '../../../../../../base-components/webapp/core/ApplicationEvent';
+import { ContextMenuStateComponent } from '../../../../../../base-components/webapp/core/ContextMenuStateComponent';
 import { ContextService } from '../../../../../../base-components/webapp/core/ContextService';
-import { KIXObjectService } from '../../../../../../base-components/webapp/core/KIXObjectService';
-import { LabelService } from '../../../../../../base-components/webapp/core/LabelService';
-import { Queue } from '../../../../../../ticket/model/Queue';
 import { TicketContext } from '../../../../../../ticket/webapp/core';
 import { TranslationService } from '../../../../../../translation/webapp/core/TranslationService';
-import { PersonalSettingsProperty } from '../../../../../../user/model/PersonalSettingsProperty';
-import { AgentService } from '../../../../../../user/webapp/core/AgentService';
 import { ComponentState } from './ComponentState';
+import { MyTeamsEventHandler } from './MyTeamsEventHandler';
 import { QueueInformation } from './QueueInformation';
 
-class Component extends AbstractMarkoComponent<ComponentState> {
+class Component extends ContextMenuStateComponent<ComponentState> {
+
+    private myTeamsEventHandler: MyTeamsEventHandler;
+    private resizeListener: EventListener;
 
     public onCreate(input: any): void {
         super.onCreate(input, 'personal-toolbar/my-teams');
@@ -34,48 +30,28 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         await super.onMount();
 
         this.state.translations = await TranslationService.createTranslationObject([
-            'Translatable#My Queues'
+            'Translatable#My Queues', this.state.description
         ]);
 
-        await this.initQueues();
+        this.myTeamsEventHandler = new MyTeamsEventHandler(
+            (queueInformation: QueueInformation[]) => {
+                this.state.prepared = false;
+                this.state.queues = queueInformation;
+                setTimeout(() => this.initNavigation(false), 50);
+            }
+        );
 
-        super.registerEventSubscriber(this.initQueues, [ApplicationEvent.REFRESH_TOOLBAR]);
+        this.myTeamsEventHandler.init();
 
-        window.addEventListener('resize', this.resizeHandling.bind(this), false);
+        this.resizeListener = (): void => { this.resizeHandling(); };
+        window.addEventListener('resize', this.resizeListener, false);
         this.resizeHandling();
     }
 
     public onDestroy(): void {
         super.onDestroy();
-        window.removeEventListener('resize', this.resizeHandling.bind(this), false);
-    }
-
-    private async initQueues(): Promise<void> {
-        this.state.prepared = false;
-        const user = await AgentService.getInstance().getCurrentUser();
-        const myQueues = user.Preferences.find((p) => p.ID === PersonalSettingsProperty.MY_QUEUES);
-        const myQueueValue = Array.isArray(myQueues?.Value)
-            ? myQueues?.Value
-            : isNaN(Number(myQueues?.Value)) ? [] : [myQueues?.Value];
-
-        if (myQueueValue?.length) {
-            const loadingOptions = new KIXObjectLoadingOptions();
-            loadingOptions.includes = ['TicketStats'];
-            loadingOptions.query.push(['TicketStats.StateType', 'Open']);
-            const queues = await KIXObjectService.loadObjects<Queue>(
-                KIXObjectType.QUEUE, myQueueValue, loadingOptions
-            ).catch((): Queue[] => []);
-
-            this.state.queues = [];
-            for (const queue of queues) {
-                const name = await LabelService.getInstance().getObjectText(queue);
-                const icon = LabelService.getInstance().getObjectIcon(queue);
-
-                const queueInfo = new QueueInformation(queue.QueueID, name, icon, queue.TicketStats?.TotalCount || 0);
-                this.state.queues.push(queueInfo);
-            }
-            setTimeout(() => this.state.prepared = true, 50);
-        }
+        window.removeEventListener('resize', this.resizeListener, false);
+        this.myTeamsEventHandler?.destroy();
     }
 
     public async queueClicked(queueInfo: QueueInformation): Promise<void> {
@@ -83,18 +59,33 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         context.setQueue(queueInfo.queueId);
     }
 
-    public async openMyTeams(): Promise<void> {
+    public async openMyTeams(event: any): Promise<void> {
+        if (event?.key && event?.key !== 'Enter') {
+            return;
+        }
         const context = await ContextService.getInstance().setActiveContext(TicketContext.CONTEXT_ID) as TicketContext;
-        context.setQueue(0);
+        const menu: HTMLElement = (this as any).getEl(`${this.state.tagPrefix}-list`);
+        if (menu?.ariaActiveDescendantElement) {
+            const id = Number(menu.ariaActiveDescendantElement.id.replace('myqueue-', ''));
+            menu.setAttribute('aria-activedescendant', '');
+            context.setQueue(id);
+        }
+        else {
+            context.setQueue(0);
+        }
     }
 
     private resizeHandling(): void {
         this.state.isMobile = Boolean(window.innerWidth <= KIXStyle.MOBILE_BREAKPOINT);
     }
 
-
     public onInput(input: any): void {
         super.onInput(input);
+    }
+
+    public async initNavigation(emptyOnEnter?: boolean): Promise<void> {
+        this.state.prepared = true;
+        super.initNavigation(emptyOnEnter);
     }
 }
 

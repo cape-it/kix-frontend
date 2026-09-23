@@ -16,12 +16,14 @@ import { TranslationService } from '../../../../../modules/translation/webapp/co
 import { ObjectPropertyValueOption } from '../../../../../model/ObjectPropertyValueOption';
 import { TimeoutTimer } from '../../core/TimeoutTimer';
 import { AbstractMarkoComponent } from '../../core/AbstractMarkoComponent';
+import { EditorEscapeManager } from '../../../../../model/EditorEscapeManager';
 
 declare const JSONEditor: any;
 
 class Component extends AbstractMarkoComponent<ComponentState> {
     private manager: IDynamicFormManager;
     private provideTimeout: any;
+    private editorEscapeManager: EditorEscapeManager;
 
     private advancedOptionsMap: Map<string, boolean>;
     private optionEditor: Map<string, any>;
@@ -32,6 +34,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     private dragInterval: any;
     private dragoverListener: any;
     private mouseY: number;
+
+    private managerProperties: [string, string][] = [];
 
     private updatePromiseResolve: () => void;
 
@@ -136,7 +140,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                         this.advancedOptionsMap.set(v.instanceId, false);
                     }
                 });
-
+                this.managerProperties = await this.manager.getProperties();
                 (this as any).setStateDirty('dynamicValues');
                 this.updatePromiseResolve = undefined;
                 resolve();
@@ -156,7 +160,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         });
 
         this.state.translations = await TranslationService.createTranslationObject([
-            'Translatable#Remove parameter'
+            'Translatable#Remove parameter', 'Translatable#Input for the value of:', 'Translatable#Empty',
+            'Translatable#From', 'Translatable#to', 'Translatable#Date Input', 'Translatable#Time Input',
+            'Translatable#Select attribute', 'Translatable#Select operator', 'Translatable#Select value'
         ]);
         if (this.manager) {
             this.manager.init();
@@ -172,6 +178,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     public onDestroy(): void {
         if (this.dragoverListener) {
             document.removeEventListener('dragover', this.dragoverListener);
+        }
+        if (this.editorEscapeManager) {
+            this.editorEscapeManager.removeEventListeners();
         }
     }
 
@@ -540,6 +549,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                     const editor = new JSONEditor(container, options);
                     this.optionEditor.set(value.instanceId, editor);
                     editor?.set(value.value.additionalOptions);
+                    this.editorEscapeManager = new EditorEscapeManager(container);
                 }, 100);
             } else {
                 this.optionEditor.get(value.instanceId).destroy();
@@ -556,6 +566,31 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             this.provideValue(value, false);
         }, 500);
     }
+
+    // isWithin, isDate (isBetween), isDateTime (isBetween), *default*
+    public getAriaLabel(
+        property: string, isRange: boolean = false, isFirst: boolean = false,
+        isDate: boolean = false, isTime: boolean = false
+    ): string {
+        const propertyValue = this.managerProperties?.find((arr) => arr?.[0] === property);
+        if (!propertyValue) {
+            return this.state.translations['Translatable#Empty'];
+        }
+
+        let ariaLabel = `${this.state.translations['Translatable#Input for the value of:']} ${propertyValue[1]}`;
+        if (isRange) {
+            ariaLabel += `, ${isFirst ? this.state.translations['Translatable#From'] :
+                this.state.translations['Translatable#to']}`;
+        }
+        if (isDate) {
+            ariaLabel += `, ${this.state.translations['Translatable#Date Input']}`;
+        } else if (isTime) {
+            ariaLabel += `, ${this.state.translations['Translatable#Time Input']}`;
+        }
+
+        return ariaLabel;
+    }
+
 
 }
 

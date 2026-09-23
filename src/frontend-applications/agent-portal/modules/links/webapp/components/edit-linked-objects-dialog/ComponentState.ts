@@ -7,6 +7,7 @@
  * --
  */
 
+import { IdService } from '../../../../../model/IdService';
 import { KIXObject } from '../../../../../model/kix/KIXObject';
 import { AbstractComponentState } from '../../../../../modules/base-components/webapp/core/AbstractComponentState';
 import { Table } from '../../../../table/model/Table';
@@ -27,7 +28,7 @@ export class ComponentState extends AbstractComponentState {
         public linkDescriptions: CreateLinkDescription[] = [],
         public mainObject: KIXObject = null,
         public title: string = 'Edit Links',
-        public filterPlaceholder: string = 'enter filter value'
+        public inputId: string = IdService.generateDateBasedId('input-')
     ) {
         super();
     }

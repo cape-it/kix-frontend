@@ -25,11 +25,12 @@ class Component extends AbstractMarkoComponent<ComponentState, OrganisationConte
 
         this.state.translations = await TranslationService.createTranslationObject([
             'Translatable#Search',
-            'Translatable#Help'
+            'Translatable#Help',
+            'Translatable#Search Organisations and Contacts'
         ]);
 
         this.state.placeholder = await TranslationService.translate(
-            'Translatable#Please enter a search term for a organisation.'
+            'Translatable#Please enter a search term for an organisation.'
         );
         this.state.filterValue = this.context.filterValue;
     }

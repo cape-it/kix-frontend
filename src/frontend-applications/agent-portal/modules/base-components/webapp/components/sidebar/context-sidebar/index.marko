@@ -9,11 +9,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
 <if(
     Array.isArray(state.sidebars) &&
-    state.sidebars.length &&
-    (!state.isMobile || state.showMobile)
+        state.sidebars.length &&
+        (!state.isMobile || state.showMobile),
 )>
     <if(!state.isMobile)>
         <button
+            type="button"
+            id=state.componentId + "-togglesidebar"
             key=state.componentId + "-togglesidebar"
             on-click("toggleSidebarArea")
             title=(
@@ -26,7 +28,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     ? state.translations["Translatable#Close Sidebar"]
                     : state.translations["Translatable#Open Sidebar"]
             )
-            class="sidebar-toggle">
+            aria-expanded=state.showSidebarArea ? "true" : "false"
+            aria-controls=state.componentId + "-sidebar-container"
+            class="sidebar-toggle"
+        >
             <if(state.isLeft)>
                 <if(state.showSidebarArea)>
                     <translation-string pattern="Translatable#Hide"/>
@@ -49,14 +54,18 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             </else>
         </button>
     </if>
+
     <div
+        id=state.componentId + "-sidebar-container"
         key=state.componentId + "-sidebar-container"
-        class="sidebar-widgets-container">
+        class="sidebar-widgets-container"
+    >
         <if(state.showSidebarArea || state.isMobile)>
             <for|sidebar| of=state.sidebars>
                 <div
                     key="sidebar-" + sidebar[2]
-                    class="sidebar-widget-container">
+                    class="sidebar-widget-container"
+                >
                     <${sidebar[1]} ...{
                         instanceId: sidebar[0],
                     }/>
@@ -64,7 +73,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             </for>
         </if>
     </div>
-    <if(state.isSmall && !state.isMobile)>
+
+    <if(state.isSmall && !state.isMobile && state.showSidebarArea)>
         <div class="sidebar-blocker"/>
     </if>
 </if>

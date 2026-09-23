@@ -19,10 +19,20 @@ import { ComponentState } from './ComponentState';
 class Component extends AbstractMarkoComponent<ComponentState> {
 
     private table: Table;
+    private checkBox: HTMLInputElement;
+    private checkboxKeydownListener: (event: KeyboardEvent) => void;
 
     public onCreate(input: any): void {
         super.onCreate(input, 'kix-table/table-head-row');
         this.state = new ComponentState();
+
+        this.checkboxKeydownListener = (event: KeyboardEvent): void => {
+            if (event.key === 'Enter' && !event.repeat) {
+                event.preventDefault();
+                event.stopPropagation();
+                this.checkBox.click();
+            }
+        };
     }
 
     public onInput(input: any): void {
@@ -38,6 +48,15 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
+
+        this.checkBox = (this as any).getEl('allCheck') as HTMLInputElement;
+
+        if (this.checkBox) {
+            this.checkBox.addEventListener(
+                'keydown',
+                this.checkboxKeydownListener
+            );
+        }
 
         super.registerEventSubscriber(
             function (data: TableEventData, eventId: string, subscriberId?: string): void {
@@ -64,20 +83,22 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     private setCheckState(): void {
-        const checkBox = (this as any).getEl('allCheck');
-        if (this.table && checkBox) {
+        if (this.table && this.checkBox) {
             const checkState = this.table.getRowSelectionState();
             let checked = true;
             let indeterminate = false;
+
             if (checkState !== SelectionState.ALL) {
                 checked = false;
+
                 if (checkState !== SelectionState.NONE) {
                     indeterminate = true;
                 }
             }
+
             setTimeout(() => {
-                checkBox.checked = checked;
-                checkBox.indeterminate = indeterminate;
+                this.checkBox.checked = checked;
+                this.checkBox.indeterminate = indeterminate;
             }, 10);
         }
     }
@@ -109,12 +130,26 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public toggleAll(open: boolean): void {
         EventService.getInstance().publish(
-            TableEvent.TOGGLE_ROWS, new TableEventData(this.table.getTableId(), null, null, null, open)
+            TableEvent.TOGGLE_ROWS,
+            new TableEventData(
+                this.table.getTableId(),
+                null,
+                null,
+                null,
+                open
+            )
         );
         this.state.closeAll = open;
     }
 
     public onDestroy(): void {
+        if (this.checkBox) {
+            this.checkBox.removeEventListener(
+                'keydown',
+                this.checkboxKeydownListener
+            );
+        }
+
         super.onDestroy();
     }
 }

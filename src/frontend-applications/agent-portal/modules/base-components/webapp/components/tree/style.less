@@ -9,10 +9,16 @@
 
 .tree-list {
     list-style: none;
+}
 
-    .expand-hover {
-        :hover {
-            cursor: pointer;
+.expand-hover {
+    >button {
+        cursor: pointer;
+
+        &:focus,
+        &:focus-visible {
+            outline: @focus-outline !important;
+            outline-offset: -2px;
         }
     }
 }

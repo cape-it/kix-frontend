@@ -64,7 +64,7 @@ export class MacroLabelProvider extends LabelProvider<Macro> {
                 displayValue = macro?.Type || defaultValue;
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue, translatable);
+                displayValue = await super.getDisplayText(macro, property, displayValue, translatable);
         }
 
         if (displayValue) {

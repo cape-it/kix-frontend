@@ -15,24 +15,25 @@
     justify-content: center;
     align-items: center;
 
-    >div {
+    >.form-page-menu-arrow {
         font-size: 1.75rem;
         color: @primary-3;
+        background-color: transparent;
 
-        &:hover:not(.dead-end) {
+        &:hover:not(:disabled) {
             color: @primary-0;
         }
 
-        &.dead-end {
+        &:disabled {
             color: @secondary-2;
         }
 
-        &:not(.dead-end) {
+        &:not(:disabled) {
             cursor: pointer;
         }
     }
 
-    >span {
+    >.form-page-menu-circle {
         border-radius: 50%;
         background-color: @primary-5;
         width: .75rem;

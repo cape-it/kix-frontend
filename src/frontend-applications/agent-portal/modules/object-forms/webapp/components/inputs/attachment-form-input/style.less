@@ -13,4 +13,11 @@
     .file-upload.readonly>.label-list {
         background-color: @readonly-input-background;
     }
+
+    // "zoom2"
+    @media (max-width: @zoom2-breakpoint) {
+        .file-upload {
+            grid-template-columns: minmax(8rem, min-content) auto;
+        }
+    }
 }

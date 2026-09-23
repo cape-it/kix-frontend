@@ -81,16 +81,19 @@ export class KIXModulesService {
         console.groupCollapsed('Init UI Modules');
         const moduleStart = Date.now();
         this.uiModules.sort((a, b) => a.priority - b.priority);
-        for (let i = 0; i < this.uiModules.length; i++) {
-            if (this.uiModules[i].register) {
+        for (const module of this.uiModules) {
+            if (module.register) {
                 const start = Date.now();
-                await this.uiModules[i].register();
+                try {
+                    await module.register();
+                } catch (e) {
+                    console.error(e);
+                }
                 const end = Date.now();
-                console.debug(`register module: ${this.uiModules[i].priority} - ${this.uiModules[i].name} - ${end - start}ms`);
+                console.debug(`register module: ${module.priority} - ${module.name} - ${end - start}ms`);
             } else {
-                console.warn(`module with prioritiy ${this.uiModules[i].priority} did not implement register() method.`);
+                console.warn(`module with prioritiy ${module.priority} did not implement register() method.`);
             }
-            const percent = Math.round((i / this.uiModules.length) * 100);
         }
         const moduleEnd = Date.now();
         console.groupEnd();
@@ -104,7 +107,11 @@ export class KIXModulesService {
         for (const uiModule of this.uiModules) {
             if (uiModule.registerExtensions) {
                 const start = Date.now();
-                await uiModule.registerExtensions();
+                try {
+                    await uiModule.registerExtensions();
+                } catch (e) {
+                    console.error(e);
+                }
                 const end = Date.now();
                 console.debug(`register module extensions: ${uiModule.priority} - ${uiModule.name} - ${end - start}ms`);
             } else {

@@ -13,6 +13,7 @@ import { AdminModuleService } from '../../../modules/admin/server/AdminModuleSer
 
 import { routeConfiguration } from '../../routes/FastifyAuthentication';
 import { AdminModule } from '../../../modules/admin/model/AdminModule';
+import { adminModulesSchema } from './AdminSchema';
 
 async function routes(fastify: FastifyInstance, options): Promise<void> {
     fastify.get('/admin/modules', routeConfiguration(fastify), loadAdminModules);

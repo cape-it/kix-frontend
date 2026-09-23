@@ -88,6 +88,8 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
                 this.chartWidgetConfig.reportOutputFormat,
                 this.chartWidgetConfig.formatConfiguration
             );
+            // reset errorMessage
+            this.state.errorMessage = '';
         } catch (error) {
             this.state.errorMessage = error;
         }

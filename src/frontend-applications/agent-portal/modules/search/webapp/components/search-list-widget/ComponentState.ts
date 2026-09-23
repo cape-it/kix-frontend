@@ -9,11 +9,13 @@
 
 import { AbstractComponentState } from '../../../../base-components/webapp/core/AbstractComponentState';
 import { TreeNode } from '../../../../base-components/webapp/core/tree';
+import { SearchCache } from '../../../model/SearchCache';
 
 export class ComponentState extends AbstractComponentState {
 
     public constructor(
         public instanceId: string = null,
+        public searches: SearchCache[] = [],
         public userSearches: TreeNode[] = [],
         public sharedSearches: TreeNode[] = [],
         public activeNode: TreeNode = null,

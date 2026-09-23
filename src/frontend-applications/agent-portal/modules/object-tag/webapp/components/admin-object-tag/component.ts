@@ -129,21 +129,26 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         });
     }
     private async prepareTable(): Promise<void> {
-        const createPromises = [];
+        const tablePromises = [];
+        const titlePromises = [];
         const objects = [];
         for (const object of this.preparedObjects) {
-            createPromises.push(
+            tablePromises.push(
                 TableFactoryService.getInstance().createTable(
                     `table-object-tag-${object[0]}`, object[0], null, object[1], null, true
                 )
             );
+            titlePromises.push(
+                LabelService.getInstance().getObjectName(object[0], true, true)
+            );
             objects.push(object);
         }
-        const tables = await Promise.all(createPromises);
+        const tables: Table[] = await Promise.all(tablePromises);
+        const titles: string[] = await Promise.all(titlePromises);
         tables.forEach((table, index) => {
             if (typeof table !== 'undefined') {
                 table.getTableConfiguration().enableSelection = Boolean(this.state.actions);
-                table['title'] = LabelService.getInstance().getObjectName(objects[index][0], true, true);
+                table['title'] = titles[index];
                 table['instanceId'] = IdService.generateDateBasedId();
                 this.setSpecialFilter(table, objects[index][1]);
                 this.state.tables.push(table);

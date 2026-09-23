@@ -28,6 +28,8 @@ import { UIComponentPermission } from '../../../../../model/UIComponentPermissio
 import { CRUD } from '../../../../../../../server/model/rest/CRUD';
 import { TableEvent } from '../../../model/TableEvent';
 import { TableEventData } from '../../../model/TableEventData';
+import { AdminContext } from '../../../../admin/webapp/core/AdminContext';
+import { SysConfigService } from '../../../../sysconfig/webapp/core';
 
 export class TableFactoryService {
 
@@ -110,6 +112,10 @@ export class TableFactoryService {
         return factory as T;
     }
 
+    public getTable(contextInstanceId: string, tableKey: string): Table {
+        return this.contextTableInstances?.get(contextInstanceId)?.get(tableKey);
+    }
+
     // eslint-disable-next-line max-lines-per-function
     public async createTable(
         tableKey: string, objectType: KIXObjectType | string, tableConfiguration?: TableConfiguration,
@@ -179,6 +185,16 @@ export class TableFactoryService {
                         table.addAdditionalColumns(
                             [factory.getDefaultColumnConfiguration(KIXObjectProperty.OBJECT_TAGS)]
                         );
+                    }
+
+                    if (context instanceof AdminContext) {
+                        const agentPortalConfig = await SysConfigService.getInstance().getPortalConfiguration()
+                            .catch(() => null);
+                        if (agentPortalConfig?.showIdColumnInAdminTables !== false) {
+                            table.addAdditionalColumns(
+                                [factory.getDefaultColumnConfiguration(KIXObjectProperty.OBJECT_ID)], true
+                            );
+                        }
                     }
                 }
 

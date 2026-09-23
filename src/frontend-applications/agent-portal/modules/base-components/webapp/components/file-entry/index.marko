@@ -7,7 +7,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 
-<div title=state.fileName + " (" + state.fileSize + ")" class="file-entry" aria-label=state.fileName + " (" + state.fileSize + ")">
+<div class="file-entry">
     <span class="file-entry-icon">
         <icon icon=state.icon showUnknown/>
     </span>
@@ -19,5 +19,5 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             (${state.fileSize})
         </if>
     </span>
-    <span on-click("onClick", true) class="file-download kix-icon-download" role="button" aria-label=state.translations["Translatable#download attachment"]/>
+    <button type="button" on-click("onClick", true) class="file-download kix-icon-download bg-transparent" aria-label=state.translations["Translatable#download attachment"] + " " + state.fileName + " (" + state.fileSize + ")"/>
 </div>

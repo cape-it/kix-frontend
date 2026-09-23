@@ -89,7 +89,8 @@ export abstract class KIXObjectAPIService implements IKIXObjectService {
 
     public async loadObjects<O extends KIXObject = any>(
         token: string, clientRequestId: string, objectType: KIXObjectType | string, objectIds: Array<number | string>,
-        loadingOptions: KIXObjectLoadingOptions, objectLoadingOptions: KIXObjectSpecificLoadingOptions
+        loadingOptions: KIXObjectLoadingOptions, objectLoadingOptions: KIXObjectSpecificLoadingOptions,
+        useCache?: boolean, useToken?: boolean
     ): Promise<ObjectResponse<O>> {
         throw new Error('-1', `Method loadObjects not implemented (${objectType})`);
     }
@@ -212,10 +213,7 @@ export abstract class KIXObjectAPIService implements IKIXObjectService {
                 KIXObjectType.OBJECT_TAG
             );
 
-            await tagService.deleteObject(token, clientRequestId, objectType, objectId, KIXObjectType.OBJECT_TAG_LINK)
-                .catch((error: Error) => {
-                    throw new Error(error.Code, error.Message);
-                });
+            await tagService.deleteObject(token, clientRequestId, objectType, objectId, KIXObjectType.OBJECT_TAG_LINK);
 
             if (tags && tags.length) {
                 for (const tag of tags) {
@@ -224,9 +222,7 @@ export abstract class KIXObjectAPIService implements IKIXObjectService {
                         ['ObjectID', objectId.toString()],
                         ['ObjectType', objectType]
                     ], null, KIXObjectType.OBJECT_TAG
-                    ).catch((error: Error) => {
-                        throw new Error(error.Code, error.Message);
-                    });
+                    );
                 }
             }
             CacheService.getInstance().deleteKeys(KIXObjectType.OBJECT_TAG);
@@ -379,15 +375,11 @@ export abstract class KIXObjectAPIService implements IKIXObjectService {
 
     public async deleteObject(
         token: string, clientRequestId: string, objectType: KIXObjectType | string, objectId: string | number,
-        cacheKeyPrefix: string = objectType, ressourceUri: string = this.RESOURCE_URI
+        cacheKeyPrefix: string = objectType, resourceUri: string = this.RESOURCE_URI, query?: any
     ): Promise<Error[]> {
-        const uri = [this.buildUri(ressourceUri, objectId)];
+        const uri = [this.buildUri(resourceUri, objectId)];
 
-        const errors = await this.sendDeleteRequest<void>(token, clientRequestId, uri, cacheKeyPrefix)
-            .catch((error: Error) => {
-                LoggingService.getInstance().error(`${error.Code}: ${error.Message}`, error);
-                throw new Error(error.Code, error.Message);
-            });
+        const errors = await this.sendDeleteRequest<void>(token, clientRequestId, uri, cacheKeyPrefix);
 
         if (errors && errors.length) {
             LoggingService.getInstance().error(`${errors[0].Code}: ${errors[0].Message}`, errors[0]);
@@ -433,10 +425,7 @@ export abstract class KIXObjectAPIService implements IKIXObjectService {
 
                 await this.sendCreateRequest(
                     token, clientRequestId, 'links', new CreateLinkRequest(link), KIXObjectType.LINK
-                ).catch((error: Error) => {
-                    LoggingService.getInstance().error(`${error.Code}: ${error.Message}`, error);
-                    throw new Error(error.Code, error.Message);
-                });
+                );
             }
         }
     }
@@ -453,9 +442,7 @@ export abstract class KIXObjectAPIService implements IKIXObjectService {
                     ['ContentType', icon.ContentType],
                     ['Content', icon.Content]
                 ], null, KIXObjectType.OBJECT_ICON
-                ).catch((error: Error) => {
-                    throw new Error(error.Code, error.Message);
-                });
+                );
             }
             CacheService.getInstance().deleteKeys(KIXObjectType.OBJECT_ICON);
         }
@@ -483,9 +470,7 @@ export abstract class KIXObjectAPIService implements IKIXObjectService {
                     ['Content', icon.Content]
                 ],
                     icons[0].ID, null, KIXObjectType.OBJECT_ICON
-                ).catch((error: Error) => {
-                    throw new Error(error.Code, error.Message);
-                });
+                );
             } else {
                 this.createIcon(token, clientRequestId, icon)
                     .catch((error) => {
@@ -568,19 +553,15 @@ export abstract class KIXObjectAPIService implements IKIXObjectService {
             // check for "invalid" NUMERIC search
             const hasInvalidNumericSearch = searchCriteria.some((c) => {
                 let result = false;
-                if (c.type === FilterDataType.NUMERIC) {
-                    if (
-                        (c.operator === SearchOperator.IN || c.operator === SearchOperator.NOT_IN)
-                        && Array.isArray(c.value)
+                if (
+                    c.type === FilterDataType.NUMERIC &&
+                    (c.operator === SearchOperator.IN || c.operator === SearchOperator.NOT_IN)
+                ) {
+                    if (Array.isArray(c.value)
                     ) {
-                        result = c.value.some((v) => {
-                            return !v?.toString().match(/(<|&lt;)(TR_|NT_)?KIX_.+?(>|&gt;)/g)
-                                && (v === '' || isNaN(Number(v)));
-                        });
+                        result = c.value.some((v) => !this.isValidNumber(v));
                     } else {
-                        result = c.type === FilterDataType.NUMERIC
-                            && !c.value?.toString().match(/(<|&lt;)(TR_|NT_)?KIX_.+?(>|&gt;)/g)
-                            && (c.value === '' || isNaN(Number(c.value)));
+                        result = !this.isValidNumber(c.value?.toString());
                     }
                 }
                 return result;
@@ -613,6 +594,26 @@ export abstract class KIXObjectAPIService implements IKIXObjectService {
         }
 
         return true;
+    }
+
+    private isValidNumber(number: number | string): boolean {
+        let accepted = false;
+        // accept placeholder
+        if (number?.toString().match(/(<|&lt;)(TR_|NT_)?KIX_.+?(>|&gt;)/g)?.length) {
+            accepted = true;
+        }
+
+        // accept CURRENT_USER
+        if (!accepted && number === 'CURRENT_USER') {
+            accepted = true;
+        }
+
+        // check for number
+        if (!accepted && number !== '' && !isNaN(Number(number))) {
+            accepted = true;
+        }
+
+        return accepted;
     }
 
     public async prepareAPIFilter(
@@ -656,9 +657,15 @@ export abstract class KIXObjectAPIService implements IKIXObjectService {
                         break;
                     case SearchOperator.WITHIN_THE_LAST:
                         if (c.value) {
+                            let preparedValue;
+                            if (Array.isArray(c.value)) {
+                                preparedValue = '-' + c.value[0] + c.value[1];
+                            }
+                            else {
+                                preparedValue = '-' + c.value;
+                            }
                             prepareCriteria.push(new FilterCriteria(
-                                c.property, SearchOperator.GREATER_THAN_OR_EQUAL, c.type, c.filterType, '-' +
-                                c.value[0] + c.value[1]
+                                c.property, SearchOperator.GREATER_THAN_OR_EQUAL, c.type, c.filterType, preparedValue
                             ));
                             prepareCriteria.push(new FilterCriteria(
                                 c.property, SearchOperator.LESS_THAN_OR_EQUAL, c.type, c.filterType, '+0s' // now
@@ -667,12 +674,18 @@ export abstract class KIXObjectAPIService implements IKIXObjectService {
                         break;
                     case SearchOperator.WITHIN_THE_NEXT:
                         if (c.value) {
+                            let preparedValue;
+                            if (Array.isArray(c.value)) {
+                                preparedValue = '+' + c.value[0] + c.value[1];
+                            }
+                            else {
+                                preparedValue = '+' + c.value;
+                            }
                             prepareCriteria.push(new FilterCriteria(
                                 c.property, SearchOperator.GREATER_THAN_OR_EQUAL, c.type, c.filterType, '+0s' // now
                             ));
                             prepareCriteria.push(new FilterCriteria(
-                                c.property, SearchOperator.LESS_THAN_OR_EQUAL, c.type, c.filterType, '+' +
-                                c.value[0] + c.value[1]
+                                c.property, SearchOperator.LESS_THAN_OR_EQUAL, c.type, c.filterType, preparedValue
                             ));
                         }
                         break;
@@ -740,33 +753,57 @@ export abstract class KIXObjectAPIService implements IKIXObjectService {
                         break;
                     case SearchOperator.LESS_THAN_AGO:
                         if (c.value) {
+                            let preparedValue;
+                            if (Array.isArray(c.value)) {
+                                preparedValue = '-' + c.value[0] + c.value[1];
+                            }
+                            else {
+                                preparedValue = '-' + c.value;
+                            }
                             prepareCriteria.push(new FilterCriteria(
-                                c.property, SearchOperator.GREATER_THAN, c.type, c.filterType, '-' +
-                                c.value[0] + c.value[1]
+                                c.property, SearchOperator.GREATER_THAN, c.type, c.filterType, preparedValue
                             ));
                         }
                         break;
                     case SearchOperator.MORE_THAN_AGO:
                         if (c.value) {
+                            let preparedValue;
+                            if (Array.isArray(c.value)) {
+                                preparedValue = '-' + c.value[0] + c.value[1];
+                            }
+                            else {
+                                preparedValue = '-' + c.value;
+                            }
                             prepareCriteria.push(new FilterCriteria(
-                                c.property, SearchOperator.LESS_THAN, c.type, c.filterType, '-' +
-                                c.value[0] + c.value[1]
+                                c.property, SearchOperator.LESS_THAN, c.type, c.filterType, preparedValue
                             ));
                         }
                         break;
                     case SearchOperator.IN_LESS_THAN:
                         if (c.value) {
+                            let preparedValue;
+                            if (Array.isArray(c.value)) {
+                                preparedValue = '+' + c.value[0] + c.value[1];
+                            }
+                            else {
+                                preparedValue = '+' + c.value;
+                            }
                             prepareCriteria.push(new FilterCriteria(
-                                c.property, SearchOperator.LESS_THAN, c.type, c.filterType, '+' +
-                                c.value[0] + c.value[1]
+                                c.property, SearchOperator.LESS_THAN, c.type, c.filterType, preparedValue
                             ));
                         }
                         break;
                     case SearchOperator.IN_MORE_THAN:
                         if (c.value) {
+                            let preparedValue;
+                            if (Array.isArray(c.value)) {
+                                preparedValue = '+' + c.value[0] + c.value[1];
+                            }
+                            else {
+                                preparedValue = '+' + c.value;
+                            }
                             prepareCriteria.push(new FilterCriteria(
-                                c.property, SearchOperator.GREATER_THAN, c.type, c.filterType, '+' +
-                                c.value[0] + c.value[1]
+                                c.property, SearchOperator.GREATER_THAN, c.type, c.filterType, preparedValue
                             ));
                         }
                         break;

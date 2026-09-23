@@ -15,7 +15,8 @@ div.application-search {
         font-size: 1rem;
     }
 
-    &:hover {
+    &:hover,
+    &.active {
 
         >ul {
             position: absolute;
@@ -46,6 +47,9 @@ div.application-search {
 
                 &:hover {
                     background-color: @secondary-3;
+                }
+                &[aria-selected="true"] {
+                    outline: @focus-outline;
                 }
             }
         }

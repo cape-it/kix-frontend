@@ -30,6 +30,7 @@ import { SearchCache } from '../../model/SearchCache';
 import { SearchProperty } from '../../model/SearchProperty';
 import { TicketProperty } from '../../../ticket/model/TicketProperty';
 import { KIXObjectProperty } from '../../../../model/kix/KIXObjectProperty';
+import { AdditionalContextInformation } from '../../../base-components/webapp/core/AdditionalContextInformation';
 
 export abstract class SearchDefinition {
 
@@ -78,10 +79,68 @@ export abstract class SearchDefinition {
     }
 
     public async getLoadingOptions(
-        criteria: FilterCriteria[], limit: number, sortAttribute?: string, sortDescending?: boolean
+        criteria: FilterCriteria[], limit: number, sortAttribute?: string, sortDescending?: boolean,
+        dynamicFieldFilter?: string[]
     ): Promise<KIXObjectLoadingOptions> {
         const sortOrder = await KIXObjectService.getSortOrder(sortAttribute, sortDescending, this.objectType);
-        return new KIXObjectLoadingOptions(criteria, sortOrder, limit, [KIXObjectProperty.DYNAMIC_FIELDS]);
+        const loadingOptions: KIXObjectLoadingOptions = new KIXObjectLoadingOptions(
+            criteria, sortOrder, limit
+        );
+
+        this.setDFLoadingOptions(loadingOptions, dynamicFieldFilter);
+
+        return loadingOptions;
+    }
+
+    public setDFLoadingOptions(loadingOptions: KIXObjectLoadingOptions, dynamicFieldFilter?: string[]): void {
+        const hasDFInclude = loadingOptions?.includes?.findIndex((i) => i === KIXObjectProperty.DYNAMIC_FIELDS);
+
+        if (Array.isArray(dynamicFieldFilter) && dynamicFieldFilter?.length) {
+            const query = loadingOptions?.query?.find(
+                (q) => q[0] === AdditionalContextInformation.DYNAMIC_FIELD_FILTER
+            );
+
+            if (query && query[1]) {
+                try {
+                    const existing = JSON.parse(query[1]);
+                    if (Array.isArray(existing)) {
+                        dynamicFieldFilter.push(...existing);
+                    }
+                } catch (e) {
+                    console.warn('Invalid DynamicFieldFilter query value, reinitializing', e);
+                }
+                dynamicFieldFilter = [...new Set(dynamicFieldFilter)];
+                query[1] = JSON.stringify(dynamicFieldFilter);
+
+            }
+            else {
+                if (!Array.isArray(loadingOptions?.query)) {
+                    loadingOptions.query = [];
+                }
+                loadingOptions?.query.push(
+                    [AdditionalContextInformation.DYNAMIC_FIELD_FILTER, JSON.stringify(dynamicFieldFilter)]
+                );
+            }
+
+            if (hasDFInclude === -1) {
+                if (Array.isArray(loadingOptions.includes)) {
+                    loadingOptions.includes.push(KIXObjectProperty.DYNAMIC_FIELDS);
+                } else {
+                    loadingOptions.includes = [KIXObjectProperty.DYNAMIC_FIELDS];
+                }
+            }
+        }
+        else if (hasDFInclude !== -1) {
+            loadingOptions.includes.splice(hasDFInclude, 1);
+        }
+    }
+
+    public getDFNamesByCriteria(criteria: FilterCriteria[]): string[] {
+        return criteria?.filter(
+            (c) => !!KIXObjectService.getDynamicFieldName(c.property)
+        ).map(
+            (df) => KIXObjectService.getDynamicFieldName(df.property)
+        ) ?? [];
     }
 
     public async prepareFormFilterCriteria(
@@ -143,7 +202,7 @@ export abstract class SearchDefinition {
 
     public async getTableColumnConfigurations(cache: SearchCache): Promise<IColumnConfiguration[]> {
         const parameter: Array<[string, any]> = [];
-        for (const c of cache?.criteria) {
+        for (const c of cache?.criteria || []) {
             if (c.property !== SearchProperty.FULLTEXT &&
                 c.property !== TicketProperty.CLOSE_TIME &&
                 c.property !== TicketProperty.LAST_CHANGE_TIME) {

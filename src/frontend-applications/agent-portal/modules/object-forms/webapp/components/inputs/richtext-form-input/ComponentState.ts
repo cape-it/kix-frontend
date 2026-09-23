@@ -20,6 +20,7 @@ export class ComponentState extends AbstractComponentState {
         public readonly: boolean = false,
         public editorTemplate: any = null,
         public externallyUpdated: boolean = false,
+        public isInvalid = false
     ) {
         super();
     }

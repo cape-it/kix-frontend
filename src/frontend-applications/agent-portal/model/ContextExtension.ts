@@ -12,6 +12,7 @@ import { AbstractAction } from '../modules/base-components/webapp/core/AbstractA
 import { KIXObject } from './kix/KIXObject';
 import { ContextPreference } from './ContextPreference';
 import { KIXObjectType } from './kix/KIXObjectType';
+import { IConfiguration } from './configuration/IConfiguration';
 
 export class ContextExtension {
 
@@ -47,8 +48,16 @@ export class ContextExtension {
         return;
     }
 
+    public async canRemove(context: Context): Promise<boolean> {
+        return true;
+    }
+
     public async destroy(context: Context): Promise<void> {
         return;
+    }
+
+    public async getDynamicFieldFilters(configuration: IConfiguration): Promise<string[]> {
+        return [];
     }
 
 }

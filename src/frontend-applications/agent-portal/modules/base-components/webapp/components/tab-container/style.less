@@ -23,7 +23,14 @@
                     grid-auto-columns: max-content;
                     overflow: hidden;
 
+                    // probably needed between "zoom" and "zoom2"
+                    @media (max-width:500px) {
+                        grid-auto-columns: auto;
+                        overflow-x: auto;
+                    }
+
                     >li {
+
                         .shadow-1-with-inset(@primary-0, @primary-2);
                         background-color: @primary-4;
                         color: @primary-0;
@@ -52,10 +59,10 @@
 
                         &:hover {
                             &:not(.active) {
-                                background-color: lighten(@primary-4, 20%);
+                                background-color:~"color-mix(in srgb, @{primary-4}, #fff 20%)";
                             }
 
-                            color: lighten(@primary-0, 20%);
+                            color:~"color-mix(in srgb, @{primary-0}, #fff 20%)";
                         }
 
                         @media only screen and(max-width: 1280px) {
@@ -84,7 +91,44 @@
 
                         >span:not(.icon) {
                             .shorten-text();
+
+                            >button {
+                                .shorten-text();
+
+                                background-color: transparent;
+                                color: inherit;
+                                font-weight: inherit;
+                                width: 100%;
+                                text-align: start;
+
+                                &:focus-visible {
+                                    outline: 0;
+                                }
+                            }
                         }
+
+                        &:focus-within:has(button:focus-visible) {
+                            outline: @focus-outline;
+                            outline-offset: -0.2rem;
+                        }
+
+                        // probably needed between "zoom" and "zoom2"
+                        @media (max-width:500px) {
+                            min-width: unset;
+
+                            span.no-icon button {
+                                max-width: 4rem;
+                            }
+                        }
+                    }
+                }
+
+                >.scrollTabs {
+                    color: inherit;
+                    background-color: transparent;
+
+                    &:focus-visible {
+                        outline-offset: -0.2rem;
                     }
                 }
             }

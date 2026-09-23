@@ -33,7 +33,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     )>
                                         <label-list
                                             labels=state.weekdayLabels
-                                            removeLabels=false/>
+                                            removeLabels=false
+                                            interactable=false/>
                                     </if>
                                 </@value>
                             </object-property-label>
@@ -48,7 +49,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     )>
                                         <label-list
                                             labels=state.timeLabels
-                                            removeLabels=false/>
+                                            removeLabels=false
+                                            interactable=false/>
                                     </if>
                                 </@value>
                             </object-property-label>
@@ -66,7 +68,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         <if(state.eventLabels && state.eventLabels.length)>
                             <label-list
                                 labels=state.eventLabels
-                                removeLabels=false/>
+                                removeLabels=false
+                                interactable=false/>
                         </if>
                     </@content>
                 </widget>

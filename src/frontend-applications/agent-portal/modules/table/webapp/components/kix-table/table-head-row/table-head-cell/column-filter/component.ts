@@ -13,6 +13,7 @@ import { ComponentContent } from '../../../../../../../base-components/webapp/co
 import { EventService } from '../../../../../../../base-components/webapp/core/EventService';
 import { OverlayService } from '../../../../../../../base-components/webapp/core/OverlayService';
 import { OverlayType } from '../../../../../../../base-components/webapp/core/OverlayType';
+import { TranslationService } from '../../../../../../../translation/webapp/core/TranslationService';
 import { Column } from '../../../../../../model/Column';
 import { TableEvent } from '../../../../../../model/TableEvent';
 import { TableEventData } from '../../../../../../model/TableEventData';
@@ -57,11 +58,15 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             };
             OverlayService.getInstance().registerOverlayListener(super.getEventSubscriberId(), overlayIconListener);
         }
+        this.state.translations = await TranslationService.createTranslationObject([
+            'Translatable#Filter Column'
+        ]);
     }
 
     public onDestroy(): void {
         super.onDestroy();
         OverlayService.getInstance().unregisterOverlayListener(this.column.getColumnId());
+        OverlayService.getInstance().unregisterOverlayListener(super.getEventSubscriberId());
     }
 
     private setActiveState(): void {
@@ -93,11 +98,20 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             }
             OverlayService.getInstance().openOverlay(
                 OverlayType.TABLE_COLUMN_FILTER, null, content, '', null, false,
-                position, super.getEventSubscriberId()
+                position, super.getEventSubscriberId(), null, null, null, null, null, false
             );
         } else {
             EventService.getInstance().publish(ApplicationEvent.CLOSE_OVERLAY);
             this.state.show = false;
+        }
+    }
+
+    public closeOverlay(event: KeyboardEvent): void {
+        if (this.state.show) {
+            if (event.key === 'Tab' || event.key === 'Escape') {
+                EventService.getInstance().publish(ApplicationEvent.CLOSE_OVERLAY);
+                this.state.show = false;
+            }
         }
     }
 

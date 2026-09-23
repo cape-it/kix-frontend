@@ -55,14 +55,28 @@ export class FormFieldConfiguration implements IConfiguration {
         public translateLabel: boolean = true,
         public valid: boolean = true,
         public countSeparatorString: string = null,
-        public description?: string
+        public description?: string,
+        public fieldDependencies: string[] = []
     ) {
         this.instanceId = existingFieldId ? existingFieldId : null;
 
         const requiredDefined = typeof required !== undefined && required !== null;
-        if (requiredDefined && typeof required === 'string') {
+        if (requiredDefined) {
             this.required = BrowserUtil.isBooleanTrue(required);
         }
+
+        if (options) {
+            this.options = JSON.parse(JSON.stringify(options));
+        }
+
+        this.valid = BrowserUtil.isBooleanTrue(valid);
+        this.readonly = BrowserUtil.isBooleanTrue(readonly);
+        this.visible = BrowserUtil.isBooleanTrue(visible);
+        this.translateLabel = BrowserUtil.isBooleanTrue(translateLabel);
+        this.empty = BrowserUtil.isBooleanTrue(empty);
+        this.showLabel = BrowserUtil.isBooleanTrue(showLabel);
+        this.asStructure = BrowserUtil.isBooleanTrue(asStructure);
+        this.draggableFields = BrowserUtil.isBooleanTrue(draggableFields);
     }
 
     public static getPropertyName(property: string): string {

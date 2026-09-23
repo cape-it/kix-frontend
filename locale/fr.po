@@ -642,6 +642,9 @@ msgstr "Fermé à"
 msgid "Code"
 msgstr "Code"
 
+msgid "Collapse"
+msgstr "Réduire"
+
 msgid "Collapse All"
 msgstr "Réduire tout"
 
@@ -903,6 +906,9 @@ msgstr "Danger"
 
 msgid "Dashboard Refresh Interval (Minutes)"
 msgstr "Intervalle de rafraîchissement du tableau de bord (minutes)"
+
+msgid "Dashboard_Search_Hint"
+msgstr "Ouvre une superposition contenant des informations supplémentaires sur la recherche."
 
 msgid "Data Source"
 msgstr "Source des données"
@@ -1244,6 +1250,9 @@ msgstr "Courriel4"
 msgid "Email5"
 msgstr "Courriel5"
 
+msgid "Empty"
+msgstr "Vide"
+
 msgid "Empty Result Hint"
 msgstr "Résultat vide Indice"
 
@@ -1345,6 +1354,9 @@ msgstr "Liens existants ({0})"
 
 msgid "Exit KIX without asking"
 msgstr "Quitter KIX sans demander"
+
+msgid "Expand"
+msgstr "Développer"
 
 msgid "Expand All"
 msgstr "Tout développer"
@@ -2772,6 +2784,9 @@ msgstr "Cacher"
 msgid "Hint"
 msgstr "Indice"
 
+msgid "Hint_Button_Description"
+msgstr "Ouvre une superposition contenant un texte d'indication pour ce champ de saisie."
+
 msgid "History"
 msgstr "L'histoire"
 
@@ -2895,6 +2910,9 @@ msgstr "Contenu initial"
 
 msgid "Input"
 msgstr "Entrée"
+
+msgid "Input for the value of:"
+msgstr "Saisissez la valeur de:"
 
 msgid "Insert into article"
 msgstr "Insérer dans l'article"
@@ -3802,7 +3820,7 @@ msgstr "Fin du plan"
 msgid "Plan: {0} - {1}"
 msgstr "Plan : {0} - {1}"
 
-msgid "Please enter a search term for a organisation."
+msgid "Please enter a search term for an organisation."
 msgstr "Veuillez saisir un terme de recherche pour une organisation."
 
 msgid "Please enter a search term."
@@ -4934,6 +4952,9 @@ msgstr "Basé sur le temps"
 msgid "Time Based Execution"
 msgstr "Exécution en fonction du temps"
 
+msgid "Time Input"
+msgstr "Saisie du temps"
+
 msgid ""
 "Tips for getting started quickly with KIX can be found on the KIX YouTube "
 "channel. In the forum you can also exchange ideas with other KIX users."
@@ -5190,6 +5211,9 @@ msgstr "Jour(s) de la semaine"
 
 msgid "Welcome"
 msgstr "Bienvenue"
+
+msgid "Welcome to KIX"
+msgstr "Bienvenue sur KIX"
 
 msgid "Welcome to KIX 18"
 msgstr "Bienvenue sur KIX 18"

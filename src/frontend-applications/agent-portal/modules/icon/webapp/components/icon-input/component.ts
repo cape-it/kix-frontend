@@ -35,7 +35,6 @@ class Component extends FormInputComponent<any, ComponentState> {
     private async setFieldConfiguration(): Promise<void> {
         const option = this.state.field?.options?.find((o) => o.option === 'ICON_LIBRARY');
         if (option) {
-            this.state.fileUpload = !option?.value;
             this.state.libraryEnabled = option?.value;
         }
     }
@@ -49,14 +48,6 @@ class Component extends FormInputComponent<any, ComponentState> {
         const formInstance = await this.context?.getFormManager()?.getFormInstance();
         const value = formInstance?.getFormFieldValue<string | ObjectIcon>(this.state.field?.instanceId);
         return value;
-    }
-
-    public switchMode(event: any): void {
-        event.stopPropagation();
-        event.preventDefault();
-        if (this.state.libraryEnabled) {
-            this.state.fileUpload = !this.state.fileUpload;
-        }
     }
 
     public iconChanged(icon: ObjectIcon | string): void {

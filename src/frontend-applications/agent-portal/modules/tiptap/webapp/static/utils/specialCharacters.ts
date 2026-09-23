@@ -7,7 +7,13 @@
  * --
  */
 
-export function createSpecialCharsDropdown(editor: any): HTMLDivElement {
+export interface SpecialCharsElements {
+    wrapper: HTMLDivElement;
+    button: HTMLButtonElement;
+    menu: HTMLDivElement;
+}
+
+export function createSpecialCharsDropdown(editor: any, toolbar: any): SpecialCharsElements {
     const specialCharacters = [
         { label: '©', value: '©' },
         { label: '®', value: '®' },
@@ -117,6 +123,7 @@ export function createSpecialCharsDropdown(editor: any): HTMLDivElement {
     button.style.fontSize = '20px';
     button.style.backgroundColor = '#fff';
     button.style.cursor = 'pointer';
+    setAriaExpanded(false, button);
 
     const menu = document.createElement('div');
     menu.className = 'tiptap-specialchars-menu';
@@ -156,6 +163,7 @@ export function createSpecialCharsDropdown(editor: any): HTMLDivElement {
 
             editor.chain().focus().insertContent(value).run();
             menu.style.display = 'none';
+            setAriaExpanded(false, button);
         });
 
         menu.appendChild(charButton);
@@ -164,18 +172,29 @@ export function createSpecialCharsDropdown(editor: any): HTMLDivElement {
     button.addEventListener('click', (e: MouseEvent): void => {
         e.preventDefault();
         e.stopPropagation();
-        menu.style.display = menu.style.display === 'none' ? 'grid' : 'none';
+        const isVisible = menu.style.display === 'grid';
+        menu.style.display = !isVisible ? 'grid' : 'none';
+        setAriaExpanded(!isVisible, button);
+
     });
 
     document.addEventListener('click', (e) => {
         if (!wrapper.contains(e.target as Node)) {
             menu.style.display = 'none';
+            setAriaExpanded(false, button);
         }
     });
 
     wrapper.appendChild(button);
     wrapper.appendChild(menu);
-    return wrapper;
+
+    function setAriaExpanded(expand: boolean, element: HTMLElement): void {
+        if (element) {
+            element.setAttribute('aria-expanded', expand.toString());
+        }
+    }
+
+    return { wrapper, button, menu };
 }
 
 module.exports = { createSpecialCharsDropdown };

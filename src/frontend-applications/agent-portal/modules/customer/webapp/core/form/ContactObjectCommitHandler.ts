@@ -35,6 +35,7 @@ export class ContactObjectCommitHandler extends ObjectCommitHandler<Contact> {
         return id;
     }
 
+    // eslint-disable-next-line max-lines-per-function
     public async prepareObject(
         contact: Contact, objectValueMapper?: ObjectFormValueMapper, forCommit: boolean = true
     ): Promise<Contact> {
@@ -50,7 +51,7 @@ export class ContactObjectCommitHandler extends ObjectCommitHandler<Contact> {
         }
         // no user permission => delete user data
         // TODO: check also/instead whether changes have been made to the user object
-        else if (!(objectValueMapper as ContactObjectFormValueMapper).hasUserCreatePermission) {
+        else if (!(objectValueMapper as ContactObjectFormValueMapper)?.hasUserCreatePermission) {
             delete newContact.User;
         }
         // user assigned and no context => only update context for user

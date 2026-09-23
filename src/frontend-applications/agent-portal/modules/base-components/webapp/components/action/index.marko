@@ -6,34 +6,32 @@ the enclosed file LICENSE for license information (GPL3). If you
 did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
-<button 
-    type="button" 
-    class="btn p-0" 
+<button
+    type="button"
+    class=[
+        "btn border-0",
+        {
+            disabled: !state.canRunAction || state.lockRunAction,
+            "w-100": input.inExpansion,
+        },
+    ]
     title=state.text
-    aria-label=state.text 
-    on-click("doAction")>
-    <div
+    aria-label=state.text
+    on-click("doAction")
+    key=state.key
+>
+    <span
+        key=state.key + "-actiondiv"
         class=[
-            "action d-flex align-items-center overflow-hidden p-1",
+            "action d-flex align-items-center overflow-hidden",
             {
                 disabled: !state.canRunAction || state.lockRunAction,
             },
-        ]>
-        <if(state.action.hasLink)>
-            <icon icon=(state.action.icon)/>
+        ]
+    >
+        <icon icon=state.action.icon class="me-2"/>
+        <if(state.displayText)>
+            <span class="text text-nowrap text-truncate">${state.text}</span>
         </if>
-        <else>
-            <icon icon=(state.action.icon)/>
-        </else>
-        <if(state.displayText && state.action.hasLink)>
-            <span class="text text-nowrap ms-2 text-truncate">
-                ${state.text}
-            </span>
-        </if>
-        <else-if(state.displayText)>
-            <span class="ms-2 text text-nowrap text-truncate">
-                ${state.text}
-            </span>
-        </else-if>
-    </div>
+    </span>
 </button>

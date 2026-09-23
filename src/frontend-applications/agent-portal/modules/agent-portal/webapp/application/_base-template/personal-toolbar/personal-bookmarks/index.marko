@@ -9,28 +9,53 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
 <div
     title=(state.translations["Translatable#Favorites"])
-    class="bookmark-dropdown-container"
+    class=[
+        "bookmark-dropdown-container",
+        {
+            "active":state.contextMenu
+        }
+    ]
     aria-label=(state.translations["Translatable#Favorites"])
+    role="button"
+    tabindex="0"
+    aria-description=(state.translations[state.description])
+    aria-expanded=state.contextMenu ? "true" : "false"
+    aria-controls=`${state.tagPrefix}-list`
+    aria-owns=`${state.tagPrefix}-list`
+    aria-haspopup="menu"
+    key=`${state.tagPrefix}-btn`
+    on-keydown("bookmarkByKey")
 >
     <div class="action-icon">
         <icon icon="kix-icon-star-fully"/>
     </div>
     <div class="action-text">
         <if(state.isMobile)>
-            ${state.translations["Translatable#Favorites"] +
-            " (" +
-            state.bookmarksCount +
-            ")"}
+            ${
+                state.translations["Translatable#Favorites"] +
+                " (" +
+                state.bookmarksCount +
+                ")"
+            }
         </if>
         <else>${state.bookmarksCount}</else>
     </div>
-    <ul>
+    <ul
+        key=`${state.tagPrefix}-list`
+        id=`${state.tagPrefix}-list`
+        role="menu"
+        aria-activedescendant=""
+        tabindex="-1">
         <for|group| of=state.groups>
-            <li class="fw-bold">
+            <li class="fw-bold" tabindex="-1">
                 <translation-string pattern=group/>
             </li>
             <for|bookmark| of=component.getBookmarks(group)>
-                <li on-click("bookmarkClicked", bookmark) class="ms-3">
+                <li
+                    on-click("bookmarkClicked", bookmark)
+                    class="ms-3"
+                    role="menuitem"
+                >
                     <icon icon=bookmark.icon/>
                     ${bookmark.title}
                 </li>

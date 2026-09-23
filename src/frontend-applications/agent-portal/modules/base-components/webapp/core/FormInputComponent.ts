@@ -21,16 +21,20 @@ export abstract class FormInputComponent<T, CS extends FormInputComponentState>
     extends AbstractMarkoComponent<CS, Context> {
 
     public onCreate(input: any, eventSubscriberPrefix: string = ''): void {
+        super.onCreate(input, eventSubscriberPrefix);
         if (typeof this.prepareMount !== 'function') {
             this.prepareMount = FormInputComponent.prototype.prepareMount.bind(this);
         }
-
-        super.onCreate(input, eventSubscriberPrefix);
+        if (typeof this.doUpdate !== 'function') {
+            this.doUpdate = FormInputComponent.prototype.doUpdate.bind(this);
+        }
     }
 
     public onInput(input: FormInputComponentState): any {
         super.onInput(input);
-        this.state.field = input.field;
+        if (input.field) {
+            this.state.field = input.field;
+        }
         this.state.fieldId = input.fieldId;
         this.state.formId = input.formId;
 
@@ -44,14 +48,17 @@ export abstract class FormInputComponent<T, CS extends FormInputComponentState>
     private async doUpdate(): Promise<void> {
         const formInstance = await this.context?.getFormManager()?.getFormInstance();
         this.state.formContext = formInstance?.getFormContext();
-        this.state.field = formInstance?.getFormField(this.state.field?.instanceId);
+        const field = formInstance?.getFormField(this.state.field?.instanceId);
+        if (field) {
+            this.state.field = field;
+        }
         FormInputComponent.prototype.callSetInvalidState.call(this);
     }
 
     public async onMount(setPrepared: boolean = true): Promise<void> {
         await super.onMount();
 
-        FormInputComponent.prototype.doUpdate.call(this);
+        await this.doUpdate();
 
         const subscriber: IEventSubscriber = {
             eventSubscriberId: 'FormInputComponent/' + super.getEventSubscriberId(),

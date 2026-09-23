@@ -104,8 +104,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             const tableConfiguration = await this.importRunner.getTableConfiguration();
 
             if (Array.isArray(tableConfiguration?.tableColumns)) {
+                const ignoreProperies = await this.importRunner?.getIgnoreProperties();
                 tableConfiguration.tableColumns = tableConfiguration?.tableColumns.filter(
-                    (c) => !this.importRunner?.getIgnoreProperties().some((ip) => ip === c.property)
+                    (c) => !ignoreProperies.some((ip) => ip === c.property)
                 );
             }
 

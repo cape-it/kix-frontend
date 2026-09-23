@@ -9,6 +9,7 @@
 
 import { ComponentState } from './ComponentState';
 import { FormInputComponent } from '../../../../../modules/base-components/webapp/core/FormInputComponent';
+import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
 
 class Component extends FormInputComponent<any, ComponentState> {
 
@@ -41,6 +42,12 @@ class Component extends FormInputComponent<any, ComponentState> {
     public checkboxClicked(): void {
         this.state.checked = !this.state.checked;
         super.provideValue(this.state.checked);
+    }
+
+    public preventDefault(event: KeyboardEvent): void {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+        }
     }
 
     public onDestroy(): void {

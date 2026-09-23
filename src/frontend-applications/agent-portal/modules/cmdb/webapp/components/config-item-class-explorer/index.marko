@@ -11,36 +11,40 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <widget
         contextInstanceId=input.contextInstanceId
         instanceId=state.instanceId
-        title=(
-            state.widgetConfiguration
-                ? state.widgetConfiguration.title
-                : "Translatable#CI Classes"
-        )>
+        title=state.widgetConfiguration
+            ? state.widgetConfiguration.title
+            : "Translatable#CI Classes"
+    >
         <@content>
             <filter
                 on-filter("filter")
                 key="ci-class-explorer-filter"
-                showFilterCount=false/>
+                showFilterCount=false
+            />
             <if(state.loading)>
                 <loading-spinner/>
             </if>
-            <div
+            <button
+                type="button"
                 class=[
                     "show-all p-1",
                     {
                         active: !state.activeNode,
                     },
                 ]
-                on-click("showAll")>
+                aria-pressed=!state.activeNode
+                on-click("showAll")
+            >
                 <translation-string pattern="Translatable#Overview"/>
-            </div>
+            </button>
             <if(state.nodes)>
                 <tree
                     treeId="cmdb-item-class-tree"
                     tree=state.nodes
                     activeNode=state.activeNode
                     filterValue=state.filterValue
-                    on-nodeClicked("activeNodeChanged")/>
+                    on-nodeClicked("activeNodeChanged")
+                />
             </if>
         </@content>
     </widget>

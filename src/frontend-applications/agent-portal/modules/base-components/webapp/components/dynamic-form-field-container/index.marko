@@ -12,7 +12,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     {
         invalid: state.invalid,
     },
-]>
+]
+aria-live="polite">
     <if(
         component.canDraggable() &&
         state.dynamicValues.length > 1 &&
@@ -47,7 +48,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             key=dynamicValue.id
             draggable=(state.draggableValueId === dynamicValue.id).toString()
             on-dragstart("handleDragStart", dynamicValue.id, index)
-            on-dragend("handleDragEnd", dynamicValue.id)>
+            on-dragend("handleDragEnd", dynamicValue.id)
+            aria-details=(
+                !dynamicValue.value.valid &&
+                Array.isArray(dynamicValue.value.validErrorMessages) &&
+                dynamicValue.value.validErrorMessages.length
+            ) ? `${dynamicValue.id}-error` : "">
             <if(Array.isArray(state.options) && state.options.length)>
                 <div>
                     <for|option| of=state.options>
@@ -73,12 +79,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     canRemoveNode=false
                     readonly=dynamicValue.readonly
                     placeholder=dynamicValue.propertiesPlaceholder
+                    label=state.translations["Translatable#Select attribute"]
                     on-nodesChanged("propertyChanged", dynamicValue)/>
             </else>
             <if(!dynamicValue.operationIsNone && dynamicValue.value.property)>
                 <if(dynamicValue.operationIsStringInput)>
                     <input
-                        value=(dynamicValue.value.operator)
+                        value=dynamicValue.value.operator
                         type="text"
                         disabled=dynamicValue.readonly
                         readonly=dynamicValue.readonly
@@ -94,6 +101,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         canRemoveNode=false
                         readonly=dynamicValue.readonly
                         placeholder=dynamicValue.operationsPlaceholder
+                        label=state.translations["Translatable#Select operator"]
                         on-nodesChanged("operationChanged", dynamicValue)/>
                 </else>
             </if>
@@ -117,9 +125,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             )
                             multiselect=dynamicValue.isMultiselect
                             freeText=dynamicValue.isFreeText
-                            invalid=(!dynamicValue.value.valid)
+                            invalid=!dynamicValue.value.valid
                             autoCompleteConfiguration=dynamicValue.autoCompleteConfiguration
                             searchCallback=dynamicValue.autoCompleteCallback
+                            label=state.translations["Translatable#Select value"]
                             on-nodesChanged("treeValueChanged", dynamicValue)/>
                     </if>
                     <else-if(dynamicValue.isWithin)>
@@ -129,7 +138,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 key="withinStartType-" + dynamicValue.id
                                 canRemoveNode=false
                                 readonly=dynamicValue.readonly
-                                invalid=(!dynamicValue.value.valid)
+                                invalid=!dynamicValue.value.valid
+                                label=state.translations["Translatable#Select value"]
                                 on-nodesChanged(
                                     "setWithinStartType",
                                     dynamicValue,
@@ -142,6 +152,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                         invalid: !dynamicValue.value.valid,
                                     },
                                 ]
+                                aria-label=component.getAriaLabel(
+                                    dynamicValue.value.property,
+                                    true,
+                                    true,
+                                )
                                 value=dynamicValue.withinStartValue
                                 type="number"
                                 min=1
@@ -149,6 +164,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 disabled=(
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
+                                )
+                                aria-invalid=(
+                                    !dynamicValue.value.valid ? "true" : "false"
                                 )
                                 on-input("setWithinStartValue", dynamicValue)>
                             <form-list
@@ -162,7 +180,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
                                 )
-                                invalid=(!dynamicValue.value.valid)
+                                invalid=!dynamicValue.value.valid
+                                label=state.translations["Translatable#Select value"]
                                 on-nodesChanged(
                                     "setWithinStartUnit",
                                     dynamicValue,
@@ -182,7 +201,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
                                 )
-                                invalid=(!dynamicValue.value.valid)
+                                invalid=!dynamicValue.value.valid
+                                label=state.translations["Translatable#Select value"]
                                 on-nodesChanged(
                                     "setWithinEndType",
                                     dynamicValue,
@@ -195,6 +215,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                         invalid: !dynamicValue.value.valid,
                                     },
                                 ]
+                                aria-label=component.getAriaLabel(
+                                    dynamicValue.value.property,
+                                    true,
+                                )
                                 value=dynamicValue.withinEndValue
                                 type="number"
                                 min=1
@@ -202,6 +226,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 disabled=(
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
+                                )
+                                aria-invalid=(
+                                    !dynamicValue.value.valid ? "true" : "false"
                                 )
                                 on-input("setWithinEndValue", dynamicValue)>
                             <form-list
@@ -215,7 +242,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
                                 )
-                                invalid=(!dynamicValue.value.valid)
+                                invalid=!dynamicValue.value.valid
+                                label=state.translations["Translatable#Select value"]
                                 on-nodesChanged(
                                     "setWithinEndUnit",
                                     dynamicValue,
@@ -232,11 +260,17 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                         invalid: !dynamicValue.value.valid,
                                     },
                                 ]
+                                aria-label=component.getAriaLabel(
+                                    dynamicValue.value.property,
+                                )
                                 value=dynamicValue.relativeTimeValue
                                 type="text"
                                 disabled=(
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
+                                )
+                                aria-invalid=(
+                                    !dynamicValue.value.valid ? "true" : "false"
                                 )
                                 on-input("setRelativeTimeValue", dynamicValue)>
                             <form-list
@@ -250,7 +284,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
                                 )
-                                invalid=(!dynamicValue.value.valid)
+                                invalid=!dynamicValue.value.valid
+                                label=state.translations["Translatable#Select value"]
                                 on-nodesChanged(
                                     "setRelativeUnitValue",
                                     dynamicValue,
@@ -272,11 +307,20 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                         invalid: !dynamicValue.value.valid,
                                     },
                                 ]
+                                aria-label=component.getAriaLabel(
+                                    dynamicValue.value.property,
+                                    dynamicValue.isBetween,
+                                    true,
+                                    true,
+                                )
                                 type="date"
                                 value=dynamicValue.date
                                 disabled=(
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
+                                )
+                                aria-invalid=(
+                                    !dynamicValue.value.valid ? "true" : "false"
                                 )
                                 on-change("dateValueChanged", dynamicValue)>
                             <if(dynamicValue.isBetween)>
@@ -285,9 +329,20 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 </div>
                                 <input
                                     type="date"
+                                    aria-label=component.getAriaLabel(
+                                        dynamicValue.value.property,
+                                        dynamicValue.isBetween,
+                                        false,
+                                        true,
+                                    )
                                     disabled=(
                                         dynamicValue.readonly &&
                                         !dynamicValue.changeable
+                                    )
+                                    aria-invalid=(
+                                        !dynamicValue.value.valid
+                                            ? "true"
+                                            : "false"
                                     )
                                     on-change(
                                         "betweenDateValueChanged",
@@ -312,11 +367,20 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                         invalid: !dynamicValue.value.valid,
                                     },
                                 ]
+                                aria-label=component.getAriaLabel(
+                                    dynamicValue.value.property,
+                                    dynamicValue.isBetween,
+                                    true,
+                                    true,
+                                )
                                 type="date"
                                 value=dynamicValue.date
                                 disabled=(
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
+                                )
+                                aria-invalid=(
+                                    !dynamicValue.value.valid ? "true" : "false"
                                 )
                                 on-change("dateValueChanged", dynamicValue)>
                             <input
@@ -326,6 +390,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                         invalid: !dynamicValue.value.valid,
                                     },
                                 ]
+                                aria-label=component.getAriaLabel(
+                                    dynamicValue.value.property,
+                                    dynamicValue.isBetween,
+                                    true,
+                                    false,
+                                    true,
+                                )
                                 type="time"
                                 value=(
                                     dynamicValue.time
@@ -336,6 +407,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
                                 )
+                                aria-invalid=(
+                                    !dynamicValue.value.valid ? "true" : "false"
+                                )
                                 on-change("setTimeValue", dynamicValue)>
                             <if(dynamicValue.isBetween)>
                                 <div class="between-space">
@@ -343,9 +417,20 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 </div>
                                 <input
                                     type="date"
+                                    aria-label=component.getAriaLabel(
+                                        dynamicValue.value.property,
+                                        dynamicValue.isBetween,
+                                        false,
+                                        true,
+                                    )
                                     disabled=(
                                         dynamicValue.readonly &&
                                         !dynamicValue.changeable
+                                    )
+                                    aria-invalid=(
+                                        !dynamicValue.value.valid
+                                            ? "true"
+                                            : "false"
                                     )
                                     on-change(
                                         "betweenDateValueChanged",
@@ -355,9 +440,21 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     class="input-style">
                                 <input
                                     type="time"
+                                    aria-label=component.getAriaLabel(
+                                        dynamicValue.value.property,
+                                        dynamicValue.isBetween,
+                                        false,
+                                        false,
+                                        true,
+                                    )
                                     disabled=(
                                         dynamicValue.readonly &&
                                         !dynamicValue.changeable
+                                    )
+                                    aria-invalid=(
+                                        !dynamicValue.value.valid
+                                            ? "true"
+                                            : "false"
                                     )
                                     on-change(
                                         "setBetweenEndTimeValue",
@@ -376,9 +473,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     invalid: !dynamicValue.value.valid,
                                 },
                             ]
+                            aria-label=component.getAriaLabel(
+                                dynamicValue.value.property,
+                            )
                             rows=5
                             cols=25
-                            value=(dynamicValue.value.value)
+                            value=dynamicValue.value.value
                             maxlength=component.getInputOptionValue(
                                 dynamicValue,
                                 "maxLength",
@@ -387,6 +487,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 dynamicValue.readonly &&
                                 !dynamicValue.changeable
                             )
+                            aria-invalid=(
+                                !dynamicValue.value.valid ? "true" : "false"
+                            )
                             on-input("setValue", dynamicValue)
                             on-keyup("autoGrow")>${dynamicValue.value
                                 .value}</textarea>
@@ -394,18 +497,27 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     <else-if(dynamicValue.isCheckbox)>
                         <input
                             type="checkbox"
-                            checked=(dynamicValue.value.value)
+                            checked=dynamicValue.value.value
+                            aria-label=component.getAriaLabel(
+                                dynamicValue.value.property,
+                            )
                             disabled=(
                                 dynamicValue.readonly &&
                                 !dynamicValue.changeable
+                            )
+                            aria-invalid=(
+                                !dynamicValue.value.valid ? "true" : "false"
                             )
                             on-click("setCheckboxValue", dynamicValue)>
                     </else-if>
                     <else-if(dynamicValue.isSpecificInput)>
                         <${dynamicValue.specificInputType}
-                            propertyId=(dynamicValue.value.property)
-                            operationId=(dynamicValue.value.operator)
-                            value=(dynamicValue.value.value)
+                            propertyId=dynamicValue.value.property
+                            operationId=dynamicValue.value.operator
+                            aria-label=component.getAriaLabel(
+                                dynamicValue.value.property,
+                            )
+                            value=dynamicValue.value.value
                             disabled=(
                                 dynamicValue.readonly &&
                                 !dynamicValue.changeable
@@ -430,9 +542,17 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 ]
                                 value=dynamicValue.numberValue
                                 type="number"
+                                aria-label=component.getAriaLabel(
+                                    dynamicValue.value.property,
+                                    dynamicValue.isBetween,
+                                    true,
+                                )
                                 disabled=(
                                     dynamicValue.readonly &&
                                     !dynamicValue.changeable
+                                )
+                                aria-invalid=(
+                                    !dynamicValue.value.valid ? "true" : "false"
                                 )
                                 on-input("setNumberValue", dynamicValue)>
                             <if(dynamicValue.isBetween)>
@@ -441,9 +561,18 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                 </div>
                                 <input
                                     type="number"
+                                    aria-label=component.getAriaLabel(
+                                        dynamicValue.value.property,
+                                        dynamicValue.isBetween,
+                                    )
                                     disabled=(
                                         dynamicValue.readonly &&
                                         !dynamicValue.changeable
+                                    )
+                                    aria-invalid=(
+                                        !dynamicValue.value.valid
+                                            ? "true"
+                                            : "false"
                                     )
                                     on-change("setNumberEndValue", dynamicValue)
                                     value=dynamicValue.betweenEndNumberValue
@@ -459,11 +588,17 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     invalid: !dynamicValue.value.valid,
                                 },
                             ]
-                            value=(dynamicValue.value.value)
+                            aria-label=component.getAriaLabel(
+                                dynamicValue.value.property,
+                            )
+                            value=dynamicValue.value.value
                             type="text"
                             disabled=(
                                 dynamicValue.readonly &&
                                 !dynamicValue.changeable
+                            )
+                            aria-invalid=(
+                                !dynamicValue.value.valid ? "true" : "false"
                             )
                             on-input("setValue", dynamicValue)>
                     </else>
@@ -474,16 +609,16 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 Array.isArray(dynamicValue.value.validErrorMessages) &&
                 dynamicValue.value.validErrorMessages.length
             )>
-                <div class=[
-                    "errors error",
-                    {
-                        "options-active":
-                            component.showAdditionalOptions(dynamicValue),
-                    },
-                ]>
-                    <for|errorMessage| of=(
-                        dynamicValue.value.validErrorMessages
-                    )>
+                <div
+                    class=[
+                        "errors error",
+                        {
+                            "options-active":
+                                component.showAdditionalOptions(dynamicValue),
+                        },
+                    ]
+                    id=`${dynamicValue.id}-error`>
+                    <for|errorMessage| of=dynamicValue.value.validErrorMessages>
                         <div>
                             <translation-string pattern=errorMessage/>
                         </div>
@@ -537,7 +672,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 <button
                     type="button"
                     title=(state.translations["Translatable#Remove parameter"])
-                    aria-label=(state.translations["Translatable#Remove parameter"])
+                    aria-label=(
+                        state.translations["Translatable#Remove parameter"]
+                    )
                     on-click("removeValue", dynamicValue)
                     class="kix-button form-control-button button-without-text">
                     <span class="kix-icon-minus"/>

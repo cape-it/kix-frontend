@@ -7,7 +7,6 @@
  * --
  */
 
-import { LabelProvider } from '../../../../modules/base-components/webapp/core/LabelProvider';
 import { Ticket } from '../../model/Ticket';
 import { KIXObjectType } from '../../../../model/kix/KIXObjectType';
 import { TicketProperty } from '../../model/TicketProperty';
@@ -30,8 +29,9 @@ import { KIXObject } from '../../../../model/kix/KIXObject';
 import { PlaceholderService } from '../../../base-components/webapp/core/PlaceholderService';
 import { SysConfigService } from '../../../sysconfig/webapp/core/SysConfigService';
 import { QueueLabelProvider } from './QueueLabelProvider';
+import { LinkableObjectLabelProvider } from '../../../links/webapp/core/LinkableObjectLabelProvider';
 
-export class TicketLabelProvider extends LabelProvider<Ticket> {
+export class TicketLabelProvider extends LinkableObjectLabelProvider<Ticket> {
 
     public kixObjectType: KIXObjectType = KIXObjectType.TICKET;
 
@@ -513,27 +513,10 @@ export class TicketLabelProvider extends LabelProvider<Ticket> {
         if (pattern && ticket) {
             displayValue = await PlaceholderService.getInstance().replacePlaceholders(pattern, ticket);
         } else {
-            let ticketHook: string = '';
-            let ticketHookDivider: string = '';
 
-            const hookConfig = await KIXObjectService.loadObjects<SysConfigOption>(
-                KIXObjectType.SYS_CONFIG_OPTION, [SysConfigKey.TICKET_HOOK]
-            ).catch((error): SysConfigOption[] => []);
-
-            const dividerConfig = await KIXObjectService.loadObjects<SysConfigOption>(
-                KIXObjectType.SYS_CONFIG_OPTION, [SysConfigKey.TICKET_HOOK_DIVIDER]
-            ).catch((error): SysConfigOption[] => []);
-
-            if (hookConfig.length) {
-                ticketHook = hookConfig[0].Value ? hookConfig[0].Value : '';
-            }
-
-            if (dividerConfig.length) {
-                ticketHookDivider = dividerConfig[0].Value ? dividerConfig[0].Value : '';
-            }
 
             if (id) {
-                displayValue = `${ticketHook}${ticketHookDivider}${ticket?.TicketNumber}`;
+                displayValue = await this.getObjectIdText(ticket);
             }
             if (id && title && ticket?.Title) {
                 displayValue += '-';
@@ -543,6 +526,29 @@ export class TicketLabelProvider extends LabelProvider<Ticket> {
             }
         }
         return displayValue;
+    }
+
+    public async getObjectIdText(ticket: Ticket): Promise<string> {
+        let ticketHook: string = '';
+        let ticketHookDivider: string = '';
+
+        const hookConfig = await KIXObjectService.loadObjects<SysConfigOption>(
+            KIXObjectType.SYS_CONFIG_OPTION, [SysConfigKey.TICKET_HOOK]
+        ).catch((error): SysConfigOption[] => []);
+
+        const dividerConfig = await KIXObjectService.loadObjects<SysConfigOption>(
+            KIXObjectType.SYS_CONFIG_OPTION, [SysConfigKey.TICKET_HOOK_DIVIDER]
+        ).catch((error): SysConfigOption[] => []);
+
+        if (hookConfig.length) {
+            ticketHook = hookConfig[0].Value ? hookConfig[0].Value : '';
+        }
+
+        if (dividerConfig.length) {
+            ticketHookDivider = dividerConfig[0].Value ? dividerConfig[0].Value : '';
+        }
+
+        return `${ticketHook}${ticketHookDivider}${ticket?.TicketNumber}`;
     }
 
     public getObjectAdditionalText(ticket: Ticket, translatable: boolean = true): string {

@@ -11,29 +11,32 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <widget
         contextInstanceId=input.contextInstanceId
         instanceId=state.instanceId
-        title=(
-            state.widgetConfiguration
-                ? state.widgetConfiguration.title
-                : "Translatable#FAQ Categories"
-        )>
+        title=state.widgetConfiguration
+            ? state.widgetConfiguration.title
+            : "Translatable#FAQ Categories"
+    >
         <@content>
             <if(state.prepared)>
-                <div
+                <button
+                    type="button"
                     class=[
                         "show-all p-1",
                         {
                             active: !state.activeNode,
                         },
                     ]
-                    on-click("showAll")>
+                    aria-pressed=!state.activeNode
+                    on-click("showAll")
+                >
                     <translation-string pattern="Translatable#Show all"/>
-                </div>
+                </button>
                 <if(state.nodes && state.nodes.length)>
                     <tree
                         treeId="faq-category-tree"
                         tree=state.nodes
                         activeNode=state.activeNode
-                        on-nodeClicked("activeNodeChanged")/>
+                        on-nodeClicked("activeNodeChanged")
+                    />
                 </if>
             </if>
         </@content>

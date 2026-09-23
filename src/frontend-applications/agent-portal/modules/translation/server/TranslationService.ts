@@ -28,6 +28,8 @@ import { PluginService } from '../../../../../server/services/PluginService';
 import { AgentPortalExtensions } from '../../../server/extensions/AgentPortalExtensions';
 import { ILocaleExtension } from '../../../model/ILocaleExtension';
 import { ObjectResponse } from '../../../server/services/ObjectResponse';
+import { SysConfigService } from '../../sysconfig/server/SysConfigService';
+import { SysConfigKey } from '../../sysconfig/model/SysConfigKey';
 
 export class TranslationAPIService extends KIXObjectAPIService {
 
@@ -103,10 +105,7 @@ export class TranslationAPIService extends KIXObjectAPIService {
             const id = await super.executeUpdateOrCreateRequest(
                 token, clientRequestId, createParameter, uri, KIXObjectType.TRANSLATION_PATTERN,
                 'PatternID', true
-            ).catch((error: Error) => {
-                LoggingService.getInstance().error(`${error.Code}: ${error.Message}`, error);
-                throw new Error(error.Code, error.Message);
-            });
+            );
 
             return id;
         }
@@ -165,11 +164,7 @@ export class TranslationAPIService extends KIXObjectAPIService {
                     );
                 } else {
                     const uri = this.buildUri('system', this.RESOURCE_URI, translationId, 'languages', param[0]);
-                    await this.sendDeleteRequest(token, clientRequestId, [uri], KIXObjectType.TRANSLATION_PATTERN)
-                        .catch((error: Error) => {
-                            LoggingService.getInstance().error(`${error.Code}: ${error.Message}`, error);
-                            throw new Error(error.Code, error.Message);
-                        });
+                    await this.sendDeleteRequest(token, clientRequestId, [uri], KIXObjectType.TRANSLATION_PATTERN);
                 }
 
             } else if (this.hasValue(param[1])) {
@@ -183,10 +178,7 @@ export class TranslationAPIService extends KIXObjectAPIService {
                 await super.executeUpdateOrCreateRequest(
                     token, clientRequestId, createParameter, uri, KIXObjectType.TRANSLATION_LANGUAGE,
                     'TranslationLanguageID', true
-                ).catch((error: Error) => {
-                    LoggingService.getInstance().error(`${error.Code}: ${error.Message}`, error);
-                    throw new Error(error.Code, error.Message);
-                });
+                );
 
             }
         }
@@ -292,5 +284,16 @@ export class TranslationAPIService extends KIXObjectAPIService {
             language = preference ? preference.Value : null;
         }
         return language;
+    }
+
+    public static async getSystemDefaultLanguage(): Promise<string> {
+        let lang: string = null;
+        const beToken = ConfigurationService.getBackendAPIToken();
+        if (beToken) {
+            lang = await SysConfigService.getInstance().getSysConfigOptionValue(
+                beToken, SysConfigKey.DEFAULT_LANGUAGE
+            );
+        }
+        return lang;
     }
 }

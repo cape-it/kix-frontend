@@ -15,6 +15,10 @@ import { Article } from '../../model/Article';
 import { ArticleProperty } from '../../model/ArticleProperty';
 import { FormContext } from '../../../../model/configuration/FormContext';
 import { Ticket } from '../../model/Ticket';
+import { FormValueProperty } from '../../../object-forms/model/FormValueProperty';
+import { ObjectFormValue } from '../../../object-forms/model/FormValues/ObjectFormValue';
+import { Context } from '../../../../model/Context';
+import { EditTicketDialogContext } from '../../webapp/core';
 
 chai.use(chaiAsPromised);
 const expect = chai.expect;
@@ -32,6 +36,7 @@ describe('EncryptIfPossibleFormValue', () => {
             formValue = new EncryptIfPossibleFormValue(ArticleProperty.ENCRYPT_IF_POSSIBLE, article, objectFormValueMapper, null);
 
             await formValue.initFormValue();
+            await formValue.postInitFormValue();
         });
 
         it('value should be disabled', () => {
@@ -53,6 +58,7 @@ describe('EncryptIfPossibleFormValue', () => {
 
         let formValue: EncryptIfPossibleFormValue;
         let article: Article;
+        let expected: boolean;
 
         before(async () => {
             const objectFormValueMapper = new TestObjectValueMapper();
@@ -65,9 +71,16 @@ describe('EncryptIfPossibleFormValue', () => {
             formValue = new EncryptIfPossibleFormValue(ArticleProperty.ENCRYPT_IF_POSSIBLE, article, objectFormValueMapper, null);
 
             await formValue.initFormValue();
+            await formValue.postInitFormValue();
+
+            formValue.addPropertyBinding(
+                FormValueProperty.ENABLED, (formValue: ObjectFormValue) => {
+                    expect(formValue.enabled).equals(expected);
+                }
+            );
         });
 
-        afterEach(() => {
+        afterEach(async () => {
             article.To = null;
             article.Cc = null;
             article.Bcc = null;
@@ -78,59 +91,62 @@ describe('EncryptIfPossibleFormValue', () => {
         // value should only be enabled if just one recipient is set and channel is email, contact field should NOT count
         it('set one recipient', async () => {
             article.To = 'first@contact.com';
-            expect(formValue.enabled).true;
+            expected = true;
         });
 
         it('set one recipient but note', async () => {
             article.To = 'first@contact.com';
-            expect(formValue.enabled).true;
+            expected = true;
             article.ChannelID = 1;
-            expect(formValue.enabled).false;
+            expected = false;
         });
 
         it('set two recipient', async () => {
+            article.To = 'first@contact.com';
+            expected = true;
             article.To = 'first@contact.com,second@contact.com';
-            expect(formValue.enabled).false;
+            expected = false;
         });
 
         it('set two recipient (two properties)', async () => {
             article.To = 'first@contact.com';
+            expected = true;
             article.Cc = 'second@contact.com';
-            expect(formValue.enabled).false;
+            expected = false;
         });
 
-        it('set one recipient (other properties)', async () => {
+        it('set one recipient (other property)', async () => {
             article.Cc = 'first@contact.com';
-            expect(formValue.enabled).true;
+            expected = true;
         });
 
         it('enable, but no recipient is set', async () => {
             await formValue.enable();
-            expect(formValue.enabled).false;
+            expected = false;
         });
 
         it('enable, one recipient is set', async () => {
             article.To = 'first@contact.com';
             await formValue.enable();
-            expect(formValue.enabled).true;
+            expected = true;
         });
 
         it('enable, one recipient is set but note', async () => {
             article.ChannelID = 1;
             article.To = 'first@contact.com';
             await formValue.enable();
-            expect(formValue.enabled).false;
+            expected = false;
         });
 
         it('check if ticket contact has impact', async () => {
             article.ticket.ContactID = 123; // ony counts in new context
-            expect(formValue.enabled).false;
+            expected = false;
         });
 
         it('check if ticket contact has impact (additional recipient in cc)', async () => {
             article.ticket.ContactID = 123; // ony counts in new context
             article.Cc = 'second@contact.com';
-            expect(formValue.enabled).true;
+            expected = true;
         });
 
     });
@@ -139,6 +155,7 @@ describe('EncryptIfPossibleFormValue', () => {
 
         let formValue: EncryptIfPossibleFormValue;
         let article: Article;
+        let expected: boolean;
 
         before(async () => {
             const objectFormValueMapper = new TestObjectValueMapper();
@@ -151,6 +168,13 @@ describe('EncryptIfPossibleFormValue', () => {
             formValue = new EncryptIfPossibleFormValue(ArticleProperty.ENCRYPT_IF_POSSIBLE, article, objectFormValueMapper, null);
 
             await formValue.initFormValue();
+            await formValue.postInitFormValue();
+
+            formValue.addPropertyBinding(
+                FormValueProperty.ENABLED, (formValue: ObjectFormValue) => {
+                    expect(formValue.enabled).equals(expected);
+                }
+            );
         });
 
         afterEach(() => {
@@ -162,70 +186,136 @@ describe('EncryptIfPossibleFormValue', () => {
         });
 
         // value should only be enabled if just one recipient is set and channel is email, contact field should count
+        // same results like in EDIT (except contact checks)
         it('set one recipient', async () => {
             article.To = 'first@contact.com';
-            expect(formValue.enabled).true;
+            expected = true;
         });
 
         it('set one recipient but note', async () => {
             article.To = 'first@contact.com';
-            expect(formValue.enabled).true;
+            expected = true;
             article.ChannelID = 1;
-            expect(formValue.enabled).false;
+            expected = false;
         });
 
         it('set two recipient', async () => {
+            article.To = 'first@contact.com';
+            expected = true;
             article.To = 'first@contact.com,second@contact.com';
-            expect(formValue.enabled).false;
+            expected = false;
         });
 
         it('set two recipient (two properties)', async () => {
             article.To = 'first@contact.com';
+            expected = true;
             article.Cc = 'second@contact.com';
-            expect(formValue.enabled).false;
+            expected = false;
         });
 
-        it('set one recipient (other properties)', async () => {
-            article.To = null;
+        it('set one recipient (other property)', async () => {
             article.Cc = 'first@contact.com';
-            expect(formValue.enabled).true;
+            expected = true;
         });
 
         it('enable, but no recipient is set', async () => {
-            article.To = null;
-            article.Cc = null;
             await formValue.enable();
-            expect(formValue.enabled).false;
+            expected = false;
         });
 
         it('enable, one recipient is set', async () => {
             article.To = 'first@contact.com';
             await formValue.enable();
-            expect(formValue.enabled).true;
+            expected = true;
         });
 
         it('enable, one recipient is set but note', async () => {
             article.ChannelID = 1;
             article.To = 'first@contact.com';
             await formValue.enable();
-            expect(formValue.enabled).false;
+            expected = false;
         });
 
+        // this time it should count (NEW)
         it('check if ticket contact has impact', async () => {
             article.ticket.ContactID = 123; // should count
-            expect(formValue.enabled).true;
+            expected = true;
         });
 
         it('check if ticket contact has impact (additional recipient in cc)', async () => {
             article.ticket.ContactID = 123; // should count
             article.Cc = 'second@contact.com';
-            expect(formValue.enabled).false;
+            expected = false;
         });
 
         it('check if ticket contact has impact if note is used', async () => {
             article.ChannelID = 1;
             article.ticket.ContactID = 123;
-            expect(formValue.enabled).false;
+            expected = false;
+        });
+
+    });
+
+
+    describe('Check enable state on object changes in ARTICLE EDIT dialog', () => {
+
+        let formValue: EncryptIfPossibleFormValue;
+        let article: Article;
+        let expected: boolean;
+
+        before(async () => {
+            const objectFormValueMapper = new TestObjectValueMapper();
+            objectFormValueMapper.formContext = FormContext.EDIT;
+            article = new Article();
+            article.ChannelID = 2;
+            const ticket = new Ticket();
+            article.ticket = ticket;
+
+            formValue = new EncryptIfPossibleFormValue(ArticleProperty.ENCRYPT_IF_POSSIBLE, article, objectFormValueMapper, null);
+
+            await formValue.initFormValue();
+            await formValue.postInitFormValue();
+
+            formValue.addPropertyBinding(
+                FormValueProperty.ENABLED, (formValue: ObjectFormValue) => {
+                    expect(formValue.enabled).equals(expected);
+                }
+            );
+
+            const context = new EditTicketDialogContext(undefined);
+            context.setAdditionalInformation('ARTICLE_UPDATE_ID', 1);
+            formValue['context'] = context;
+        });
+
+        afterEach(async () => {
+            article.To = null;
+            article.Cc = null;
+            article.Bcc = null;
+            article.ChannelID = 2;
+            article.ticket.ContactID = null;
+        });
+
+        // value should should always be diabled (not allowed in article edit) => true test from before should now return false
+        it('set one recipient', async () => {
+            article.To = 'first@contact.com';
+            expected = false;
+        });
+
+        it('set one recipient (other property)', async () => {
+            article.Cc = 'first@contact.com';
+            expected = false;
+        });
+
+        it('enable, one recipient is set', async () => {
+            article.To = 'first@contact.com';
+            await formValue.enable();
+            expected = false;
+        });
+
+        it('check if ticket contact has impact (additional recipient in cc)', async () => {
+            article.ticket.ContactID = 123; // ony counts in new context
+            article.Cc = 'second@contact.com';
+            expected = false;
         });
 
     });

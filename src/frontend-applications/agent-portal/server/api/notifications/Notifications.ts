@@ -9,16 +9,22 @@
 
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { PortalNotificationService } from '../../../modules/portal-notification/server/PortalNotificationService';
-import { ClientNotificationService } from '../../services/ClientNotificationService';
-import { BackendNotification } from '../../../model/BackendNotification';
 import { APIUtil } from '../APIUtil';
 import { ConfigurationService } from '../../../../../server/services/ConfigurationService';
+import { ClientNotificationService } from '../../services/ClientNotificationService';
+import { loadNotificationsSchema, loadPreloginNotificationsSchema, waitForBackendNotificationsSchema, waitForPortalNotificationsSchema } from './NotificationsSchema';
 
 async function routes(fastify: FastifyInstance, options): Promise<void> {
     fastify.get('/notifications/:userType', loadNotifications);
-    fastify.get('/notifications/prelogin/:userType', loadPreloginNotifications);
-    fastify.get('/notifications/backend', waitForBackendNotifications);
-    fastify.get('/notifications/portal', waitForPortalNotifications);
+    fastify.get(
+        '/notifications/prelogin/:userType', loadPreloginNotifications
+    );
+    fastify.get(
+        '/notifications/backend', waitForBackendNotifications
+    );
+    fastify.get(
+        '/notifications/portal', waitForPortalNotifications
+    );
 }
 
 async function loadNotifications(req: FastifyRequest, reply: FastifyReply): Promise<void> {
@@ -33,42 +39,47 @@ async function loadPreloginNotifications(req: FastifyRequest, reply: FastifyRepl
     return reply.status(200).send({ notifications });
 }
 
+
 async function waitForBackendNotifications(req: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const { requestId } = APIUtil.getRequestData(req);
+    const { token } = APIUtil.getRequestData(req);
+    if (token) {
+        const lastEventKey = Number(APIUtil.getQueryValue(req, 'eventKey'));
 
-    const timeout = setTimeout(() => {
-        reply.status(200).send({ notifications: [] });
-        ClientNotificationService.getInstance().removeListener(requestId);
-    }, ConfigurationService.getEnvNumber('NOTIFICATION_POLLING_TIMEOUT') || 30000);
-
-    ClientNotificationService.getInstance().registerNotificationListener(
-        requestId,
-        (events: BackendNotification[]) => {
-            clearTimeout(timeout);
-            reply.status(200).send({ notifications: events });
-            ClientNotificationService.getInstance().removeListener(requestId);
-        }
-    );
+        const { eventKey, notifications } = ClientNotificationService.getInstance().getEvents(lastEventKey);
+        reply.status(200).send({ eventKey, notifications });
+    }
+    else {
+        setTimeout(() => {
+            reply.status(401).send();
+        }, ConfigurationService.getEnvNumber('NOTIFICATION_ERROR_DELAY') || 5000);
+    }
 
     return reply;
 }
 
 async function waitForPortalNotifications(req: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const { requestId } = APIUtil.getRequestData(req);
+    const { token, requestId } = APIUtil.getRequestData(req);
+    if (token) {
+        const timeout = setTimeout(() => {
+            reply.status(200).send({ event: '' });
 
-    const timeout = setTimeout(() => {
-        reply.status(200).send({ event: '' });
-        PortalNotificationService.getInstance().removeListener(requestId);
-    }, ConfigurationService.getEnvNumber('NOTIFICATION_POLLING_TIMEOUT') || 30000);
-
-    PortalNotificationService.getInstance().registerNotificationListener(
-        requestId,
-        (event: string) => {
-            clearTimeout(timeout);
-            reply.status(200).send({ event });
             PortalNotificationService.getInstance().removeListener(requestId);
-        }
-    );
+        }, ConfigurationService.getEnvNumber('NOTIFICATION_POLLING_TIMEOUT') || 5000);
+
+        PortalNotificationService.getInstance().registerNotificationListener(
+            requestId,
+            (event: string) => {
+                clearTimeout(timeout);
+                reply.status(200).send({ portalNotification: event });
+                PortalNotificationService.getInstance().removeListener(requestId);
+            }
+        );
+    }
+    else {
+        setTimeout(() => {
+            reply.status(401).send();
+        }, ConfigurationService.getEnvNumber('NOTIFICATION_ERROR_DELAY') || 5000);
+    }
 
     return reply;
 }

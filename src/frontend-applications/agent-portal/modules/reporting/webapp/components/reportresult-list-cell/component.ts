@@ -81,6 +81,16 @@ class Component extends AbstractMarkoComponent<ComponentState, ReportingContext>
 
     public async onMount(): Promise<void> {
         await super.onMount();
+        this.isNewest();
+    }
+
+    public isNewest(): void {
+        const el = document.getElementById(this.state.Id) as HTMLElement;
+        const parent = el?.closest('td');
+
+        if (parent.classList.contains('cell-value-highlight_success')) {
+            this.state.ariaText = 'latest';
+        }
     }
 }
 

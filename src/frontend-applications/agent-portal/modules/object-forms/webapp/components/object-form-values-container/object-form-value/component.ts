@@ -12,7 +12,6 @@ import { FormFieldConfiguration } from '../../../../../../model/configuration/Fo
 import { FormGroupConfiguration } from '../../../../../../model/configuration/FormGroupConfiguration';
 import { AbstractMarkoComponent } from '../../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { BrowserUtil } from '../../../../../base-components/webapp/core/BrowserUtil';
-import { ContextService } from '../../../../../base-components/webapp/core/ContextService';
 import { EventService } from '../../../../../base-components/webapp/core/EventService';
 import { KIXModulesService } from '../../../../../base-components/webapp/core/KIXModulesService';
 import { ValidationSeverity } from '../../../../../base-components/webapp/core/ValidationSeverity';
@@ -76,15 +75,24 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     public async onMount(): Promise<void> {
         await super.onMount();
         this.state.translations = await TranslationService.createTranslationObject([
-            'Translatable#Edit Field'
+            'Translatable#Edit Field', 'Translatable#Hint_Button_Description'
         ]);
         super.registerEventSubscriber(
             function (data: ObjectFormEventData): void {
                 if (this.state.formValue?.instanceId === data?.formValueInstanceId) {
-                    const element = (this as any).getEl();
-                    if (element) {
-                        BrowserUtil.scrollIntoViewIfNeeded(element);
-                    }
+                    // wait a bit if group needs to be opened
+                    setTimeout(() => {
+                        const element = (this as any).getEl();
+                        if (element) {
+                            BrowserUtil.scrollIntoViewIfNeeded(element);
+                            // if CountableFormValue is given, then actual formValue is not visible (currentCount = 0)
+                            // then try to focus addField button
+                            const inputContainerElement = !(data?.formValue instanceof DynamicFieldCountableFormValue) ?
+                                (this as any).getEl(`${this.state.elementId}-input-container`) :
+                                (this as any).getEl(`${this.state.elementId}-input-count-container`);
+                            BrowserUtil.focusFirstFocusableChildElement(inputContainerElement || element, true);
+                        }
+                    }, 25);
                 }
             },
             [ObjectFormEvent.SCROLL_TO_FORM_VALUE]
@@ -115,9 +123,16 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         );
 
         const formHandler = await this.context.getFormManager()?.getObjectFormHandler();
+
         this.field = formHandler.getFormField(this.state.formValue?.fieldId);
-        this.state.showVisibilityBadge = this.field ? this.field.options?.find(
-            (option) => option.option === 'set hidden')?.value : !this.state.visible;
+        let hiddenOption = this.field?.options?.find((o) => o.option.startsWith('set hidden'));
+        if (this.state.formValue?.isControlledByParent) {
+            hiddenOption = this.state.formValue?.parent?.formField?.options?.find(
+                (o) => o.option.startsWith('set hidden')
+            );
+        }
+        this.state.showVisibilityBadge = hiddenOption?.value || !this.state.visible;
+
         this.state.configReadOnly = this.field ?
             this.field.readonly :
             this.state.formValue?.isControlledByParent ?
@@ -244,14 +259,14 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         const configObject = new FormConfigurationObject();
         configObject.configurationType = ConfigurationType.FormField;
 
-        if (this.state.formValue.fieldId) {
+        if (this.state.formValue?.fieldId) {
             configObject.fieldId = this.state.formValue.fieldId;
             EventService.getInstance().publish(ObjectFormEvent.EDIT_FIELD, configObject);
         } else {
-            if ((this.state.formValue.parent as DynamicFieldCountableFormValue)?.COUNT_CONTAINER) {
+            if ((this.state.formValue?.parent as DynamicFieldCountableFormValue)?.COUNT_CONTAINER) {
                 configObject.fieldId = this.state.formValue.parent.fieldId;
             }
-            configObject.fieldProperty = this.state.formValue.property;
+            configObject.fieldProperty = this.state.formValue?.property;
 
             const formHandler = await this.context?.getFormManager().getObjectFormHandler();
 

@@ -23,16 +23,17 @@
     "noImplicitAny": false,
     "outDir": "dist",
     "rootDir": "src",
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "skipLibCheck": true
   },
   "types": [
     "node"
   ],
   "include": [
-    "src/**/*.ts"
+    "src/**/*.ts",
+    "src/tests/**/*.test.ts"
   ],
   "exclude": [
     "node_modules",
-    "src/**/*.test.ts"
   ]
 }

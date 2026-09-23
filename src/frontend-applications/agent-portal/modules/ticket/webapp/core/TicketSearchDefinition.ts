@@ -22,6 +22,9 @@ import { Ticket } from '../../model/Ticket';
 import { IColumnConfiguration } from '../../../../model/configuration/IColumnConfiguration';
 import { ArticleProperty } from '../../model/ArticleProperty';
 import { KIXObjectService } from '../../../base-components/webapp/core/KIXObjectService';
+import { KIXObjectLoadingOptions } from '../../../../model/KIXObjectLoadingOptions';
+import { KIXObjectProperty } from '../../../../model/kix/KIXObjectProperty';
+import { AdditionalContextInformation } from '../../../base-components/webapp/core/AdditionalContextInformation';
 
 export class TicketSearchDefinition extends SearchDefinition {
 

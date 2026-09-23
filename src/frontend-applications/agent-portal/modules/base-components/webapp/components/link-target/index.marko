@@ -10,14 +10,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 <if(!state.loading)>
     <if(state.url)>
         <if(!state.isExternalUrl)>
-            <a href=state.url on-click("linkClicked")>
+            <a.link-target href=state.url on-click("linkClicked")>
                 <if(input.content)>
                     <${input.content}/>
                 </if>
             </a>
         </if>
         <else>
-            <a href=state.url target="_blank">
+            <a.link-target href=state.url target="_blank">
                 <if(input.content)>
                     <${input.content}/>
                 </if>
