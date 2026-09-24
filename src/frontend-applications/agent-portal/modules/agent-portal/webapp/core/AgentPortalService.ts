@@ -137,6 +137,10 @@ export class AgentPortalService {
 
         const htmlTag = document.documentElement;
         htmlTag.dataset.bsTheme = active ? 'high-contrast' : 'kix';
+
+        if (!active) {
+            ClientStorageService.deleteState('login-high-contrast');
+        }
     }
 
 }
