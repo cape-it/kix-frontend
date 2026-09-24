@@ -277,6 +277,24 @@
         },
     });
 
+    const parseResizableImageWidth = el => {
+        const dataW = el?.getAttribute?.('data-width');
+        const styleW = el?.style?.width;
+        const attrW = el?.getAttribute?.('width');
+        const value = dataW || styleW || attrW;
+
+        if (!value) return 300;
+
+        const normalized = String(value).trim();
+        const inchMatch = normalized.match(/^\+?([0-9]*\.?[0-9]+)in$/i);
+
+        const width = inchMatch
+            ? Math.round(parseFloat(inchMatch[1]) * 96)
+            : parseInt(normalized.replace('px', ''), 10);
+
+        return Number.isFinite(width) ? width : 300;
+    };
+
     const ResizableImage = Node.create({
         name: 'resizableImage',
         inline: true,
@@ -286,15 +304,6 @@
         selectable: true,
 
         addAttributes() {
-            const parseWidth = el => {
-                const dataW = el?.getAttribute?.('data-width');
-                const styleW = el?.style?.width?.replace('px', '');
-                const attrW = el?.getAttribute?.('width');
-                const v = dataW || styleW || attrW;
-                const n = v ? parseInt(v, 10) : 300;
-                return Number.isFinite(n) ? n : 300;
-            };
-
             const parseAlign = el => el?.getAttribute?.('data-align') || 'left';
 
             const parseGif = el => {
@@ -311,7 +320,7 @@
                 src: { default: null },
                 alt: { default: null },
                 title: { default: null },
-                width: { default: 300, parseHTML: parseWidth },
+                width: { default: 300, parseHTML: parseResizableImageWidth },
                 align: { default: 'left', parseHTML: parseAlign },
                 isGif: { default: false, parseHTML: parseGif },
             };
@@ -325,10 +334,7 @@
                         const src = (el.getAttribute('src') || '').trim();
                         if (!src) return false;
 
-                        const dataW = el.getAttribute('data-width');
-                        const styleW = el.style?.width?.replace('px', '');
-                        const attrW = el.getAttribute('width');
-                        const width = parseInt(dataW || styleW || attrW || '300', 10);
+                        const width = parseResizableImageWidth(el);
 
                         const align = el.getAttribute('data-align') || 'left';
 
@@ -338,7 +344,7 @@
                             src,
                             alt: el.getAttribute('alt') || null,
                             title: el.getAttribute('title') || null,
-                            width: Number.isFinite(width) ? width : 300,
+                            width,
                             align,
                             isGif,
                         };
@@ -354,10 +360,7 @@
                         const src = (img.getAttribute('src') || '').trim();
                         if (!src) return false;
 
-                        const dataW = img.getAttribute('data-width');
-                        const styleW = img.style?.width?.replace('px', '');
-                        const attrW = img.getAttribute('width');
-                        const width = parseInt(dataW || styleW || attrW || '300', 10);
+                        const width = parseResizableImageWidth(img);
 
                         const align = el.getAttribute('data-align') || img.getAttribute('data-align') || 'left';
 
@@ -368,7 +371,7 @@
                             src,
                             alt: img.getAttribute('alt') || null,
                             title: img.getAttribute('title') || null,
-                            width: Number.isFinite(width) ? width : 300,
+                            width,
                             align,
                             isGif,
                         };
