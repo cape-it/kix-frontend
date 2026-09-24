@@ -24,6 +24,7 @@ import { OverlayType } from '../../../../../modules/base-components/webapp/core/
 import { ValidationResult } from '../../../../../modules/base-components/webapp/core/ValidationResult';
 import { ValidationSeverity } from '../../../../../modules/base-components/webapp/core/ValidationSeverity';
 import { TranslationService } from '../../../../../modules/translation/webapp/core/TranslationService';
+import { AgentPortalService } from '../../../../agent-portal/webapp/core/AgentPortalService';
 import { AbstractMarkoComponent } from '../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { ContextService } from '../../../../base-components/webapp/core/ContextService';
 import { LabelService } from '../../../../base-components/webapp/core/LabelService';
@@ -115,6 +116,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                     await ContextService.getInstance().removeContext(
                         this.context.instanceId, undefined, undefined, undefined, true
                     );
+                    const isHighContrast = await AgentPortalService.isHighContrastEnabled();
+                    AgentPortalService.setHighContrast(isHighContrast, true);
+
                     const toast = await TranslationService.translate('Translatable#Changes saved.');
                     BrowserUtil.openSuccessOverlay(toast);
                 }, 100);

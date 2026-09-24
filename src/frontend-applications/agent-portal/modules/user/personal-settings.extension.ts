@@ -122,6 +122,13 @@ class Extension extends KIXExtension implements IPersonalSettingsExtension {
                 'language-input', true
             ),
             new PersonalSetting(
+                'Translatable#Theme',
+                PersonalSettingsProperty.HIGH_CONTRAST,
+                'Translatable#High Contrast',
+                'Translatable#Helptext_PersonalSettings_HighContrast_Hint',
+                'checkbox-input', false
+            ),
+            new PersonalSetting(
                 'Translatable#Favorites',
                 PersonalSettingsProperty.AGENT_PORTAL_DASHBOARD_REFRESH_INTERVAL,
                 'Translatable#Dashboard Refresh Interval (Minutes)',
