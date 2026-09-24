@@ -49,12 +49,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                       : "",
             ]
         >
-            <div class=[
-                "widget-title",
-                {
-                    "with-icon": input.icon,
-                },
-            ]>
+            <div 
+                id="widget-title-" + state.instanceId
+                class=[
+                    "widget-title",
+                    {
+                        "with-icon": input.icon,
+                    },
+                ]>
                 <if(input.icon)>
                     <icon
                         icon=input.icon

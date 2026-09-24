@@ -28,6 +28,7 @@ export class ComponentState extends AbstractComponentState {
         public overlayClass: string = null,
         public overlayInstanceId: string = 'overlay-widget',
         public overlayId: string = IdService.generateDateBasedId(),
+        public isHint: boolean = false
     ) {
         super();
     }

@@ -433,7 +433,8 @@ class OverlayComponent extends AbstractMarkoComponent {
     }
 
     public isHint(): boolean {
-        return this.state.type === OverlayType.HINT;
+        this.state.isHint = this.state.type === OverlayType.HINT;
+        return this.state.isHint;
     }
 
     private fieldSizing(textarea): void {
