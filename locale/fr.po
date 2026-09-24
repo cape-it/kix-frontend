@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-10-21 09:06+0000\n"
-"PO-Revision-Date: 2026-09-24 10:21+0000\n"
+"PO-Revision-Date: 2026-09-24 12:21+0000\n"
 "Last-Translator: fjacquemin <Frank.Jacquemin@kixdesk.com>\n"
 "Language-Team: French <http://weblate.vm.devel.cape-it.de/projects/kix18/"
 "frontend-app/fr/>\n"
@@ -1916,7 +1916,7 @@ msgstr ""
 
 msgid "Helptext_Admin_NotificationCreate_Event"
 msgstr ""
-"Choisissez dans la liste les événements liés aux billets ou aux articles qui "
+"Choisissez dans la liste les événements liés aux tickets ou aux articles qui "
 "doivent déclencher cette notification. Sélection multiple possible."
 
 msgid "Helptext_Admin_NotificationCreate_Filter"
@@ -1980,7 +1980,7 @@ msgstr ""
 
 msgid "Helptext_Admin_NotificationCreate_SubjectWithTicketNumber"
 msgstr ""
-"Choisissez si vous souhaitez que le numéro de billet apparaisse dans l'objet "
+"Choisissez si vous souhaitez que le numéro de ticket apparaisse dans l'objet "
 "de l'e-mail envoyé par cette notification."
 
 msgid "Helptext_Admin_NotificationCreate_Validity"
@@ -3042,7 +3042,7 @@ msgid "Link to"
 msgstr "Lien vers"
 
 msgid "Link to ticket"
-msgstr "Lien vers le billet"
+msgstr "Lien vers le ticket"
 
 msgid "Linked Objects (<KIX_OBJECT_LinkCount>)"
 msgstr "Objets liés (<KIX_OBJECT_LinkCount>)"
@@ -3087,7 +3087,7 @@ msgid "Locked"
 msgstr "Verrouillé"
 
 msgid "Locked Tickets"
-msgstr "Billets verrouillés"
+msgstr "Tickets verrouillés"
 
 msgid "Log Level"
 msgstr "Niveau d'enregistrement"
@@ -3189,13 +3189,13 @@ msgid "My Articles"
 msgstr "Mes articles"
 
 msgid "My Open Tickets"
-msgstr "Mes billets ouverts"
+msgstr "Mes tickets ouverts"
 
 msgid "My Open Tickets Table"
-msgstr "Mon tableau de billets ouverts"
+msgstr "Mon tableau de tickets ouverts"
 
 msgid "My Open Tickets Table Widget"
-msgstr "Mon widget de tableau de billets ouverts"
+msgstr "Mon widget de tableau de tickets ouverts"
 
 msgid "My Open Tickets Widget"
 msgstr "Mon widget Open Tickets"
@@ -3225,7 +3225,7 @@ msgid "My Teams Widget"
 msgstr "Widget Mes équipes"
 
 msgid "My Tickets"
-msgstr "Mes billets"
+msgstr "Mes tickets"
 
 msgid "My locked tickets"
 msgstr "Mes tickets bloqués"
@@ -3234,10 +3234,10 @@ msgid "My locked tickets with new articles"
 msgstr "Mes tickets verrouillés avec de nouveaux articles"
 
 msgid "My tickets with new articles"
-msgstr "Mes billets avec de nouveaux articles"
+msgstr "Mes tickets avec de nouveaux articles"
 
 msgid "My watched tickets"
-msgstr "Mes billets regardés"
+msgstr "Mes tickets regardés"
 
 msgid "My watched tickets with new articles"
 msgstr "Mes tickets surveillés avec de nouveaux articles"
@@ -3372,22 +3372,22 @@ msgid "New Ticket"
 msgstr "Nouveau ticket"
 
 msgid "New Tickets"
-msgstr "Nouveaux billets"
+msgstr "Nouveaux tickets"
 
 msgid "New Tickets Chart"
-msgstr "Nouveau tableau des billets"
+msgstr "Nouveau tableau des tickets"
 
 msgid "New Tickets Chart Widget"
-msgstr "Nouveau widget pour le tableau des billets"
+msgstr "Nouveau widget pour le tableau des tickets"
 
 msgid "New Tickets Table"
-msgstr "Nouveau tableau des billets"
+msgstr "Nouveau tableau des tickets"
 
 msgid "New Tickets Table Widget"
-msgstr "Nouveau widget pour le tableau des billets"
+msgstr "Nouveau widget pour le tableau des tickets"
 
 msgid "New Tickets Widget"
-msgstr "Nouveau widget des billets"
+msgstr "Nouveau widget des tickets"
 
 msgid "New Translation"
 msgstr "Nouvelle traduction"
@@ -3507,7 +3507,7 @@ msgid "Notifications"
 msgstr "Notifications"
 
 msgid "Notifications for Tickets"
-msgstr "Notifications pour les billets"
+msgstr "Notifications pour les tickets"
 
 msgid "Notifications successfully removed."
 msgstr "Notifications supprimées avec succès."
@@ -3597,13 +3597,13 @@ msgid "Open Sidebar"
 msgstr "Ouvrir la barre latérale"
 
 msgid "Open Tickets"
-msgstr "Billets ouverts"
+msgstr "Tickets ouverts"
 
 msgid "Open Tickets of Contact"
-msgstr "Billets de contact ouverts"
+msgstr "Tickets de contact ouverts"
 
 msgid "Open Tickets of Organisation"
-msgstr "Billets ouverts de l'organisation"
+msgstr "Tickets ouverts de l'organisation"
 
 msgid "Open left sidebar"
 msgstr "Ouvrir la barre latérale gauche"
@@ -3699,7 +3699,7 @@ msgid "Overview Reports"
 msgstr "Rapports de synthèse"
 
 msgid "Overview Tickets"
-msgstr "Aperçu des billets"
+msgstr "Aperçu des tickets"
 
 msgid "Overview Versions"
 msgstr "Aperçu des versions"
@@ -3804,7 +3804,7 @@ msgid "Personal Settings"
 msgstr "Paramètres personnels"
 
 msgid "Personal Ticket Calendar"
-msgstr "Calendrier des billets personnels"
+msgstr "Calendrier des tickets personnels"
 
 msgid "Phone"
 msgstr "Téléphone"
@@ -3874,10 +3874,10 @@ msgid "Prepare File Download"
 msgstr "Préparer le téléchargement du fichier"
 
 msgid "Prepare Ticket for print"
-msgstr "Préparer le billet pour l'impression"
+msgstr "Préparer le ticket pour l'impression"
 
 msgid "Prepare Tickets to print & zip"
-msgstr "Préparer les billets pour les imprimer et les zipper"
+msgstr "Préparer les tickets pour les imprimer et les zipper"
 
 msgid "Preview"
 msgstr "Avant-première"
@@ -4045,7 +4045,7 @@ msgid "Reload Frontend Configurations?"
 msgstr "Recharger les configurations du frontend ?"
 
 msgid "Reminder Tickets"
-msgstr "Billets de rappel"
+msgstr "Tickets de rappel"
 
 msgid "Remove"
 msgstr "Retirer"
@@ -4350,7 +4350,7 @@ msgid "Search Results: Organisations"
 msgstr "Résultats de la recherche : Organisations"
 
 msgid "Search Results: Tickets"
-msgstr "Résultats de la recherche : Billets"
+msgstr "Résultats de la recherche : Tickets"
 
 msgid "Search Templates"
 msgstr "Recherche de modèles"
@@ -4839,7 +4839,7 @@ msgstr ""
 
 msgid "The requested ticket is not available due to restricted permissions."
 msgstr ""
-"Le billet demandé n'est pas disponible en raison d'autorisations restreintes."
+"Le ticket demandé n'est pas disponible en raison d'autorisations restreintes."
 
 msgid ""
 "The value for the field is in the future! The date needs to be in the past!"
@@ -4875,19 +4875,19 @@ msgid "Ticket Attributes"
 msgstr "Attributs du ticket"
 
 msgid "Ticket Data"
-msgstr "Données sur les billets"
+msgstr "Données sur les tickets"
 
 msgid "Ticket Flags"
-msgstr "Drapeaux à billets"
+msgstr "Drapeaux à tickets"
 
 msgid "Ticket History"
-msgstr "Historique des billets"
+msgstr "Historique des tickets"
 
 msgid "Ticket Information"
 msgstr "Information sur les tickets"
 
 msgid "Ticket Notifications"
-msgstr "Notifications de billets"
+msgstr "Notifications de tickets"
 
 msgid "Ticket Number"
 msgstr "Numéro du ticket"
@@ -4896,7 +4896,7 @@ msgid "Ticket Out Of Office Substitute"
 msgstr "Ticket Out Of Office Substitute"
 
 msgid "Ticket has printed"
-msgstr "Le billet a été imprimé"
+msgstr "Le ticket a été imprimé"
 
 msgid "Ticket is being watched."
 msgstr "Le ticket est surveillé."
@@ -4905,28 +4905,28 @@ msgid "Ticket is no longer watched."
 msgstr "Le ticket n'est plus surveillé."
 
 msgid "Ticket locked."
-msgstr "Billet bloqué."
+msgstr "Ticket bloqué."
 
 msgid "Ticket unlocked."
 msgstr "Ticket déverrouillé."
 
 msgid "Ticket: Priorities"
-msgstr "Billet : Priorités"
+msgstr "Ticket : Priorités"
 
 msgid "Ticket: Queues"
-msgstr "Billet : Files d'attente"
+msgstr "Ticket : Files d'attente"
 
 msgid "Ticket: States"
-msgstr "Billet : États"
+msgstr "Ticket : États"
 
 msgid "Ticket: Text Modules"
-msgstr "Billet : Modules de texte"
+msgstr "Ticket : Modules de texte"
 
 msgid "Ticket: Types"
-msgstr "Billet : Types"
+msgstr "Ticket : Types"
 
 msgid "TicketOwner"
-msgstr "Propriétaire de billet"
+msgstr "TicketOwner"
 
 msgid "TicketResponsible"
 msgstr "TicketResponsible"
@@ -4935,13 +4935,13 @@ msgid "Tickets"
 msgstr "Tickets"
 
 msgid "Tickets for Assets"
-msgstr "Billets pour les actifs"
+msgstr "Tickets pour les actifs"
 
 msgid "Tickets for Contact"
-msgstr "Billets pour Contact"
+msgstr "Tickets pour Contact"
 
 msgid "Tickets has been printed and zipped"
-msgstr "Les billets ont été imprimés et zippés"
+msgstr "Les tickets ont été imprimés et zippés"
 
 msgid "Tickets: {0}"
 msgstr "Tickets : {0}"
@@ -5066,7 +5066,7 @@ msgid "Unlocked"
 msgstr "Débloqué"
 
 msgid "Unlocked Tickets"
-msgstr "Billets débloqués"
+msgstr "Tickets débloqués"
 
 msgid "Unread"
 msgstr "Non lu"
@@ -5186,7 +5186,7 @@ msgid "Watched"
 msgstr "Regardé"
 
 msgid "Watched Tickets"
-msgstr "Billets surveillés"
+msgstr "Tickets surveillés"
 
 msgid "We are working on this functionality."
 msgstr "Nous travaillons sur cette fonctionnalité."
