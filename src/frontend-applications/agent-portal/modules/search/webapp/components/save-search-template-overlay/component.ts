@@ -32,8 +32,7 @@ class Component extends AbstractMarkoComponent<ComponentState, SearchContext> {
     public async onMount(): Promise<void> {
         await super.onMount();
         this.state.translations = await TranslationService.createTranslationObject([
-            'Translatable#Title', 'Translatable#Cancel', 'Translatable#Save',
-            'Translatable#Search Title', 'Translatable#Save Search'
+            'Translatable#Cancel', 'Translatable#Save', 'Translatable#Search Title'
         ]);
 
         const cache = this.context?.getSearchCache();

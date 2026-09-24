@@ -21,7 +21,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             on-click("overlayClicked")
             on-mousedown("overlayClicked")
             key="overlay"
-            aria-label=state.title
+            id="overlay"
+            aria-labelledby="widget-title-" + state.overlayInstanceId
+            aria-describedby=(state.isHint ? "hint-overlay" : null)
+            role="dialog"
         >
             <widget
                 contextInstanceId=input.contextInstanceId
@@ -42,7 +45,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                             />
                         </if>
                         <else>
-                            <if(component.isHint())>
+                            <if(state.isHint)>
                                 <textarea
                                     key="hint-overlay"
                                     id="hint-overlay"
