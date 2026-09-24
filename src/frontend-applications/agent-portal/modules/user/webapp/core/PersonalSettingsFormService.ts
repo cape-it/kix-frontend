@@ -52,6 +52,7 @@ export class PersonalSettingsFormService extends KIXObjectFormService {
                 break;
             case PersonalSettingsProperty.DONT_ASK_DIALOG_ON_CLOSE:
             case PersonalSettingsProperty.DONT_ASK_ON_EXIT:
+            case PersonalSettingsProperty.HIGH_CONTRAST:
                 value = Boolean(Number(value));
                 break;
             case PersonalSettingsProperty.OUT_OF_OFFICE_START:
@@ -113,6 +114,11 @@ export class PersonalSettingsFormService extends KIXObjectFormService {
         const dontAskValue = parameter.find((p) => p[0] === PersonalSettingsProperty.DONT_ASK_DIALOG_ON_CLOSE);
         if (dontAskValue) {
             dontAskValue[1] = Number(dontAskValue[1]);
+        }
+
+        const highContrast = parameter.find((p) => p[0] === PersonalSettingsProperty.HIGH_CONTRAST);
+        if (highContrast) {
+            highContrast[1] = Number(highContrast[1]);
         }
 
         const outOfOfficeStartParameter = parameter.find(

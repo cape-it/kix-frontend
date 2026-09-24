@@ -19,6 +19,12 @@ import { NewContactDialogContext } from '../context/NewContactDialogContext';
 import { KIXObjectService } from '../../../../base-components/webapp/core/KIXObjectService';
 import { OutOfOfficeProperty } from '../../../../user/model/OutOfOfficeProperty';
 import { ContactObjectFormValueMapper } from './ContactObjectFormValueMapper';
+import { AgentService } from '../../../../user/webapp/core/AgentService';
+import { AgentPortalService } from '../../../../agent-portal/webapp/core/AgentPortalService';
+import { FormContext } from '../../../../../model/configuration/FormContext';
+import { UserPreference } from '../../../../user/model/UserPreference';
+import { PersonalSetting } from '../../../../user/model/PersonalSetting';
+import { PersonalSettingsProperty } from '../../../../user/model/PersonalSettingsProperty';
 
 export class ContactObjectCommitHandler extends ObjectCommitHandler<Contact> {
 
@@ -31,6 +37,9 @@ export class ContactObjectCommitHandler extends ObjectCommitHandler<Contact> {
         const context = ContextService.getInstance().getActiveContext<NewContactDialogContext>();
         if (context) {
             context.contactId = Number(id);
+        }
+        if (this.objectValueMapper.formContext === FormContext.EDIT) {
+            await this.setHighContrast();
         }
         return id;
     }
@@ -119,6 +128,21 @@ export class ContactObjectCommitHandler extends ObjectCommitHandler<Contact> {
 
         if (Array.isArray(substituteFormValue?.value)) {
             newContact.User.OutOfOffice.Substitute = substituteFormValue.value[0];
+        }
+    }
+
+    private async setHighContrast(): Promise<void> {
+        const currentUser = await AgentService.getInstance().getCurrentUser();
+        const contact = this.objectValueMapper?.object as Contact;
+        if (currentUser.ObjectId === contact.AssignedUserID) {
+            const highContrast = contact?.User?.Preferences?.find(
+                (p) => p.ID === PersonalSettingsProperty.HIGH_CONTRAST
+            );
+            if (highContrast) {
+                await AgentPortalService.setHighContrast(Boolean(Number(highContrast.Value)), true);
+
+            }
+
         }
     }
 

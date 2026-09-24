@@ -27,6 +27,7 @@ import { SearchOperator } from '../../../../../search/model/SearchOperator';
 import { FilterDataType } from '../../../../../../model/FilterDataType';
 import { FilterType } from '../../../../../../model/FilterType';
 import { KIXObjectProperty } from '../../../../../../model/kix/KIXObjectProperty';
+import { BooleanFormValue } from '../../../../../object-forms/model/FormValues/BooleanFormValue';
 
 export class UserPreferencesFormValue extends ObjectFormValue<UserPreference[]> {
 
@@ -53,6 +54,7 @@ export class UserPreferencesFormValue extends ObjectFormValue<UserPreference[]> 
         const preferences = user?.Preferences;
 
         this.addLanguageFormValue(preferences, objectValueMapper);
+        this.addHighContrastFormValue(preferences, objectValueMapper);
         this.addInitialSiteURLFormValue(preferences, objectValueMapper);
         this.myQueuesFormValue = this.addMyQueuesFormValue(preferences, objectValueMapper, user.UserID);
         this.notificationsFormValue = this.addNotificationFormValue(preferences, objectValueMapper);
@@ -133,6 +135,21 @@ export class UserPreferencesFormValue extends ObjectFormValue<UserPreference[]> 
         }
 
         const formValue = new LanguageFormValue('Value', preference, objectValueMapper, this);
+        this.formValues.push(formValue);
+    }
+
+    private addHighContrastFormValue(
+        preferences: UserPreference[], objectValueMapper: ObjectFormValueMapper
+    ): void {
+        let preference = preferences.find((p) => p.ID === PersonalSettingsProperty.HIGH_CONTRAST);
+        if (!preference) {
+            preference = new UserPreference();
+            preference.ID = PersonalSettingsProperty.HIGH_CONTRAST;
+            preferences.push(preference);
+        }
+
+        const formValue = new BooleanFormValue('Value', preference, objectValueMapper, this);
+        formValue.label = 'Translatable#High Contrast';
         this.formValues.push(formValue);
     }
 

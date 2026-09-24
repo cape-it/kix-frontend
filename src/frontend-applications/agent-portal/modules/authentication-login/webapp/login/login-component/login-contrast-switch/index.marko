@@ -9,19 +9,25 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
 <div
     class="form-check form-switch d-flex mt-2 mx-3 justify-content-end align-items-center gap-2"
-    on-click("onClick")
-    title=component.getString("High Contrast")
-    aria-label=component.getString("High Contrast")
     style="margin-right: 1.3rem; margin-left: 1.3rem;"
 >
-    <input
-        class="form-check-input m-0"
-        type="checkbox"
+    <button
+        type="button"
         role="switch"
+        class=[
+            "kix-button",
+            "button-without-text",
+            "px-2",
+            {
+                'active': state.checked
+            }
+        ]
+        on-click("onClick")
+        aria-checked=state.checked ? "true" : "false"
+        title=component.getString("High Contrast")
+        aria-label=component.getString("High Contrast")
         id="high-contrast-switch"
-        checked=state.checked
     >
-    <label class="form-check-label" for="high-contrast-switch">
-        ${component.getString("High Contrast")}
-    </label>
+        <icon icon="fa fa-circle-half-stroke"/>
+    </button>
 </div>

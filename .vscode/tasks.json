@@ -72,6 +72,25 @@
             }
         },
         {
+            "label": "KIX - Prebuild Agent Portal Login",
+            "command": "export BUILD_MARKO_APPLICATIONS=agent-portal-login && node dist/server/ApplicationBuilder.js",
+            "type": "shell",
+            "options": {
+                "env": {
+                    "NODE_ENV": "development"
+                }
+            },
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "gulp",
+                "clean lasso cache"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
             "label": "KIX - Prebuild SSP",
             "command": "export BUILD_MARKO_APPLICATIONS=SSP && node dist/server/ApplicationBuilder.js",
             "type": "shell",
@@ -90,5 +109,24 @@
                 "isDefault": true
             }
         },
+        {
+            "label": "KIX - Prebuild SSP Login",
+            "command": "export BUILD_MARKO_APPLICATIONS=SSP-login && node dist/server/ApplicationBuilder.js",
+            "type": "shell",
+            "options": {
+                "env": {
+                    "NODE_ENV": "development"
+                }
+            },
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "gulp",
+                "clean lasso cache"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        }
     ]
 }
