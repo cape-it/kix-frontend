@@ -180,7 +180,7 @@ class OverlayComponent extends AbstractMarkoComponent {
                         }, toastTimeoutMillis);
                     }
                 }, 100);
-            } else if (this.state.hasCloseButton) {
+            } else if (focusOverlay && this.state.hasCloseButton) {
                 this.toastTimeout = setTimeout(() => {
                     const button = (this as any).getEl('close-button');
                     if (button) {
@@ -213,7 +213,7 @@ class OverlayComponent extends AbstractMarkoComponent {
         }
     }
 
-    private closeOverlay(): void {
+    private closeOverlay(event?: UIEvent): void {
         document.removeEventListener('click', this.clickListener, false);
         document.removeEventListener('mouseup', this.mouseUpListener, false);
         document.removeEventListener('mousemove', this.mouseMoveListener, false);
@@ -230,15 +230,31 @@ class OverlayComponent extends AbstractMarkoComponent {
         if (this.state.actions) {
             this.context.widgetService.unregisterActions(this.state.overlayInstanceId);
         }
-        if (this.focusOnCloseElement instanceof HTMLElement) {
-            if (this.focusOnCloseElement !== document.activeElement) {
-                (this.focusOnCloseElement as any).focus({ focusVisible: true });
-            }
-            this.focusOnCloseElement = null;
+        if (
+            this.isKeyboardTriggered(event)
+            && this.focusOnCloseElement instanceof HTMLElement
+            && this.focusOnCloseElement !== document.activeElement
+        ) {
+            (this.focusOnCloseElement as any).focus({ focusVisible: true });
         }
+        this.focusOnCloseElement = null;
         this.state = new ComponentState();
         this.state.translations = this.translations;
     }
+
+    private isKeyboardTriggered(event?: UIEvent): boolean {
+        if (!event) {
+            return true;
+        }
+        if (event instanceof KeyboardEvent) {
+            return true;
+        }
+        if (event instanceof MouseEvent) {
+            return event.detail === 0; // Enter/Space auf Button => detail 0
+        }
+        return false;
+    }
+
 
     private setOverlayPosition(): void {
         const overlay = (this as any).getEl('overlay');
@@ -454,7 +470,7 @@ class OverlayComponent extends AbstractMarkoComponent {
         if (this.state.show && event.key === 'Escape') {
             event.stopPropagation();
             event.preventDefault();
-            this.closeOverlay();
+            this.closeOverlay(event);
         }
     }
 }

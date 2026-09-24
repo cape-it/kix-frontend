@@ -255,8 +255,8 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
         return this.state.widgetType === WidgetType.LANE;
     }
 
-    public closeClicked(): void {
-        (this as any).emit('closeWidget');
+    public closeClicked(event: UIEvent): void {
+        (this as any).emit('closeWidget', event);
     }
 
     public headerMousedown(force: boolean = false, event: any): void {

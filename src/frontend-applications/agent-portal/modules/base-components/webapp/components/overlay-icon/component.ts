@@ -67,7 +67,11 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public showOverlay(event: any): void {
-        if (event.key && event.key !== 'Enter') {
+        if (
+            event.key
+            && event.key !== 'Enter'
+            && event.key !== ' '
+        ) {
             return;
         }
         if (event) {
@@ -87,9 +91,27 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                     event.target.getBoundingClientRect().top
                 ],
                 this.listenerId,
-                this.large
+                this.large,
+                null,
+                null,
+                null,
+                null,
+                this.isKeyboardTriggered(event)
             );
         }
+    }
+
+    private isKeyboardTriggered(event?: UIEvent): boolean {
+        if (!event) {
+            return true;
+        }
+        if (event instanceof KeyboardEvent) {
+            return true;
+        }
+        if (event instanceof MouseEvent) {
+            return event.detail === 0; // Enter/Space auf Button => detail 0
+        }
+        return false;
     }
 
     public getOverlayClasses(): string {
