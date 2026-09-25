@@ -382,7 +382,7 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
 
     public setDFLoadingOptions(loadingOptions: KIXObjectLoadingOptions): void {
         const hasDFInclude = loadingOptions?.includes?.some((i) => i === KIXObjectProperty.DYNAMIC_FIELDS);
-        if (!hasDFInclude && this.hasDFColumnConfigured()) {
+        if (!hasDFInclude && this.hasDFConfigured(loadingOptions)) {
             if (Array.isArray(loadingOptions.includes)) {
                 loadingOptions.includes.push(KIXObjectProperty.DYNAMIC_FIELDS);
             } else {
@@ -391,17 +391,23 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
         }
     }
 
-    protected getDFColumnConfigured(): IColumnConfiguration[] {
-        let columns: IColumnConfiguration[] = [];
+    protected getDFColumnConfigured(): string[] {
         const tableColumns = this.table?.getTableConfiguration()?.tableColumns || [];
-        columns = tableColumns?.filter((tc) => KIXObjectService.getDynamicFieldName(tc.property));
-        return columns;
+        return tableColumns?.filter(
+            (tc) => !!KIXObjectService.getDynamicFieldName(tc.property)
+        )?.map((c) => KIXObjectService.getDynamicFieldName(c.property)) ?? [];
     }
 
-    private hasDFColumnConfigured(): boolean {
-        const tableColumns = this.table?.getTableConfiguration()?.tableColumns || [];
-        const hasDFColumn = tableColumns?.some((tc) => KIXObjectService.getDynamicFieldName(tc.property));
-        return hasDFColumn;
+    protected getDFFilterConfigured(loadingOptions: KIXObjectLoadingOptions): string[] {
+        return loadingOptions?.filter?.filter(
+            (fc) => !!KIXObjectService.getDynamicFieldName(fc.property)
+        )?.map((fc) => KIXObjectService.getDynamicFieldName(fc.property)) ?? [];
+    }
+
+    private hasDFConfigured(loadingOptions: KIXObjectLoadingOptions): boolean {
+        const colDFs = this.getDFColumnConfigured();
+        const filterDFs = this.getDFFilterConfigured(loadingOptions);
+        return (Array.isArray(colDFs) && colDFs.length > 0) || (Array.isArray(filterDFs) && filterDFs.length > 0);
     }
 
     public async setSort(property: string, direction: SortOrder, reload: boolean = true): Promise<void> {
