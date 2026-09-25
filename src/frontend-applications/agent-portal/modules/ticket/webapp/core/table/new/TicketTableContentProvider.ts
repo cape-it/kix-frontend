@@ -52,36 +52,35 @@ export class TicketTableContentProvider extends TableContentProvider<Ticket> {
 
     public setDFLoadingOptions(loadingOptions: KIXObjectLoadingOptions): void {
         const hasDFInclude = loadingOptions?.includes?.findIndex((i) => i === KIXObjectProperty.DYNAMIC_FIELDS);
-        const dfColumns = this.getDFColumnConfigured();
+        const colDFs = this.getDFColumnConfigured();
+        const filterDFs = this.getDFFilterConfigured(loadingOptions);
 
-        if (Array.isArray(dfColumns) && dfColumns?.length) {
-            let dfList: string[] = [];
+        let dfNames: string[] = [...colDFs, ...filterDFs];
+
+        if (Array.isArray(dfNames) && dfNames?.length) {
             const query = loadingOptions?.query?.find(
                 (q) => q[0] === AdditionalContextInformation.DYNAMIC_FIELD_FILTER
             );
-            for (const col of dfColumns) {
-                dfList.push(KIXObjectService.getDynamicFieldName(col.property));
-            }
-
             if (query && query[1]) {
                 try {
                     const existing = JSON.parse(query[1]);
                     if (Array.isArray(existing)) {
-                        dfList.push(...existing);
+                        dfNames.push(...existing);
                     }
                 } catch (e) {
                     console.warn('Invalid DynamicFieldFilter query value, reinitializing', e);
                 }
-                dfList = [...new Set(dfList)];
-                query[1] = JSON.stringify(dfList);
+                dfNames = [...new Set(dfNames)];
+                query[1] = JSON.stringify(dfNames);
 
             }
             else {
                 if (!Array.isArray(loadingOptions?.query)) {
                     loadingOptions.query = [];
                 }
+                dfNames = [...new Set(dfNames)];
                 loadingOptions?.query.push(
-                    [AdditionalContextInformation.DYNAMIC_FIELD_FILTER, JSON.stringify(dfList)]
+                    [AdditionalContextInformation.DYNAMIC_FIELD_FILTER, JSON.stringify(dfNames)]
                 );
             }
 
@@ -93,7 +92,7 @@ export class TicketTableContentProvider extends TableContentProvider<Ticket> {
                 }
             }
         }
-        else if (hasDFInclude !== -1) {
+        else if (hasDFInclude !== undefined && hasDFInclude !== -1) {
             loadingOptions.includes.splice(hasDFInclude, 1);
         }
     }
