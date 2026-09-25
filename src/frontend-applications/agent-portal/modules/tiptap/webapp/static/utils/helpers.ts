@@ -1177,8 +1177,20 @@ export function syncLastTypographyFromSelection(
     if (!ed) return;
 
     const { state } = ed;
-    const marks = state.storedMarks || state.selection.$from.marks();
-    const ms = toMarkArray(marks);
+    const replyContext = hasQuotedContent(ed);
+    const insideQuotedContent = isSelectionInsideQuotedContent(ed);
+
+    const selectionMarks = toMarkArray(
+        state.selection.$from.marks(),
+    );
+    const storedMarks = toMarkArray(
+        state.storedMarks || [],
+    );
+
+    const ms =
+        state.selection.empty && storedMarks.length
+            ? storedMarks
+            : selectionMarks;
 
     const tsMark = ms.find((m: any) => m?.type?.name === 'textStyle') || null;
 
@@ -1187,17 +1199,32 @@ export function syncLastTypographyFromSelection(
 
     const nextFamily = hasFamily
         ? (tsMark.attrs.fontFamily || defaultFontFamily)
-        : (ed.storage.lastFontFamily || defaultFontFamily);
+        : replyContext
+            ? null
+            : (ed.storage.lastFontFamily || defaultFontFamily);
 
     const nextSize = hasSize
         ? (tsMark.attrs.fontSize || defaultFontSize)
-        : (ed.storage.lastFontSize || defaultFontSize);
+        : replyContext
+            ? null
+            : (ed.storage.lastFontSize || defaultFontSize);
 
     const nextColor = resolveSafeNextColor(ed, tsMark);
 
-    ed.storage.lastFontFamily = nextFamily;
-    ed.storage.lastFontSize = nextSize;
-    ed.storage.lastFontColor = nextColor;
+    if (!insideQuotedContent && (!replyContext || hasFamily)) {
+        ed.storage.lastFontFamily = nextFamily;
+    }
+
+    if (!insideQuotedContent && (!replyContext || hasSize)) {
+        ed.storage.lastFontSize = nextSize;
+    }
+
+    if (
+        !insideQuotedContent &&
+        (!replyContext || ed.storage.__userSetColor)
+    ) {
+        ed.storage.lastFontColor = nextColor;
+    }
 
     try {
         const { view } = ed;
@@ -1206,10 +1233,15 @@ export function syncLastTypographyFromSelection(
         const stored: any[] = [];
 
         if (m.textStyle) {
-            const textStyleAttrs: any = {
-                fontFamily: nextFamily,
-                fontSize: nextSize,
-            };
+            const textStyleAttrs: any = {};
+
+            if (!insideQuotedContent && nextFamily) {
+                textStyleAttrs.fontFamily = nextFamily;
+            }
+
+            if (!insideQuotedContent && nextSize) {
+                textStyleAttrs.fontSize = nextSize;
+            }
 
             if (
                 shouldWriteColorIntoStoredMarks(ed, tsMark) &&
@@ -1220,7 +1252,9 @@ export function syncLastTypographyFromSelection(
                 textStyleAttrs.color = nextColor;
             }
 
-            stored.push(m.textStyle.create(textStyleAttrs));
+            if (Object.keys(textStyleAttrs).length) {
+                stored.push(m.textStyle.create(textStyleAttrs));
+            }
         }
 
         for (const mark of ms) {
@@ -1243,6 +1277,10 @@ export function applyDefaultsIntoEmptyBlock(ed: any): void {
 
     const isEmptyBlock = $from.parent?.isTextblock && $from.parent.content.size === 0;
     if (!isEmptyBlock) return;
+
+    if (isSelectionInsideQuotedContent(ed)) {
+        return;
+    }
 
     let chain = ed.chain().focus();
     const lastFont = ed.storage.lastFontFamily || null;
