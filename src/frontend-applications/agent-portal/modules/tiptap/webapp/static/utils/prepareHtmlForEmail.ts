@@ -485,6 +485,35 @@ function removeEmptySpans(inputHtml: string): string {
     return root.innerHTML;
 }
 
+function preserveConsecutiveSpaces(inputHtml: string): string {
+    const root = document.createElement('div');
+    root.innerHTML = inputHtml;
+
+    const walker = document.createTreeWalker(
+        root,
+        NodeFilter.SHOW_TEXT,
+    );
+
+    let node = walker.nextNode();
+
+    while (node) {
+        const textNode = node as Text;
+        const parent = textNode.parentElement;
+
+        if (!parent?.closest('pre, code')) {
+            textNode.nodeValue = (textNode.nodeValue || '').replace(
+                / {2,}/g,
+                (spaces) =>
+                    '\u00a0'.repeat(spaces.length - 1) + ' ',
+            );
+        }
+
+        node = walker.nextNode();
+    }
+
+    return root.innerHTML;
+}
+
 function normalizeImages(inputHtml: string): string {
     const root = document.createElement('div');
     root.innerHTML = inputHtml;
@@ -565,6 +594,7 @@ export function prepareHtmlForEmail(rawHtml: string): string {
     html = normalizeLinks(html);
     html = normalizeParagraphsOutsideTables(html);
     html = removeEmptySpans(html);
+    html = preserveConsecutiveSpaces(html);
     html = normalizeImages(html);
 
     return html;
