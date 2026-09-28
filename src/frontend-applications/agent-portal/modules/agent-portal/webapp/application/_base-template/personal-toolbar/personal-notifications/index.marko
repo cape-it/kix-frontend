@@ -50,7 +50,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         aria-activedescendant=""
         tabindex="-1">
         <for|group| of=state.notifications>
-            <div class="notification-group">
+            <div class="notification-group" role="group">
                 <div class="notification-group-title">
                     <span>
                         <translation-string pattern=group[0]/>
@@ -66,7 +66,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         </div>
                     </if>
                 </div>
-                <ul>
+                <ul role="presentation">
                     <for|notification| of=group[1]>
                         <li
                             on-click("notificationClicked", notification)
