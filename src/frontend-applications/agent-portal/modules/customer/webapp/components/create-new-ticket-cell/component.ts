@@ -47,7 +47,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public labelClicked(event: any): void {
-        if (event.key && event.key !== 'Enter') {
+        if (event.key && event.key !== 'Enter' && event.key !== ' ') {
             return;
         }
 

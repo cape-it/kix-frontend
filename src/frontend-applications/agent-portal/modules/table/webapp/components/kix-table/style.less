@@ -304,7 +304,7 @@
                             &:hover,
                             &:focus-visible {
                                 background-color: @primary-4;
-                                outline: 0;
+                                outline: 0 !important;
 
                                 &.fist-column-fixed {
                                     >:first-child:not(.check) {
@@ -335,7 +335,7 @@
                     &:focus-visible:not(.opened) {
                         background-color: @secondary-3;
                         border-color: @secondary-2;
-                        outline: 0;
+                        outline: 0 !important;
 
                         &:not(.spacer-rows):not(.empty-row) {
                             >td:not(.toggle):not(.column-spacer) {
@@ -423,10 +423,6 @@
                                 .icon-font-size-normal;
                                 color: @secondary-0;
                                 vertical-align: middle;
-                            }
-
-                            &:focus-visible {
-                                outline-offset: -3px;
                             }
                         }
                     }

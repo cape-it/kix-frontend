@@ -7,12 +7,6 @@
  * --
  */
 
-.main-menu-container {
-    a:focus-visible {
-        outline: @focus-outline;
-    }
-}
-
 // "mobile"
 @media only screen and (max-width: @mobile-breakpoint) {
     .mobile-main-menu-container {
@@ -39,15 +33,6 @@
 
                 &.active {
                     background:~"color-mix(in srgb, @{primary-2}, #000 20%)";
-                }
-
-                &:focus-within {
-                    outline: @focus-outline;
-                    outline-offset: -2px;
-
-                    >a {
-                        outline: none;
-                    }
                 }
 
                 &:not(.active):hover {
