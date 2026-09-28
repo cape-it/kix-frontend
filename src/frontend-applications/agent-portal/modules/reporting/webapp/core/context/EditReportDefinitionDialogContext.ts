@@ -41,7 +41,7 @@ export class EditReportDefinitionContext extends Context {
             text = reportDefinition.Name;
         }
 
-        return text;
+        return await TranslationService.translate(text);
     }
 
 }
