@@ -567,6 +567,7 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
             'contact-details-assigned-config-items-table-widget', 'Assigned Assets', ConfigurationType.TableWidget,
             KIXObjectType.CONFIG_ITEM, null, null, assetTableConfiguration
         );
+        tableWidgetConfiguration.showFilterInBody = true;
 
         const widgetConfiguration = new WidgetConfiguration(
             'contact-details-assigned-config-items-widget', 'Assigned Assets', ConfigurationType.Widget,

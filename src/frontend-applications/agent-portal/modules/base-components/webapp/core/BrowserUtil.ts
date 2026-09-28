@@ -24,8 +24,6 @@ import { PersonalSettingsProperty } from '../../../user/model/PersonalSettingsPr
 import { WindowListener } from './WindowListener';
 import { ToastUtil } from '../../../toast/webapp/core/ToastUtil';
 import { RoutingService } from './RoutingService';
-import { SysConfigService } from '../../../sysconfig/webapp/core/SysConfigService';
-import { DefaultColorConfiguration } from '../../../../model/configuration/DefaultColorConfiguration';
 import { ModalSettings } from '../../../toast/model/ModalSettings';
 import { ClientStorageService } from './ClientStorageService';
 
@@ -198,7 +196,7 @@ export class BrowserUtil {
     public static getBrowserFontsize(): number {
         const browserFontSizeSetting = getComputedStyle(document.getElementsByTagName('body')[0])
             .getPropertyValue('font-size');
-        return Number(browserFontSizeSetting.replace('px', ''));
+        return Number(browserFontSizeSetting.replace('px', '')) || 14;
     }
 
     public static round(value: number, step: number = 0.5): number {

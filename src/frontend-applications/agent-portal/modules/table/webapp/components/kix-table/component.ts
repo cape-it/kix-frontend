@@ -225,7 +225,9 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                     maxHeightByDisplayLimit + (expandedRowCount * expandedRowHeight) + 0.5 * this.browserFontSize;
             }
             else {
-                maxHeightByDisplayLimit = 0;
+                // if no specific height limit is given use "widget-content maxHeight" (64rem)
+                maxHeightByDisplayLimit = this.browserFontSize * 64;
+                maxheight = maxHeightByDisplayLimit;
             }
         }
 
