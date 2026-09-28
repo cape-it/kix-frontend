@@ -299,10 +299,12 @@ export class ConfigItemLabelProvider extends LinkableObjectLabelProvider<ConfigI
         switch (property) {
             case ConfigItemProperty.CUR_DEPL_STATE_ID:
             case ConfigItemProperty.CUR_INCI_STATE_ID:
-                const tooltip = await KIXObjectService.loadObjects<GeneralCatalogItem>(
-                    KIXObjectType.GENERAL_CATALOG_ITEM, [value], null, null, false
-                );
-                icons.push(new ObjectIcon(null, KIXObjectType.GENERAL_CATALOG_ITEM, value, null, null, null, `${tooltip?.[0]?.Name}`));
+                if (value !== undefined && value !== null) {
+                    const tooltip = await KIXObjectService.loadObjects<GeneralCatalogItem>(
+                        KIXObjectType.GENERAL_CATALOG_ITEM, [value], null, null, false
+                    );
+                    icons.push(new ObjectIcon(null, KIXObjectType.GENERAL_CATALOG_ITEM, value, null, null, null, `${tooltip?.[0]?.Name}`));
+                }
                 break;
             case ConfigItemProperty.CLASS_ID:
                 const icon = await this.getCIClassIcon(configItem);
