@@ -61,13 +61,15 @@
     --ticket-removed-color: var(--ticket-closed-color);
     --ticket-merged-color: var(--ticket-closed-color);
 
-    --focus-outline: 2px solid @tertiary-0;
+    --focus-color: var(--primary-6, 120, 190, 90);
+    --focus-color-alternative: var(--secondary-6, 255, 255, 255);
 }
 
 :root {
     .kix-default-colors();
 }
 
+@import "focus.less";
 @import "../themes/high-contrast/index.less";
 
 // Map colors to less
@@ -110,8 +112,6 @@
 @default-dark-font-color: @secondary-7;
 @default-light-font-color: @secondary-6;
 @config-color: @tertiary-3;
-
-@focus-outline: var(--focus-outline);
 
 // new colors
 @kix-black: ~"rgb(var(--kix-black))";

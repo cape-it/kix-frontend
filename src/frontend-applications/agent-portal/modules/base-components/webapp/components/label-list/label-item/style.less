@@ -17,10 +17,6 @@
         margin-right: @margin-small;
     }
 
-    &:focus-within:has(.interactable:focus-visible) {
-        outline: @focus-outline;
-    }
-
     .label-item {
         display: grid;
         grid-auto-flow: column;
@@ -32,6 +28,10 @@
         padding: 0 @margin-small;
         white-space: nowrap;
 
+        .interactable {
+            cursor: pointer;
+        }
+
         &:not([type=button]) {
             cursor: default;
         }
@@ -42,6 +42,7 @@
 
         &:hover {
             background-color: @secondary-2;
+
             >button {
                 background-color: @secondary-2;
             }
@@ -65,16 +66,8 @@
             border: 0;
 
             &:hover {
-                color: ~"color-mix(in srgb, @{secondary-2}, #000 20%)";
+                color:~"color-mix(in srgb, @{secondary-2}, #000 20%)";
             }
         }
-    }
-}
-
-.interactable {
-    cursor: pointer;
-
-    &:focus-visible {
-        outline: none;
     }
 }

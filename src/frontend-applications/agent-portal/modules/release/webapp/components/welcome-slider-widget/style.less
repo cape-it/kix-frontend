@@ -7,16 +7,7 @@
  * --
  */
 
-.welcome-focus-outline() {
-    outline: @focus-outline;
-}
-
 .release-dashboard {
-
-    button:focus-visible,
-    a:focus-visible {
-        .welcome-focus-outline();
-    }
 
     .slider-widget {
         padding: 2rem 2rem 2rem;
@@ -97,11 +88,6 @@
                 &:focus-visible {
                     color: @primary-0;
                 }
-
-                &:focus-visible {
-                    outline: @focus-outline;
-                    outline-offset: -4px;
-                }
             }
 
             >.slider-content {
@@ -155,7 +141,7 @@
 
                                 >[class^="kix-icon-"],
                                 >[class*=" kix-icon-"] {
-                                    color: ~"color-mix(in srgb, @{secondary-6} 70%, transparent)";
+                                    color:~"color-mix(in srgb, @{secondary-6} 70%, transparent)";
                                 }
                             }
                         }
@@ -169,7 +155,7 @@
 
                                 >[class^="kix-icon-"],
                                 >[class*=" kix-icon-"] {
-                                    color: ~"color-mix(in srgb, @{secondary-6} 70%, transparent)";
+                                    color:~"color-mix(in srgb, @{secondary-6} 70%, transparent)";
                                 }
                             }
                         }
