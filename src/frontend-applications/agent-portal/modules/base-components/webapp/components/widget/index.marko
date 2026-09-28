@@ -159,6 +159,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 "widget-content",
                 {
                     "widget-content-hidden": state.minimized,
+                    "no-max-height": input.noMaxHeight,
                 },
             ]
         >
@@ -188,7 +189,15 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
     <else>
         <if(!state.minimized)>
-            <div key="widget-content" class="widget-content">
+            <div
+                key="widget-content"
+                class=[
+                    "widget-content",
+                    {
+                        "no-max-height": input.noMaxHeight,
+                    },
+                ]
+            >
                 <if(
                     Array.isArray(input.contentActions) &&
                         input.contentActions.length,
