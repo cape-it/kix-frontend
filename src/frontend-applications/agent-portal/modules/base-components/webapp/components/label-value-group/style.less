@@ -19,7 +19,7 @@
 
             &:hover {
                 >.toggle {
-                    color: ~"color-mix(in srgb, @{secondary-0}, #000 20%)";
+                    color:~"color-mix(in srgb, @{secondary-0}, #000 20%)";
                 }
             }
         }
@@ -82,14 +82,5 @@
                 }
             }
         }
-    }
-
-    & button:not(.interactable):focus-visible {
-        outline: @focus-outline;
-        outline-offset: 2px;
-    }
-
-    & button:focus:not(:focus-visible) {
-        outline: none;
     }
 }

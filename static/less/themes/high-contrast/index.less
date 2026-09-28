@@ -15,7 +15,9 @@
 
     --ticket-closed-color: 117, 117, 117;
 
-    --focus-outline: 4px solid @tertiary-0;
+    --focus-width: 3px;
+    --focus-color: var(--tertiary-0, 270, 30, 36);
+    --focus-color-alternative: var(--tertiary-0, 270, 30, 36);
 
     @import "./bootstrap.less";
     .high-contrast-bootstrap();
@@ -227,12 +229,8 @@
     }
 }
 
-[data-bs-theme=kix] {
-    .kix-default-colors();
-}
-
 [data-bs-theme=high-contrast] {
-    .high-contrast()
+    .high-contrast();
 }
 
 @media (prefers-contrast: more) {

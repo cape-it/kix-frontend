@@ -23,12 +23,13 @@
         &:hover {
             >.node-value {
                 outline: @focus-outline;
+                outline-offset: @focus-outline-offset;
             }
         }
 
         &.active {
             >.node-value {
-                background: ~"color-mix(in srgb, @{tertiary-4} 70%, transparent)";
+                background:~"color-mix(in srgb, @{tertiary-4} 70%, transparent)";
             }
         }
 

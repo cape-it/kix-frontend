@@ -18,7 +18,6 @@
 @border-radius: 3px;
 @shadow-color: @secondary-2;
 
-
 .show-object {
     opacity: 1 !important;
     transition: opacity .5s;
@@ -118,8 +117,13 @@ fieldset {
     direction: rtl;
 }
 
-:focus-visible {
-    outline: @focus-outline;
+.form-check-input[type="checkbox"]:focus {
+    border: none;
+    box-shadow: none;
+}
+
+.form-control:focus {
+    box-shadow: none;
 }
 
 @keyframes fadein {
