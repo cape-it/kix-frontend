@@ -14,6 +14,7 @@ import { BookmarkService } from '../../../../../../base-components/webapp/core/B
 import { TranslationService } from '../../../../../../translation/webapp/core/TranslationService';
 import { ContextMenuStateComponent } from '../../../../../../base-components/webapp/core/ContextMenuStateComponent';
 import { ComponentState } from './ComponentState';
+import { IdService } from '../../../../../../../model/IdService';
 
 class Component extends ContextMenuStateComponent<ComponentState> {
 
@@ -50,6 +51,7 @@ class Component extends ContextMenuStateComponent<ComponentState> {
         for (const b of bookmarks) {
             if (await SessionAPIClient.checkPermissions(b.permissions)) {
                 b.title = await TranslationService.translate(b.title);
+                b['id'] = IdService.generateDateBasedId('bookmark-');
                 availableBookmarks.push(b);
             }
         }
@@ -92,9 +94,9 @@ class Component extends ContextMenuStateComponent<ComponentState> {
             event?.key === 'Enter'
             && menu?.ariaActiveDescendantElement
         ) {
-            const title = menu.ariaActiveDescendantElement.id.replace('bookmark-', '');
+            const bookmarkId = menu.ariaActiveDescendantElement.id;
             menu.setAttribute('aria-activedescendant', '');
-            const bookmark: Bookmark = this.bookmarks.find((b) => b.title === title);
+            const bookmark: Bookmark = this.bookmarks.find((b) => b['id'] === bookmarkId);
             if (bookmark) {
                 await this.bookmarkClicked(bookmark);
             }

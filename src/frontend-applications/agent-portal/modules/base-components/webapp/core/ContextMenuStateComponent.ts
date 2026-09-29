@@ -151,9 +151,9 @@ export abstract class ContextMenuStateComponent<CS extends ContextMenuStateCompo
         // Update tabindex on the old and new elements
         this.options.forEach((item, index) => {
             if (index === this.position) {
-                item.setAttribute('aria-selected', 'true');
+                item.classList.add('focused');
             } else {
-                item.setAttribute('aria-selected', 'false');
+                item.classList.remove('focused');
             }
         });
     }
