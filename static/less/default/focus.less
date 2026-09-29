@@ -28,7 +28,7 @@
     outline-offset: @focus-outline-offset  !important;
 }
 
-li[aria-selected="true"]:not([role="treeitem"]),
+li.focused,
 li:focus-within:has(>a:not(.nav-link)):has(>a:focus-visible, >a:focus),
 li:focus-within:has(>span>button:focus-visible, >span>button:focus),
 div.label-item-container:focus-within:has(>div>button.interactable:focus-visible, >div>button.interactable:focus),
