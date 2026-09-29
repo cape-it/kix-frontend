@@ -76,3 +76,19 @@
         background-color: @secondary-6;
     }
 }
+
+// widget header for overlay widgets (currently confirm and hint)
+.overlay > .overlay-content {
+    &.hint-overlay,
+    &.confirm-overlay {
+        > .overlay-widget {
+            >.widget-header {
+                background: @secondary-0;
+                color: @secondary-6;
+            }
+            >.widget-content {
+                border-color: @secondary-0;
+            }
+        }
+    }
+}
