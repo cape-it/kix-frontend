@@ -18,7 +18,6 @@ import { ActionFactory } from '../../../../modules/base-components/webapp/core/A
 import { UIComponentPermission } from '../../../../model/UIComponentPermission';
 import { CRUD } from '../../../../../../server/model/rest/CRUD';
 import { TicketDetailsContext } from './context';
-import { DoNotSentEventHandler } from './DoNotSentEventHandler';
 import { ObjectFormRegistry } from '../../../object-forms/webapp/core/ObjectFormRegistry';
 import { ContactFormValueValidator } from './form/form-values/validators/ContactFormValueValidator';
 
