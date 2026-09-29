@@ -42,7 +42,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
                     aria-activedescendant=null
                     aria-invalid=(state.invalid ? "true" : "false")
-                    aria-controls=state.treeId
+                    aria-controls="value-list-" + state.treeId
                     aria-expanded=state.expanded ? "true" : "false"
                     aria-haspopup="listbox"
                     class="selected-nodes">
@@ -64,7 +64,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     id="form-list-selected-nodes-" + state.listId
                     title=state.placeholder
                     aria-label=input.label
-                    aria-controls=state.treeId
+                    aria-controls="value-list-" + state.treeId
                     aria-expanded=state.expanded ? "true" : "false"
                     aria-haspopup="listbox"
                     class="selected-nodes">
@@ -88,6 +88,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             <if(state.expanded)>
                 <div
                     style=state.treeStyle
+                    id="value-list-" + state.treeId
                     key="value-list-" + state.treeId
                     class="value-list"
                     tabindex="-1"
