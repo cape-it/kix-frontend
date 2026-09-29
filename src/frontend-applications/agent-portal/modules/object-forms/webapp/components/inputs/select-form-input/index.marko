@@ -17,7 +17,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
       aria-details=`${input.labelId}-description`
       aria-invalid=state.isInvalid ? "true" : "false"
       aria-haspopup="listbox"
-      aria-owns=state.treeId
+      aria-controls=`dropdown-${state.searchValueKey}`
       on-keydown("keydownOnSelectInput")
       on-click("inputClicked")
       class="select-input-row"
@@ -107,6 +107,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
       </if>
    </div>
    <div
+      id=`dropdown-${state.searchValueKey}`
       on-click("selectInputClicked")
       aria-labelledby=`id_${state.searchValueKey}`
       class="select-input-list dropdown-menu w-100 pt-0 pb-0"
