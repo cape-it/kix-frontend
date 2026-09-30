@@ -27,7 +27,6 @@ class Component extends AbstractMarkoComponent<ComponentState, TicketContext> {
         await super.onMount();
         this.state.translations = await TranslationService.createTranslationObject([
             'Translatable#Search',
-            'Translatable#Help',
             'Translatable#Search Tickets'
         ]);
 

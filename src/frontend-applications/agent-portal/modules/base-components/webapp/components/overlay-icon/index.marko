@@ -7,9 +7,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 <span.overlay-icon
-    title=input.domTitle || input.title
-    aria-label=input.domTitle || input.title
-    aria-description=input.description || state.defaultDescription
+    title=state.translations["Translatable#Hint"]
+    aria-label=state.ariaLabel
+    aria-description=input.description || state.ariaDescription
     class=[component.getOverlayClasses(), state.show ? "overlay-shown" : ""]
     role="button"
     tabindex=0

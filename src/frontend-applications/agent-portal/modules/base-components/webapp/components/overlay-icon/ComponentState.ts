@@ -13,7 +13,8 @@ export class ComponentState extends AbstractComponentState {
 
     public constructor(
         public show: boolean = false,
-        public defaultDescription: string = 'Translatable#Opens an overlay'
+        public ariaLabel: string = '',
+        public ariaDescription: string = '',
     ) {
         super();
     }
