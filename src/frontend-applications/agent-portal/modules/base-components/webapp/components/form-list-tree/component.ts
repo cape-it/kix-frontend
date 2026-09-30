@@ -46,6 +46,9 @@ class TreeComponent {
 
             this.state.nodes = this.treeHandler.getTree();
         }
+        else {
+            console.debug(`form-list-tree: no tree handler found: ${this.state.treeId}`);
+        }
     }
 
     public onDestroy(): void {
