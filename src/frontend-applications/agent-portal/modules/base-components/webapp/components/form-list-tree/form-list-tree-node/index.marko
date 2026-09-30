@@ -24,7 +24,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         aria-label=state.node.label
         aria-selected=state.node.selected ? "true" : "false"
         aria-disabled=state.node.selectable ? "false" : "true"
-        aria-expanded=state.hasChildren ? (state.node.expanded ? 'true' : 'false') : null
+        aria-expanded=(
+            state.hasChildren ? (state.node.expanded ? "true" : "false") : null
+        )
         aria-owns=state.hasChildren ? `sub-${state.nodeId}` : null
         aria-description=(
             state.node.modalDescriptor || state.node.overlay
@@ -44,10 +46,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 />
             </if>
         </span>
-        <div
-            on-click("nodeClicked")
-            class="node-value"
-        >
+        <div on-click("nodeClicked") class="node-value">
             <icon icon=state.node.icon showUnknown/>
             <span class=["node-title", state.node.expanded ? "expanded" : ""]>
                 ${state.node.label}
@@ -89,20 +88,23 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             </else-if>
         </div>
         <if(state.hasChildren)>
-            <div id=`sub-${state.nodeId}` role="group" tabindex="-1">
-                <ul class="form-list-tree" role="presentation">
-                    <if(state.node.expanded)>
-                        <for|node| of=state.node.children>
-                            <form-list-tree-node
-                                node=node
-                                treeId=input.treeId
-                                focusField=input.focusField
-                                treeHandler=input.treeHandler
-                            />
-                        </for>
-                    </if>
-                </ul>
-            </div>
+            <ul
+                class="form-list-tree sub-tree"
+                id=`sub-${state.nodeId}`
+                role="group"
+                tabindex="-1"
+            >
+                <if(state.node.expanded)>
+                    <for|node| of=state.node.children>
+                        <form-list-tree-node
+                            node=node
+                            treeId=input.treeId
+                            focusField=input.focusField
+                            treeHandler=input.treeHandler
+                        />
+                    </for>
+                </if>
+            </ul>
         </if>
     </li>
 </if>
