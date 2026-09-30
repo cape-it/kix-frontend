@@ -53,8 +53,14 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
-        this.state.defaultDescription = await TranslationService.translate(
-            this.isHintOverlay ? 'Translatable#Opens a hint overlay' : this.state.defaultDescription);
+
+        this.state.translations = await TranslationService.createTranslationObject([
+            'Translatable#Hint', 'Translatable#Hint overlay for', 'Translatable#Opens a hint overlay', 'Translatable#Opens an overlay'
+        ]);
+
+        this.state.ariaLabel = this.isHintOverlay ? this.state.translations['Translatable#Hint overlay for'] + ' ' + this.title : this.title;
+        this.state.ariaDescription = this.isHintOverlay ? this.state.translations['Translatable#Opens a hint overlay'] : this.state.translations['Translatable#Opens an overlay'];
+
         this.listenerId = IdService.generateDateBasedId('icon-');
         OverlayService.getInstance().registerOverlayListener(this.listenerId, this);
     }
