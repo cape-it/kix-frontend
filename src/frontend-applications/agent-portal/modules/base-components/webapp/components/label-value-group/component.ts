@@ -9,6 +9,7 @@
 
 import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
 import { AbstractMarkoComponent } from '../../core/AbstractMarkoComponent';
+import { Label } from '../../core/Label';
 import { ComponentState } from './ComponentState';
 
 export class Component extends AbstractMarkoComponent<ComponentState> {
@@ -78,6 +79,10 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         if (attachment) {
             (this as any).emit('fileClicked', attachment, force);
         }
+    }
+
+    public labelClicked(label: Label): void {
+        (this as any).emit('labelClicked', label);
     }
 
 }
