@@ -35,6 +35,8 @@ import { AbstractMarkoComponent } from '../../../../base-components/webapp/core/
 import { LabelService } from '../../../../base-components/webapp/core/LabelService';
 import { DynamicFieldValue } from '../../../../dynamic-fields/model/DynamicFieldValue';
 import { Label } from '../../../../base-components/webapp/core/Label';
+import { ContextService } from '../../../../base-components/webapp/core/ContextService';
+import { ContextMode } from '../../../../../model/ContextMode';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
     private imagesByGroup: Array<number[]> = [];
@@ -142,6 +144,18 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 }
 
                 EventService.getInstance().publish(ApplicationEvent.APP_LOADING, { loading: false });
+            }
+        }
+    }
+
+    public labelClicked(label: Label): void {
+        if (label?.id && label?.object) {
+            const contextDescriptorList = ContextService.getInstance().getContextDescriptors(ContextMode.DETAILS);
+            for (const contextDescriptor of (contextDescriptorList)) {
+                if (contextDescriptor.isContextFor(label.object.KIXObjectType)) {
+                    ContextService.getInstance().setActiveContext(contextDescriptor.contextId, label.id);
+                    return;
+                }
             }
         }
     }
@@ -254,6 +268,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     public async onMount(): Promise<void> {
         await super.onMount();
     }
+
 }
 
 module.exports = Component;

@@ -8,7 +8,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <if(state.groups)>
-    <label-value-group groups=state.groups on-fileClicked("fileClicked")/>
+    <label-value-group
+        groups=state.groups
+        on-labelClicked("labelClicked")
+        on-fileClicked("fileClicked")
+    />
 </if>
 <else>
     <span>
