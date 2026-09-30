@@ -28,6 +28,7 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
     private canChangeMinimize: boolean;
     private startAsMinimized: boolean;
     private minimizeInstanceId: string;
+    private replaceTitlePlaceholders: boolean;
 
     public onCreate(input: any): void {
         super.onCreate(input, 'widget');
@@ -54,6 +55,11 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
 
         this.state.closable = typeof input.closable !== 'undefined' ? input.closable : false;
         this.state.contextType = input.contextType;
+
+        this.replaceTitlePlaceholders = typeof input.replaceTitlePlaceholders !== 'undefined'
+            ? input.replaceTitlePlaceholders
+            : true;
+
         if (input.title) {
             this.setTitle(input.title);
         }
@@ -63,7 +69,7 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
 
     private async setTitle(title: string): Promise<void> {
         const hasPlaceholders = PlaceholderService.getInstance().extractPlaceholders(title);
-        if (hasPlaceholders?.length) {
+        if (this.replaceTitlePlaceholders && hasPlaceholders?.length) {
             const object = await this.context?.getObject();
             const translatedTitle = await TranslationService.translate(title);
             const titleWithPlaceholder = await PlaceholderService.getInstance().replacePlaceholders(

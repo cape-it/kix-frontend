@@ -513,8 +513,6 @@ export class TicketLabelProvider extends LinkableObjectLabelProvider<Ticket> {
         if (pattern && ticket) {
             displayValue = await PlaceholderService.getInstance().replacePlaceholders(pattern, ticket);
         } else {
-
-
             if (id) {
                 displayValue = await this.getObjectIdText(ticket);
             }
