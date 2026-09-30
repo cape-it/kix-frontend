@@ -41,13 +41,20 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         this.state.noFilter = this.state.hasFilter ? false : true;
 
         setTimeout(() => {
-            const element = (this as any).getEl(this.state.searchValueKey + '-keylistener');
-            if (this.formValue.treeHandler && element) {
-                this.formValue.treeHandler.setKeyListenerElement(element);
-                this.formValue.treeHandler.registerSelectionListener(
-                    `${this.state.searchValueKey}-selection-listener`, (nodes: []) => {
-                        this.setSelectAllButtonValue();
-                    });
+            if (this.formValue.treeHandler) {
+                const element = (this as any).getEl(this.state.searchValueKey + '-keylistener');
+                if (element) {
+                    this.formValue.treeHandler.setKeyListenerElement(element);
+                    this.formValue.treeHandler.registerSelectionListener(
+                        `${this.state.searchValueKey}-selection-listener`, (nodes: []) => {
+                            this.setSelectAllButtonValue();
+                        });
+                }
+            }
+            else {
+                console.debug(
+                    `select-form-input: no tree handler found in formValue. (treeId: ${this.state.treeId}, property: ${this.formValue.property})`
+                );
             }
 
             const myDropdown = document.getElementById(`id_${this.state.searchValueKey}`);

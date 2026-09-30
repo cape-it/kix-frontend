@@ -350,8 +350,13 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
     }
 
     protected async initTreeHandler(): Promise<void> {
-        this.treeHandler = new TreeHandler([], null, null, this.multiselect);
-        TreeService.getInstance().registerTreeHandler(this.instanceId, this.treeHandler);
+        const treeHandler = TreeService.getInstance().getTreeHandler(this.instanceId);
+        if (treeHandler) {
+            this.treeHandler = treeHandler;
+        } else {
+            this.treeHandler = new TreeHandler([], null, null, this.multiselect);
+            TreeService.getInstance().registerTreeHandler(this.instanceId, this.treeHandler);
+        }
 
         this.treeHandler?.registerSelectionListener(this.instanceId + '-selection', async (nodes: TreeNode[]) => {
             if (this.initialized && !this.multiselect) {
