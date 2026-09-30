@@ -7,11 +7,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 
-<if(state.error)>
-    <span class="error">
-        ${state.error}
-    </span>
-</if>
+<if(state.error)><span class="error">${state.error}</span></if>
 <else-if(state.prepared)>
     <div key=state.instanceId class="details-container">
         <widget
@@ -19,7 +15,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             instanceId=state.instanceId
             minimizable
             title=state.title
-            contentActions=state.actions>
+            replaceTitlePlaceholders=false
+            contentActions=state.actions
+        >
             <@content>
                 <ul class="lane-list">
                     <for|lane| of=state.lanes>
@@ -37,7 +35,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         </widget>
         <div
             key=state.instanceId + "-object-details-content"
-            class="object-details-content-widget">
+            class="object-details-content-widget"
+        >
             <for|contentWidget| of=state.contentWidgets>
                 <${contentWidget[1]} ...{
                     contextType: "MAIN",
