@@ -53,20 +53,20 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         {
                             dropdown: !input.readonly,
                         },
-                    ]
-                    aria-expanded="false"
-                    aria-labelledby=`${state.id}-label`
-                    aria-describedby=`${state.id}-description`
-                    aria-haspopup="listbox"
-                    aria-owns=`${state.dropdownId}-list`>
-
+                    ]>
                     <button
+                        type="button"
                         class=[
                             "btn btn-outline-secondary w-100 h-100 rounded-start-0 pb-0",
                             {
                                 "border-light-subtle": input.readonly,
                             },
                         ]
+                        aria-expanded="false"
+                        aria-labelledby=`${state.id}-label`
+                        aria-describedby=`${state.id}-description`
+                        aria-haspopup="listbox"
+                        aria-controls=`${state.dropdownId}-list`
                         data-bs-toggle=!input.readonly && "dropdown"
                         disabled=input.readonly>
                         <ul class="list-group list-group-horizontal flex-wrap">
@@ -86,6 +86,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     </button>
                     <if(!input.readonly)>
                         <button
+                            type="button"
                             tabindex="-1"
                             data-bs-toggle="dropdown"
                             class="btn btn-outline-secondary dropdown-toggle dropdown-toggle-split"
