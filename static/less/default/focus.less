@@ -22,15 +22,19 @@
     box-shadow: unset;
 }
 
-:focus:not([role="tree"], .content-wrapper),
-:focus-visible:not([role="tree"], .content-wrapper) {
+// general focus (with exceptions)
+:focus:not([role="tree"], ul.form-list-tree, .content-wrapper),
+:focus-visible:not([role="tree"], ul.form-list-tree, .content-wrapper) {
     outline: @focus-outline  !important;
     outline-offset: @focus-outline-offset  !important;
 }
 
+// toolbar dropdowns
 li.focused,
+// main menu (not channel/file-upload tabs)
 li:focus-within:has(>a:not(.nav-link)):has(>a:focus-visible, >a:focus),
-li:focus-within:has(>span>button:focus-visible, >span>button:focus),
+// tabs in tab-lane (not explorer tree)
+li:focus-within:has(>span:not(.tree-icon)):has(>span>button:focus-visible, >span>button:focus),
 div.label-item-container:focus-within:has(>div>button.interactable:focus-visible, >div>button.interactable:focus),
 div.dropdown:focus-within:has(input.noFilter) {
     outline: @focus-outline  !important;

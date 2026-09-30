@@ -65,7 +65,10 @@
             .font-size-small();
             color: @secondary-7;
             display: grid;
+            // first column is always icon, everything else after can be max-content
+            grid-template-columns: @form-list-tree-icon-size;
             grid-auto-columns: max-content;
+
             grid-auto-flow: column;
             grid-gap: @form-list-tree-column-gap;
             align-items: center;
@@ -90,8 +93,7 @@
         }
 
         /* sub tree */
-        >div[role="group"]>.form-list-tree {
-            margin-left: @form-list-tree-node-size;
+        >.form-list-tree.sub-tree {
             grid-column: 2;
         }
     }
