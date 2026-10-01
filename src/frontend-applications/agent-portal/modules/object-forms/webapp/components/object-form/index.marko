@@ -29,6 +29,9 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             <for|page| of=state.pages>
                 <object-form-page
                     page=page
+                    hasPageSlider=(
+                        state.pages.length > 1 || state.isConfigContext
+                    )
                     contextInstanceId=input.contextInstanceId
                 />
             </for>
