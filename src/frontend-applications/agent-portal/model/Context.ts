@@ -203,8 +203,7 @@ export abstract class Context {
                     data?.instanceId === this.instanceId;
                 if (contextUpdateRequired) {
                     this.refreshRequired = true;
-                    this.autoRefreshContent();
-
+                    this.resetAutoRefresh();
                     this.deleteObjectLists();
                 }
             },
@@ -1077,8 +1076,10 @@ export abstract class Context {
     }
 
     public autoRefreshContent(): void {
+        const isConfigmode = this.getAdditionalInformation(AdditionalContextInformation.CONFIGURATION_MODE);
         if (
-            ContextService.getInstance().isBrowserTabActive()
+            !BrowserUtil.isBooleanTrue(isConfigmode)
+            && ContextService.getInstance().isBrowserTabActive()
             && ContextService.getInstance().getActiveContext().instanceId === this.instanceId
             && this.autoRefreshAllowed
             && this.refreshRequired

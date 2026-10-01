@@ -37,6 +37,8 @@ export enum AdditionalContextInformation {
 
     IS_RESTORED = 'IS_RESTORED',
 
-    DYNAMIC_FIELD_FILTER = 'DynamicFieldFilter'
+    DYNAMIC_FIELD_FILTER = 'DynamicFieldFilter',
+
+    CONFIGURATION_MODE = 'CONFIGURATION_MODE'
 
 }
