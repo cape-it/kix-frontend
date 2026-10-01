@@ -20,7 +20,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 input.group.name !== null ||
                     typeof input.group.name !== "undefined",
             )>
-                <h3 class="m-0">
+                <${input.hasPageSlider ? "h3" : "h2"} class="m-0">
                     <button
                         key="accordion-button" + input.group.id
                         id="accordion-button" + input.group.id
@@ -66,7 +66,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         </if>
                         <translation-string pattern=input.group.name/>
                     </button>
-                </h3>
+                </>
             </if>
             <div
                 key="accordion-content" + input.group.id
