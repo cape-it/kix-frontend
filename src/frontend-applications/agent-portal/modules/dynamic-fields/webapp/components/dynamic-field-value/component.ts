@@ -27,6 +27,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     private name: string;
     private object: KIXObject;
+    private updateTimeout: ReturnType<typeof setTimeout> = null;
 
     public onCreate(input: any): void {
         super.onCreate(input);
@@ -42,28 +43,33 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
-        this.update();
     }
 
-    private async update(): Promise<void> {
-        if (!this.object) {
-            const contextObject = await this.context.getObject();
-            if (contextObject) {
-                const loadedObjects = await KIXObjectService.loadObjects(
-                    contextObject.KIXObjectType, [contextObject.ObjectId],
-                    new KIXObjectLoadingOptions(null, null, null, [KIXObjectProperty.DYNAMIC_FIELDS])
-                );
-                if (Array.isArray(loadedObjects) && loadedObjects.length) {
-                    this.object = loadedObjects[0];
-                }
-            }
+    private update(): void {
+        if (this.updateTimeout) {
+            clearTimeout(this.updateTimeout);
         }
 
-        if (this.name && this.object) {
-            this.state.field = await KIXObjectService.loadDynamicField(this.name);
-            await this.createDynamicFieldInfos();
-        }
-        this.state.prepared = true;
+        setTimeout(async () => {
+            if (!this.object) {
+                const contextObject = await this.context.getObject();
+                if (contextObject) {
+                    const loadedObjects = await KIXObjectService.loadObjects(
+                        contextObject.KIXObjectType, [contextObject.ObjectId],
+                        new KIXObjectLoadingOptions(null, null, null, [KIXObjectProperty.DYNAMIC_FIELDS])
+                    );
+                    if (Array.isArray(loadedObjects) && loadedObjects.length) {
+                        this.object = loadedObjects[0];
+                    }
+                }
+            }
+
+            if (this.name && this.object) {
+                this.state.field = await KIXObjectService.loadDynamicField(this.name);
+                await this.createDynamicFieldInfos();
+            }
+            this.state.prepared = true;
+        }, 200);
     }
 
     private async createDynamicFieldInfos(): Promise<void> {
@@ -124,10 +130,13 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         if (!Array.isArray(this.state.dfValue.Value)) {
             this.state.dfValue.Value = [this.state.dfValue.Value];
         }
+        const values = [];
         for (const value of this.state.dfValue.Value) {
             const translatedText = await TranslationService.translate(value);
-            this.state.textareaValues.push(BrowserUtil.prepareItemHTML(translatedText));
+            values.push(BrowserUtil.prepareItemHTML(translatedText));
         }
+
+        this.state.textareaValues = values;
         await this.setTextValues(dfValue);
     }
 
