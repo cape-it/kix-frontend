@@ -341,15 +341,17 @@ export class BrowserUtil {
         return json;
     }
 
-    public static formatJSON(json: any): string {
+    public static formatJSON(json: any, skipHtmlEscape: boolean = false): string {
         if (typeof json !== 'string') {
             json = this.stringifyJSON(json);
         }
 
-        json = json
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;');
+        if (!skipHtmlEscape) {
+            json = json
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
 
         const regex = /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g;
         json = json.replace(regex, (match) => {

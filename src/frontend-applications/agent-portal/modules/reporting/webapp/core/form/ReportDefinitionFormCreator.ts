@@ -178,7 +178,7 @@ export class ReportDefinitionFormCreator {
     private static createOutputHandlerFields(reportDefinition: ReportDefinition): FormFieldConfiguration {
         const dsConfig = reportDefinition?.Config && reportDefinition?.Config['DataSource'];
         const outputHandler = dsConfig && dsConfig['OutputHandler']
-            ? BrowserUtil.formatJSON(dsConfig['OutputHandler'])
+            ? BrowserUtil.formatJSON(dsConfig['OutputHandler'], true)
             : null;
 
         const outputhandlerField = new FormFieldConfiguration(
