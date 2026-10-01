@@ -16,6 +16,7 @@ import { ComponentState } from './ComponentState';
 import { Ticket } from '../../../../ticket/model/Ticket';
 import { FormValueProperty } from '../../../../object-forms/model/FormValueProperty';
 import { ObjectFormValue } from '../../../../object-forms/model/FormValues/ObjectFormValue';
+import { ObjectFormEvent } from '../../../../object-forms/model/ObjectFormEvent';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
 
@@ -44,11 +45,12 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             this.state.readonly = true;
             this.state.title = await TranslationService.translate('Translatable#Add to Affected Assets');
         } else {
-            const formHandler = await this.context?.getFormManager().getObjectFormHandler();
-            this.formValue = formHandler?.objectFormValueMapper?.findFormValue('DynamicField.AffectedAsset');
-            this.formValueBindingId = this.formValue?.addPropertyBinding(FormValueProperty.VALUE, (value: any) => {
-                this.setStates(value?.value);
-            });
+            this.addFormValueBindings();
+
+            super.registerEventSubscriber(async function (): Promise<void> {
+                this.formValue?.removePropertyBinding([this.formValueBindingId]);
+                this.addFormValueBindings();
+            }, [ObjectFormEvent.OBJECT_FORM_HANDLER_CHANGED]);
         }
 
         const affectedAssetsDF = ticket?.DynamicFields?.find((df) => df.Name === 'AffectedAsset');
@@ -60,6 +62,14 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             'Translatable#Available in Edit'
         ]);
 
+    }
+
+    private async addFormValueBindings(): Promise<void> {
+        const formHandler = await this.context?.getFormManager().getObjectFormHandler();
+        this.formValue = formHandler?.objectFormValueMapper?.findFormValue('DynamicField.AffectedAsset');
+        this.formValueBindingId = this.formValue?.addPropertyBinding(FormValueProperty.VALUE, (value: any) => {
+            this.setStates(value?.value);
+        });
     }
 
     private async setStates(value: any): Promise<void> {
@@ -89,7 +99,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
         this.state.checked = !this.state.checked;
 
-        const currentValue: number[] = this.formValue?.value || [];
+        const currentValue: number[] = JSON.parse(JSON.stringify(this.formValue?.value || []));
         const idIndex = currentValue.findIndex((id) => Number(id) === this.configItemId);
         if (this.state.checked && idIndex === -1) {
             currentValue.push(this.configItemId);
