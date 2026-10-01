@@ -14,7 +14,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <if(!!state.rows.length)>
             <for|row| of=state.rows>
                 <table-row
-                    key="table-row" + state.rowKey
+                    key=row.getRowId()
                     row=row
                     columnLength=component.getFullColumnLength()
                     height=component.getRowHeight()
