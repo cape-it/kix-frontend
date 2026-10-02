@@ -145,6 +145,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 else {
                     this.toggleList(false);
                 }
+                event.preventDefault();
             }
         } else if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && event.preventDefault) {
             event.preventDefault();
