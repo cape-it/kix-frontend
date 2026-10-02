@@ -80,6 +80,14 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                     clearTimeout(this.focusTimeout);
                     this.focusTimeout = undefined;
                 }
+                let timeout = 25;
+                // wait a little longer for "old" dropdowns, because our positioning for the "expanded list"
+                // (setDropdownStyle) will interfere with the scrolling and the focused element
+                // could be not in sight anymore after scrolling
+                // (probably because of the repositioning because of the scrolling itself (this.reposition))
+                if (event.target.id?.match(/^form-list-/)) {
+                    timeout = 125;
+                }
                 this.focusTimeout = setTimeout(() => {
                     if (
                         event.target instanceof HTMLElement &&
@@ -88,7 +96,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                     ) {
                         BrowserUtil.scrollIntoViewIfNeeded(event.target, { inline: 'start', block: 'start' });
                     }
-                }, 25);
+                }, timeout);
             }
         };
         document.addEventListener('focusin', this.focusListener, false);
