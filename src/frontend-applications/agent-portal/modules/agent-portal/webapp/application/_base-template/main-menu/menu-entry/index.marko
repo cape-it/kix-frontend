@@ -8,7 +8,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <if(state.entry)>
-    <link-target routingConfiguration=component.getRoutingConfiguration(state.entry)>
+    <link-target routingConfiguration=component.getRoutingConfiguration(state.entry) ariaLabel=state.entry.text>
         <@content>
             <span class="label-wrapper">
                 <icon icon=state.entry.icon/>

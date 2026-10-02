@@ -14,7 +14,8 @@ export class ComponentState extends AbstractComponentState {
     public constructor(
         public url: string = null,
         public isExternalUrl: boolean = false,
-        public loading: boolean = false
+        public loading: boolean = false,
+        public ariaLabel: string = ''
     ) {
         super();
     }
