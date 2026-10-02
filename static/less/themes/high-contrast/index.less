@@ -101,12 +101,18 @@
         }
     }
 
-    .selected-nodes>.selected-node {
-        background-color: @secondary-5;
-        color: @kix-black;
+    .form-list {
+        >.form-list-input-container {
+            .selected-nodes>.selected-node {
+                background-color: @secondary-5;
+                color: @kix-black;
+                border: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color);
 
-        .selected-node-remove {
-            color: @kix-black;
+                .selected-node-remove {
+                    color: @kix-black;
+                    font-size: 1rem;
+                }
+            }
         }
     }
 
