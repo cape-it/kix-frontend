@@ -56,7 +56,8 @@ export class InformationConfiguration {
         public preparedLinkSrc?: string,
         public multiline?: boolean,
         public roleIds: number[] = [],
-        public renderHTML?: boolean
+        public renderHTML?: boolean,
+        public translatable?: boolean
     ) { }
 
     public static clone(value: InformationConfiguration): InformationConfiguration {
@@ -77,7 +78,8 @@ export class InformationConfiguration {
             '',
             value.multiline,
             value.roleIds,
-            value.renderHTML
+            value.renderHTML,
+            value.translatable
         );
     }
 

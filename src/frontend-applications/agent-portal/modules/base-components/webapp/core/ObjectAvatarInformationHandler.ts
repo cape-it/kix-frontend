@@ -10,6 +10,7 @@
 import { KIXObject } from '../../../../model/kix/KIXObject';
 import { ObjectIcon } from '../../../icon/model/ObjectIcon';
 import { InformationConfiguration } from '../components/object-information-card-widget/ObjectInformationCardConfiguration';
+import { BrowserUtil } from './BrowserUtil';
 import { LabelService } from './LabelService';
 import { ObjectInformationComponentHandler } from './ObjectInformationComponentHandler';
 import { OverlayIcon } from './OverlayIcon';
@@ -46,7 +47,12 @@ export class ObjectAvatarInformationHandler extends ObjectInformationComponentHa
     private async preparePropertyValue(
         infoValue: InformationConfiguration, property: string, object: KIXObject
     ): Promise<void> {
-        const displayText = await LabelService.getInstance().getDisplayText(object, property);
+        const translatable = typeof infoValue.translatable === 'undefined'
+            ? true : BrowserUtil.isBooleanTrue(infoValue.translatable);
+
+        const displayText = await LabelService.getInstance().getDisplayText(
+            object, property, undefined, translatable
+        );
 
         if (!infoValue.componentData?.icon) {
             const icons = await LabelService.getInstance().getIcons(object, property);

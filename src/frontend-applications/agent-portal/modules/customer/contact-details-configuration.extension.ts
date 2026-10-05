@@ -52,6 +52,14 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
     public async getDefaultConfiguration(): Promise<IConfiguration[]> {
         const configurations: IConfiguration[] = [];
 
+        const organisationValue = new InformationConfiguration(
+            'object-avatar-label',
+            {
+                property: ContactProperty.PRIMARY_ORGANISATION_ID
+            }
+        );
+        organisationValue.translatable = false;
+
         const contactInfoWidget = new WidgetConfiguration(
             'contact-details-info-widget', 'Contact Info Widget', ConfigurationType.Widget,
             'object-information-card-widget', 'Translatable#Contact Information', [], null,
@@ -94,12 +102,7 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
                                 )
                             ],
                             [
-                                new InformationConfiguration(
-                                    'object-avatar-label',
-                                    {
-                                        property: ContactProperty.PRIMARY_ORGANISATION_ID
-                                    }
-                                ),
+                                organisationValue,
                                 new InformationConfiguration(
                                     'object-avatar-label',
                                     {
