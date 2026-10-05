@@ -98,7 +98,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             }
             OverlayService.getInstance().openOverlay(
                 OverlayType.TABLE_COLUMN_FILTER, null, content, '', null, false,
-                position, super.getEventSubscriberId(), null, null, null, null, null, false
+                position, super.getEventSubscriberId(), null, null, null, undefined, null, false
             );
         } else {
             EventService.getInstance().publish(ApplicationEvent.CLOSE_OVERLAY);
