@@ -135,7 +135,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
                 const configuration = new TableConfiguration(null, null);
 
-                configuration.displayLimit = 5;
+                configuration.displayLimit = 0;
                 configuration.headerHeight = TableHeaderHeight.SMALL;
                 configuration.rowHeight = TableRowHeight.SMALL;
                 configuration.enableSelection = true;
