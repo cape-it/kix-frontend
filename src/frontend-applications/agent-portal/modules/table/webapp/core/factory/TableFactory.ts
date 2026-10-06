@@ -65,14 +65,14 @@ export abstract class TableFactory {
                 }
             }
 
-            if (tc.property.startsWith('DynamicFields.')) {
-                return true;
-            }
-
             if (tc instanceof DefaultDepColumnConfiguration && dependency) {
                 return Array.isArray(dependency) ?
                     dependency.some((d) => d.toString() === tc.dep.toString()) :
                     tc.dep.toString() === dependency.toString();
+            }
+
+            if (tc.property.startsWith('DynamicFields.')) {
+                return true;
             }
 
             if (tc.property.indexOf('.') === -1) {

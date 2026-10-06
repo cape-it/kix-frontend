@@ -653,13 +653,13 @@ export abstract class KIXObjectService<T extends KIXObject = KIXObject> implemen
     public static getDynamicFieldName(property: string): string {
         let name: string;
         if (property && KIXObjectService.isDynamicFieldProperty(property)) {
-            name = property.replace(/^DynamicFields?\.(.+)/, '$1');
+            name = property.replace(/^(?:\d+\.)?DynamicFields?\.(.+)/, '$1');
         }
         return name;
     }
 
     public static isDynamicFieldProperty(property: string): boolean {
-        return typeof property === 'string' && Boolean(property.match(/^DynamicFields?\..+/));
+        return typeof property === 'string' && Boolean(property.match(/^(?:\d+\.)?DynamicFields?\..+/));
     }
 
     public getObjectRoutingConfiguration(object: KIXObject): RoutingConfiguration {
