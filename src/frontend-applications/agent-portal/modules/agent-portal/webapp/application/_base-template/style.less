@@ -234,7 +234,13 @@
         }
 
         >.sidebar-right-wrapper {
-            overflow: auto;
+            overflow-y: auto;
+            overflow-x: hidden;
+
+            >.sidebar-right {
+                max-width: 100%;
+                box-sizing: border-box;
+            }
         }
     }
 }
