@@ -156,10 +156,9 @@ export class RecipientFormValue extends SelectObjectFormValue<any> {
         this.treeHandler?.setTree(nodes, undefined, false, true);
     }
 
-
-    public async loadSelectedValues(): Promise<void> {
+    protected async doLoadSelectedValues(): Promise<void> {
         let selectedNodes: TreeNode[] = [];
-        const valueDefined = typeof this.value !== 'undefined' && this.value !== null;
+        const valueDefined = typeof this.value !== 'undefined' && this.value !== null && this.value.length;
 
         if (valueDefined && this.treeHandler) {
             const emailValues: [Contact[], string[], string[]] = await this.getEmailValues(this.value);
@@ -182,13 +181,12 @@ export class RecipientFormValue extends SelectObjectFormValue<any> {
                 return findIndex === index;
             });
 
-            this.value = selectedNodes.map((n) => n.id);
-            this.treeHandler.setSelection(selectedNodes, true, true);
+            this.treeHandler.setSelection(selectedNodes, true, true, undefined, true);
         } else {
             this.treeHandler?.selectNone(true);
         }
 
-        this.selectedNodes = selectedNodes;
+        this.selectedNodes = await this.prepareOverlayIcons(selectedNodes);
     }
 
     protected async searchObjects(): Promise<Contact[]> {
@@ -280,9 +278,13 @@ export class RecipientFormValue extends SelectObjectFormValue<any> {
     public async initFormValueByField(field: FormFieldConfiguration): Promise<void> {
         await super.initFormValueByField(field);
         const isEdit = this.objectValueMapper.formContext === FormContext.EDIT;
-        if ((!this.value || isEdit) && field.defaultValue?.value && !field.empty) {
-            const value = await this.handlePlaceholders(field.defaultValue?.value);
-            this.setFormValue(value);
+        if ((!this.value || isEdit) && !field.empty) {
+            if (this.defaultValue) {
+                this.setFormValue(this.defaultValue);
+            } else if (field.defaultValue?.value) {
+                const value = await this.handlePlaceholders(field.defaultValue?.value);
+                this.setFormValue(value);
+            }
         }
 
         if (field.empty) {
@@ -341,6 +343,10 @@ export class RecipientFormValue extends SelectObjectFormValue<any> {
             if (typeof value === 'string' && value.match(/(<|&lt;)KIX_/)) {
                 placeholders.push(value);
             } else if (isNaN(value)) {
+                // make sure name is between "" (max muster <max@muster.com> => "max muster" <max@muster.com>)
+                if (value.match(/^[^"].+ <.+>/)) {
+                    value = value.replace(/(.+)( <.+>)/, '"$1"$2');
+                }
                 emailAddresses.push(...this.parseAddresses(value));
             } else if (value !== null && value !== '') {
                 contactIds.push(Number(value));
