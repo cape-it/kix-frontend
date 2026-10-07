@@ -23,10 +23,10 @@
 }
 
 // general focus (with exceptions)
-:focus:not([role="tree"], [role="dialog"], ul.form-list-tree, .content-wrapper, main),
-:focus-visible:not([role="tree"], [role="dialog"], ul.form-list-tree, .content-wrapper) {
-    outline: @focus-outline  !important;
-    outline-offset: @focus-outline-offset  !important;
+:focus:not([role="tree"], [role="dialog"], ul.form-list-tree, .content-wrapper, main, .slider-menu>button),
+:focus-visible:not([role="tree"], [role="dialog"], ul.form-list-tree, .content-wrapper, .slider-menu>button) {
+    outline: @focus-outline !important;
+    outline-offset: @focus-outline-offset !important;
 }
 
 // main section
@@ -39,8 +39,8 @@ li:focus-within:has(>a:not(.nav-link)):has(>a:focus-visible, >a:focus),
 li:focus-within:has(>span:not(.tree-icon)):has(>span>button:focus-visible, >span>button:focus),
 div.label-item-container:focus-within:has(>div>button.interactable:focus-visible, >div>button.interactable:focus),
 div.dropdown:focus-within:has(input.noFilter) {
-    outline: @focus-outline  !important;
-    outline-offset: @focus-outline-offset  !important;
+    outline: @focus-outline !important;
+    outline-offset: @focus-outline-offset !important;
 
     >a:focus-visible,
     >a:focus,
@@ -53,7 +53,7 @@ div.dropdown:focus-within:has(input.noFilter) {
 }
 
 div.cm-editor.cm-focused {
-    outline: @focus-outline  !important; // but no offset
+    outline: @focus-outline !important; // but no offset
     box-shadow: unset;
 
     div.cm-content {
@@ -84,4 +84,10 @@ div.cm-editor.cm-focused {
 
 .tab-list>li[role="tab"]:not(.active):focus-within:has(>span>button:focus-visible) {
     outline-color: rgb(var(--focus-color-alternative)) !important;
+}
+
+.slider-menu>button {
+    &:focus-visible {
+        outline: @focus-outline;
+    }
 }
