@@ -29,7 +29,9 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     public async onMount(): Promise<void> {
         this.context = ContextService.getInstance().getActiveContext();
 
-        this.state.translations = TranslationService.createTranslationObject(['Close']);
+        this.state.translations = await TranslationService.createTranslationObject([
+            'Translatable#Close'
+        ]);
 
         if (this.modalDescriptor) {
             this.state.title = this.modalDescriptor.title || '';
