@@ -147,7 +147,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public toggleSidebarArea(): void {
         this.state.showSidebarArea = !this.state.showSidebarArea;
-        this.context?.toggleSidebar(this.state.showSidebarArea, this.state.isLeft, !this.state.isSmall);
+        this.context?.toggleSidebar(this.state.showSidebarArea, this.state.isLeft, !this.state.isMobile);
         this.emitSidebarState();
         (this as any).setStateDirty('showSidebarArea');
 
