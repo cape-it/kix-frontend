@@ -45,3 +45,18 @@ form-check-input checkbox-input {
 .channel-list a.nav-link {
     border-color: @kix-black;
 }
+
+.dropdown {
+    .select-input-row {
+        >.form-control {
+            &.readonly {
+                ul li.list-group-item{
+                    border-color: @secondary-0 !important;
+                    &:hover {
+                        color: @secondary-7;
+                    }
+                }
+            }
+        }
+    }
+}
