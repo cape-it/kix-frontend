@@ -147,7 +147,7 @@ export class TreeHandler {
 
     private selectNavigationNode(keepSelected?: boolean): void {
         const navigationNode = this.navigationHandler.findNavigationNode();
-        if (navigationNode) {
+        if (navigationNode?.selectable) {
             if (navigationNode.selected && !keepSelected) {
                 this.setSelection([navigationNode], false, false, true);
             } else {
