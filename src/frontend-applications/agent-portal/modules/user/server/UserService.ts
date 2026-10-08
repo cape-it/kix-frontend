@@ -468,4 +468,11 @@ export class UserService extends KIXObjectAPIService {
         return response.UserID;
     }
 
+    protected async commitObjectTag(
+        token: string, clientRequestId: string, parameter: Array<[string, any]>,
+        objectType: KIXObjectType | string, objectId: string | number
+    ): Promise<void> {
+        return;
+    }
+
 }
