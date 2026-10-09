@@ -28,9 +28,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <else-if(state.field.FieldType === "TextArea")>
         <if(state.dfValue && Array.isArray(state.dfValue.Value))>
             <for|value| of=state.textareaValues>
-                <pre class="df-textarea">
-                    $!{value}
-                </pre>
+                // !! prevent whitespaces / breaks in pre (else it will cause unnecessary space) !!
+                <pre class="df-textarea">$!{value}</pre>
             </for>
         </if>
     </else-if>

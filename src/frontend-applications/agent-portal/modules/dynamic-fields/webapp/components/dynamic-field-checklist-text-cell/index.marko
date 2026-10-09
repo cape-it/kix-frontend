@@ -9,6 +9,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
 <div.checklist-text-cell>
     <if(state.checklistItem.input === "TextArea")>
+        // !! prevent whitespaces / breaks in pre (else it will cause unnecessary space) !!
         <pre>${state.checklistItem.value}</pre>
     </if>
     <else>${state.checklistItem.value}</else>

@@ -11,6 +11,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
    <if(info.renderHTML)>
       <iframe-content html=info.preparedText/>
    </if>
+   <else-if(info.multiline)>
+      // !! prevent whitespaces / breaks in pre (else it will cause unnecessary space) !!
+      <pre>${info.preparedText}</pre>
+   </else-if>
    <else>${info.preparedText}</else>
 </macro>
 
@@ -136,9 +140,6 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                        >
                                           <show-text info=info/>
                                        </a>
-                                    </else-if>
-                                    <else-if(info.multiline)>
-                                       <pre><show-text info=info/></pre>
                                     </else-if>
                                     <else>
                                        <show-text info=info/>
