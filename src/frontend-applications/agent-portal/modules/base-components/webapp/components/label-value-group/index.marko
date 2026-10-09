@@ -50,6 +50,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     <else>
                         <div title=group.value.value class="value">
                             <if(group.value.multiline)>
+                                // !! prevent whitespaces / breaks in pre (else it will cause unnecessary space) !!
                                 <pre>${group.value.value}</pre>
                             </if>
                             <else>
