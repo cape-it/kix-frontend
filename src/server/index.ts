@@ -30,6 +30,7 @@ import { IFrontendServerExtension } from './model/IFrontendServerExtension';
 import { FileService } from '../frontend-applications/agent-portal/modules/file/server/FileService';
 import { ServerUtil } from './ServerUtil';
 import { MarkoService } from '../frontend-applications/agent-portal/server/services/MarkoService';
+import { HttpService } from '../frontend-applications/agent-portal/server/services/HttpService';
 
 const path = require('path');
 
@@ -161,6 +162,26 @@ function initProcessListener(): void {
         LoggingService.getInstance().error('Exit NodeJS process', error);
         console.trace('');
     });
+
+    let shuttingDown = false;
+    const gracefulShutdown = (signal: string): void => {
+        if (shuttingDown) {
+            return;
+        }
+        shuttingDown = true;
+        LoggingService.getInstance().info(`[SERVER] received ${signal} - shutting down gracefully`);
+        // Release pooled backend sockets so they do not keep the process alive.
+        HttpService.destroyInstance();
+        // Give in-flight backend requests a short grace period, then exit.
+        const exitTimer = setTimeout(() => {
+            LoggingService.getInstance().info('[SERVER] shutdown complete - exiting');
+            process.exit(0);
+        }, 1000);
+        exitTimer.unref();
+    };
+
+    process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+    process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
     LoggingService.getInstance().info('[SERVER] start ProcessListener - finished');
 }

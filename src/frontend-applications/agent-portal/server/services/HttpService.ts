@@ -31,7 +31,9 @@ import { AxiosAdapter, AxiosError, AxiosResponse } from 'axios';
 import { SocketAuthenticationError } from '../../../../server/model/SocketAuthenticationError';
 import { RequestCounter } from '../../../../server/services/RequestCounter';
 import { HTTPResponse } from './HTTPResponse';
-import { IncomingHttpHeaders } from 'http';
+import { Agent, IncomingHttpHeaders } from 'http';
+import http from 'http';
+import https from 'https';
 import { HTTPRequestLogger } from '../../../../server/services/HTTPRequestLogger';
 import { Role } from '../../modules/user/model/Role';
 import { KIXObjectServiceRegistry } from './KIXObjectServiceRegistry';
@@ -50,14 +52,70 @@ export class HttpService {
         return HttpService.INSTANCE;
     }
 
+    /**
+     * Destroys the shared http.Agent if the service instance has been created.
+     * Intended to be called on graceful shutdown. It does not create the
+     * instance if it does not exist yet, so a shutdown of a process that never
+     * used the service stays a no-op.
+     */
+    public static destroyInstance(): void {
+        if (HttpService.INSTANCE) {
+            HttpService.INSTANCE.destroyAgent();
+        }
+    }
+
     private axios: AxiosAdapter;
     private apiURL: string;
+    private httpAgent: Agent;
     private requestPromises: Map<string, Promise<any>> = new Map();
 
     private constructor() {
         CacheService.getInstance().adddIgnorePrefixes(['USER_ROLE_IDS']);
         this.apiURL = ConfigurationService.getEnvString('BACKEND_API_URL');
         this.axios = require('axios');
+        this.httpAgent = this.createHttpAgent();
+    }
+
+    /**
+     * Creates the single shared http.Agent for the whole process lifetime.
+     *
+     * A per-request agent (the previous behaviour) leaks sockets: keepAlive
+     * keeps the sockets of each throw-away agent open, the agents are never
+     * destroyed, and file descriptors are exhausted (EMFILE) over time.
+     * With one shared agent, connections to the backend are pooled and
+     * reused, which is the intended benefit of keepAlive.
+     */
+    private createHttpAgent(): Agent {
+        const isHttps = this.apiURL?.startsWith('https://');
+        const options: { [key: string]: any } = {
+            keepAlive: true,
+            keepAliveMsecs: 1000,
+            maxSockets: 50,
+            maxTotalSockets: 100,
+
+            // Idle timeout must stay below the idle timeout of the backend /
+            // load balancer, otherwise reused sockets may already be closed by
+            // the peer and fail with ECONNRESET / socket hang up.
+            timeout: 55000
+        };
+        if (isHttps) {
+            options.maxCachedSessions = 20;
+        }
+        const agent: Agent = isHttps
+            ? new https.Agent(options)
+            : new http.Agent(options);
+        return agent;
+    }
+
+    /**
+     * Destroys the shared agent. Call on graceful shutdown so pooled
+     * sockets do not keep the process alive.
+     */
+    private destroyAgent(): void {
+        if (this.httpAgent) {
+            this.httpAgent.destroy();
+            this.httpAgent = undefined;
+        }
     }
 
     public async setUserRoleIds(user: User, userType?: string): Promise<number[] | null> {
@@ -328,8 +386,7 @@ export class HttpService {
             options.method, resource, parameter, clientRequestId
         );
 
-        const http = require('http');
-        options.httpAgent = new http.Agent({ keepAlive: true });
+        options.httpAgent = this.httpAgent;
 
         let response: AxiosResponse | HTTPResponse = await this.axios(options).catch((error: AxiosError) => {
 
@@ -502,6 +559,7 @@ export class HttpService {
                 'Authorization': 'Token ' + backendToken,
                 'KIX-Request-ID': ''
             };
+            options.httpAgent = this.httpAgent;
 
             // start profiling
             const profileTaskId = HTTPRequestLogger.getInstance().start(
