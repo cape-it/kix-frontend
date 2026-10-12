@@ -8,7 +8,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <if(!state.loading)>
-    <if(state.url)>
+    <if(state.url && !state.isCellLink)>
         <if(!state.isExternalUrl)>
             <a.link-target href=state.url aria-label=state.ariaLabel on-click("linkClicked")>
                 <if(input.content)>
@@ -25,7 +25,18 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         </else>
     </if>
     <else-if(input.content)>
-        <div on-click("linkClicked")>
+        <div
+            class=[
+                {
+                    "link-target-cell": state.isCellLink
+                }
+            ]
+            role="link"
+            aria-label=state.ariaLabel
+            tabindex="0"
+            on-click("linkClicked")
+            on-keydown("linkClicked")
+        >
             <${input.content}/>
         </div>
     </else-if>
