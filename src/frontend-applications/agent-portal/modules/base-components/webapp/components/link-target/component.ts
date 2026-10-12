@@ -31,6 +31,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         this.routingConfiguration = input.routingConfiguration ? { ...input.routingConfiguration } : null;
         this.objectId = input.objectId || this.routingConfiguration?.replaceObjectId;
         this.object = input.object;
+        this.state.isCellLink = input.isCellLink || false;
         this.setAriaLabel(input.ariaLabel);
         this.setURL();
     }
@@ -86,6 +87,10 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public async linkClicked(event: any): Promise<void> {
+        if (event?.key && event?.key !== 'Enter' && event?.key !== ' ') {
+            return;
+        }
+
         if (event.preventDefault) {
             const target = event.target as HTMLAnchorElement;
             if (target.target === '_blank') {

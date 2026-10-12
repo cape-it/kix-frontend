@@ -11,7 +11,6 @@ import { ComponentState } from './ComponentState';
 import { AbstractMarkoComponent } from '../../../../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { KIXModulesService } from '../../../../../../../base-components/webapp/core/KIXModulesService';
 import { ServiceRegistry } from '../../../../../../../base-components/webapp/core/ServiceRegistry';
-import { Cell } from '../../../../../../model/Cell';
 import { Column } from '../../../../../../model/Column';
 import { TableEvent } from '../../../../../../model/TableEvent';
 import { ValueState } from '../../../../../../model/ValueState';
@@ -40,6 +39,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
         if (this.state.cell) {
             await this.state.cell.getValue().initDisplayValue(this.state.cell);
+            this.state.value = this.state.cell.getDisplayValue();
         }
 
         this.initCellComponent();
@@ -65,7 +65,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         if (this.column) {
             const componentId = this.column.getColumnConfiguration().componentId;
             this.state.showDefaultCell = !componentId || componentId === '';
-            this.state.noLink = this.column.getColumnConfiguration().noLink || false;
+            this.state.asLink = this.column.getColumnConfiguration().asLink || false;
         }
 
         if (this.state.cell) {

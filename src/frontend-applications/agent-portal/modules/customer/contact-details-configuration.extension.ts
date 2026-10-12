@@ -515,8 +515,9 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
                                         ),
                                         new DefaultColumnConfiguration(null, null, null,
                                             'DynamicFields.AffectedAsset', true, false, true, false, 200, true, true,
-                                            true, undefined, true, 'label-list-cell-content', undefined, undefined,
-                                            undefined, undefined, undefined, undefined, true
+                                            true, undefined, true, 'label-list-cell-content',
+                                            undefined, undefined, undefined,
+                                            undefined, undefined, undefined
                                         )
                                     ]
                                 ), null, false
