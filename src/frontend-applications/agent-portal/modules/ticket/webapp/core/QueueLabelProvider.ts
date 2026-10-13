@@ -108,7 +108,7 @@ export class QueueLabelProvider extends LabelProvider<Queue> {
                 );
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue, translatable);
+                displayValue = await super.getDisplayText(queue, property, displayValue, translatable);
         }
 
         if (displayValue) {

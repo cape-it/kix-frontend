@@ -14,7 +14,8 @@ export class ComponentState extends AbstractComponentState {
 
     public constructor(
         public labels: Label[] = [],
-        public removeLabels: boolean = true
+        public removeLabels: boolean = true,
+        public interactable: boolean = true
     ) {
         super();
     }

@@ -30,7 +30,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             <div class="accordion-body">
                 <iframe-content
                     html=(state.html[id])
-                    sanboxAttributes=["allow-popups"]
+                    sandboxAttributes=["allow-popups"]
                     calculateHeight
                     title=title
                 />
@@ -49,7 +49,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     >
         <@content>
             <div class="row">
-                <div class="col-lg-10 col-md-8 col-sm-6">
+                <div class="col-lg-10 col-md-8 col-sm-12 mb-sm-2 mb-md-0">
                     <div class="accordion" id="faq-content-accordion">
                         <faq-content-item
                             id="field1"
@@ -69,7 +69,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         />
                     </div>
                 </div>
-                <div class="col-lg-2 col-md-4 col-sm-6">
+                <div class="col-lg-2 col-md-4 col-sm-12 ms-sm-2 ms-md-0">
                     <div title=component.getRatingTooltip() class="faq-rating">
                         <span>
                             <translation-string pattern="Translatable#Rating"/>
@@ -92,7 +92,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     <div class="faq-attachments">
                         <span>
                             <translation-string pattern="Translatable#Attachments"/>
-                            :
+                            ${" "}:
                         </span>
                         <for|attachment| of=state.attachments>
                             <file-entry

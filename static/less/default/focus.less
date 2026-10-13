@@ -1,0 +1,93 @@
+/**
+ * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * --
+ * This software comes with ABSOLUTELY NO WARRANTY. For details, see
+ * the enclosed file LICENSE for license information (GPL3). If you
+ * did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
+ * --
+ */
+
+:root {
+    --focus-width: 2px;
+    --focus-style: solid;
+    --focus-outline: var(--focus-width, 2px) var(--focus-style, solid) rgb(var(--focus-color));
+    --focus-outline-offset: -2px;
+}
+
+@focus-outline: var(--focus-outline);
+@focus-outline-offset: var(--focus-outline-offset);
+
+.focus-outline:focus,
+.btn:focus-visible {
+    box-shadow: unset;
+}
+
+// general focus (with exceptions)
+:focus:not([role="tree"], [role="dialog"], ul.form-list-tree, .content-wrapper, main, .slider-menu>button),
+:focus-visible:not([role="tree"], [role="dialog"], ul.form-list-tree, .content-wrapper, .slider-menu>button) {
+    outline: @focus-outline !important;
+    outline-offset: @focus-outline-offset !important;
+}
+
+// main section
+[role="main"]:focus-visible,
+// toolbar dropdowns
+li.focused,
+// main menu (not channel/file-upload tabs)
+li:focus-within:has(>a:not(.nav-link)):has(>a:focus-visible, >a:focus),
+// tabs in tab-lane (not explorer tree)
+li:focus-within:has(>span:not(.tree-icon)):has(>span>button:focus-visible, >span>button:focus),
+div.label-item-container:focus-within:has(>div>button.interactable:focus-visible, >div>button.interactable:focus),
+div.dropdown:focus-within:has(input.noFilter) {
+    outline: @focus-outline !important;
+    outline-offset: @focus-outline-offset !important;
+
+    >a:focus-visible,
+    >a:focus,
+    >span>button:focus-visible,
+    >span>button:focus,
+    >div>button.interactable:focus-visible,
+    >div>button.interactable:focus {
+        outline: 0 !important;
+    }
+}
+
+div.cm-editor.cm-focused {
+    outline: @focus-outline !important; // but no offset
+    box-shadow: unset;
+
+    div.cm-content {
+        outline: 0 !important;
+    }
+}
+
+.tiptap-editor {
+    .ProseMirror-focused {
+        outline: @focus-outline;
+        outline-offset: @focus-outline-offset;
+    }
+}
+
+.info-container .info-rows .info-row-content .info-group .info-value>span:focus-within:has(>a:focus-visible, >a:focus) {
+    outline: @focus-outline;
+    outline-offset: @focus-outline-offset;
+
+    >a:focus-visible,
+    >a:focus {
+        outline: 0 !important;
+    }
+}
+
+.new-object-dropdown-container .selected-value:focus-visible {
+    outline-color: rgb(var(--focus-color-alternative)) !important;
+}
+
+.tab-list>li[role="tab"]:not(.active):focus-within:has(>span>button:focus-visible) {
+    outline-color: rgb(var(--focus-color-alternative)) !important;
+}
+
+.slider-menu>button {
+    &:focus-visible {
+        outline: @focus-outline;
+    }
+}

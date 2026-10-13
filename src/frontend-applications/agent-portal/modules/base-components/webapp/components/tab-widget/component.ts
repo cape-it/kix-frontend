@@ -39,9 +39,6 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 }
             }
             this.state.widgets = widgets;
-            if (this.state.widgetConfiguration.minimized) {
-                this.state.startAsMinimized = true;
-            }
         }
         this.state.show = true;
     }

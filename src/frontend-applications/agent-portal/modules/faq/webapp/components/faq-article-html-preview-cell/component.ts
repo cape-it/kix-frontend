@@ -40,6 +40,10 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public async showPreview(event: any): Promise<void> {
+        if (event.key && event.key !== 'Enter') {
+            return;
+        }
+
         event.stopPropagation();
         event.preventDefault();
 

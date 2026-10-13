@@ -19,6 +19,13 @@
         max-height: unset;
         border: none;
         width: 15rem;
+
+        &::-webkit-search-cancel-button,
+        &::-webkit-search-decoration {
+            -webkit-appearance: none;
+            appearance: none;
+            display: none;
+        }
     }
 
     .search-button {

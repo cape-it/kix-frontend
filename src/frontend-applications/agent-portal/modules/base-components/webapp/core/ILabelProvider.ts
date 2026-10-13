@@ -13,6 +13,7 @@ import { DynamicFieldValue } from '../../../dynamic-fields/model/DynamicFieldVal
 import { Label } from './Label';
 import { KIXObject } from '../../../../model/kix/KIXObject';
 import { OverlayIcon } from './OverlayIcon';
+import { ModalDescriptor } from '../../../modal/model/ModalDescriptor';
 
 export interface ILabelProvider<T = any> {
 
@@ -68,12 +69,15 @@ export interface ILabelProvider<T = any> {
         fieldValue: DynamicFieldValue, short?: boolean, language?: string
     ): Promise<[string[], string, string[]]>;
 
-    createLabelsFromDFValue(fieldValue: DynamicFieldValue): Promise<Label[]>;
+    createLabelsFromDFValue(fieldValue: DynamicFieldValue, ignoreDF?: boolean): Promise<Label[]>;
 
     getLabelByObject(object: KIXObject): Promise<Label>;
 
     getOverlayIcon(
-        objectType: KIXObjectType | string, objectId: number | string
+        objectType: KIXObjectType | string, objectId: number | string, property?: string
     ): Promise<OverlayIcon>;
 
+    getModalDescriptor(
+        objectType: KIXObjectType | string, objectId: number | string, property?: string
+    ): Promise<ModalDescriptor>;
 }

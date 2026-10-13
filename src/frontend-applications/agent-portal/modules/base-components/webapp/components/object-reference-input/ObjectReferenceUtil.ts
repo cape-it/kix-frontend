@@ -14,6 +14,7 @@ import { KIXObject } from '../../../../../model/kix/KIXObject';
 import { KIXObjectType } from '../../../../../model/kix/KIXObjectType';
 import { KIXObjectLoadingOptions } from '../../../../../model/KIXObjectLoadingOptions';
 import { SortUtil } from '../../../../../model/SortUtil';
+import { ConfigItemProperty } from '../../../../cmdb/model/ConfigItemProperty';
 import { ContextService } from '../../core/ContextService';
 import { IKIXObjectService } from '../../core/IKIXObjectService';
 import { KIXObjectService } from '../../core/KIXObjectService';
@@ -170,6 +171,7 @@ export class ObjectReferenceUtil {
         return nodes;
     }
 
+    // eslint-disable-next-line max-lines-per-function
     public static async createTreeNode(
         object: KIXObject, showInvalid: boolean, invalidClickable: boolean, useTextAsId: boolean,
         translatable?: boolean, filterIds: any[] = []
@@ -182,22 +184,25 @@ export class ObjectReferenceUtil {
             node = new TreeNode(object, object);
         } else if (showInvalid && !filterIds.some((id) => id === object.ObjectId)) {
             const text = await LabelService.getInstance().getObjectText(object, undefined, undefined, translatable);
-            const icon = LabelService.getInstance().getObjectIcon(object);
-            let tooltip = await LabelService.getInstance().getTooltip(object, translatable);
+            const tooltip = await LabelService.getInstance().getTooltip(object, translatable);
+
             let textAsId;
             if (useTextAsId) {
                 textAsId = await LabelService.getInstance().getObjectText(object, undefined, undefined, false);
             }
 
-            tooltip = (tooltip && tooltip !== text) ? text + ': ' + tooltip : text;
-            node = new TreeNode(
-                textAsId || object.ObjectId,
-                text ? text : object.ObjectId?.toString(),
-                icon,
-                undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined,
-                object.ValidID === 1 || invalidClickable,
-                tooltip, undefined, undefined, undefined,
-                object.ValidID !== 1
+            node = new TreeNode();
+            node.id = textAsId || object.ObjectId;
+            node.label = text ? text : object.ObjectId?.toString();
+            node.icon = LabelService.getInstance().getObjectIcon(object);
+            node.selectable = object.ValidID === 1 || invalidClickable;
+            node.tooltip = (tooltip && tooltip !== text) ? text + ': ' + tooltip : text;
+            node.showAsInvalid = object.ValidID !== 1;
+            node.overlay = await LabelService.getInstance().getOverlayIcon(
+                object.KIXObjectType, object.ObjectId, ConfigItemProperty.CONFIG_ITEM_ID
+            );
+            node.modalDescriptor = await LabelService.getInstance().getModalDescriptor(
+                object.KIXObjectType, object.ObjectId, ConfigItemProperty.CONFIG_ITEM_ID
             );
         }
 

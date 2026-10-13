@@ -8,16 +8,24 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <if(state.canShow)>
-    <div.search-object-dropdown-container>
+    <div.search-object-dropdown-container role="search">
         <input.input-style.search-object-input
             placeholder=state.translations["Translatable#Search"]
             aria-label=state.translations["Translatable#Search"]
-            type="text"
+            type="search"
             value=state.searchValue
             on-change("searchValueChanged")
             on-click("searchInputClicked")
             on-keydown("keyDown")
             key="searchObjectInput"/>
-        <span.kix-icon-search.search-button on-click("searchClicked")/>
+        <span
+            class="kix-icon-search search-button"
+            role="button"
+            aria-label="Search"
+            title="Search"
+            tabindex="0"
+            on-click("searchClicked")
+            on-keydown("searchClicked")
+        />
     </div>
 </if>

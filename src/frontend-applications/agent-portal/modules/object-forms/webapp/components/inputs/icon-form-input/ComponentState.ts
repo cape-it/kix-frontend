@@ -17,7 +17,8 @@ export class ComponentState extends AbstractComponentState {
         public value: string | ObjectIcon = null,
         public fileUpload: boolean = false,
         public libraryEnabled: boolean = true,
-        public readonly: boolean = false
+        public readonly: boolean = false,
+        public isInvalid = false
     ) {
         super();
     }

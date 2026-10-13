@@ -44,7 +44,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     private async update(): Promise<void> {
         this.state.translations = await TranslationService.createTranslationObject(
-            ['Translatable#Sort']
+            ['Translatable#Sort', 'Translatable#Hint_Button_Description']
         );
 
         if (this.state.field?.property === this.state.field?.label) {

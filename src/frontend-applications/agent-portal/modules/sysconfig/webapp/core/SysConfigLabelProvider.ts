@@ -112,7 +112,7 @@ export class SysConfigLabelProvider extends LabelProvider<SysConfigOptionDefinit
                     ? JSON.stringify(displayValue) : displayValue;
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue, translatable);
+                displayValue = await super.getDisplayText(sysConfig, property, displayValue, translatable);
         }
 
         if (displayValue) {

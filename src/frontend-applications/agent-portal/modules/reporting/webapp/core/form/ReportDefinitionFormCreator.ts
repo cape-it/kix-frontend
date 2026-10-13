@@ -178,7 +178,7 @@ export class ReportDefinitionFormCreator {
     private static createOutputHandlerFields(reportDefinition: ReportDefinition): FormFieldConfiguration {
         const dsConfig = reportDefinition?.Config && reportDefinition?.Config['DataSource'];
         const outputHandler = dsConfig && dsConfig['OutputHandler']
-            ? BrowserUtil.formatJSON(dsConfig['OutputHandler'])
+            ? BrowserUtil.formatJSON(dsConfig['OutputHandler'], true)
             : null;
 
         const outputhandlerField = new FormFieldConfiguration(
@@ -280,7 +280,7 @@ export class ReportDefinitionFormCreator {
         if (value) {
             const match = value.match(/base64\((.*)\)/);
             if (match && match.length === 2) {
-                value = Buffer.from(match[1], 'base64').toString('binary');
+                value = Buffer.from(match[1], 'base64').toString('utf8');
             }
         }
 

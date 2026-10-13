@@ -16,9 +16,13 @@ import { ContextService } from '../../../../../base-components/webapp/core/Conte
 import { MobileShowEvent } from '../../../../model/MobileShowEvent';
 import { MobileShowEventData } from '../../../../model/MobileShowEventData';
 import { ComponentState } from '../ComponentState';
+import { BrowserUtil } from '../../../../../base-components/webapp/core/BrowserUtil';
 
 /* eslint-disable max-lines-per-function */
 class Component extends AbstractMarkoComponent<ComponentState> {
+
+    private focusTimeout: NodeJS.Timeout | null;
+    private resizeListener: EventListener;
 
     public onCreate(input: any): void {
         super.onCreate(input, 'AGENT-PORTAL-TEMPLATE');
@@ -36,7 +40,11 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public onDestroy(): void {
         super.onDestroy();
-        window.removeEventListener('resize', this.resizeHandling.bind(this), false);
+        window.removeEventListener('resize', this.resizeListener, false);
+        if (this.focusTimeout) {
+            clearTimeout(this.focusTimeout);
+            this.focusTimeout = null;
+        }
     }
 
     private resizeHandling(): void {
@@ -68,15 +76,19 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             function (data, eventId: MobileShowEvent | string): void {
                 if (data === MobileShowEventData.SHOW_MAIN_MENU) {
                     this.state.activeMobile = 1;
+                    this.handleFocus('main-menu-wrapper');
                 }
                 else if (data === MobileShowEventData.SHOW_LEFT_SIDEBAR) {
                     this.state.activeMobile = 2;
+                    this.handleFocus('sidebar-left-wrapper');
                 }
                 else if (data === MobileShowEventData.SHOW_RIGHT_SIDEBAR) {
                     this.state.activeMobile = 3;
+                    this.handleFocus('sidebar-right-wrapper');
                 }
                 else if (data) {
                     this.state.activeMobile = 4;
+                    this.handleFocus('mobile-toolbar-wrapper');
                 }
                 else {
                     this.state.activeMobile = null;
@@ -85,9 +97,24 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             [MobileShowEvent.SHOW_MOBILE]
         );
 
-        window.addEventListener('resize', this.resizeHandling.bind(this), false);
+        this.resizeListener = (): void => { this.resizeHandling(); };
+        window.addEventListener('resize', this.resizeListener, false);
     }
 
+    private handleFocus(elementString: string): void {
+        if (this.focusTimeout) {
+            clearTimeout(this.focusTimeout);
+        }
+        // use long enough timeout to wait till elements are probably rendered (currently there is no usefull way
+        // to get confirmation when markojs is done with rendering after state update)
+        this.focusTimeout = setTimeout(() => {
+            const element = (this as any).getEl(elementString) as HTMLElement | null;
+            if (element) {
+                BrowserUtil.focusFirstFocusableChildElement(element, true);
+            }
+            this.focusTimeout = null;
+        }, 500);
+    }
 }
 
 module.exports = Component;

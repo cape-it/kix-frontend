@@ -13,10 +13,13 @@ import { LabelService } from '../../../../../modules/base-components/webapp/core
 import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
 import { IdService } from '../../../../../model/IdService';
 import { AbstractMarkoComponent } from '../../../../base-components/webapp/core/AbstractMarkoComponent';
+import { KIXObjectType } from '../../../../../model/kix/KIXObjectType';
+import { KIXObject } from '../../../../../model/kix/KIXObject';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
 
     private listenerId: string;
+    private objectType: KIXObjectType | string;
 
     public onCreate(input: any): void {
         super.onCreate(input);
@@ -41,38 +44,52 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             sidebarRightToggled: () => null,
         });
 
-        this.update();
+        await this.initBulkManager();
+        this.state.prepared = true, 200;
     }
 
     public onDestroy(): void {
         this.context.unregisterListener(this.listenerId);
 
         if (this.state.bulkManager) {
-            // resets the defaultValues before the manager is reset
-            this.state.bulkManager.setDefaultValues();
-            this.state.bulkManager.reset();
+            BulkService.getInstance().destroyBulkManager(this.state.bulkManager);
+        }
+    }
+
+    private async initBulkManager(): Promise<void> {
+        const objects = await this.context?.getObjectList(null);
+        if (Array.isArray(objects) && objects.length) {
+            await this.setTitle();
+            this.objectType = objects[0].KIXObjectType;
+            this.state.bulkManager = BulkService.getInstance().getBulkManager(this.objectType);
+            this.state.bulkManager.init(objects);
         }
     }
 
     private async update(): Promise<void> {
         const objects = await this.context?.getObjectList(null);
-        if (Array.isArray(objects) && objects.length) {
-            const objectType = objects[0].KIXObjectType;
-            BulkService.getInstance().initBulkManager(objectType, objects);
-            const bulkManager = BulkService.getInstance().getBulkManager(objectType);
+        const objectType = objects?.[0]?.KIXObjectType;
 
-            // reset only on startup
-            if (!bulkManager.getValues().length) {
-                bulkManager.reset(false, true);
-            }
-
-            this.state.bulkManager = bulkManager;
-
-            const objectName = await LabelService.getInstance().getObjectName(objectType, true);
-            this.state.title = await TranslationService.translate('Translatable#Bulk Action: {0}', [objectName]);
-
-            this.state.icon = LabelService.getInstance().getObjectIconForType(objectType);
+        // check if the object type has changed, e.g. from Ticket to Asset
+        if (objectType !== this.objectType) {
+            this.state.prepared = false;
+            BulkService.getInstance().destroyBulkManager(this.state.bulkManager);
+            await this.initBulkManager();
+            this.state.prepared = true;
+        } else {
+            this.state.bulkManager.objects = objects;
         }
+
+        setTimeout(() => {
+            const bulkFormComponent = (this as any).getComponent('bulk-form');
+            bulkFormComponent?.update();
+        }, 100);
+    }
+
+    private async setTitle(): Promise<void> {
+        const objectName = await LabelService.getInstance().getObjectName(this.objectType, true);
+        this.state.title = await TranslationService.translate('Translatable#Bulk Action: {0}', [objectName]);
+        this.state.icon = LabelService.getInstance().getObjectIconForType(this.objectType);
     }
 }
 

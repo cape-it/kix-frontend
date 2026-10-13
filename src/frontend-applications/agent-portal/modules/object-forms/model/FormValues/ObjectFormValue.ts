@@ -132,6 +132,7 @@ export class ObjectFormValue<T = any> {
         }
     }
 
+    // eslint-disable-next-line max-lines-per-function
     public async reset(
         ignoreProperties: string[] = [], ignoreFormValueProperties: string[] = [], ignoreFormValueReset: string[] = []
     ): Promise<void> {
@@ -147,7 +148,10 @@ export class ObjectFormValue<T = any> {
                 let key = iter.next();
                 while (key?.value) {
                     if (!ignoreFormValueProperties.some((p) => p === key.value)) {
-                        if (this[key.value] !== this.initialState.get(key.value)) {
+                        const oldValue = JSON.stringify(this.initialState.get(key.value));
+                        const newValue = JSON.stringify(this[key.value]);
+
+                        if (newValue !== oldValue) {
                             if (key.value === FormValueProperty.ENABLED) {
                                 // call disable if enabled is reseted
                                 if (this.enabled) {
@@ -238,9 +242,11 @@ export class ObjectFormValue<T = any> {
         }
     }
 
-    public async disable(): Promise<void> {
+    public async disable(clearValue: boolean = true): Promise<void> {
         this.enabled = false;
-        this.value = null;
+        if (clearValue) {
+            this.value = null;
+        }
     }
 
     public async show(): Promise<void> {
@@ -265,7 +271,7 @@ export class ObjectFormValue<T = any> {
         this.empty = false;
         await this.setDefaultValue(field);
 
-        this.enabled = field.valid !== false;
+        this.enabled = field.valid;
 
         this.visible = field.visible;
         this.setNewInitialState(FormValueProperty.VISIBLE, this.visible);
@@ -273,25 +279,46 @@ export class ObjectFormValue<T = any> {
         this.setNewInitialState(FormValueProperty.READ_ONLY, this.readonly);
         this.required = field.required;
         this.setNewInitialState(FormValueProperty.REQUIRED, this.required);
-        this.isSetInBackground = field.options.some((o) => o.option === 'set hidden') || this.parent?.isSetInBackground;
+        this.isSetInBackground = field.options.some((o) => o.option.startsWith('set hidden'))
+            || this.parent?.isSetInBackground;
 
-        if (field.label) {
-            this.label = field.label;
-        }
+        this.label = field.label;
 
-        if (!this.label && field?.property !== KIXObjectProperty.DYNAMIC_FIELDS) {
-            this.label = await LabelService.getInstance().getPropertyText(
-                field.property, this.object?.KIXObjectType
-            );
+        if (!this.label) {
+            if (field?.property !== KIXObjectProperty.DYNAMIC_FIELDS) {
+                this.label = await LabelService.getInstance().getPropertyText(
+                    field.property, this.object?.KIXObjectType
+                );
+            }
+            else {
+                this.label = await LabelService.getInstance().getPropertyText(
+                    `${KIXObjectProperty.DYNAMIC_FIELDS}.${this.object?.Name}`, this.object?.KIXObjectType
+                );
+            }
         }
 
         if (field?.regEx) {
             this.regExList.push({ regEx: field.regEx, errorMessage: field.regExErrorMessage });
         }
 
-        if (!this.hint) {
-            this.hint = await TranslationService.translate(field.hint);
+        this.hint = await TranslationService.translate(field.hint);
+
+        this.initFieldDependencies(field);
+    }
+
+    protected initFieldDependencies(field: FormFieldConfiguration): void {
+        if (!this.objectValueMapper.hasCircularReference && field.fieldDependencies?.length) {
+            field.fieldDependencies.forEach((p) => {
+                const formValue = this.objectValueMapper.findFormValue(p);
+                if (formValue) {
+                    formValue.addPropertyBinding(FormValueProperty.VALUE, (v) => this.dependencyValueChanged(v));
+                }
+            });
         }
+    }
+
+    public dependencyValueChanged(formValue: ObjectFormValue): void {
+        return;
     }
 
     protected async setDefaultValue(field: FormFieldConfiguration): Promise<void> {
@@ -414,6 +441,7 @@ export class ObjectFormValue<T = any> {
         }
         if ((force || !this.readonly) && !this.isSameValue(value)) {
             this.value = value;
+            this.objectValueMapper.validateFormValue(this);
         }
     }
 
@@ -533,9 +561,33 @@ export class ObjectFormValue<T = any> {
     }
 
     public isValidValue(value: any): boolean {
-        const hasPossibleValue = this.possibleValues?.some((v) => v.toString() === value?.toString());
-        const hasAdditionalValue = this.additionalValues?.some((v) => v.toString() === value?.toString());
-        return hasPossibleValue || hasAdditionalValue;
+        let checkValues;
+        if (Array.isArray(this.possibleValues)) {
+            checkValues = this.possibleValues;
+            if (this.additionalValues?.length) {
+                checkValues.push(...this.additionalValues);
+            }
+        }
+        return Array.isArray(checkValues)
+            ? checkValues?.some((v) => v.toString() === value?.toString())
+            : true;
+    }
+
+    public replaceFormValue(property: string, formValue: ObjectFormValue): boolean {
+        return this.formValues.some((fv, index) => {
+
+            if (fv.property === property) {
+                this.formValues[index].destroy();
+                this.formValues[index] = formValue;
+                return true;
+            }
+            else if (fv.formValues) {
+                const isReplaced = fv.replaceFormValue(property, formValue);
+                if (isReplaced) {
+                    return true;
+                }
+            }
+        });
     }
 
 }

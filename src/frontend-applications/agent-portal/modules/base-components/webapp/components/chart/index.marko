@@ -12,6 +12,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 </if>
 <else>
     <div.chart>
-        <canvas id=state.chartId key=state.chartId/>
+        <canvas
+            id=state.chartId
+            key=state.chartId
+            aria-label=state.label
+            aria-description=state.altDescription
+            role="img"
+            tabindex=0
+        />
     </div>
 </else>

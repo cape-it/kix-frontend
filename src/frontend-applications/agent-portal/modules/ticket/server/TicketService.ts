@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -44,9 +44,6 @@ import { ObjectResponse } from '../../../server/services/ObjectResponse';
 import { Counter } from '../../user/model/Counter';
 import { FileService } from '../../file/server/FileService';
 import { ArticleViewUtil } from './ArticleViewUtil';
-import { HTMLUtil } from '../../../model/HTMLUtil';
-import { ConfigurationService } from '../../../../../server/services/ConfigurationService';
-
 
 export class TicketAPIService extends KIXObjectAPIService {
 
@@ -114,8 +111,10 @@ export class TicketAPIService extends KIXObjectAPIService {
             if (!loadingOptions.query) {
                 loadingOptions.query = [];
             }
-            loadingOptions.query.push(['NoDynamicFieldDisplayValues', 'CheckList,ITSMConfigItemReference,TicketReference']);
 
+            if (loadingOptions?.includes?.some((i) => i === KIXObjectProperty.DYNAMIC_FIELDS)) {
+                loadingOptions.query.push(['NoDynamicFieldDisplayValues', 'CheckList,ITSMConfigItemReference,TicketReference']);
+            }
 
             objectResponse = await super.load(
                 token, KIXObjectType.TICKET, this.RESOURCE_URI, loadingOptions, objectIds, KIXObjectType.TICKET,
@@ -370,7 +369,8 @@ export class TicketAPIService extends KIXObjectAPIService {
     }
 
     public async commitObject(
-        token: string, clientRequestId: string, ticket: Ticket, relevantOrganisationId: number
+        token: string, clientRequestId: string, ticket: Ticket, relevantOrganisationId: number,
+        application?: string
     ): Promise<number | string> {
 
         const content = { Ticket: ticket };
@@ -382,7 +382,7 @@ export class TicketAPIService extends KIXObjectAPIService {
         if (ticket.Articles?.length) {
             const articlePromises = [];
             for (const article of ticket.Articles) {
-                articlePromises.push(this.prepareArticle(token, ticket, article));
+                articlePromises.push(this.prepareArticle(token, ticket, article, application));
             }
 
             await Promise.all(articlePromises);
@@ -425,7 +425,9 @@ export class TicketAPIService extends KIXObjectAPIService {
         return response[TicketProperty.TICKET_ID];
     }
 
-    private async prepareArticle(token: string, ticket: Ticket, article: Article): Promise<void> {
+    private async prepareArticle(
+        token: string, ticket: Ticket, article: Article, application?: string
+    ): Promise<void> {
         if (!article.SenderTypeID) {
             article.SenderTypeID = 1;
         }
@@ -454,16 +456,12 @@ export class TicketAPIService extends KIXObjectAPIService {
             // - so ticket "is" from customer
             if (!ticket.TicketID && Number(article.ChannelID) === 1) {
                 article.From = article.To;
-                const user = await UserService.getInstance().getUserByToken(token);
-                article.To = user.Contact ? user.Contact.Email : '';
-                if (!article.To.match(/.+\s<.+>/) && user.Contact) {
-                    article.To = `"${user.Contact.Firstname} ${user.Contact.Lastname}" <${article.To}>`;
-                }
+                article.To = null;
                 article.SenderTypeID = 3;
             }
         }
 
-        article.Body = await this.prepareArticleBody(token, article.Body);
+        article.Body = await ArticleViewUtil.prepareArticleBody(article.Body, application);
 
         article.ContentType = 'text/html; charset=utf-8';
         article.MimeType = 'text/html';
@@ -741,23 +739,6 @@ export class TicketAPIService extends KIXObjectAPIService {
             objectClass = SenderType;
         }
         return objectClass;
-    }
-
-    private async prepareArticleBody(token: string, body: string): Promise<string> {
-        const beToken = ConfigurationService.getBackendAPIToken();
-        let config = await SysConfigService.getInstance().getSysConfigOptionValue(
-            beToken, 'agent-portal-configuration'
-        ).catch(() => null);
-        if (config) {
-            config = JSON.parse(config);
-            if (config?.editorType === 'ckeditor5' && body) {
-                body = Article.MAIL_STYLE + body;
-                body = await ArticleViewUtil.replaceInlineStyle(body, true);
-                const cleanHTML = HTMLUtil.sanitizeContent(body, false, true);
-                body = cleanHTML?.content || body;
-            }
-        }
-        return body;
     }
 
 }

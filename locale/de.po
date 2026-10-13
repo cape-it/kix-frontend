@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2019-02-14 13:12+0200\n"
-"PO-Revision-Date: 2026-03-02 14:53+0000\n"
+"PO-Revision-Date: 2026-10-06 08:21+0000\n"
 "Last-Translator: jbrueckner <Joerg.Brueckner@kixdesk.com>\n"
 "Language-Team: German <http://weblate.vm.devel.cape-it.de/projects/kix18/"
 "frontend-app/de/>\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.16\n"
+"X-Generator: Weblate 5.17.1\n"
 
 msgid "', "
 msgstr "', "
@@ -450,7 +450,7 @@ msgid "Available Output Formats"
 msgstr "Verfügbare Ausgabeformate"
 
 msgid "Available in Edit"
-msgstr ""
+msgstr "Verfügbar in „Bearbeiten“"
 
 msgid "Avatar"
 msgstr "Avatar"
@@ -645,6 +645,9 @@ msgstr "Geschlossen am"
 msgid "Code"
 msgstr "Code"
 
+msgid "Collapse"
+msgstr "Einklappen"
+
 msgid "Collapse All"
 msgstr "Alle einklappen"
 
@@ -784,7 +787,7 @@ msgid "Copy of {0}"
 msgstr "Kopie von {0}"
 
 msgid "Could not download/open attachment."
-msgstr ""
+msgstr "Der Anhang konnte nicht heruntergeladen/geöffnet werden."
 
 msgid "Could not handle request."
 msgstr "Anfrage konnte nicht bearbeitet werden."
@@ -905,6 +908,9 @@ msgstr "Gefahr"
 
 msgid "Dashboard Refresh Interval (Minutes)"
 msgstr "Aktualisierungsintervall des Dashboards (Minuten)"
+
+msgid "Dashboard_Search_Hint"
+msgstr "Öffnet ein Overlay mit zusätzlichen Informationen für das Suchfeld."
 
 msgid "Data Source"
 msgstr "Datenquelle"
@@ -1246,6 +1252,9 @@ msgstr "E-Mail 4"
 msgid "Email5"
 msgstr "E-Mail 5"
 
+msgid "Empty"
+msgstr "Leer"
+
 msgid "Empty Result Hint"
 msgstr "Anzeigetext leeres Ergebnis"
 
@@ -1347,6 +1356,9 @@ msgstr "Vorhandene Verknüpfungen ({0})"
 
 msgid "Exit KIX without asking"
 msgstr "KIX ohne Rückfrage verlassen"
+
+msgid "Expand"
+msgstr "Erweitern"
 
 msgid "Expand All"
 msgstr "Alle ausklappen"
@@ -1454,10 +1466,10 @@ msgid "Field {0} has an empty rows."
 msgstr "Feld {0} hat eine leere Zeile."
 
 msgid "Field {0} has an invalid value (max date: {1})."
-msgstr "Feld {0} hat einen üngültigen Wert (max. Datum: {1})."
+msgstr "Feld {0} hat einen ungültigen Wert (max. Datum: {1})."
 
 msgid "Field {0} has an invalid value (min date: {2})."
-msgstr "Feld {0} hat einen üngültigen Wert (min. Datum: {2})."
+msgstr "Feld {0} hat einen ungültigen Wert (min. Datum: {2})."
 
 msgid "Field {0} has an invalid value ({1})."
 msgstr "Feld {0} enthält einen ungültigen Wert ({1})."
@@ -3151,6 +3163,9 @@ msgstr "Ausblenden"
 msgid "Hint"
 msgstr "Hinweis"
 
+msgid "Hint_Button_Description"
+msgstr "Öffnet ein Overlay mit einem Hinweistext für das Eingabefeld."
+
 msgid "History"
 msgstr "Historie"
 
@@ -3274,6 +3289,9 @@ msgstr "Standardansicht"
 msgid "Input"
 msgstr "Eingabe"
 
+msgid "Input for the value of:"
+msgstr "Eingabe für den Wert von:"
+
 msgid "Insert into article"
 msgstr "In Artikel einfügen"
 
@@ -3335,7 +3353,7 @@ msgid "Knowledge Database: FAQ Categories"
 msgstr "Wissensdatenbank: FAQ Kategorien"
 
 msgid "Label"
-msgstr "Label"
+msgstr "Beschriftung"
 
 msgid "Label / Name"
 msgstr "Label / Name"
@@ -3764,7 +3782,7 @@ msgid "New {0} as copy of"
 msgstr "Neu {0} als Kopie von:"
 
 msgid "Next"
-msgstr "Nächste"
+msgstr "Weiter"
 
 msgid "Next Image"
 msgstr "Nächstes Bild"
@@ -3884,7 +3902,7 @@ msgid "Number of open tickets by priority"
 msgstr "Anzahl offener Tickets nach Priorität"
 
 msgid "Number of open tickets by statetype"
-msgstr "Anzahl offener Tickets nach Statetype"
+msgstr "Anzahl offener Tickets nach Statustyp"
 
 msgid "Number of ratings"
 msgstr "Anzahl Bewertungen"
@@ -4109,7 +4127,7 @@ msgid "Pattern"
 msgstr "Pattern"
 
 msgid "Pending"
-msgstr "Wartend"
+msgstr "Ausstehend"
 
 msgid "Pending Time has invalid date!"
 msgstr "Wartezeit hat ungültigen Wert!"
@@ -4178,7 +4196,7 @@ msgstr "Plan Ende"
 msgid "Plan: {0} - {1}"
 msgstr "Plan: {0} - {1}"
 
-msgid "Please enter a search term for a organisation."
+msgid "Please enter a search term for an organisation."
 msgstr "Bitte geben Sie einen Suchbegriff für eine Organisation ein."
 
 msgid "Please enter a search term."
@@ -4236,7 +4254,7 @@ msgid "Preview List"
 msgstr "Vorschauliste"
 
 msgid "Previous"
-msgstr "Vorherig"
+msgstr "Zurück"
 
 msgid "Previous Image"
 msgstr "Vorheriges Bild"
@@ -4551,7 +4569,7 @@ msgid "Required field {0} is no JSON."
 msgstr "Benötigtes Feld '{0}' ist kein gültiges JSON-Format."
 
 msgid "Reset"
-msgstr "Rücksetzen"
+msgstr "Zurücksetzen"
 
 msgid "Reset Preference"
 msgstr "Einstellung zurücksetzen"
@@ -4590,7 +4608,7 @@ msgid "Responsible Out Of Office Substitute"
 msgstr "\"Verantwortlicher Out Of Office\"-Vertretung"
 
 msgid "Restore Search Template"
-msgstr ""
+msgstr "Suchvorlage wiederherstellen"
 
 msgid "Result names"
 msgstr "Ergebnisbezeichnungen"
@@ -5147,6 +5165,9 @@ msgid ""
 "Technical Customer Service with KIX - work order documentation, checklists, "
 "scheduling, offline information for maintenance and repairs."
 msgstr ""
+"Technischer Kundenservice mit KIX – Dokumentation von Arbeitsaufträgen, "
+"Checklisten, Terminplanung, Offline-Informationen für Wartung und "
+"Reparaturen."
 
 msgid "Template"
 msgstr "Vorlage"
@@ -5329,6 +5350,9 @@ msgstr "Zeitgesteuert"
 
 msgid "Time Based Execution"
 msgstr "Zeitgesteuerte Ausführung"
+
+msgid "Time Input"
+msgstr "Zeiteingabe"
 
 msgid ""
 "Tips for getting started quickly with KIX can be found on the KIX YouTube "
@@ -5586,6 +5610,9 @@ msgstr "Wochentag(e)"
 
 msgid "Welcome"
 msgstr "Willkommen"
+
+msgid "Welcome to KIX"
+msgstr "Willkommen bei KIX"
 
 msgid "Welcome to KIX 18"
 msgstr "Willkommen bei KIX 18"

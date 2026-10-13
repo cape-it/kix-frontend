@@ -7,36 +7,80 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 
-<th.table-head-cell title=state.title style=("width:" + state.size + "px")>
+<th.table-head-cell
+    title=(
+        state.column.getColumnConfiguration().showColumnTitle
+            ? null
+            : state.title
+    )
+    aria-label=state.title
+    style="width:" + state.size + "px"
+    scope="col"
+    aria-sort=(
+        state.isSorted
+            ? state.sortOrderDown
+                ? "descending"
+                : "ascending"
+            : "none"
+    )
+>
     <if(state.column)>
         <div.table-head-cell-content
             style={
-                height: input.height
+                height: input.height,
             }
             class={
                 "with-sortable": state.column.getColumnConfiguration().sortable,
                 "filter-is-shown": state.filterIsShown,
-                "filter-hovered": state.filterHovered
+                "filter-hovered": state.filterHovered,
             }
-            on-click("sort")>
+            on-click("sort")
+        >
             <span.icons>
                 <if(
                     state.column.getColumnConfiguration().showColumnIcon &&
-                    state.icon
+                        state.icon,
                 )>
                     <icon icon=state.icon showUnknown=false/>
                 </if>
             </span>
-            <div>
-                <span.column-title-text>
-                    <if(state.column.getColumnConfiguration().showColumnTitle)>${state.title}</if>
+            <div
+                role=(
+                    state.column.getColumnConfiguration().sortable
+                        ? "button"
+                        : null
+                )
+                aria-label=(
+                    state.column.getColumnConfiguration().sortable &&
+                    !state.column.getColumnConfiguration().showColumnTitle
+                        ? state.title
+                        : null
+                )
+                aria-description=(
+                    state.column.getColumnConfiguration().sortable
+                        ? "Sort column"
+                        : null
+                )
+                tabindex=(
+                    state.column.getColumnConfiguration().sortable ? "0" : "-1"
+                )
+                on-keydown("sort")
+            >
+                <span.column-title-text.ps-1>
+                    <if(state.column.getColumnConfiguration().showColumnTitle)>
+                        ${state.title}
+                    </if>
                 </span>
                 <if(state.column.getColumnConfiguration().sortable)>
-                    <span.sortable class={
-                        sorted: state.isSorted,
-                        "with-text": state.column.getColumnConfiguration()
-                            .showColumnTitle
-                    }>
+                    <span.sortable
+                        class={
+                            sorted: state.isSorted,
+                            "with-text":
+                                state.column.getColumnConfiguration()
+                                    .showColumnTitle,
+                        }
+                        aria-hidden="true"
+                    >
                         <span class=(
                             state.sortOrderDown
                                 ? "kix-icon-sort-down"
@@ -49,7 +93,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 <column-filter
                     column=state.column
                     on-changeFilterShownState("changeFilterShownState")
-                    on-filterHovered("columnFilterHovered")/>
+                    on-filterHovered("columnFilterHovered")
+                />
             </if>
         </div>
         <if(state.column.getColumnConfiguration().resizable)>

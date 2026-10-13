@@ -11,8 +11,6 @@ import { KIXObjectType } from '../../../../../../model/kix/KIXObjectType';
 import { ContextService } from '../../../../../base-components/webapp/core/ContextService';
 import { KIXObjectService } from '../../../../../base-components/webapp/core/KIXObjectService';
 import { BooleanFormValue } from '../../../../../object-forms/model/FormValues/BooleanFormValue';
-import { ObjectFormValue } from '../../../../../object-forms/model/FormValues/ObjectFormValue';
-import { ObjectFormValueMapper } from '../../../../../object-forms/model/ObjectFormValueMapper';
 import { TranslationService } from '../../../../../translation/webapp/core/TranslationService';
 import { Article } from '../../../../model/Article';
 import { ArticleLoadingOptions } from '../../../../model/ArticleLoadingOptions';
@@ -20,37 +18,18 @@ import { ArticleProperty } from '../../../../model/ArticleProperty';
 import addrparser from 'address-rfc2822';
 import { TicketProperty } from '../../../../model/TicketProperty';
 import { FormContext } from '../../../../../../model/configuration/FormContext';
+import { FormValueProperty } from '../../../../../object-forms/model/FormValueProperty';
+import { Channel } from '../../../../model/Channel';
 
 export class EncryptIfPossibleFormValue extends BooleanFormValue {
+
+    objectBindingIds: string[] = [];
 
     private relevantArticleEmailProperties: string[] = [
         ArticleProperty.TO,
         ArticleProperty.CC,
         ArticleProperty.BCC
     ];
-
-    public constructor(
-        property: string,
-        article: Article,
-        objectValueMapper: ObjectFormValueMapper,
-        public parent: ObjectFormValue,
-    ) {
-        super(property, article, objectValueMapper, parent);
-
-        this.relevantArticleEmailProperties.forEach((p) =>
-            this.object?.addBinding(p, async (value: any) => {
-                await this.handleEnable();
-            })
-        );
-        this.object?.addBinding(ArticleProperty.CHANNEL_ID, async (value: any) => {
-            await this.handleEnable();
-        });
-        if (this.objectValueMapper.formContext === FormContext.NEW) {
-            this.object?.ticket?.addBinding(TicketProperty.CONTACT_ID, async (value: any) => {
-                await this.handleEnable();
-            });
-        };
-    }
 
     public async initFormValue(): Promise<void> {
         await super.initFormValue();
@@ -65,8 +44,81 @@ export class EncryptIfPossibleFormValue extends BooleanFormValue {
             this.value = Boolean(article?.SMIMEEncrypted);
         }
 
-        // check requirements (pevent positive value if set by template)
-        this.handleEnable();
+        const channelFV = this.objectValueMapper.findFormValue(ArticleProperty.CHANNEL_ID);
+        if (channelFV?.enabled) {
+            this.handleEnable(channelFV.value, true);
+        }
+    }
+
+    public async postInitFormValue(): Promise<void> {
+        const articleUpdateID = this.context?.getAdditionalInformation('ARTICLE_UPDATE_ID');
+        if (!articleUpdateID) {
+            this.objectBindingIds.push(
+                this.object?.addBinding(ArticleProperty.CHANNEL_ID, async (value: number) => {
+                    this.handleEnable(value);
+                })
+            );
+
+            this.relevantArticleEmailProperties.forEach((p) => {
+                this.objectBindingIds.push(
+                    this.object?.addBinding(p, async (value: any) => {
+                        this.handleEnable();
+                    })
+                );
+            });
+            if (this.objectValueMapper.formContext === FormContext.NEW) {
+                this.objectBindingIds.push(
+                    this.object?.ticket?.addBinding(TicketProperty.CONTACT_ID, async (value: any) => {
+                        this.handleEnable();
+                    })
+                );
+            };
+        }
+    }
+
+    public destroy(): void {
+        if (this.objectBindingIds?.length) {
+            this.objectValueMapper.object.removeBindings(this.objectBindingIds);
+        }
+        super.destroy();
+    }
+
+    private async handleEnable(channelId?: number, byInit?: boolean): Promise<void> {
+        if (!channelId) {
+            const channelFV = this.objectValueMapper.findFormValue(ArticleProperty.CHANNEL_ID);
+            if (channelFV) {
+                channelId = channelFV.enabled ? channelFV.value : null;
+            } else {
+                channelId = Number(this.object?.ChannelID);
+            }
+        }
+
+
+        // only for mail and not on article edit
+        const articleUpdateID = this.context?.getAdditionalInformation('ARTICLE_UPDATE_ID');
+        if (
+            this.objectValueMapper.objectFormHandler.configurationMode ||
+            (!articleUpdateID && channelId === 2)
+        ) {
+            if (this.objectValueMapper.objectFormHandler.configurationMode) {
+                await super.enable();
+            } else {
+                await this.enable(byInit);
+            }
+
+            if (this.fieldId) {
+                this.isConfigurable = true;
+            }
+        } else {
+            await this.handleDisable(byInit);
+        }
+    }
+
+    private async handleDisable(byInit?: boolean): Promise<void> {
+        await this.disable(!byInit);
+        this.setNewInitialState(FormValueProperty.VISIBLE, false);
+        this.setNewInitialState(FormValueProperty.ENABLED, false);
+        this.isConfigurable = false;
     }
 
     private async getReferencedArticle(): Promise<Article> {
@@ -94,12 +146,7 @@ export class EncryptIfPossibleFormValue extends BooleanFormValue {
         return article;
     }
 
-    public async enable(): Promise<void> {
-        this.handleEnable();
-    }
-
-    // enable if only just one recipient is set
-    public handleEnable(): void {
+    public async enable(byInit?: boolean): Promise<void> {
         let recipientCount = 0;
 
         if (Number(this.object?.ChannelID) === 2) {
@@ -121,10 +168,12 @@ export class EncryptIfPossibleFormValue extends BooleanFormValue {
         if (recipientCount === 1) {
             if (!this.enabled) {
                 super.enable();
-                this.value = this.defaultValue;
+                if (typeof this.value === 'undefined' || this.value === null) {
+                    this.value = this.defaultValue;
+                }
             }
         } else {
-            this.disable();
+            this.handleDisable(byInit);
         }
     }
 

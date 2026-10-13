@@ -6,6 +6,14 @@ the enclosed file LICENSE for license information (GPL3). If you
 did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
-
-<span.overlay-icon class=[component.getOverlayClasses(), state.show ? "overlay-shown" : ""] on-click('showOverlay')
-    key="overlay-icon"/>
+<span.overlay-icon
+    title=state.translations["Translatable#Hint"]
+    aria-label=state.ariaLabel
+    aria-description=input.description || state.ariaDescription
+    class=[component.getOverlayClasses(), state.show ? "overlay-shown" : ""]
+    role="button"
+    tabindex=0
+    on-click("showOverlay")
+    on-keydown("showOverlay")
+    key="overlay-icon"
+/>

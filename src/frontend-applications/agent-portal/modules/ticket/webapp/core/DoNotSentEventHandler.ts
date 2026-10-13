@@ -54,7 +54,9 @@ export class DoNotSentEventHandler {
 
     private async checkForNotSentError(backendNotification: BackendNotification): Promise<void> {
         const split = backendNotification?.ObjectID?.split('::') || [];
-        if (split.length === 4 && split[2] === 'NotSentError') {
+        const ticketId = Number(split?.[0]);
+        const articleId = Number(split?.[1]);
+        if (split?.[2] === 'NotSentError' && Number.isInteger(ticketId) && Number.isInteger(articleId)) {
             const currentUser = await SessionAPIClient.getCurrentUser()
                 .catch(() => null);
             if (currentUser?.UserID === backendNotification.UserID) {
@@ -69,10 +71,7 @@ export class DoNotSentEventHandler {
 
                 notSentErrorNotification.teaserText = ticketString;
 
-                notSentErrorNotification.data = {
-                    ticketId: Number(split[0]),
-                    articleId: Number(split[1])
-                };
+                notSentErrorNotification.data = { ticketId, articleId };
 
                 notSentErrorNotification.callback = (notification: PortalNotification): void => {
                     this.setTicketContext(notification);

@@ -21,6 +21,7 @@ class LabelListComponent {
 
     public onInput(input: ComponentState): void {
         this.state.removeLabels = typeof input.removeLabels !== 'undefined' ? input.removeLabels : true;
+        this.state.interactable = typeof input.interactable !== 'undefined' ? input.interactable : true;
         if (input.labels) {
             input.labels.sort(
                 (a, b) => {

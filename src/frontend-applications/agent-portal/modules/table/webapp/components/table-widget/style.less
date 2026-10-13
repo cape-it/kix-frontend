@@ -11,7 +11,7 @@
     .btn:hover,
     .btn.show {
         color: @secondary-7;
-        background: fade(#000, 5%);
+        background: ~"color-mix(in srgb, #000 5%, transparent)";
     }
 }
 
@@ -23,13 +23,19 @@
         &:hover,
         &.show {
             color: @secondary-7;
-            background: fade(#000, 5%);
+            background: ~"color-mix(in srgb, #000 5%, transparent)";
         }
 
         &::after {
             content: none
         }
     }
+}
+
+.center {
+    display: grid;
+    align-items: center;
+    justify-content: center;
 }
 
 .table-reset-filter {

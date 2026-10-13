@@ -83,8 +83,8 @@ export class ConfigItemVersionLabelProvider extends LabelProvider<Version> {
                 displayValue = await DateTimeUtil.getLocalDateTimeString(displayValue);
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(
-                    property, displayValue ? displayValue : value, translatable
+                displayValue = await super.getDisplayText(
+                    version, property, displayValue ? displayValue : value, translatable
                 );
         }
 

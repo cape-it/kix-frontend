@@ -15,7 +15,8 @@ export class ComponentState extends AbstractComponentState {
 
     public constructor(
         public cell: Cell = null,
-        public isActive: boolean = false
+        public isActive: boolean = false,
+        public title: string = ''
     ) {
         super();
     }

@@ -23,6 +23,7 @@ import { SearchOperator } from '../../search/model/SearchOperator';
 import { ObjectTagLink } from '../model/ObjectTagLink';
 import { ObjectTagLinkProperty } from '../model/ObjectTagLinkProperty';
 import { SysConfigService } from '../../sysconfig/server/SysConfigService';
+import { CheckUtil } from '../../../model/CheckUtil';
 
 export class ObjectTagAPIService extends KIXObjectAPIService {
 
@@ -136,6 +137,13 @@ export class ObjectTagAPIService extends KIXObjectAPIService {
         objectType = types.has(objectType)
             ? types.get(objectType)
             : objectType;
+
+        // The backend declares ObjectTagLink.ObjectID as NUMERIC and rejects every other value with
+        // an error log entry. Non-numeric object ids (e.g. user preference keys) can never match an
+        // object tag link, so skip the lookup instead of provoking a guaranteed backend error.
+        if (!CheckUtil.isNumeric(objectId)) {
+            return [];
+        }
 
         const loadingOptions = new KIXObjectLoadingOptions();
         loadingOptions.filter = [

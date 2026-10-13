@@ -1,4 +1,10 @@
 {
     "extends": "@istanbuljs/nyc-config-typescript",
-    "reporter": "lcov"
+    "reporter": [
+        "cobertura",
+        "html",
+        "lcov",
+        "text-summary"
+    ],
+    "report-dir": "quality/code-coverage"
 }

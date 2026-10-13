@@ -60,7 +60,7 @@ export class GeneralCatalogLabelProvider extends LabelProvider<GeneralCatalogIte
                 );
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue, translatable);
+                displayValue = await super.getDisplayText(generalCatalogItem, property, displayValue, translatable);
         }
 
         if (displayValue) {

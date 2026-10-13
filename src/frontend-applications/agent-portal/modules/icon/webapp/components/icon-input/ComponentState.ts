@@ -14,7 +14,6 @@ export class ComponentState extends FormInputComponentState {
 
     public constructor(
         public icon: string | ObjectIcon = null,
-        public fileUpload: boolean = false,
         public libraryEnabled: boolean = true
     ) {
         super();

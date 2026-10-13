@@ -7,7 +7,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 
-<p><translation-string pattern=input.text/></p>
+<p id="overlay-description"><translation-string pattern=input.text/></p>
 <if(state.decision)>
     <div.confirm-decision>
         <input
@@ -26,7 +26,6 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             key="confirm-cancel-button"
             type="button"
             on-click("closeOverlay", false)
-            title=component.getButtonLabel()
         >
             <span.kix-icon-close aria-hidden="true"/>
             <translation-string pattern=component.getButtonLabel()/>
@@ -35,7 +34,6 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             key="confirm-submit-button"
             type="button"
             on-click("closeOverlay", true)
-            title=component.getButtonLabel(true)
         >
             <span.kix-icon-check aria-hidden="true"/>
             <translation-string pattern=component.getButtonLabel(true)/>

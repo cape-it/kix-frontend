@@ -1,3 +1,12 @@
+/**
+ * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+ * --
+ * This software comes with ABSOLUTELY NO WARRANTY. For details, see
+ * the enclosed file LICENSE for license information (GPL3). If you
+ * did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
+ * --
+ */
+
 /* eslint-disable max-lines-per-function */
 /**
  * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
@@ -50,7 +59,7 @@ export class ArticleViewUtil {
     public static async getArticleHTMLContent(
         token: string, articleId: number, ticketId: number, reduceContent: boolean, resolveInlineCSS: boolean,
         linesCount?: number, prepareInline: boolean = true, relevantOrganisationID?: number,
-        clientRequestId: string = 'ArticleViewUtil'
+        clientRequestId: string = 'ArticleViewUtil', application: string = 'agent-portal'
     ): Promise<string> {
         const loadingOptions = new KIXObjectLoadingOptions();
         loadingOptions.includes.push(ArticleProperty.ATTACHMENTS, ArticleProperty.PLAIN);
@@ -95,7 +104,7 @@ export class ArticleViewUtil {
 
             // ignore kix styling (not needed in placeholder context, where reduce is used)
             if (!reduceContent) {
-                content = HTMLUtil.buildHtmlStructur(content, additionalHeader, isNoteArticle);
+                content = HTMLUtil.buildHtmlStructur(content, additionalHeader, isNoteArticle, application);
             }
         }
         return content;

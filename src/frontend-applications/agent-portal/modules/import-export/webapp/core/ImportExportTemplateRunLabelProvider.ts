@@ -77,7 +77,7 @@ export class ImportExportTemplateRunLabelProvider extends LabelProvider<ImportEx
                 break;
             default:
                 translatable = false;
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue);
+                displayValue = await super.getDisplayText(templateRun, property, displayValue, translatable);
         }
 
         if (translatable && displayValue) {

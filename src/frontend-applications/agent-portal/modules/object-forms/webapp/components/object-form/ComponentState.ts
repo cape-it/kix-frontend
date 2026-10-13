@@ -19,6 +19,7 @@ export class ComponentState extends AbstractComponentState {
         public pages: FormPageConfiguration[] = [],
         public carouselId: string = 'Carousel-' + IdService.generateDateBasedId(),
         public contextInstanceId: string = null,
+        public isButtonBarEnabled: boolean = true
     ) {
         super();
     }

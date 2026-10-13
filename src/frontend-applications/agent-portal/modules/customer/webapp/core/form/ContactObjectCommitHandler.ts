@@ -19,6 +19,12 @@ import { NewContactDialogContext } from '../context/NewContactDialogContext';
 import { KIXObjectService } from '../../../../base-components/webapp/core/KIXObjectService';
 import { OutOfOfficeProperty } from '../../../../user/model/OutOfOfficeProperty';
 import { ContactObjectFormValueMapper } from './ContactObjectFormValueMapper';
+import { AgentService } from '../../../../user/webapp/core/AgentService';
+import { AgentPortalService } from '../../../../agent-portal/webapp/core/AgentPortalService';
+import { FormContext } from '../../../../../model/configuration/FormContext';
+import { UserPreference } from '../../../../user/model/UserPreference';
+import { PersonalSetting } from '../../../../user/model/PersonalSetting';
+import { PersonalSettingsProperty } from '../../../../user/model/PersonalSettingsProperty';
 
 export class ContactObjectCommitHandler extends ObjectCommitHandler<Contact> {
 
@@ -32,9 +38,13 @@ export class ContactObjectCommitHandler extends ObjectCommitHandler<Contact> {
         if (context) {
             context.contactId = Number(id);
         }
+        if (this.objectValueMapper.formContext === FormContext.EDIT) {
+            await this.setHighContrast();
+        }
         return id;
     }
 
+    // eslint-disable-next-line max-lines-per-function
     public async prepareObject(
         contact: Contact, objectValueMapper?: ObjectFormValueMapper, forCommit: boolean = true
     ): Promise<Contact> {
@@ -50,7 +60,7 @@ export class ContactObjectCommitHandler extends ObjectCommitHandler<Contact> {
         }
         // no user permission => delete user data
         // TODO: check also/instead whether changes have been made to the user object
-        else if (!(objectValueMapper as ContactObjectFormValueMapper).hasUserCreatePermission) {
+        else if (!(objectValueMapper as ContactObjectFormValueMapper)?.hasUserCreatePermission) {
             delete newContact.User;
         }
         // user assigned and no context => only update context for user
@@ -118,6 +128,21 @@ export class ContactObjectCommitHandler extends ObjectCommitHandler<Contact> {
 
         if (Array.isArray(substituteFormValue?.value)) {
             newContact.User.OutOfOffice.Substitute = substituteFormValue.value[0];
+        }
+    }
+
+    private async setHighContrast(): Promise<void> {
+        const currentUser = await AgentService.getInstance().getCurrentUser();
+        const contact = this.objectValueMapper?.object as Contact;
+        if (currentUser.ObjectId === contact.AssignedUserID) {
+            const highContrast = contact?.User?.Preferences?.find(
+                (p) => p.ID === PersonalSettingsProperty.HIGH_CONTRAST
+            );
+            if (highContrast) {
+                await AgentPortalService.setHighContrast(Boolean(Number(highContrast.Value)), true);
+
+            }
+
         }
     }
 

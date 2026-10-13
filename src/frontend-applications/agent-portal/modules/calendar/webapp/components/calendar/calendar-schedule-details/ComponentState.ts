@@ -25,6 +25,7 @@ export class ComponentState extends AbstractComponentState {
         public organisation: string = '',
         public ticketNumber: string = '',
         public icon: string | ObjectIcon = null,
+        public iconTooltip: string = null,
         public avatar: ObjectIcon | string = null,
         public initials: string = '',
         public contactTooltip: string = '',

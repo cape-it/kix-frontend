@@ -77,18 +77,6 @@ export class UserObjectFormValue extends SelectObjectFormValue {
             )
         ];
 
-        const ticket = this.objectValueMapper?.object as Ticket;
-
-        const requiredPermission = {
-            Object: KIXObjectType.QUEUE,
-            ObjectID: ticket?.QueueID,
-            Permission: 'WRITE,READ'
-        };
-
-        const query: [string, string][] = [
-            ['requiredPermission', JSON.stringify(requiredPermission)]
-        ];
-
         if (!this.loadingOptions) {
             this.loadingOptions = new KIXObjectLoadingOptions();
         }
@@ -103,7 +91,22 @@ export class UserObjectFormValue extends SelectObjectFormValue {
             this.loadingOptions.filter = filter;
         }
 
-        this.loadingOptions.query = query;
+        const ticket = this.objectValueMapper?.object as Ticket;
+        if (Boolean(Number(ticket?.QueueID))) {
+            const requiredPermission = {
+                Object: KIXObjectType.QUEUE,
+                ObjectID: ticket.QueueID,
+                Permission: 'WRITE,READ'
+            };
+
+            const query: [string, string][] = [
+                ['requiredPermission', JSON.stringify(requiredPermission)]
+            ];
+
+            this.loadingOptions.query = query;
+        } else {
+            this.loadingOptions.query = undefined;
+        }
     }
 
     public async reset(

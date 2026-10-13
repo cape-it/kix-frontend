@@ -30,6 +30,7 @@ import { DynamicField } from '../../../../dynamic-fields/model/DynamicField';
 import { DynamicFieldObjectFormValue } from '../../../../object-forms/model/FormValues/DynamicFieldObjectFormValue';
 import { ArticleLoader } from '../context/ArticleLoader';
 import { Article } from '../../../model/Article';
+import { FormConfigurationObject } from '../../../../object-forms/model/FormConfigurationObject';
 
 export class TicketObjectFormValueMapper extends ObjectFormValueMapper<Ticket> {
 
@@ -108,14 +109,21 @@ export class TicketObjectFormValueMapper extends ObjectFormValueMapper<Ticket> {
         field: FormFieldConfiguration, ticket: Ticket, parentFormValue?: ObjectFormValue
     ): Promise<ObjectFormValue> {
         let formValue: ObjectFormValue;
+
         if (field.property === 'USE_REFERENCED_ATTACHMENTS') {
-            if (field.defaultValue?.value) {
-                const context = ContextService.getInstance().getActiveContext();
-                context?.setAdditionalInformation('USE_REFERENCED_ATTACHMENTS', true);
-            }
+            const value = field.defaultValue?.value;
+
+            const explicitlyDisabled =
+                value === false ||
+                value === 0 ||
+                value === '0';
+
+            const context = ContextService.getInstance().getActiveContext();
+            context?.setAdditionalInformation('USE_REFERENCED_ATTACHMENTS', !explicitlyDisabled);
         } else {
             formValue = await super.mapFormField(field, ticket, parentFormValue);
         }
+
         return formValue;
     }
 
@@ -169,6 +177,52 @@ export class TicketObjectFormValueMapper extends ObjectFormValueMapper<Ticket> {
         }
 
         return formValue as DynamicFieldObjectFormValue;
+    }
+
+    public rememberFieldOrderByLayout(): void {
+        super.rememberFieldOrderByLayout();
+
+        // make sure children position is after parent
+        const channelIndex = this.formFieldOrder.findIndex((o) => o.fieldProperty === ArticleProperty.CHANNEL_ID);
+        if (channelIndex !== -1) {
+            const orderElements: FormConfigurationObject[] = [];
+            [
+                ArticleProperty.CUSTOMER_VISIBLE,
+                ArticleProperty.TO,
+                ArticleProperty.CC,
+                ArticleProperty.BCC,
+                ArticleProperty.ENCRYPT_IF_POSSIBLE,
+                ArticleProperty.SUBJECT,
+                ArticleProperty.BODY,
+                ArticleProperty.ATTACHMENTS
+            ].forEach((p) => {
+                const propIndex = this.formFieldOrder.findIndex((o) => o.fieldProperty === p);
+                if (propIndex !== -1) {
+                    const propOrderElement = this.formFieldOrder.splice(propIndex, 1);
+                    orderElements.push(...propOrderElement);
+                } else {
+                    orderElements.push(new FormConfigurationObject(
+                        null, this.formFieldOrder[channelIndex].pageId, this.formFieldOrder[channelIndex].groupId,
+                        null, p
+                    ));
+                }
+            });
+            this.formFieldOrder.splice(channelIndex + 1, 0, ...orderElements);
+        }
+
+        const stateIndex = this.formFieldOrder.findIndex((o) => o.fieldProperty === TicketProperty.STATE_ID);
+        if (stateIndex !== -1) {
+            const propIndex = this.formFieldOrder.findIndex((o) => o.fieldProperty === TicketProperty.PENDING_TIME);
+            if (propIndex !== -1) {
+                const propOrderElement = this.formFieldOrder.splice(propIndex, 1);
+                this.formFieldOrder.splice(stateIndex + 1, 0, ...propOrderElement);
+            } else {
+                this.formFieldOrder.splice(stateIndex + 1, 0, new FormConfigurationObject(
+                    null, this.formFieldOrder[channelIndex].pageId, this.formFieldOrder[channelIndex].groupId,
+                    null, TicketProperty.PENDING_TIME
+                ));
+            }
+        }
     }
 
 }

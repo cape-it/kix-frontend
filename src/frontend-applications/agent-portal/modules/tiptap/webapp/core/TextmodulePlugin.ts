@@ -79,12 +79,114 @@ function isBlockTag(tag: string): boolean {
     );
 }
 
-function promoteFontFamilyToBlocks(html: string): string {
+function normalizeFontSize(fontSize: string | null): string | null {
+    if (!fontSize) {
+        return null;
+    }
+
+    const trimmed = fontSize.trim();
+
+    if (/^\d+(\.\d+)?$/.test(trimmed)) {
+        return `${trimmed}px`;
+    }
+
+    return trimmed;
+}
+
+function promoteTypographyToTextNodes(html: string): string {
     if (!html) return html;
 
     try {
         const d = document.createElement('div');
         d.innerHTML = html;
+
+        const getInheritedTypography = (
+            node: Node,
+        ): { fontFamily: string | null; fontSize: string | null } => {
+            let fontFamily: string | null = null;
+            let fontSize: string | null = null;
+
+            let current = node.parentElement;
+
+            while (current && current !== d) {
+                const style = current.getAttribute('style') || '';
+
+                if (!fontFamily) {
+                    fontFamily = extractCss(style, 'font-family');
+                }
+
+                if (!fontSize) {
+                    fontSize = extractCss(style, 'font-size');
+                }
+
+                if (fontFamily && fontSize) {
+                    break;
+                }
+
+                current = current.parentElement;
+            }
+
+            return {
+                fontFamily: fontFamily || defaultFontFamily,
+                fontSize: normalizeFontSize(fontSize) || defaultFontSize,
+            };
+        };
+
+        const walker = document.createTreeWalker(d, NodeFilter.SHOW_TEXT);
+        const textNodes: Text[] = [];
+
+        while (walker.nextNode()) {
+            const textNode = walker.currentNode as Text;
+
+            if (!textNode.textContent || !textNode.textContent.trim()) {
+                continue;
+            }
+
+            const parent = textNode.parentElement;
+            if (!parent) {
+                continue;
+            }
+
+            const parentStyle = parent.getAttribute('style') || '';
+            const parentHasFamily = hasCss(parentStyle, 'font-family');
+            const parentHasSize = hasCss(parentStyle, 'font-size');
+
+            if (parentHasFamily && parentHasSize) {
+                continue;
+            }
+
+            textNodes.push(textNode);
+        }
+
+        for (const textNode of textNodes) {
+            const parent = textNode.parentElement;
+            if (!parent) {
+                continue;
+            }
+
+            const parentStyle = parent.getAttribute('style') || '';
+            const typography = getInheritedTypography(textNode);
+
+            const styleParts: string[] = [];
+
+            if (!hasCss(parentStyle, 'font-family') && typography.fontFamily) {
+                styleParts.push(`font-family:${typography.fontFamily.replace(/['"]/g, '')}`);
+            }
+
+            if (!hasCss(parentStyle, 'font-size') && typography.fontSize) {
+                styleParts.push(`font-size:${typography.fontSize}`);
+            }
+
+            if (!styleParts.length) {
+                continue;
+            }
+
+            const span = document.createElement('span');
+            span.setAttribute('style', styleParts.join('; '));
+            span.textContent = textNode.textContent;
+
+            textNode.replaceWith(span);
+        }
 
         const blocks = Array.from(
             d.querySelectorAll<HTMLElement>('p, div, li, td, th, h1, h2, h3, h4, h5, h6'),
@@ -92,25 +194,46 @@ function promoteFontFamilyToBlocks(html: string): string {
 
         for (const block of blocks) {
             const style = block.getAttribute('style') || '';
-            const missingFamily = !hasCss(style, 'font-family');
-            if (!missingFamily) continue;
-
             const hasPayload =
                 (block.textContent || '').trim().length > 0 || !!block.querySelector('img, table');
-            if (!hasPayload) continue;
 
-            let foundFamily: string | null = null;
-            const descendants = Array.from(block.querySelectorAll<HTMLElement>('[style]'));
-            for (const el of descendants) {
-                const s = el.getAttribute('style') || '';
-                const fam = extractCss(s, 'font-family');
-                if (fam) {
-                    foundFamily = fam;
-                    break;
-                }
+            if (!hasPayload) {
+                continue;
             }
 
-            setOrAppendStyle(block, `font-family:${foundFamily || defaultFontFamily}`);
+            if (!hasCss(style, 'font-family')) {
+                let foundFamily: string | null = null;
+                const descendants = Array.from(block.querySelectorAll<HTMLElement>('[style]'));
+
+                for (const el of descendants) {
+                    const s = el.getAttribute('style') || '';
+                    const fam = extractCss(s, 'font-family');
+
+                    if (fam) {
+                        foundFamily = fam;
+                        break;
+                    }
+                }
+
+                setOrAppendStyle(block, `font-family:${foundFamily || defaultFontFamily}`);
+            }
+
+            if (!hasCss(style, 'font-size')) {
+                let foundSize: string | null = null;
+                const descendants = Array.from(block.querySelectorAll<HTMLElement>('[style]'));
+
+                for (const el of descendants) {
+                    const s = el.getAttribute('style') || '';
+                    const size = normalizeFontSize(extractCss(s, 'font-size'));
+
+                    if (size) {
+                        foundSize = size;
+                        break;
+                    }
+                }
+
+                setOrAppendStyle(block, `font-size:${foundSize || defaultFontSize}`);
+            }
         }
 
         return d.innerHTML;
@@ -196,14 +319,14 @@ export class TextmodulePlugin {
 
     public static async prepareTextContent(textmodule: any): Promise<string> {
         const raw = String(textmodule?.content ?? '');
+
         try {
             const placeholderService = await PlaceholderService.getInstance();
             const replaced = await placeholderService.replacePlaceholders(raw, null, textmodule.language, true);
 
             let html = ensureHtml(String(replaced ?? ''));
 
-            html = promoteFontFamilyToBlocks(html);
-
+            html = promoteTypographyToTextNodes(html);
             html = applyDefaultsToOrphanInlineMarks(html);
 
             return html;
@@ -211,7 +334,8 @@ export class TextmodulePlugin {
             console.error('[TextmodulePlugin] Error preparing text content:', e);
 
             let html = ensureHtml(raw);
-            html = promoteFontFamilyToBlocks(html);
+
+            html = promoteTypographyToTextNodes(html);
             html = applyDefaultsToOrphanInlineMarks(html);
 
             return html;

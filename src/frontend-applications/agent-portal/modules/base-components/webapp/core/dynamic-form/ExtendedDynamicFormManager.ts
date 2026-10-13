@@ -19,6 +19,7 @@ import { SearchOperator } from '../../../../search/model/SearchOperator';
 import { FormFieldOption } from '../../../../../model/configuration/FormFieldOption';
 import { KIXObject } from '../../../../../model/kix/KIXObject';
 import { FilterCriteria } from '../../../../../model/FilterCriteria';
+import { KIXObjectType } from '../../../../../model/kix/KIXObjectType';
 
 export abstract class ExtendedDynamicFormManager implements IDynamicFormManager {
     resetValue?: boolean;
@@ -27,6 +28,8 @@ export abstract class ExtendedDynamicFormManager implements IDynamicFormManager 
     public uniqueProperties: boolean;
     public resetOperator?: boolean;
     public useOwnSearch: boolean = null;
+    public fieldInstanceId: string;
+    public allowProperties: Map<KIXObjectType | string, boolean> = new Map();
 
     public async getFieldOptions(): Promise<any[]> {
         return [];
@@ -199,5 +202,13 @@ export abstract class ExtendedDynamicFormManager implements IDynamicFormManager 
     public prepareFilterCriteria(formValue: any): Promise<FilterCriteria | object> {
         return;
     };
+
+    public setAllowProperties(objectType: KIXObjectType | string, allow: boolean): void {
+        return;
+    }
+
+    public isAllowProperties(objectType: KIXObjectType | string): boolean {
+        return;
+    }
 
 }

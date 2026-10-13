@@ -32,8 +32,7 @@ class Component extends AbstractMarkoComponent<ComponentState, SearchContext> {
     public async onMount(): Promise<void> {
         await super.onMount();
         this.state.translations = await TranslationService.createTranslationObject([
-            'Translatable#Title', 'Translatable#Cancel', 'Translatable#Save',
-            'Translatable#Search Title'
+            'Translatable#Cancel', 'Translatable#Save', 'Translatable#Search Title'
         ]);
 
         const cache = this.context?.getSearchCache();
@@ -142,6 +141,7 @@ class Component extends AbstractMarkoComponent<ComponentState, SearchContext> {
         return new Promise((resolve, reject) => {
             const modalArea = document.getElementById('kix-modal-area');
             if (modalArea) {
+                const focusOnCloseElement = document.activeElement;
                 const template = KIXModulesService.getComponentTemplate('search-overwrite-modal');
                 const content = template?.default?.renderSync({
                     searchName,
@@ -149,12 +149,17 @@ class Component extends AbstractMarkoComponent<ComponentState, SearchContext> {
                 });
                 content.appendTo(modalArea);
 
-                const templateModal = new bootstrap.Modal('#search-overwrite-modal', {});
+                const templateModal = new bootstrap.Modal('#search-overwrite-modal', { keyboard: true });
                 templateModal?.show();
 
                 const modalElement = document.getElementById('search-overwrite-modal');
                 modalElement.addEventListener('hidden.bs.modal', (event) => {
                     modalElement?.remove();
+                    if (focusOnCloseElement instanceof HTMLElement) {
+                        if (focusOnCloseElement !== document.activeElement) {
+                            (focusOnCloseElement as any).focus({ focusVisible: true });
+                        }
+                    }
                 });
             }
         });

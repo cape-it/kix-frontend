@@ -92,17 +92,22 @@ export class TreeHandler {
                     }
                     break;
                 case 'Enter':
-                    if (event.preventDefault && event.stopPropagation) {
+                    if (event.preventDefault && event.stopPropagation && this.navigationHandler.findNavigationNode()) {
                         event.preventDefault();
                         event.stopPropagation();
                     }
-                    // TODO: changed (allow also de-select), because spacebar (below) currently not usable
+
                     this.selectNavigationNode();
-                    this.finishListener.forEach((l) => l());
+                    // TODO: changed, because enter would closed on multiselect currently not usefull
+                    if (!this.multiselect) {
+                        this.finishListener.forEach((l) => l());
+                    }
                     break;
-                // case ' ': // TODO: currently deactivated (filter also gets space => new search triggered)
-                //     this.selectNavigationNode();
-                //     break;
+                case ' ': // TODO: currently deactivated (filter also gets space => new search triggered)
+                    if (!this.multiselect) {
+                        this.selectNavigationNode();
+                    }
+                    break;
                 case 'Escape':
                     this.finishListener.forEach((l) => l());
                     if (event.preventDefault && event.stopPropagation) {
@@ -142,7 +147,7 @@ export class TreeHandler {
 
     private selectNavigationNode(keepSelected?: boolean): void {
         const navigationNode = this.navigationHandler.findNavigationNode();
-        if (navigationNode) {
+        if (navigationNode?.selectable) {
             if (navigationNode.selected && !keepSelected) {
                 this.setSelection([navigationNode], false, false, true);
             } else {
@@ -150,6 +155,10 @@ export class TreeHandler {
             }
             this.listener.forEach((l) => l([navigationNode]));
         }
+    }
+
+    public hasNavigationNode(): boolean {
+        return Boolean(this.navigationHandler.findNavigationNode());
     }
 
     public setTree(tree: TreeNode[], filterValue?: string, keepSelection?: boolean, filterSelection?: boolean): void {
@@ -362,8 +371,8 @@ export class TreeHandler {
     }
 
     public destroy(): void {
-        if (this.keyListenerElement) {
-            this.keyListenerElement.removeEventListener('keydown', this.navigationHandler);
+        if (this.keyListenerElement && this.keyListener) {
+            this.keyListenerElement.removeEventListener('keydown', this.keyListener);
         }
     }
 

@@ -62,7 +62,7 @@ export class RoleLabelProvider extends LabelProvider<Role> {
                 displayValue = role.Name;
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue, translatable);
+                displayValue = await super.getDisplayText(role, property, displayValue, translatable);
         }
 
         if (displayValue) {

@@ -1,0 +1,8 @@
+{
+    "taglibImports": [
+        "../../marko.json"
+    ],
+    "tags-dir": [
+        "./components/"
+    ]
+}

@@ -22,8 +22,20 @@
          box-shadow: 0px 0px 9px -3px @secondary-0;
       }
 
-      >.form-control ul li.show-as-invalid {
-         color: @secondary-1
+      >.form-control {
+         &.readonly {
+            background-color: @secondary-3;
+            cursor: not-allowed;
+            ul li.list-group-item {
+               cursor: not-allowed;
+               background-color: @secondary-6;
+               border-color: @secondary-2 !important;
+            }
+         }
+
+         ul li.show-as-invalid {
+            color: @secondary-1
+         }
       }
 
       .select-input-container.readonly {
@@ -43,8 +55,17 @@
 
    .dropdown-menu {
       max-height: 300px;
-      overflow-x: scroll;
+      overflow-x: auto;
       background: @secondary-6;
+
+      >.dropdown-item {
+         &:has(.noFilter) {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            padding: 0;
+         }
+      }
    }
 
    .dropdown-buttons {

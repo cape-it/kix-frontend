@@ -88,6 +88,9 @@ class OverlayComponent extends AbstractMarkoComponent<ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
+
+        const overlay = document.getElementById('overlay');
+        overlay?.setAttribute('aria-describedby', 'overlay-description');
     }
 }
 

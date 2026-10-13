@@ -14,6 +14,7 @@ import { RoutingService } from '../../core/RoutingService';
 import { RoutingConfiguration } from '../../../../../model/configuration/RoutingConfiguration';
 import { KIXObject } from '../../../../../model/kix/KIXObject';
 import { AbstractMarkoComponent } from '../../core/AbstractMarkoComponent';
+import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
     private routingConfiguration: RoutingConfiguration;
@@ -30,6 +31,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         this.routingConfiguration = input.routingConfiguration ? { ...input.routingConfiguration } : null;
         this.objectId = input.objectId || this.routingConfiguration?.replaceObjectId;
         this.object = input.object;
+        this.state.isCellLink = input.isCellLink || false;
+        this.setAriaLabel(input.ariaLabel);
         this.setURL();
     }
 
@@ -59,6 +62,10 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         this.state.loading = false;
     }
 
+    private async setAriaLabel(label: string): Promise<void> {
+        this.state.ariaLabel = label ? await TranslationService.translate(label) : null;
+    }
+
     public onDestroy(): void {
         super.onDestroy();
     }
@@ -80,6 +87,10 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public async linkClicked(event: any): Promise<void> {
+        if (event?.key && event?.key !== 'Enter' && event?.key !== ' ') {
+            return;
+        }
+
         if (event.preventDefault) {
             const target = event.target as HTMLAnchorElement;
             if (target.target === '_blank') {

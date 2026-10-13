@@ -8,38 +8,53 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <if(state.prepared && state.value)>
-    <div.form-control.p-0.border-0>
-        <div.accordion id=state.checklistId>
-            <div.accordion-item class={readonly: state.readonly}>
-                <h2.accordion-header id=`${state.checklistId}-header`>
-                    <button.accordion-button
+    <div class="form-control p-0 border-0">
+        <div id=state.checklistId class="accordion">
+            <div class=[
+                "accordion-item",
+                {
+                    readonly: state.readonly,
+                },
+            ]>
+                <h2 id=`${state.checklistId}-header` class="accordion-header">
+                    <button
                         type="button"
                         data-bs-toggle="collapse"
                         data-bs-target=`#${state.checklistId}-content`
                         aria-expanded="true"
                         aria-controls=`${state.checklistId}-content`
+                        aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
+                        aria-details=`${input.labelId}-description`
+                        aria-invalid=state.isInvalid ? "true" : "false"
+                        class="accordion-button"
                     >
-                        <div.progress.w-100>
-                            <div.progress-bar
+                        <div class="progress w-100">
+                            <div
                                 role="progressbar"
                                 style=`width: ${state.progressValue}%;`
                                 aria-valuenow=state.progressValue
                                 aria-valuemin="0"
                                 aria-valuemax="100"
-                                aria-label=state.translations["Translatable#checklist progress"]
+                                aria-label=(
+                                    state.translations[
+                                        "Translatable#checklist progress"
+                                    ]
+                                )
+                                class="progress-bar"
                             >
                                 ${state.progressValue}%
                             </div>
                         </div>
-                        <span.ms-2.me-2>${state.progressText}</span>
+                        <span class="ms-2 me-2">${state.progressText}</span>
                     </button>
                 </h2>
-                <div.accordion-collapse.collapse.show
+                <div
                     id=`${state.checklistId}-content`
                     aria-labelledby=input.labelId
                     data-bs-parent=`#${state.checklistId}`
+                    class="accordion-collapse collapse show"
                 >
-                    <div.accordion-body>
+                    <div class="accordion-body">
                         <for|item| of=state.value>
                             <checklist-form-item
                                 item=item

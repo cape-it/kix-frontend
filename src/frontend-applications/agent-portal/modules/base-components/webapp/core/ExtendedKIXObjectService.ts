@@ -165,4 +165,9 @@ export abstract class ExtendedKIXObjectService<T extends KIXObject = KIXObject> 
         return null;
     }
 
+    public async prepareParameters(
+        objectType: KIXObjectType | string, object: KIXObject, properties: string[]
+    ): Promise<Array<[string, any]>> {
+        return [];
+    }
 }

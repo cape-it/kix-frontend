@@ -23,8 +23,10 @@ export class ConfigItemSearchContext extends SearchContext {
 
     public getAdditionalInformation(key: string): any {
         if (key === AdditionalContextInformation.OBJECT_DEPENDENCY) {
-            const queueCriterion = this.searchCache?.criteria?.find((c) => c.property === ConfigItemProperty.CLASS_ID);
-            return queueCriterion?.value || [];
+            const classCriterion = this.searchCache?.criteria?.find(
+                (c) => c.property === ConfigItemProperty.CLASS_ID || c.property === 'ClassIDs'
+            );
+            return classCriterion?.value || [];
         }
 
         return super.getAdditionalInformation(key);

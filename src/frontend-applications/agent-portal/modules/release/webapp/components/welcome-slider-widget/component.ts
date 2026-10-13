@@ -16,6 +16,8 @@ import { SliderWidgetConfiguration } from '../../../model/SliderWidgetConfigurat
 import { AgentService } from '../../../../user/webapp/core/AgentService';
 import { ClientStorageService } from '../../../../base-components/webapp/core/ClientStorageService';
 
+type SliderFocusTarget = 'menu' | 'previous' | 'next';
+
 class Component extends AbstractMarkoComponent<ComponentState> {
 
     private sliderImage;
@@ -43,8 +45,12 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         await this.prepareSliderList(currentUser.UserID);
 
         this.state.translations = await TranslationService.createTranslationObject([
-            'Translatable#Welcome to KIX 18', 'Translatable#No, thank you', 'Translatable#Yes, please',
-            'Translatable#Lets go', 'Translatable#previous', 'Translatable#next',
+            'Translatable#Welcome to KIX 18',
+            'Translatable#No, thank you',
+            'Translatable#Yes, please',
+            'Translatable#Let\'s go',
+            'Translatable#previous',
+            'Translatable#next',
             ...this.state.sliderList.map((s) => s.title)
         ]);
 
@@ -53,7 +59,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         this.sliderContent = (this as any).getEl('slider-content');
     }
 
-    public showSlider(index: number): void {
+    public showSlider(index: number, focusTarget?: SliderFocusTarget): void {
         if (index < 0) {
             index = 0;
         } else if (index > this.state.sliderList.length - 1) {
@@ -78,7 +84,48 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             if (this.sliderContent) {
                 this.sliderContent.classList.remove('change-slider');
             }
+
+            if (focusTarget) {
+                setTimeout(() => this.focusSliderControl(focusTarget, index), 0);
+            }
         }, 200);
+    }
+
+    public showSliderFromMenu(index: number): void {
+        this.showSlider(index, 'menu');
+    }
+
+    public sliderMenuButtonKeydown(event: KeyboardEvent, index: number): void {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            event.stopPropagation();
+
+            this.showSlider(index, 'menu');
+        }
+    }
+
+    private focusSliderControl(focusTarget: SliderFocusTarget, index: number): void {
+        let button: HTMLElement;
+
+        if (focusTarget === 'menu') {
+            button = (this as any).getEl(`slider-menu-button-${index}`);
+        } else if (focusTarget === 'previous') {
+            button = (this as any).getEl('slider-previous-button');
+
+            if (!button) {
+                button = (this as any).getEl('slider-next-button');
+            }
+        } else if (focusTarget === 'next') {
+            button = (this as any).getEl('slider-next-button');
+
+            if (!button) {
+                button = (this as any).getEl('slider-previous-button');
+            }
+        }
+
+        if (button) {
+            button.focus();
+        }
     }
 
     public closeReleaseInfos(): void {
@@ -87,13 +134,13 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public previousSlider(): void {
         if (this.state.activeSliderIndex > 0) {
-            this.showSlider(this.state.activeSliderIndex - 1);
+            this.showSlider(this.state.activeSliderIndex - 1, 'previous');
         }
     }
 
     public nextSlider(): void {
-        if (this.state.activeSliderIndex > 0 && this.state.activeSliderIndex < this.state.sliderList.length - 1) {
-            this.showSlider(this.state.activeSliderIndex + 1);
+        if (this.state.activeSliderIndex < this.state.sliderList.length - 1) {
+            this.showSlider(this.state.activeSliderIndex + 1, 'next');
         }
     }
 
@@ -110,6 +157,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             ];
 
             const sliderConfig = this.state.widgetConfiguration.configuration as SliderWidgetConfiguration;
+
             if (sliderConfig && Array.isArray(sliderConfig.sliderList)) {
                 sliderConfig.sliderList.forEach((s) => {
                     if (s && s.title) {
@@ -129,8 +177,13 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public onDestroy(): void {
+        if (this.changeSliderTimeout) {
+            clearTimeout(this.changeSliderTimeout);
+        }
+
         super.onDestroy();
     }
+
 }
 
 module.exports = Component;

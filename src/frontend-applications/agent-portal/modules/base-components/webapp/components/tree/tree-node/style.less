@@ -7,7 +7,7 @@
  * --
  */
 
-@tree-icon-size: .875rem;
+@tree-icon-size: 1rem;
 @tree-node-size: @tree-icon-size;
 @tree-column-gap: .375rem;
 
@@ -38,7 +38,6 @@
         }
 
         >.node-value {
-            .font-size-small();
             color: @secondary-7;
             display: grid;
             grid-auto-columns: max-content;
@@ -46,15 +45,14 @@
             grid-gap: @tree-column-gap;
             align-items: center;
             height: 1.5rem;
+            margin-bottom: .5rem;
 
             [class^="kix-icon-"],
             [class*=" kix-icon-"] {
                 font-size: @tree-node-size;
             }
 
-            margin-bottom: .5rem;
-
-            .node-title {
+            >.node-title {
                 .shorten-text;
             }
         }
@@ -73,24 +71,41 @@
             }
         }
 
-        &:hover:not(.active):not(.show-as-invalid) {
+        &:hover:not(.active):not(.active-parent):not(.show-as-invalid) {
             >.node-value {
                 background: @secondary-5;
             }
         }
 
-        &.active {
+        &.active-parent {
             >.tree-icon {
 
                 [class^="kix-icon-"],
                 [class*=" kix-icon-"] {
-                    background-color: @primary-0;
-                    color: @secondary-6;
+                    background-color:~"color-mix(in srgb, @{primary-2}, #FFF 50%)";
+                    color: @default-dark-font-color;
                 }
             }
 
             >.node-value {
-                color: @primary-0;
+                background-color:~"color-mix(in srgb, @{primary-2}, #FFF 50%)";
+                color: @default-dark-font-color;
+            }
+        }
+
+        &.active:not(.active-parent) {
+            >.tree-icon {
+
+                [class^="kix-icon-"],
+                [class*=" kix-icon-"] {
+                    background-color: @primary-2;
+                    color: @default-light-font-color;
+                }
+            }
+
+            >.node-value {
+                background-color: @primary-2;
+                color: @default-light-font-color;
             }
         }
 
@@ -100,13 +115,12 @@
             }
 
             >.node-value {
-                color: @secondary-1
+                color: @secondary-1;
             }
         }
 
         /* sub tree */
         >.tree-list {
-            margin-left: -@tree-node-size;
             grid-column: 2;
 
             .tree-node {
@@ -133,18 +147,35 @@
                     }
                 }
 
-                &.active {
+                &.active-parent {
+                    >.tree-icon {
+
+                        [class^="kix-icon-"],
+                        [class*=" kix-icon-"] {
+                            background-color:~"color-mix(in srgb, @{primary-2}, #FFF 50%)";
+                            color: @default-dark-font-color;
+                        }
+                    }
+
+                    >.node-value {
+                        background-color:~"color-mix(in srgb, @{primary-2}, #FFF 50%)";
+                        color: @default-dark-font-color;
+                    }
+                }
+
+                &.active:not(.active-parent) {
                     >.tree-icon {
 
                         [class^="kix-icon-"],
                         [class*=" kix-icon-"] {
                             background-color: @primary-2;
-                            color: @secondary-6;
+                            color: @default-light-font-color;
                         }
                     }
 
                     >.node-value {
-                        color: @primary-2;
+                        background-color: @primary-2;
+                        color: @default-light-font-color;
                     }
                 }
             }

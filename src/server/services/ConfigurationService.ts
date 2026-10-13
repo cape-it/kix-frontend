@@ -10,6 +10,10 @@
 import fs from 'fs';
 import path from 'path';
 import { LoggingService } from './LoggingService';
+import { AgentPortalConfiguration } from '../../frontend-applications/agent-portal/model/configuration/AgentPortalConfiguration';
+import { SysConfigService } from '../../frontend-applications/agent-portal/modules/sysconfig/server/SysConfigService';
+import { SysConfigOption } from '../../frontend-applications/agent-portal/modules/sysconfig/model/SysConfigOption';
+import { KIXObjectType } from '../../frontend-applications/agent-portal/model/kix/KIXObjectType';
 
 export class ConfigurationService {
 
@@ -118,6 +122,27 @@ export class ConfigurationService {
             LoggingService.getInstance().info(`[SERVER] READ ENV: ${env} (${process.env[env]})`);
             this.loggedEnv.set(env, true);
         }
+    }
+
+    public static async loadPortalConfiguration(): Promise<AgentPortalConfiguration> {
+        const apiToken = ConfigurationService.getBackendAPIToken();
+
+        const objectResponse = await SysConfigService.getInstance().loadObjects<SysConfigOption>(
+            apiToken, 'ConfigurationService', KIXObjectType.SYS_CONFIG_OPTION,
+            [AgentPortalConfiguration.CONFIGURATION_ID], null, null
+        );
+        let config: AgentPortalConfiguration;
+
+        const option = objectResponse?.objects?.[0];
+        if (typeof option?.Value === 'string') {
+            try {
+                config = JSON.parse(option.Value);
+            } catch (e) {
+                console.error('Could not parse agent portal configuration');
+                console.error(e);
+            }
+        }
+        return config;
     }
 
 }

@@ -22,19 +22,14 @@
         &.navigation-node,
         &:hover {
             >.node-value {
-                background: @secondary-5;
+                outline: @focus-outline;
+                outline-offset: @focus-outline-offset;
             }
         }
 
         &.active {
             >.node-value {
-                background: fade(@tertiary-4, 70%);
-            }
-
-            &:hover {
-                >.node-value {
-                    background: @tertiary-4;
-                }
+                background:~"color-mix(in srgb, @{tertiary-4} 70%, transparent)";
             }
         }
 
@@ -65,6 +60,8 @@
         }
 
         >.node-value {
+            background-color: transparent;
+
             .font-size-small();
             color: @secondary-7;
             display: grid;
@@ -79,7 +76,10 @@
                 font-size: @form-list-tree-node-size;
             }
 
+            margin-right: 3px;
+            margin-top: 1px;
             margin-bottom: .5rem;
+            padding: 1px;
 
             >.overlay-icon {
                 grid-column: 4;
@@ -90,8 +90,7 @@
         }
 
         /* sub tree */
-        >.form-list-tree {
-            margin-left: -@form-list-tree-node-size;
+        >.form-list-tree.sub-tree {
             grid-column: 2;
         }
     }

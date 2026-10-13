@@ -105,6 +105,10 @@ export class FormInstance {
         }
     }
 
+    public containsMacroPages(): boolean {
+        return this.form.pages.some((page) => page.id === 'object-action-form-page-macro');
+    }
+
     public setPossibleValue(property: string, value: FormFieldValue<any>): void {
         this.possibleValues.set(property, value);
         EventService.getInstance().publish(
@@ -435,7 +439,7 @@ export class FormInstance {
         for (const newValue of values) {
             const instanceId = newValue[0];
             const value = newValue[1];
-            if (!this.formFieldValues.has(instanceId)) {
+            if (!this.formFieldValues.get(instanceId)) {
                 this.formFieldValues.set(instanceId, new FormFieldValue(value));
             }
 
@@ -681,14 +685,20 @@ export class FormInstance {
 
             if (this.context) {
                 const key = 'DynamicFormValidationResults-' + field.instanceId;
-                const dynamicFormResults = this.context.getAdditionalInformation(key) || [];
-                dynamicFormResults.forEach((r) => {
-                    if (r.severity === ValidationSeverity.ERROR) {
-                        formFieldValue.valid = false;
-                        formFieldValue.errorMessages.push(r.message);
-                    }
-                });
-                result.push(...dynamicFormResults);
+                const validationResult = (this.context.getAdditionalInformation(key) as ValidationResult[]) || [];
+                validationResult
+                    .filter(
+                        (r, index) => validationResult.findIndex(
+                            (vr) => vr.severity === r.severity && vr.message === r.message
+                        ) === index
+                    )
+                    .forEach((r) => {
+                        if (r.severity === ValidationSeverity.ERROR) {
+                            formFieldValue.valid = false;
+                            formFieldValue.errorMessages.push(r.message);
+                        }
+                    });
+                result.push(...validationResult);
             }
 
             if ((!field.empty || field.asStructure) && field.children && !!field.children.length) {

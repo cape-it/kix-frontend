@@ -50,6 +50,10 @@ class Component extends FormInputComponent<string, ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
+
+        this.state.translations = await TranslationService.createTranslationObject([
+            'Translatable#Show password'
+        ]);
     }
 
     protected async prepareMount(): Promise<void> {

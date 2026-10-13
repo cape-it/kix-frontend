@@ -50,8 +50,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 placeholder="Translatable#Link Type"
             />
         </div>
-        <button.kix-button.submit-button
-            disabled=!state.canSubmit
+        <button
+            class=["kix-button submit-button", {disabled:!state.canSubmit}]
             on-click("submitClicked")
         >
             <span.kix-icon-check aria-hidden="true"/>

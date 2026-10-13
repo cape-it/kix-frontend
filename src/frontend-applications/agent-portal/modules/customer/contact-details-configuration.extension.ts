@@ -52,6 +52,14 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
     public async getDefaultConfiguration(): Promise<IConfiguration[]> {
         const configurations: IConfiguration[] = [];
 
+        const organisationValue = new InformationConfiguration(
+            'object-avatar-label',
+            {
+                property: ContactProperty.PRIMARY_ORGANISATION_ID
+            }
+        );
+        organisationValue.translatable = false;
+
         const contactInfoWidget = new WidgetConfiguration(
             'contact-details-info-widget', 'Contact Info Widget', ConfigurationType.Widget,
             'object-information-card-widget', 'Translatable#Contact Information', [], null,
@@ -94,12 +102,7 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
                                 )
                             ],
                             [
-                                new InformationConfiguration(
-                                    'object-avatar-label',
-                                    {
-                                        property: ContactProperty.PRIMARY_ORGANISATION_ID
-                                    }
-                                ),
+                                organisationValue,
                                 new InformationConfiguration(
                                     'object-avatar-label',
                                     {
@@ -343,7 +346,7 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
                         ]
                     )
                 ]
-            ), false, true, null, false
+            ), false, true, 'kix-icon-man-bubble', false
         );
         configurations.push(contactInfoWidget);
 
@@ -512,7 +515,9 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
                                         ),
                                         new DefaultColumnConfiguration(null, null, null,
                                             'DynamicFields.AffectedAsset', true, false, true, false, 200, true, true,
-                                            true, undefined, true, 'label-list-cell-content'
+                                            true, undefined, true, 'label-list-cell-content',
+                                            undefined, undefined, undefined,
+                                            undefined, undefined, undefined
                                         )
                                     ]
                                 ), null, false
@@ -566,6 +571,7 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
             'contact-details-assigned-config-items-table-widget', 'Assigned Assets', ConfigurationType.TableWidget,
             KIXObjectType.CONFIG_ITEM, null, null, assetTableConfiguration
         );
+        tableWidgetConfiguration.showFilterInBody = true;
 
         const widgetConfiguration = new WidgetConfiguration(
             'contact-details-assigned-config-items-widget', 'Assigned Assets', ConfigurationType.Widget,

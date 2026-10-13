@@ -41,6 +41,7 @@ import { JobTableFactory } from './table/JobTableFactory';
 import { JobMacroActionTableFactory } from './table/JobMacroActionTableFactory';
 import { DebugOptionFieldHandler } from './DebugOptionFieldHandler';
 import { MacroService } from '../../../macro/webapp/core/MacroService';
+import { JobRunCleanUpAction } from './actions/JobRunCleanUpAction';
 
 export class UIModule implements IUIModule {
 
@@ -104,6 +105,8 @@ export class UIModule implements IUIModule {
             undefined, false
         );
         ContextService.getInstance().registerContext(editJobDialogContext);
+
+        ActionFactory.getInstance().registerAction('job-run-cleanup-action', JobRunCleanUpAction);
 
         JobFormService.getInstance().registerJobFormManager(JobTypes.SYNCHRONISATION, new SyncJobFormManager());
     }

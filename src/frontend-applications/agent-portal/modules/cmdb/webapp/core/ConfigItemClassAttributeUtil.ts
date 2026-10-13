@@ -290,5 +290,23 @@ export class ConfigItemClassAttributeUtil {
 
         return null;
     }
+    public static async getPreparedAttributesbyType(type: string, preparedData: any[]): Promise<any[]> {
+        const attributes = [];
+        if (preparedData && preparedData?.length) {
+            for (const data of preparedData) {
+                if (data.Type === type) {
+                    attributes.push(data);
+                }
 
+                if (data?.Sub) {
+                    const subAttribute = await this.getPreparedAttributesbyType(type, data.Sub);
+                    if (subAttribute) {
+                        attributes.push(...subAttribute);
+                    }
+                }
+            };
+        }
+
+        return attributes;
+    }
 }

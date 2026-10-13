@@ -18,6 +18,7 @@ import { ObjectIcon } from '../../../../icon/model/ObjectIcon';
 import { EventService } from '../../core/EventService';
 import { ApplicationEvent } from '../../core/ApplicationEvent';
 import { AbstractMarkoComponent } from '../../core/AbstractMarkoComponent';
+import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
     private listenerId: string;
@@ -52,6 +53,14 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
+
+        this.state.translations = await TranslationService.createTranslationObject([
+            'Translatable#Hint', 'Translatable#Hint overlay for', 'Translatable#Opens a hint overlay', 'Translatable#Opens an overlay'
+        ]);
+
+        this.state.ariaLabel = this.isHintOverlay ? this.state.translations['Translatable#Hint overlay for'] + ' ' + this.title : this.title;
+        this.state.ariaDescription = this.isHintOverlay ? this.state.translations['Translatable#Opens a hint overlay'] : this.state.translations['Translatable#Opens an overlay'];
+
         this.listenerId = IdService.generateDateBasedId('icon-');
         OverlayService.getInstance().registerOverlayListener(this.listenerId, this);
     }
@@ -64,6 +73,13 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public showOverlay(event: any): void {
+        if (
+            event.key
+            && event.key !== 'Enter'
+            && event.key !== ' '
+        ) {
+            return;
+        }
         if (event) {
             event.stopPropagation();
             event.preventDefault();
@@ -81,9 +97,27 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                     event.target.getBoundingClientRect().top
                 ],
                 this.listenerId,
-                this.large
+                this.large,
+                null,
+                null,
+                null,
+                null,
+                this.isKeyboardTriggered(event)
             );
         }
+    }
+
+    private isKeyboardTriggered(event?: UIEvent): boolean {
+        if (!event) {
+            return true;
+        }
+        if (event instanceof KeyboardEvent) {
+            return true;
+        }
+        if (event instanceof MouseEvent) {
+            return event.detail === 0; // Enter/Space auf Button => detail 0
+        }
+        return false;
     }
 
     public getOverlayClasses(): string {

@@ -107,7 +107,7 @@ export class PermissionLabelProvider extends LabelProvider<Permission> {
                 }
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue, translatable);
+                displayValue = await super.getDisplayText(permission, property, displayValue, translatable);
         }
 
         if (displayValue) {

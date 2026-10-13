@@ -41,6 +41,10 @@ import { KIXObjectSpecificLoadingOptions } from './KIXObjectSpecificLoadingOptio
 import { WidgetService } from '../modules/base-components/webapp/core/WidgetService';
 import { LoadingOptionsUtil } from './LoadingOptionsUtil';
 import { ApplicationEvent } from '../modules/base-components/webapp/core/ApplicationEvent';
+import { BrowserUtil } from '../modules/base-components/webapp/core/BrowserUtil';
+import { KIXObjectProperty } from './kix/KIXObjectProperty';
+import { CalendarConfiguration } from '../modules/calendar/webapp/core/CalendarConfiguration';
+import { ConfigurationType } from './configuration/ConfigurationType';
 
 export abstract class Context {
 
@@ -48,7 +52,6 @@ export abstract class Context {
 
     public explorerMinimizedStates: Map<string, boolean> = new Map();
     public explorerBarExpanded: boolean = true;
-    public openSidebarWidgets: string[] = [];
 
     public contextId: string;
 
@@ -148,6 +151,16 @@ export abstract class Context {
         return objectType;
     }
 
+    public async canRemove(): Promise<boolean> {
+        let canRemove = true;
+
+        for (const ext of this.contextExtensions) {
+            canRemove = canRemove && await ext.canRemove(this);
+        }
+
+        return canRemove;
+    }
+
     public async destroy(): Promise<void> {
         EventService.getInstance().unsubscribe(ContextEvents.CONTEXT_UPDATE_REQUIRED, this.contextEventSubscriber);
         EventService.getInstance().unsubscribe(ContextEvents.CONTEXT_USER_WIDGETS_CHANGED, this.contextEventSubscriber);
@@ -190,8 +203,7 @@ export abstract class Context {
                     data?.instanceId === this.instanceId;
                 if (contextUpdateRequired) {
                     this.refreshRequired = true;
-                    this.autoRefreshContent();
-
+                    this.resetAutoRefresh();
                     this.deleteObjectLists();
                 }
             },
@@ -312,23 +324,6 @@ export abstract class Context {
 
     public setConfiguration(configuration: ContextConfiguration): void {
         this.configuration = configuration;
-        this.openSidebarWidgets = [
-            ...this.configuration.explorer.map((s) => s.instanceId),
-            ...this.configuration.sidebars.map((s) => s.instanceId)
-        ];
-        if (this.openSidebarWidgets.length) {
-            this.filterSidebarWidgetsByPreference();
-        }
-    }
-
-    private filterSidebarWidgetsByPreference(left: boolean = false): void {
-        const opendedSidebarsOption = ClientStorageService.getOption(`${this.configuration.id}-context-open-sidebar-widgets`);
-        if (opendedSidebarsOption || opendedSidebarsOption === '') {
-            const shownSidebarsInPreference = opendedSidebarsOption.split('###');
-            this.openSidebarWidgets = this.openSidebarWidgets.filter(
-                (s) => shownSidebarsInPreference.some((sP) => sP === s)
-            );
-        }
     }
 
     public setAdditionalInformation(key: string, value: any): void {
@@ -461,7 +456,13 @@ export abstract class Context {
         let sidebarsLeft = this.configuration.explorer;
 
         if (show && sidebarsLeft) {
-            sidebarsLeft = sidebarsLeft.filter((sb) => this.openSidebarWidgets.some((s) => sb.instanceId === s));
+            sidebarsLeft = sidebarsLeft.filter((sb) => {
+                const storedMinimized = ClientStorageService.getOption(`${sb.instanceId}-minimized`);
+                if (typeof storedMinimized !== 'undefined' && storedMinimized !== null) {
+                    return !BrowserUtil.isBooleanTrue(storedMinimized);
+                }
+                return !sb.configuration.minimized;
+            });
         }
 
         const allowedWidgets = await this.filterAllowedWidgets(sidebarsLeft);
@@ -472,14 +473,20 @@ export abstract class Context {
         let sidebarsRight = this.configuration.sidebars;
 
         if (show && sidebarsRight) {
-            sidebarsRight = sidebarsRight.filter((sb) => this.openSidebarWidgets.some((s) => sb.instanceId === s));
+            sidebarsRight = sidebarsRight.filter((sb) => {
+                const storedMinimized = ClientStorageService.getOption(`${sb.instanceId}-minimized`);
+                if (typeof storedMinimized !== 'undefined' && storedMinimized !== null) {
+                    return !BrowserUtil.isBooleanTrue(storedMinimized);
+                }
+                return !sb.configuration.minimized;
+            });
         }
 
         const allowedWidgets = await this.filterAllowedWidgets(sidebarsRight);
         return allowedWidgets;
     }
 
-    private async filterAllowedWidgets(widgets: ConfiguredWidget[]): Promise<ConfiguredWidget[]> {
+    private async filterAllowedWidgets(widgets: ConfiguredWidget[] = []): Promise<ConfiguredWidget[]> {
         const allowedWidgets: ConfiguredWidget[] = [];
         for (const widget of widgets) {
             let allowedPermissions = true;
@@ -554,35 +561,6 @@ export abstract class Context {
         });
 
         return widgets;
-    }
-
-    public toggleSidebarWidget(instanceId: string): void {
-        if (instanceId) {
-            let sidebar = this.configuration.sidebars.find((s) => s.instanceId === instanceId);
-            if (!sidebar) {
-                sidebar = this.configuration.explorer.find((s) => s.instanceId === instanceId);
-            }
-            if (sidebar) {
-                const index = this.openSidebarWidgets.findIndex((s) => s === instanceId);
-                if (index !== -1) {
-                    this.openSidebarWidgets.splice(index, 1);
-                } else {
-                    this.openSidebarWidgets.push(instanceId);
-                }
-                this.setShownSidebarPreference();
-            }
-        }
-    }
-
-    private setShownSidebarPreference(): void {
-        ClientStorageService.setOption(
-            `${this.configuration.id}-context-open-sidebar-widgets`,
-            this.openSidebarWidgets ? this.openSidebarWidgets.map((s) => s).join('###') : ''
-        );
-    }
-
-    public isSidebarWidgetOpen(instanceId: string): boolean {
-        return this.openSidebarWidgets.some((s) => s === instanceId);
     }
 
     public toggleSidebar(open: boolean = false, left: boolean = false, setOption: boolean = true): void {
@@ -828,6 +806,41 @@ export abstract class Context {
         return contextId === this.descriptor.contextId && objectId === contextObjectId;
     }
 
+    public async prepareDynamicFieldFilter(
+        instanceId?: string
+    ): Promise<string[]> {
+        let widget = null;
+        let dynamicFields: string[] = [];
+        if (!instanceId) {
+            widget = await this.getContent();
+            if (Array.isArray(widget) && widget.length) {
+                widget = widget[0].configuration;
+            }
+        }
+        else {
+            widget = await this.getWidgetConfiguration(instanceId);
+        }
+
+        if (widget) {
+            if (widget?.configuration?.type === ConfigurationType.TableWidget) {
+                const table = widget?.configuration?.configuration as TableConfiguration;
+                const columns = table?.tableColumns?.filter((c) => !!KIXObjectService.getDynamicFieldName(c.property));
+                if (Array.isArray(columns) && columns?.length) {
+                    dynamicFields = columns.map((c) => KIXObjectService.getDynamicFieldName(c.property));
+                }
+            }
+            else {
+                for (const extension of this.contextExtensions) {
+                    const dfNames = await extension.getDynamicFieldFilters(widget?.configuration);
+                    if (Array.isArray(dfNames) && dfNames?.length) {
+                        dynamicFields.push(...dfNames);
+                    }
+                }
+            }
+        }
+        return dynamicFields;
+    }
+
     public async prepareContextLoadingOptions(
         type: KIXObjectType | string, loadingOptions: KIXObjectLoadingOptions
     ): Promise<KIXObjectLoadingOptions> {
@@ -876,6 +889,16 @@ export abstract class Context {
 
         const additionalIncludes = this.getAdditionalInformation(AdditionalContextInformation.INCLUDES) || [];
         loadingOptions.includes.push(...additionalIncludes);
+
+        const dynamicFieldList: string[] = this.getAdditionalInformation(
+            AdditionalContextInformation.DYNAMIC_FIELD_FILTER
+        ) || null;
+        if (Array.isArray(dynamicFieldList) && dynamicFieldList?.length) {
+            loadingOptions.query.push(
+                [AdditionalContextInformation.DYNAMIC_FIELD_FILTER, JSON.stringify(dynamicFieldList)]
+            );
+            loadingOptions.includes.push(KIXObjectProperty.DYNAMIC_FIELDS);
+        }
 
         return loadingOptions;
     }
@@ -1053,8 +1076,10 @@ export abstract class Context {
     }
 
     public autoRefreshContent(): void {
+        const isConfigmode = this.getAdditionalInformation(AdditionalContextInformation.CONFIGURATION_MODE);
         if (
-            ContextService.getInstance().isBrowserTabActive()
+            !BrowserUtil.isBooleanTrue(isConfigmode)
+            && ContextService.getInstance().isBrowserTabActive()
             && ContextService.getInstance().getActiveContext().instanceId === this.instanceId
             && this.autoRefreshAllowed
             && this.refreshRequired
@@ -1063,6 +1088,10 @@ export abstract class Context {
                 ApplicationEvent.REFRESH_CONTENT, this.instanceId
             );
         }
+    }
+
+    public isRefreshRequired(): boolean {
+        return this.refreshRequired;
     }
 
 }

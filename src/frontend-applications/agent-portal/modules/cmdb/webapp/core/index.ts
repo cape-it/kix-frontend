@@ -29,3 +29,4 @@ export { ConfigItemDialogUtil } from './ConfigItemDialogUtil';
 export { UIModule as CMDBAdminUIModule } from './CMDBAdminUIModule';
 export { UIModule as CMDBEditUIModule } from './CMDBEditUIModule';
 export { UIModule as CMDBReadUIModule } from './CMDBReadUIModule';
+export { UIModule as CMDBUIModule } from './CMDBUIModule';

@@ -242,9 +242,11 @@ export class Component extends AbstractMarkoComponent<ComponentState, TicketDeta
         super.registerEventSubscriber(
             async function (data: any, eventId: string): Promise<void> {
                 if (eventId === 'TOGGLE_ARTICLE' && data.articleId === this.articleId) {
-                    this.state.articleExpanded = data.expanded;
-                    if (this.state.articleExpanded) {
+                    if (data.expanded) {
+                        this.toggleArticle(true);
+                    } else {
                         this.toggleArticleContent();
+                        this.state.articleExpanded = false;
                     }
                 }
                 if (eventId === TicketEvent.MARK_TICKET_AS_SEEN && this.state.article.TicketID === data) {
@@ -261,7 +263,7 @@ export class Component extends AbstractMarkoComponent<ComponentState, TicketDeta
     private filterAttachments(): void {
         this.state.articleAttachments = this.detailedArticle?.getAttachments(
             this.state.showAllAttachments
-        );
+        ) || [];
     }
 
     public doNotToggleArticle(): void {

@@ -21,44 +21,40 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <div class=(
         input.before ? "form-page-menu-before" : "form-page-menu-after"
     )>
-        <div
-            class=[
-                "kix-icon-nook-left",
-                {
-                    "dead-end": !state.activePageIndex,
-                },
-            ]
+        <button
+            class="kix-icon-nook-left form-page-menu-arrow"
             title=(
                 state.activePageIndex
                     ? state.translations["Translatable#Previous"]
                     : ""
             )
+            aria-label=(state.translations["Translatable#Previous"])
+            disabled=(!state.activePageIndex ? true : false)
             on-click("showPage", state.activePageIndex - 1)
         />
         <for|page, index| of=state.pages>
-            <span
-                class={
-                    active: index === state.activePageIndex,
-                }
+            <button
+                class=[
+                    "form-page-menu-circle", {
+                        "active": index === state.activePageIndex,
+                    }
+                ]
                 title=(state.translations[page.name])
+                aria-label=(state.translations[page.name])
+                aria-current=(index === state.activePageIndex ? "page" : "false")
                 on-click("showPage", index)
             />
         </for>
-        <div
-            class=[
-                "kix-icon-nook-right",
-                {
-                    "dead-end":
-                        state.activePageIndex &&
-                        state.pages.length - 1 === state.activePageIndex,
-                },
-            ]
+        <button
+            class="kix-icon-nook-right form-page-menu-arrow"
             title=(
                 !isNaN(state.activePageIndex) &&
                 state.pages.length - 1 !== state.activePageIndex
                     ? state.translations["Translatable#Next"]
                     : ""
             )
+            aria-label=(state.translations["Translatable#Next"])
+            disabled=(state.activePageIndex && state.pages.length - 1 === state.activePageIndex ? true : false)
             on-click("showPage", state.activePageIndex + 1)
         />
     </div>

@@ -8,13 +8,13 @@
  */
 
 import { ContextMode } from '../../../../../../../model/ContextMode';
-import { AbstractMarkoComponent } from '../../../../../../base-components/webapp/core/AbstractMarkoComponent';
+import { ContextMenuStateComponent } from '../../../../../../base-components/webapp/core/ContextMenuStateComponent';
 import { ContextService } from '../../../../../../base-components/webapp/core/ContextService';
 import { ObjectIcon } from '../../../../../../icon/model/ObjectIcon';
 import { TranslationService } from '../../../../../../translation/webapp/core/TranslationService';
 import { ComponentState } from './ComponentState';
 
-class Component extends AbstractMarkoComponent<ComponentState> {
+class Component extends ContextMenuStateComponent<ComponentState> {
 
     public onCreate(input: any): void {
         super.onCreate(input);
@@ -23,7 +23,11 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
-        this.state.title = await TranslationService.translate('Translatable#Search menu');
+
+        this.state.translations = await TranslationService.createTranslationObject([
+            this.state.title, this.state.description
+        ]);
+
         const descriptors = ContextService.getInstance().getContextDescriptors(ContextMode.SEARCH);
         this.state.canShow = Array.isArray(descriptors) && descriptors.length > 0;
         for (const cd of descriptors) {
@@ -31,16 +35,35 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             this.state.values.push([cd.contextId, displayText, cd.icon]);
         }
         (this as any).setStateDirty('values');
+        super.initNavigation(false);
     }
 
     public onDestroy(): void {
         super.onDestroy();
     }
 
-    public valueClicked(value: [string, string, string | ObjectIcon]): void {
+    public valueClicked(value: [string, string, string | ObjectIcon], event: any): void {
+        if (event?.key && event?.key !== 'Enter') {
+            return;
+        }
         ContextService.getInstance().setActiveContext(value[0]);
     }
-
+    public valueByKey(event: any): void {
+        const menu: HTMLElement = (this as any).getEl(`${this.state.tagPrefix}-list`);
+        if (
+            event?.key === 'Enter'
+            && menu?.ariaActiveDescendantElement
+        ) {
+            const contextId = menu.ariaActiveDescendantElement.id.replace('appSearch-', '');
+            const value = this.state.values.find(
+                (v) => v[0] === contextId
+            );
+            menu.setAttribute('aria-activedescendant', '');
+            if (value) {
+                this.valueClicked(value, event);
+            }
+        }
+    }
 
     public onInput(input: any): void {
         super.onInput(input);

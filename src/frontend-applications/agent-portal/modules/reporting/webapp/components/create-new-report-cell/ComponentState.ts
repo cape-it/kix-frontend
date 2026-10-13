@@ -12,7 +12,8 @@ import { AbstractComponentState } from '../../../../base-components/webapp/core/
 export class ComponentState extends AbstractComponentState {
 
     public constructor(
-        public show: boolean = false
+        public show: boolean = false,
+        public title: string = ''
     ) {
         super();
     }

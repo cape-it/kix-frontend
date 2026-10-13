@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -12,6 +12,7 @@ import { LoggingService } from '../../../server/services/LoggingService';
 
 export class HTMLUtil {
 
+    // eslint-disable-next-line max-lines-per-function
     public static sanitizeContent(
         content: string, prepareLinkTargets?: boolean, prepareFigures?: boolean
     ): any {
@@ -96,20 +97,19 @@ export class HTMLUtil {
             ? ConfigurationService.getEnvString('BASE_ROUTE_SSP') || ''
             : ConfigurationService.getEnvString('BASE_ROUTE') || '';
 
-
         return `
-                    <!DOCTYPE html>
-                    <html>
-                        <head>
-                            ${additionalHeader.join('\n')}
-                            ${isNoteArticle ? `<link rel="stylesheet" href="${baseRoute}/static/applications/application/lasso-less.css">` : ''}
-                            ${isNoteArticle ? `<link rel="stylesheet" href="${baseRoute}/static/article.css">` : ''}
-                        </head>
-                        <body>
-                            ${content}
-                        </body>
-                    </html>
-                `;
+            <!DOCTYPE html>
+            <html>
+                <head>
+                    ${additionalHeader.join('\n')}
+                    ${isNoteArticle ? `<link rel="stylesheet" href="${baseRoute}/static/applications/application/lasso-less.css">` : ''}
+                    ${isNoteArticle ? `<link rel="stylesheet" href="${baseRoute}/static/article.css">` : ''}
+                </head>
+                <body>
+                    ${content}
+                </body>
+            </html>
+        `;
     }
 
 }

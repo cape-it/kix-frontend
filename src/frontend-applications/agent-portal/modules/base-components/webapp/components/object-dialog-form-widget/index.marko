@@ -12,9 +12,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         contextInstanceId=input.contextInstanceId
         instanceId=state.instanceId
         title=state.title
-        icon=state.icon>
+        icon=state.icon
+    >
         <@content>
-            <main-form/>
+            <main-form contextInstanceId=input.contextInstanceId/>
         </@content>
     </widget>
 </if>

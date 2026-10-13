@@ -14,7 +14,9 @@ export class ComponentState extends AbstractComponentState {
 
     public constructor(
         public chartId: string = IdService.generateDateBasedId(),
-        public loading: boolean = false
+        public loading: boolean = false,
+        public altDescription: string = '',
+        public label: string = ''
     ) {
         super();
     }

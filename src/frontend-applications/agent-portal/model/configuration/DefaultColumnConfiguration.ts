@@ -39,7 +39,7 @@ export class DefaultColumnConfiguration implements IColumnConfiguration {
         public useObjectServiceForFilter: boolean = false,
         public valid: boolean = true,
         public rtl: boolean = false,
-        public noLink?: boolean
+        public asLink?: boolean
     ) {
     }
 }

@@ -10,6 +10,7 @@
 import { TreeNodeProperty } from './TreeNodeProperty';
 import { ObjectIcon } from '../../../../icon/model/ObjectIcon';
 import { OverlayIcon } from '../OverlayIcon';
+import { ModalDescriptor } from '../../../../modal/model/ModalDescriptor';
 
 export class TreeNode {
     LabelService: any;
@@ -33,6 +34,7 @@ export class TreeNode {
         public selected: boolean = false,
         public showAsInvalid: boolean = !selectable,
         public rank: number = null,
-        public overlay: OverlayIcon = null
+        public overlay: OverlayIcon = null,
+        public modalDescriptor: ModalDescriptor = null
     ) { }
 }

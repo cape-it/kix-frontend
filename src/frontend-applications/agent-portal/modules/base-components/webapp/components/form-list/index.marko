@@ -7,7 +7,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
 
-<div key=state.listId on-click("setKeepExpanded") class="form-list">
+<div
+    key=state.listId
+    on-click("setKeepExpanded")
+    class="form-list"
+    >
     <if(input.loading)>
         <loading-spinner/>
     </if>
@@ -23,52 +27,96 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                         readonly: state.readonly,
                     },
                 ]
-                key="form-list-input-container-" + state.listId>
-                // wrong aria-role (placeholder, so aria-label is accepted), html needs to be modified
+                key="form-list-input-container-" + state.listId
+            >
+            <if(input.labelId)>
                 <div
                     tabindex="0"
-                    on-focus("focus")
-                    key="form-list-selected-nodes-" + state.listId
+                    role="combobox"
+                    on-click("focus")
+                    on-keydown("pressedKey")
+                    key="form-list-selected-nodes"
+                    id="form-list-selected-nodes-" + state.listId
                     title=state.placeholder
-                    role="textbox"
                     aria-labelledby=input.labelId
-                    aria-label=input.label
+                    aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
+                    aria-activedescendant=null
+                    aria-invalid=(state.invalid ? "true" : "false")
+                    aria-controls="value-list-" + state.treeId
+                    aria-expanded=state.expanded ? "true" : "false"
+                    aria-haspopup="listbox"
                     class="selected-nodes">
                     <dropdown-selected-nodes-list
                         treeId=state.treeId
                         canRemoveNode=state.removeNodes
                         placeholder=state.placeholder
-                        invalid=state.invalid/>
+                        invalid=state.invalid
+                    />
                 </div>
+            </if>
+            <else>
+                 <div
+                    tabindex="0"
+                    role="combobox"
+                    on-click("focus")
+                    on-keydown("pressedKey")
+                    key="form-list-selected-nodes"
+                    id="form-list-selected-nodes-" + state.listId
+                    title=state.placeholder
+                    aria-label=input.label
+                    aria-controls="value-list-" + state.treeId
+                    aria-expanded=state.expanded ? "true" : "false"
+                    aria-haspopup="listbox"
+                    class="selected-nodes">
+                    <dropdown-selected-nodes-list
+                        treeId=state.treeId
+                        canRemoveNode=state.removeNodes
+                        placeholder=state.placeholder
+                        invalid=state.invalid
+                    />
+                </div>
+            </else>
                 <div class="form-input-control-list">
                     <dropdown-action-list actions=state.actions/>
                     <span
                         on-click("toggleList", true)
-                        class="form-list-button kix-icon-sort-down"/>
+                        class="form-list-button kix-icon-sort-down"
+                        aria-hidden="true"
+                    />
                 </div>
             </div>
             <if(state.expanded)>
                 <div
                     style=state.treeStyle
+                    id="value-list-" + state.treeId
                     key="value-list-" + state.treeId
-                    class="value-list">
+                    class="value-list"
+                    tabindex="-1"
+                >
                     <dropdown-filter
                         autocompleteConfiguration=input.autoCompleteConfiguration
                         autocompleteSearchCallback=input.searchCallback
                         treeId=state.treeId
                         freeText=input.freeText
                         labelId=input.labelId
+                        key="form-list-input-" + state.listId
                         filterByTree=input.filterByTree
-                        key="form-list-input-" + state.listId/>
+                        on-keydown("tabPressed")
+                    />
                     <form-list-tree
                         key=state.treeId
                         treeId=state.treeId
-                        tabIndex=-1/>
+                        tabIndex=-1
+                        focusField="form-list-selected-nodes-" + state.listId
+                        multiselectable=state.multiselect
+                    />
                     <if(state.multiselect && !input.hideSubmitButton)>
                         <dropdown-button-bar
+                            listId="form-list-selected-nodes-" + state.listId
                             treeId=state.treeId
                             on-submit("submitClicked")
-                            key="buttonbar" + state.listId/>
+                            key="buttonbar" + state.listId
+                        />
                     </if>
                 </div>
             </if>

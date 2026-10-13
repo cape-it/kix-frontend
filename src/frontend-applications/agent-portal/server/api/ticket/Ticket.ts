@@ -16,7 +16,9 @@ import { CheckUtil } from '../../../model/CheckUtil';
 import { ArticleViewUtil } from '../../../modules/ticket/server/ArticleViewUtil';
 import path from 'path';
 import { routeConfiguration } from '../../routes/FastifyAuthentication';
+import { loadArticleZipAttachmentSchema, setArticleSeenFlagSchema } from './TicketSchema';
 
+// eslint-disable-next-line max-lines-per-function
 async function routes(fastify: FastifyInstance, options): Promise<void> {
     const articleAttachmentOpts: RouteShorthandOptions = {
         schema: {
@@ -29,13 +31,25 @@ async function routes(fastify: FastifyInstance, options): Promise<void> {
             }
         }
     };
-    fastify.get('/tickets/:ticketId/articles/:articleId', getArticlePage);
     fastify.get(
-        '/tickets/:ticketId/articles/:articleId/:attachmentIds', routeConfiguration(fastify, articleAttachmentOpts),
+        '/tickets/:ticketId/articles/:articleId',
+        getArticlePage
+    );
+    fastify.get(
+        '/tickets/:ticketId/articles/:articleId/:attachmentIds',
+        routeConfiguration(fastify, articleAttachmentOpts),
         loadArticleAttachments
     );
-    fastify.get('/tickets/:ticketId/articles/:articleId/zip', routeConfiguration(fastify), loadArticleZipAttachment);
-    fastify.post('/tickets/:ticketId/articles/:articleId/seen', routeConfiguration(fastify), setArticleSeenFlag);
+    fastify.get(
+        '/tickets/:ticketId/articles/:articleId/zip',
+        routeConfiguration(fastify),
+        loadArticleZipAttachment
+    );
+    fastify.post(
+        '/tickets/:ticketId/articles/:articleId/seen',
+        routeConfiguration(fastify),
+        setArticleSeenFlag
+    );
 }
 
 async function getArticlePage(req: FastifyRequest, reply: FastifyReply): Promise<void> {
@@ -55,7 +69,7 @@ async function getArticlePage(req: FastifyRequest, reply: FastifyReply): Promise
     const content = await ArticleViewUtil.getArticleHTMLContent(
         token, articleId, ticketId, reduceContent === 'true',
         Number(resolveInlineCSS) === 1, linesCount, prepareInline === 'true',
-        RelevantOrganisationID, profileRequestId
+        RelevantOrganisationID, profileRequestId, application
     );
 
     return (reply as any).marko(template, { content: content });

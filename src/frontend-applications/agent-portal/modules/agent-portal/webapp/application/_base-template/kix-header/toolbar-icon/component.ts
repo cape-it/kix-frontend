@@ -34,8 +34,15 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         super.onDestroy();
     }
 
-    public showMobileToolbar(): void {
-        EventService.getInstance().publish(MobileShowEvent.SHOW_MOBILE, MobileShowEventData.SHOW_TOOLBAR);
+    public showMobileToolbar(event: KeyboardEvent | MouseEvent): void {
+        if (event instanceof KeyboardEvent) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                EventService.getInstance().publish(MobileShowEvent.SHOW_MOBILE, MobileShowEventData.SHOW_TOOLBAR);
+            }
+        } else if (event instanceof MouseEvent && event.button === 0) {
+            EventService.getInstance().publish(MobileShowEvent.SHOW_MOBILE, MobileShowEventData.SHOW_TOOLBAR);
+        }
     }
 
     public onInput(input: any): void {

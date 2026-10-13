@@ -12,11 +12,13 @@ import { ComponentState } from './ComponentState';
 import { TreeHandler, TreeService, TreeNode } from '../../../core/tree';
 import { IdService } from '../../../../../../model/IdService';
 import { BrowserUtil } from '../../../../../../modules/base-components/webapp/core/BrowserUtil';
+import { TranslationService } from '../../../../../translation/webapp/core/TranslationService';
 
 class TreeNodeComponent {
 
     private state: ComponentState;
     private treeId: string;
+    private focusField: string;
     private treeHandler: TreeHandler;
 
     public onCreate(input: any): void {
@@ -26,6 +28,7 @@ class TreeNodeComponent {
     public onInput(input: ComponentInput): void {
         this.state.node = input.node;
         this.treeId = input.treeId;
+        this.focusField = input?.focusField;
     }
 
     public async onMount(): Promise<void> {
@@ -34,12 +37,28 @@ class TreeNodeComponent {
         this.treeHandler.registerListener(
             IdService.generateDateBasedId('tree-node'), (nodes: TreeNode[]) => (this as any).setStateDirty()
         );
+
+        this.state.translations = await TranslationService.createTranslationObject(
+            [this.state.description]
+        );
+
+        this.hasChildren();
     }
 
     public onUpdate(): void {
         const element = (this as any).getEl(this.state.nodeId);
-        if (element && this.state.node.navigationNode) {
-            BrowserUtil.scrollIntoViewIfNeeded(element);
+        if (element) {
+            if (this.state.node.navigationNode) {
+                BrowserUtil.scrollIntoViewIfNeeded(element);
+                const parentElement = document.getElementById(this.focusField);
+                const inputElement = document.getElementById('form-list-input-' + this.treeId);
+                if (parentElement) {
+                    parentElement.setAttribute('aria-activedescendant', this.state.nodeId);
+                }
+                if (inputElement) {
+                    inputElement.setAttribute('aria-activedescendant', this.state.nodeId);
+                }
+            }
         }
     }
 
@@ -47,8 +66,8 @@ class TreeNodeComponent {
         this.state.node = null;
     }
 
-    public hasChildren(): boolean {
-        return (this.state.node.children && this.state.node.children.length > 0);
+    public hasChildren(): void {
+        this.state.hasChildren = (this.state.node.children && this.state.node.children.length > 0);
     }
 
     public getLabel(): string {

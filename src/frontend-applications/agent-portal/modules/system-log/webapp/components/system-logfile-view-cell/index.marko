@@ -8,5 +8,12 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <if(state.canShow)>
-    <span.kix-icon-eye title=state.title on-click("showLogViewer")/>
+    <span.kix-icon-eye
+        role="button"
+        tabindex=0
+        title=state.title
+        aria-label=state.title
+        on-click("showLogViewer")
+        on-keydown("showLogViewer")
+    />
 </if>

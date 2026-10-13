@@ -17,7 +17,8 @@ export class ComponentState extends AbstractComponentState {
         public columns: string[] = [],
         public hasAction: boolean = true,
         public required: boolean = false,
-        public readonly: boolean = false
+        public readonly: boolean = false,
+        public isInvalid = false
     ) {
         super();
     }

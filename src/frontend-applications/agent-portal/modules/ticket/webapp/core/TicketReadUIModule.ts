@@ -9,13 +9,12 @@
 
 import { IUIModule } from '../../../../model/IUIModule';
 import {
-    TicketTableCSSHandler, ArticleTableCSSHandler,
+    TicketTableCSSHandler,
     ArticleZipAttachmentDownloadAction, TicketSearchAction, ShowUserTicketsAction,
     TicketWatchAction, TicketLockAction, TicketContext, TicketDetailsContext, TicketSearchContext, TicketListContext
 } from '.';
 import { TicketTableFactory } from './table/TicketTableFactory';
 import { ServiceRegistry } from '../../../../modules/base-components/webapp/core/ServiceRegistry';
-import { ArticleTableFactory } from './table/ArticleTableFactory';
 import { KIXObjectType } from '../../../../model/kix/KIXObjectType';
 import { ActionFactory } from '../../../../modules/base-components/webapp/core/ActionFactory';
 import { ContextDescriptor } from '../../../../model/ContextDescriptor';
@@ -59,14 +58,10 @@ export class UIModule implements IUIModule {
         );
 
         TableFactoryService.getInstance().registerFactory(new TicketTableFactory());
-        TableFactoryService.getInstance().registerFactory(new ArticleTableFactory());
         TableFactoryService.getInstance().registerFactory(new TicketHistoryTableFactory());
 
         TableCSSHandlerRegistry.getInstance().registerObjectCSSHandler(
             KIXObjectType.TICKET, new TicketTableCSSHandler()
-        );
-        TableCSSHandlerRegistry.getInstance().registerObjectCSSHandler(
-            KIXObjectType.ARTICLE, new ArticleTableCSSHandler()
         );
 
         ServiceRegistry.registerAdditionalTableObjectsHandler(new SuggestedFAQHandler());

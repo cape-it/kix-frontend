@@ -93,7 +93,7 @@ export class OAuth2ProfileLabelProvider extends LabelProvider<OAuth2Profile> {
                 displayValue = profile.Name;
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue, translatable);
+                displayValue = await super.getDisplayText(profile, property, displayValue, translatable);
         }
 
         if (displayValue) {

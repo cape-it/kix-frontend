@@ -10,27 +10,56 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 <if(state.prepared)>
     <div
         title=(state.translations["Translatable#My Queues"])
-        class="bookmark-dropdown-container"
+        class=[
+            "bookmark-dropdown-container",
+            {
+                "active":state.contextMenu
+            }
+        ]
         aria-label=(state.translations["Translatable#My Queues"])
+        role="button"
+        tabindex="0"
+        aria-description=(state.translations[state.description])
+        aria-expanded=state.contextMenu ? "true" : "false"
+        aria-controls=`${state.tagPrefix}-list`
+        aria-owns=`${state.tagPrefix}-list`
+        aria-haspopup="menu"
+        on-click("openMyTeams")
+        on-keypress("openMyTeams")
+        key=`${state.tagPrefix}-btn`
     >
-        <div class="action-icon" on-click("openMyTeams")>
+        <div class="action-icon" >
             <icon icon="kix-icon-ticket"/>
         </div>
         <div class="action-text">
             <if(state.isMobile)>
-                ${state.translations["Translatable#My Queues"] +
-                " (" +
-                state.queues.length +
-                ")"}
+                ${
+                    state.translations["Translatable#My Queues"] +
+                    " (" +
+                    state.queues.length +
+                    ")"
+                }
             </if>
             <else>${state.queues.length}</else>
         </div>
-        <ul>
+        <ul
+            id=`${state.tagPrefix}-list`
+            key=`${state.tagPrefix}-list`
+            role="menu"
+            aria-activedescendant=""
+            tabindex="-1"
+        >
             <for|queue| of=state.queues>
-                <li on-click("queueClicked", queue) class="ms-3">
+                <li
+                    id=`myqueue-${queue.queueId}`
+                    on-click("queueClicked", queue)
+                    on-keydown("queueClicked", queue)
+                    aria-label=queue.name
+                    role="menuitem"
+                    class="ms-3">
                     <icon icon=queue.icon/>
                     <translation-string pattern=queue.name/>
-                     (${queue.ticketCount})
+                    (${queue.ticketCount})
                 </li>
             </for>
         </ul>

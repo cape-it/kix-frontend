@@ -59,11 +59,18 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public removeNode(node: TreeNode, event: any): void {
-        event.stopPropagation();
-        event.preventDefault();
+        if (event?.key && event?.key !== 'Enter') {
+            return;
+        }
         if (this.treeHandler) {
+            event.stopPropagation();
+            event.preventDefault();
+            const parent = (this as any).getEl().closest('.selected-nodes');
             this.treeHandler.setSelection([node], false, false, true);
             this.state.nodes = this.treeHandler.getSelectedNodes();
+            if (event?.key === 'Enter' && parent) {
+                parent.focus();
+            }
         }
     }
 

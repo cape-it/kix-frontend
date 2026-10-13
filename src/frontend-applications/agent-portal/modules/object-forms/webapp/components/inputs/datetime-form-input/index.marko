@@ -11,7 +11,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
    <span class="d-flex flex-row align-items-center">
       <if(
          (state.inputType === "DATE" || state.inputType === "DATE_TIME") &&
-         !state.usePlaceholderDateValue
+            !state.usePlaceholderDateValue,
       )>
          <input
             key="date-" + state.inputId
@@ -23,11 +23,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             class="form-control"
             disabled=state.readonly
             aria-labelledby=input.labelId
+            aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
+            aria-details=`${input.labelId}-description`
+            aria-invalid=state.isInvalid ? "true" : "false"
          >
       </if>
       <if(
          (state.inputType === "DATE_TIME" || state.inputType === "TIME") &&
-         !state.usePlaceholderDateValue
+            !state.usePlaceholderDateValue,
       )>
          <input
             key="time-" + state.inputId
@@ -37,10 +40,19 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             class="form-control"
             disabled=state.readonly
             aria-labelledby=input.labelId
+            aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
+            aria-details=`${input.labelId}-description`
+            aria-invalid=state.isInvalid ? "true" : "false"
          >
       </if>
       <if(state.usePlaceholderDateValue)>
-         <text-form-input formValue=input.formValue aria-labelledby=input.labelId/>
+         <text-form-input
+            formValue=input.formValue
+            aria-labelledby=input.labelId
+            aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
+            aria-details=`${input.labelId}-description`
+            aria-invalid=state.isInvalid ? "true" : "false"
+         />
       </if>
    </span>
    <if(state.displayInputChangeButton)>

@@ -69,7 +69,8 @@ export class ReportTableFactory extends TableFactory {
             case ReportProperty.RESULTS:
                 config = new DefaultColumnConfiguration(null, null, null,
                     property, true, false, true, false, 250, true, true, true,
-                    DataType.STRING, true, 'reportresult-list-cell'
+                    DataType.STRING, true, 'reportresult-list-cell',
+                    undefined, undefined, undefined, undefined, undefined, undefined, true
                 );
                 break;
             case ReportProperty.PARAMETER:

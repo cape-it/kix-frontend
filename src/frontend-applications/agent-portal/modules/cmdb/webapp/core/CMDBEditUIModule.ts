@@ -23,6 +23,8 @@ import { ConfigItemCreateGraphAction } from './actions/ConfigItemCreateGraphActi
 import { BulkService } from '../../../bulk/webapp/core';
 import { ConfigItemBulkManager } from './ConfigItemBulkManager';
 import { CMDBCreateTicketAction } from './actions/CMDBCreateTicketAction';
+import { CMDBCreateTicketByContactAction } from './actions/CMDBCreateTicketByContactAction';
+import { CMDBCreateTicketByOrgaAction } from './actions/CMDBCreateTicketByOrgaAction';
 
 export class UIModule implements IUIModule {
 
@@ -34,7 +36,7 @@ export class UIModule implements IUIModule {
         await this.registerContexts();
         this.registerActions();
 
-        BulkService.getInstance().registerBulkManager(new ConfigItemBulkManager());
+        BulkService.getInstance().registerBulkManagerClass(KIXObjectType.CONFIG_ITEM, ConfigItemBulkManager);
     }
 
     public async registerExtensions(): Promise<void> {
@@ -69,5 +71,7 @@ export class UIModule implements IUIModule {
         ActionFactory.getInstance().registerAction('config-item-duplicate-action', ConfigItemDuplicateAction);
         ActionFactory.getInstance().registerAction('config-item-create-graph-action', ConfigItemCreateGraphAction);
         ActionFactory.getInstance().registerAction('cmdb-ticket-create-action', CMDBCreateTicketAction);
+        ActionFactory.getInstance().registerAction('cmdb-ticket-create-by-contact-action', CMDBCreateTicketByContactAction);
+        ActionFactory.getInstance().registerAction('cmdb-ticket-create-by-orga-action', CMDBCreateTicketByOrgaAction);
     }
 }

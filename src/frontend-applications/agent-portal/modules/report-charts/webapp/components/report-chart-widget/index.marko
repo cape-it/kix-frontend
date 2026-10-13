@@ -11,16 +11,15 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
     <widget
         contextInstanceId=input.contextInstanceId
         instanceId=state.instanceId
-        title=state.title>
+        title=state.title
+    >
         <@content>
             <div class="chart-container">
                 <if(state.errorMessage)>
-                    <span class="error">
-                        ${state.errorMessage}
-                    </span>
+                    <span class="error">${state.errorMessage}</span>
                 </if>
                 <if(state.chartConfig)>
-                    <chart config=state.chartConfig/>
+                    <chart config=state.chartConfig title=state.title/>
                 </if>
             </div>
         </@content>

@@ -19,7 +19,8 @@ export class ComponentState extends AbstractComponentState {
         public progressValue: number = 0,
         public progressText: string = '',
         public checklistId: string = IdService.generateDateBasedId('-checklist'),
-        public readonly: boolean = false
+        public readonly: boolean = false,
+        public isInvalid = false
     ) {
         super();
     }

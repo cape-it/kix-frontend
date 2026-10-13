@@ -8,5 +8,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <if(state.prepared)>
-    <attachment value=state.attachments options=state.options on-valueChanged("valueChanged")/>
+    <attachment
+        labelId=input.labelId
+        invalid=input.invalid
+        value=state.attachments
+        options=state.options
+        on-valueChanged("valueChanged")
+    />
 </if>

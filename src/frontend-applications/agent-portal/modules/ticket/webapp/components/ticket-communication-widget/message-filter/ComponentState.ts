@@ -7,6 +7,7 @@
  * --
  */
 
+import { IdService } from '../../../../../../model/IdService';
 import { AbstractComponentState } from '../../../../../base-components/webapp/core/AbstractComponentState';
 
 export class ComponentState extends AbstractComponentState {
@@ -22,6 +23,7 @@ export class ComponentState extends AbstractComponentState {
         public isFilterDateBefore: boolean = true,
         public selectedDate: string = '',
         public searchPlaceholder: string = 'Search',
+        public Id: string = IdService.generateDateBasedId(),
     ) {
         super();
     }
