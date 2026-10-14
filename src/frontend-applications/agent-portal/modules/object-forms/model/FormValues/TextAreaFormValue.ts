@@ -22,4 +22,8 @@ export class TextAreaFormValue extends ObjectFormValue<string> {
         this.inputComponentId = 'textarea-form-input';
     }
 
+    public isSameValue(value: any): boolean {
+        return this.value?.trim() === value?.trim();
+    }
+
 }
