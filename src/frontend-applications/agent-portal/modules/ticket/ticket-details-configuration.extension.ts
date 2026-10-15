@@ -886,7 +886,7 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
                         new DefaultColumnConfiguration(
                             null, null, null, '', false, false, false, false, 30,
                             false, false, false, null, false, 'faq-article-html-preview-cell',
-                            undefined, undefined, undefined, undefined, undefined, undefined, true
+                            undefined, undefined, undefined, undefined, undefined, undefined
                         ),
                         new DefaultColumnConfiguration(
                             null, null, null, FAQArticleProperty.TITLE, true, false, true, false, 260, true, false

@@ -302,9 +302,7 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
             'organisation-details-assigned-contacts-new-tickets', 'New Tickets', ConfigurationType.TableColumn,
             ContactProperty.CREATE_NEW_TICKET, true, false, false, true, 150,
             false, false, false, DataType.STRING,
-            false, 'create-new-ticket-cell', undefined, undefined,
-            undefined, undefined,
-            undefined, undefined
+            false, 'create-new-ticket-cell'
         );
         configurations.push(newTicketsColumn);
 
@@ -376,9 +374,7 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
                                             'organisation-details-assigned-config-items-new-tickets', 'New Ticket', ConfigurationType.TableColumn,
                                             ContactProperty.CREATE_NEW_TICKET, true, false, false,
                                             true, 150, false, false, false,
-                                            DataType.STRING, false, 'create-new-ticket-cell', undefined,
-                                            undefined, undefined, undefined,
-                                            undefined, undefined
+                                            DataType.STRING, false, 'create-new-ticket-cell'
                                         )
                                     ], null, null, null, null, null, TableHeaderHeight.SMALL, TableRowHeight.SMALL
                                 ), null, false,
@@ -442,9 +438,7 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
                                         ),
                                         new DefaultColumnConfiguration(null, null, null,
                                             'DynamicFields.AffectedAsset', true, false, true, false, 200, true, true,
-                                            true, undefined, true, 'label-list-cell-content',
-                                            undefined, undefined, undefined,
-                                            undefined, undefined, undefined
+                                            true, undefined, true, 'label-list-cell-content'
                                         )
                                     ]
                                 ), null, false

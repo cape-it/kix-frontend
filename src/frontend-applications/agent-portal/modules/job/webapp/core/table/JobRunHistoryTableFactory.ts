@@ -70,8 +70,7 @@ export class JobRunHistoryTableFactory extends TableFactory {
             ),
             new DefaultColumnConfiguration(
                 null, null, null, JobRunProperty.LOGS, false, true, true, false, undefined,
-                false, false, false, DataType.STRING, false, 'job-run-log-download-cell', 'Translatable#Download log',
-                undefined, undefined, undefined, undefined, undefined, true
+                false, false, false, DataType.STRING, false, 'job-run-log-download-cell', 'Translatable#Download log'
             )
         ];
 
