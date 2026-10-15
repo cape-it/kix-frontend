@@ -51,8 +51,7 @@ export class TicketHistoryTableFactory extends TableFactory {
             ),
             new DefaultColumnConfiguration(null, null, null,
                 TicketHistoryProperty.ARTICLE_ID, true, true, false, false, 150,
-                false, false, false, DataType.STRING, true, 'go-to-article-cell',
-                undefined, undefined, undefined, undefined, undefined, undefined, true
+                false, false, false, DataType.STRING, true, 'go-to-article-cell'
             ),
         ];
 

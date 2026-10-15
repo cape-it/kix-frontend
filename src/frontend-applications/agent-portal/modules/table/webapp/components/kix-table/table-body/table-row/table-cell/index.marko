@@ -20,7 +20,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             typeof input.level === "number"
                 ? `padding-left: ${input.level + 0.5}rem`
                 : ""
-        )>
+        )
+    >
         <if(!state.asLink)>
             <div>
                 <if(!state.loading)>
@@ -43,10 +44,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
             >
                 <@content>
                     <if(state.showDefaultCell)>
-                        <default-cell-content cell=input.cell/>
+                        <default-cell-content cell=state.cell/>
                     </if>
                     <else>
-                        <${component.getCellTemplate()} cell=input.cell/>
+                        <${component.getCellTemplate()} cell=state.cell/>
                     </else>
                 </@content>
             </link-target>
