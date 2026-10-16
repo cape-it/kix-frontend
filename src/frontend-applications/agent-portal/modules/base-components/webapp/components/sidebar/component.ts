@@ -1,3 +1,4 @@
+/* eslint-disable max-lines-per-function */
 /**
  * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
  * --
@@ -45,7 +46,6 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                     if (index !== -1) {
                         this.state.contextList.splice(index, 1);
                     }
-                    await this.syncActiveSidebarState();
                 } else if (eventId === ContextEvents.CONTEXT_CHANGED) {
                     if (data?.instanceId && !this.state.contextList.some((c) => c.instanceId === data.instanceId)) {
                         this.state.contextList.push(data);
