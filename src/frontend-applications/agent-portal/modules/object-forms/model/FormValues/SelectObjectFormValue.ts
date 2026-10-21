@@ -258,7 +258,7 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
                 (o) => o.option === ObjectReferenceOptions.LOADINGOPTIONS
             );
             if (configLoadingOptions?.value) {
-                this.loadingOptions = JSON.parse(JSON.stringify(configLoadingOptions.value));
+                this.loadingOptions = KIXObjectLoadingOptions.clone(configLoadingOptions.value);
             }
 
             const specificLoadingOptions = field?.options?.find(
