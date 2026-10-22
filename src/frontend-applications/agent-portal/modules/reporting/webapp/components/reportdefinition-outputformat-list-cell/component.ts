@@ -182,7 +182,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             if (Array.isArray(formats) && formats.length) {
                 for (const f of formats) {
                     const text = await TranslationService.translate(
-                        'Translatable#Create new report with "{0}" format.', [f.DisplayName]
+                        'Translatable#Create new report with \"{0}\" format.', [f.DisplayName]
                     );
                     this.state.ariaTexts.set(f.DisplayName, text);
                 };
