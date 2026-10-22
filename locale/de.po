@@ -77,6 +77,9 @@ msgstr "Zugriffsebene"
 msgid "Access denied"
 msgstr "Zugriff verweigert"
 
+msgid "Accessibility is currently not fully supported for the calendar."
+msgstr ""
+
 msgid "Account Information"
 msgstr "Kontoinformationen"
 
@@ -121,6 +124,9 @@ msgstr "Widget hinzufügen"
 
 msgid "Add email account for incoming mails"
 msgstr "E-Mail-Konto für eingehende E-Mails einrichten"
+
+msgid "Add field"
+msgstr ""
 
 msgid "Add initial table"
 msgstr "Tabelle hinzufügen"
@@ -275,6 +281,22 @@ msgstr "Alle freien Tickets"
 msgid "All open tabs will be closed. Continue?"
 msgstr "Alle geöffneten Tabs werden geschlossen. Fortfahren?"
 
+msgid ""
+"All runs for this job will be deleted. Depending on the number of runs, this "
+"may take a while."
+msgstr ""
+
+msgid "All runs of the job have been deleted."
+msgstr ""
+
+msgid "All runs of the job that are older than {0} days have been deleted."
+msgstr ""
+
+msgid ""
+"All runs of the job that are older than {0} days will be deleted. Depending "
+"on the number of runs, this may take a while."
+msgstr ""
+
 msgid "All tickets"
 msgstr "Alle Tickets"
 
@@ -304,6 +326,9 @@ msgid "An error occured during report creation. See system log for details."
 msgstr ""
 "Während der Berichtserstellung trat ein Fehler auf. Nächere Informationen "
 "finden Sie im System Log."
+
+msgid "An error occurred while deleting the search template."
+msgstr ""
 
 msgid "An error occurred."
 msgstr "Es ist ein Fehler aufgetreten."
@@ -497,9 +522,6 @@ msgstr "Asset-Klasseninformationen"
 msgid "CI Classes"
 msgstr "Asset-Klassen"
 
-msgid "CMDB"
-msgstr "Assets"
-
 msgid "CMDB Explorer"
 msgstr "Asset-Explorer"
 
@@ -605,6 +627,15 @@ msgstr "Klassendefinition"
 
 msgid "Classes"
 msgstr "Klassen"
+
+msgid "Clean Up"
+msgstr ""
+
+msgid "Clean Up job runs"
+msgstr ""
+
+msgid "Clean Up job runs older than XX days (24h)"
+msgstr ""
 
 msgid "Clear"
 msgstr "Leeren"
@@ -768,6 +799,9 @@ msgstr "Kontakt Details"
 msgid "Contact Information"
 msgstr "Kontaktinformationen"
 
+msgid "Contact selection for new Ticket"
+msgstr ""
+
 msgid "Contacts"
 msgstr "Kontakte"
 
@@ -836,6 +870,9 @@ msgstr "Superuser anlegen"
 
 msgid "Create Type"
 msgstr "Typ wird angelegt"
+
+msgid "Create new report with \"{0}\" format."
+msgstr ""
 
 msgid "Create new search template"
 msgstr "Neue Suchvorlage erstellen"
@@ -929,6 +966,9 @@ msgstr "Datumsbeschränkung"
 
 msgid "Day(s)"
 msgstr "Tag(e)"
+
+msgid "Days"
+msgstr ""
 
 msgid "Default"
 msgstr "Standard"
@@ -1282,6 +1322,9 @@ msgstr "Endzeitpunkt"
 msgid "End value is not given"
 msgstr "Endwert fehlt"
 
+msgid "Enter filter value"
+msgstr ""
+
 msgid "Enter search value"
 msgstr "Suchbegriff eingeben"
 
@@ -1485,6 +1528,9 @@ msgstr "Dateiname"
 
 msgid "Filter"
 msgstr "Filter"
+
+msgid "Filter Column"
+msgstr ""
 
 msgid "Filter Conditions"
 msgstr "Filterbedingungen"
@@ -2507,6 +2553,9 @@ msgstr ""
 msgid "Helptext_CMDB_ConfigItemClassCreate_Name"
 msgstr "Der Name einer Asset-Klasse kann nicht mehrmals verwendet werden."
 
+msgid "Helptext_CMDB_ConfigItemClassCreate_Permissions"
+msgstr ""
+
 msgid "Helptext_CMDB_ConfigItemClassCreate_Valid"
 msgstr ""
 "Die Asset-Klasse kann nur verwendet werden, wenn sie „gültig“ gesetzt ist."
@@ -2807,6 +2856,9 @@ msgstr ""
 msgid "Helptext_PersonalSettings_Dont_Ask_On_Exit"
 msgstr ""
 "Unterbindet das Bestätigungs-Popup beim Abmelden bzw. Schließen von KIX."
+
+msgid "Helptext_PersonalSettings_HighContrast_Hint"
+msgstr ""
 
 msgid "Helptext_PersonalSettings_InitialSiteURL_Hint"
 msgstr "Bestimmt die Standardansicht nach der Anmeldung."
@@ -3160,8 +3212,14 @@ msgstr ""
 msgid "Hide"
 msgstr "Ausblenden"
 
+msgid "High Contrast"
+msgstr ""
+
 msgid "Hint"
 msgstr "Hinweis"
+
+msgid "Hint overlay for"
+msgstr ""
 
 msgid "Hint_Button_Description"
 msgstr "Öffnet ein Overlay mit einem Hinweistext für das Eingabefeld."
@@ -3385,13 +3443,13 @@ msgstr "Letzte Version"
 msgid "Layer"
 msgstr "Layer"
 
+msgid "Left Sidebar"
+msgstr ""
+
 msgid "Legend"
 msgstr "Legende"
 
 msgid "Let's go"
-msgstr "Los geht's"
-
-msgid "Lets go"
 msgstr "Los geht's"
 
 msgid "Library"
@@ -3555,6 +3613,16 @@ msgstr "Multifaktor-Authentifizierung"
 
 msgid "Multiple"
 msgstr "Mehrfach"
+
+msgid ""
+"Multiple contacts are assigned to the asset. Please select one contact for "
+"which the ticket will be created."
+msgstr ""
+
+msgid ""
+"Multiple organisations are assigned to the asset. Please select one "
+"organisation for which the ticket will be created."
+msgstr ""
 
 msgid "My Articles"
 msgstr "Meine Artikel"
@@ -3741,6 +3809,12 @@ msgstr "Neuer Textbaustein"
 
 msgid "New Ticket"
 msgstr "Neues Ticket"
+
+msgid "New Ticket (Contact)"
+msgstr ""
+
+msgid "New Ticket (Organisation)"
+msgstr ""
 
 msgid "New Tickets"
 msgstr "Neue Tickets"
@@ -3964,6 +4038,9 @@ msgstr "Einmal pro Tag"
 msgid "Open"
 msgstr "Offen"
 
+msgid "Open Menu:"
+msgstr ""
+
 msgid "Open Sidebar"
 msgstr "Seitenleiste öffnen"
 
@@ -3988,6 +4065,15 @@ msgstr "Rechte Sidebar Öffnen"
 msgid "Open toolbar"
 msgstr "Toolbar Öffnen"
 
+msgid "Open with Enter"
+msgstr ""
+
+msgid "Opens a hint overlay"
+msgstr ""
+
+msgid "Opens an overlay"
+msgstr ""
+
 msgid "Operator"
 msgstr "Operator"
 
@@ -4005,6 +4091,9 @@ msgstr "Organisations-ID"
 
 msgid "Organisation Information"
 msgstr "Organisations-Informationen"
+
+msgid "Organisation selection for new Ticket"
+msgstr ""
 
 msgid "Organisations"
 msgstr "Organisationen"
@@ -4044,6 +4133,9 @@ msgstr "Output Handler"
 
 msgid "Overall"
 msgstr "Summe"
+
+msgid "Overlay section"
+msgstr ""
 
 msgid "Overview"
 msgstr "Übersicht"
@@ -4397,6 +4489,9 @@ msgstr "Redirect URL"
 msgid "References"
 msgstr "Verweise"
 
+msgid "Refresh"
+msgstr ""
+
 msgid "Refresh Application"
 msgstr "Anwendung aktualisieren"
 
@@ -4489,6 +4584,9 @@ msgstr "Typen löschen"
 
 msgid "Remove dependency to organisation"
 msgstr "Abhängigkeit zur Organisation lösen"
+
+msgid "Remove field"
+msgstr ""
 
 msgid "Remove from Affected Assets"
 msgstr "Aus betroffenen Assets entfernen"
@@ -4619,6 +4717,9 @@ msgstr "Ergebnisse"
 msgid "Richtext"
 msgstr "Richtext"
 
+msgid "Right Sidebar"
+msgstr ""
+
 msgid "Role"
 msgstr "Rolle"
 
@@ -4714,14 +4815,26 @@ msgstr "Blättern Sie die Registerkarten nach links"
 msgid "Scroll tabs to the right"
 msgstr "Blättern Sie die Registerkarten nach rechts"
 
+msgid "Scroll to article"
+msgstr ""
+
 msgid "Search"
 msgstr "Suchen"
+
+msgid "Search Assets"
+msgstr ""
+
+msgid "Search Criteria"
+msgstr ""
 
 msgid "Search Limit"
 msgstr "Suchlimit"
 
 msgid "Search Object"
 msgstr "Suchobjekt"
+
+msgid "Search Organisations and Contacts"
+msgstr ""
 
 msgid "Search Results ({0})"
 msgstr "Suchergebnisse ({0})"
@@ -4741,14 +4854,23 @@ msgstr "Suchergebnisse: Organisationen"
 msgid "Search Results: Tickets"
 msgstr "Suchergebnisse: Tickets"
 
+msgid "Search Sort"
+msgstr ""
+
 msgid "Search Templates"
 msgstr "Suchvorlagen"
+
+msgid "Search Tickets"
+msgstr "Suche Tickets"
 
 msgid "Search Title"
 msgstr "Name der Suche"
 
 msgid "Search by tag"
 msgstr "Suche anhand Tags"
+
+msgid "Search communication history"
+msgstr ""
 
 msgid "Search defaults for {0} reseted."
 msgstr "Standard-Sucheinstellungen für {0} zurückgesetzt."
@@ -4798,6 +4920,9 @@ msgstr "Keine Auswählen"
 msgid "Select all"
 msgstr "Alle auswählen"
 
+msgid "Select attribute"
+msgstr ""
+
 msgid "Select entry"
 msgstr "Eintrag auswählen"
 
@@ -4806,6 +4931,12 @@ msgstr "Datei auswählen"
 
 msgid "Select image file"
 msgstr "Bilddatei wählen"
+
+msgid "Select operator"
+msgstr ""
+
+msgid "Select value"
+msgstr ""
 
 msgid "Selected Search Criteria"
 msgstr "Gewählte Suchkriterien"
@@ -4903,6 +5034,9 @@ msgstr "In Kundenportal Anzeigen"
 msgid "Show in agent preferences"
 msgstr "Anzeige Agenteneinstellung"
 
+msgid "Show password"
+msgstr ""
+
 msgid "Show title in form"
 msgstr "Titel im Formular anzeigen"
 
@@ -4923,6 +5057,9 @@ msgstr "Überspringen"
 
 msgid "Skip & Continue"
 msgstr "Überspringen & Weiter"
+
+msgid "Skip to main content"
+msgstr ""
 
 msgid "Small Headers"
 msgstr "Kleine Header"
@@ -5113,6 +5250,9 @@ msgstr "System: Plugins"
 msgid "System: Sysconfig ({0})"
 msgstr "System: SysConfig ({0})"
 
+msgid "Tab bar"
+msgstr ""
+
 msgid "Table"
 msgstr "Tabelle"
 
@@ -5212,6 +5352,9 @@ msgstr ""
 msgid "The following {0} entries will be deleted. Are you sure?"
 msgstr "Die ausgewählten {0} Einträge werden gelöscht. Sind Sie sicher?"
 
+msgid "The number of days given is not a whole number."
+msgstr ""
+
 msgid "The password is changed for Admin."
 msgstr "Das Passwort für Admin wurde geändert."
 
@@ -5246,6 +5389,9 @@ msgid "The year can be a maximum of {0} years in the past"
 msgstr ""
 "Das eingegebene Jahr darf nur maximal {0} Jahre in der Vergangenheit liegen."
 
+msgid "Theme"
+msgstr ""
+
 msgid ""
 "There are open dialogs. Any data you may have entered will be lost. Continue?"
 msgstr ""
@@ -5253,10 +5399,28 @@ msgstr ""
 "Fortfahren?"
 
 msgid ""
+"This button has a submenu that can be opened or closed using the spacebar. "
+"You can navigate within the submenu using the arrow keys. Pressing Enter "
+"executes the selected item from the submenu."
+msgstr ""
+
+msgid ""
+"This button has a submenu that can be opened or closed using the spacebar. "
+"You can navigate within the submenu using the arrow keys. Pressing Enter "
+"executes the selected item from the submenu. If the submenu is not open, but "
+"you press Enter, the action linked to the button is executed immediately."
+msgstr ""
+
+msgid ""
 "This is the administration panel. Please select a module from the explorer."
 msgstr ""
 "Sie befinden sich im Administrationsbereich. Bitte wählen Sie ein Modul aus "
 "dem Explorer."
+
+msgid ""
+"This list entry contains additional information that can be accessed by "
+"using the Tab key."
+msgstr ""
 
 msgid "Thursday"
 msgstr "Donnerstag"
@@ -5548,6 +5712,9 @@ msgstr "Ansicht"
 msgid "View Log File"
 msgstr "Log File Anzeigen"
 
+msgid "View Today"
+msgstr ""
+
 msgid "Viewable States"
 msgstr "Sichtbare Status"
 
@@ -5610,9 +5777,6 @@ msgstr "Wochentag(e)"
 
 msgid "Welcome"
 msgstr "Willkommen"
-
-msgid "Welcome to KIX"
-msgstr "Willkommen bei KIX"
 
 msgid "Welcome to KIX 18"
 msgstr "Willkommen bei KIX 18"
@@ -5698,6 +5862,12 @@ msgstr "vor/kleiner als"
 msgid "between"
 msgstr "zwischen"
 
+msgid "change view to month"
+msgstr ""
+
+msgid "change view to week"
+msgstr ""
+
 msgid "checklist progress"
 msgstr "Fortschritt der Checkliste"
 
@@ -5716,6 +5886,9 @@ msgstr "aktuell"
 msgid "descending"
 msgstr "absteigend"
 
+msgid "disable calendar"
+msgstr ""
+
 msgid "download attachment"
 msgstr "Anhang herunterladen"
 
@@ -5728,11 +5901,11 @@ msgstr "bearbeitet"
 msgid "edited at {0} by {1}"
 msgstr "bearbeitet am {0} durch {1}"
 
+msgid "enable calendar"
+msgstr ""
+
 msgid "ends with"
 msgstr "endet mit"
-
-msgid "enter filter value"
-msgstr "Filterwert eingeben"
 
 msgid "equals"
 msgstr "ist gleich"
@@ -5778,6 +5951,9 @@ msgstr "nicht enthalten in"
 
 msgid "not modified"
 msgstr "********"
+
+msgid "out of 5 stars"
+msgstr ""
 
 msgid "owned by me"
 msgstr "in Bearbeitung durch mich"
@@ -5926,6 +6102,18 @@ msgstr "{0}: hat keinen Wert."
 
 msgid "{0}: just white spaces as value is not allowed."
 msgstr "{0}: nur Leerzeichen als Wert sind nicht zulässig."
+
+#~ msgid "CMDB"
+#~ msgstr "Assets"
+
+#~ msgid "Lets go"
+#~ msgstr "Los geht's"
+
+#~ msgid "Welcome to KIX"
+#~ msgstr "Willkommen bei KIX"
+
+#~ msgid "enter filter value"
+#~ msgstr "Filterwert eingeben"
 
 #~ msgid "Forum"
 #~ msgstr "Forum"
@@ -6715,9 +6903,6 @@ msgstr "{0}: nur Leerzeichen als Wert sind nicht zulässig."
 
 #~ msgid "Role successfully created."
 #~ msgstr "Rolle wurde erfolgreich angelegt."
-
-#~ msgid "Search Tickets"
-#~ msgstr "Suche Tickets"
 
 #~ msgid "Select Config Item Class"
 #~ msgstr "Wählen Sie eine Asset-Klasse aus der Liste."
