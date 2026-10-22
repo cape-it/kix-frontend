@@ -48,7 +48,8 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             'Translatable#Welcome to KIX 18',
             'Translatable#No, thank you',
             'Translatable#Yes, please',
-            'Translatable#Let\'s go',
+            // eslint-disable-next-line quotes
+            "Translatable#Let's go",
             'Translatable#previous',
             'Translatable#next',
             ...this.state.sliderList.map((s) => s.title)
