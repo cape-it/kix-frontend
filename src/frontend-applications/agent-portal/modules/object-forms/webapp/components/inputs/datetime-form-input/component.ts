@@ -15,6 +15,7 @@ import { DateTimeFormValue } from '../../../../model/FormValues/DateTimeFormValu
 import { ObjectFormValue } from '../../../../model/FormValues/ObjectFormValue';
 import { ObjectFormEvent } from '../../../../model/ObjectFormEvent';
 import { ObjectFormEventData } from '../../../../model/ObjectFormEventData';
+import { ObjectFormConfigurationContext } from '../../../core/ObjectFormConfigurationContext';
 import { ObjectFormHandler } from '../../../core/ObjectFormHandler';
 import { ComponentState } from './ComponentState';
 
@@ -64,7 +65,7 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
     public async onMount(): Promise<void> {
         await super.onMount();
 
-        this.state.displayInputChangeButton = this.context.descriptor.contextMode.toLowerCase().includes('admin');
+        this.state.displayInputChangeButton = this.context.contextId === ObjectFormConfigurationContext.CONTEXT_ID;
         this.formHandler = await this.context.getFormManager().getObjectFormHandler();
         this.state.inputType = this.formValue?.inputType || InputFieldTypes.DATE;
 
