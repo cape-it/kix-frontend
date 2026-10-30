@@ -185,6 +185,7 @@ export class TicketObjectFormValueMapper extends ObjectFormValueMapper<Ticket> {
         // make sure children position is after parent
         const channelIndex = this.formFieldOrder.findIndex((o) => o.fieldProperty === ArticleProperty.CHANNEL_ID);
         if (channelIndex !== -1) {
+            const channelElement = this.formFieldOrder[channelIndex];
             const orderElements: FormConfigurationObject[] = [];
             [
                 ArticleProperty.CUSTOMER_VISIBLE,
@@ -202,7 +203,9 @@ export class TicketObjectFormValueMapper extends ObjectFormValueMapper<Ticket> {
                     orderElements.push(...propOrderElement);
                 } else {
                     orderElements.push(new FormConfigurationObject(
-                        null, this.formFieldOrder[channelIndex].pageId, this.formFieldOrder[channelIndex].groupId,
+                        null,
+                        channelElement?.pageId,
+                        channelElement?.groupId,
                         null, p
                     ));
                 }
@@ -217,8 +220,11 @@ export class TicketObjectFormValueMapper extends ObjectFormValueMapper<Ticket> {
                 const propOrderElement = this.formFieldOrder.splice(propIndex, 1);
                 this.formFieldOrder.splice(stateIndex + 1, 0, ...propOrderElement);
             } else {
+                const channelElement = this.formFieldOrder[channelIndex];
                 this.formFieldOrder.splice(stateIndex + 1, 0, new FormConfigurationObject(
-                    null, this.formFieldOrder[channelIndex].pageId, this.formFieldOrder[channelIndex].groupId,
+                    null,
+                    channelElement?.pageId,
+                    channelElement?.groupId,
                     null, TicketProperty.PENDING_TIME
                 ));
             }
