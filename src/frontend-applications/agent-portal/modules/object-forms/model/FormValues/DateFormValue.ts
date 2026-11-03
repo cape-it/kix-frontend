@@ -55,9 +55,12 @@ export class DateFormValue extends ObjectFormValue<string> {
 
     public async setFormValue(value: any, force?: boolean): Promise<void> {
         if (typeof value === 'string') {
-            const dateValue = await PlaceholderService.getInstance().replacePlaceholders(value.trim(), this.object);
-            if (dateValue?.length > 0) {
-                value = DateTimeUtil.getKIXDateString(dateValue);
+            const isConfigMode = this.objectValueMapper?.objectFormHandler?.configurationMode;
+            if (!isConfigMode) {
+                const dateValue = await PlaceholderService.getInstance().replacePlaceholders(value.trim(), this.object);
+                if (dateValue?.length > 0) {
+                    value = DateTimeUtil.getKIXDateString(dateValue);
+                }
             }
         }
 
@@ -72,7 +75,9 @@ export class DateFormValue extends ObjectFormValue<string> {
                 // clear if value does not match field type
                 (this.isRelativeTimeValue && this.value.match(/-/)) ||
                 (!this.isRelativeTimeValue && !this.value.match(/-/))
-            )
+            ) &&
+            // but keep placeholder in configuration mode
+            !PlaceholderService.getInstance().extractPlaceholders(this.value)
         ) {
             this.value = null;
         }

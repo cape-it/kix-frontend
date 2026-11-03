@@ -8,6 +8,7 @@
  */
 
 import { FormFieldConfiguration } from '../../../../../../model/configuration/FormFieldConfiguration';
+import { PlaceholderService } from '../../../../../base-components/webapp/core/PlaceholderService';
 import { PendingTimeFormValue } from './PendingTimeFormValue';
 
 export class ConfigurationPendingTimeFormValue extends PendingTimeFormValue {
@@ -33,7 +34,9 @@ export class ConfigurationPendingTimeFormValue extends PendingTimeFormValue {
                 // clear if value does not match field type
                 (this.isRelativeTimeValue && this.value.match(/-/)) ||
                 (!this.isRelativeTimeValue && !this.value.match(/-/))
-            )
+            ) &&
+            // but keep placeholder in configuration mode
+            !PlaceholderService.getInstance().extractPlaceholders(this.value)
         ) {
             this.value = null;
         }

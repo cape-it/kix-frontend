@@ -10,6 +10,7 @@
 import { AbstractMarkoComponent } from '../../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { DateTimeUtil } from '../../../../../base-components/webapp/core/DateTimeUtil';
 import { InputFieldTypes } from '../../../../../base-components/webapp/core/InputFieldTypes';
+import { PlaceholderService } from '../../../../../base-components/webapp/core/PlaceholderService';
 import { FormValueProperty } from '../../../../model/FormValueProperty';
 import { DateTimeFormValue } from '../../../../model/FormValues/DateTimeFormValue';
 import { ObjectFormValue } from '../../../../model/FormValues/ObjectFormValue';
@@ -70,11 +71,19 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
         this.state.inputType = this.formValue?.inputType || InputFieldTypes.DATE;
 
         this.value = this.formValue?.value;
-        if (this.formValue?.value) {
-            this.formHandler.objectFormValidator?.validate(this.formValue, true);
-        }
 
         this.updateValue();
+
+        if (this.formValue?.value) {
+            if (this.state.usePlaceholderDateValue) {
+                const placeholders = PlaceholderService.getInstance().extractPlaceholders(this.formValue.value);
+                if (!placeholders.length) {
+                    this.formHandler.objectFormValidator?.validate(this.formValue, true);
+                }
+            } else {
+                this.formHandler.objectFormValidator?.validate(this.formValue, true);
+            }
+        }
 
         if (this.formValue.minDate) {
             this.state.minDate = DateTimeUtil.getKIXDateString(new Date(this.formValue.minDate));
@@ -102,7 +111,15 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
 
     private updateValue(): void {
         if (this.value) {
-            if (typeof this.value === 'string' && this.value.startsWith('<') && this.value.endsWith('>')) {
+            if (
+                // placeholder only in configuration mode
+                this.formValue.objectValueMapper?.objectFormHandler?.configurationMode &&
+                (
+                    (typeof this.value === 'string' && this.value.startsWith('<')) ||
+                    // keep placeholder mode also if it was activated and string is not a usable placeholder yet
+                    this.state.usePlaceholderDateValue
+                )
+            ) {
                 this.state.usePlaceholderDateValue = true;
             } else {
                 this.state.usePlaceholderDateValue = false;
