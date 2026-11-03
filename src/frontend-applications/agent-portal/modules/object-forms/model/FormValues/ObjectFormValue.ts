@@ -334,7 +334,7 @@ export class ObjectFormValue<T = any> {
                 this.defaultValue = null;
                 this.empty = true;
             } else if (hasDefaultValue) {
-                const value = await this.handlePlaceholders(field.defaultValue?.value);
+                const value = await this.handlePlaceholders(field.defaultValue.value);
                 this.defaultValue = value;
             }
         }
@@ -365,7 +365,7 @@ export class ObjectFormValue<T = any> {
     }
 
     protected async handlePlaceholders(value: any, forRichtext?: boolean): Promise<any> {
-        if (value && this.applyPlaceholders) {
+        if (value && this.applyPlaceholders && !this.objectValueMapper?.objectFormHandler?.configurationMode) {
 
             const placeholderObject = this.objectValueMapper?.sourceObject || this.objectValueMapper?.object;
 
