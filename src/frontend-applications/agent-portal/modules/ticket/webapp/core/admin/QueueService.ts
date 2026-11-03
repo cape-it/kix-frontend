@@ -7,6 +7,7 @@
  * --
  */
 
+import md5 from 'md5';
 import { KIXObjectService } from '../../../../../modules/base-components/webapp/core/KIXObjectService';
 import { Queue } from '../../../model/Queue';
 import { KIXObjectType } from '../../../../../model/kix/KIXObjectType';
@@ -18,7 +19,6 @@ import { TreeNode, TreeNodeProperty, TreeUtil } from '../../../../base-component
 import { TranslationService } from '../../../../../modules/translation/webapp/core/TranslationService';
 import { FollowUpType } from '../../../model/FollowUpType';
 import { LabelService } from '../../../../base-components/webapp/core/LabelService';
-import { IdService } from '../../../../../model/IdService';
 import { UIFilterCriterion } from '../../../../../model/UIFilterCriterion';
 import { SessionAPIClient } from '../../../../../api-client/session/Session';
 import { TicketStats } from '../../../model/TicketStats';
@@ -127,7 +127,11 @@ export class QueueService extends KIXObjectService<Queue> {
         const icon = LabelService.getInstance().getObjectIcon(queue);
         const label = await LabelService.getInstance().getObjectText(queue, false, useTextAsId);
 
-        const treeNode = new TreeNode(queue.QueueID, label, icon);
+        // Generates an MD5 ID from the full name of the pseudo-queue.
+        // The pseudo-queue is used only for the visual representation of the queue structure,
+        // without making unnecessary queries to identify the queue.
+        const queueId = queue.QueueID === -1 ? `pseudo-${md5(queue.Fullname)}` : queue.QueueID;
+        const treeNode = new TreeNode(queueId, label, icon);
         treeNode.selectable = invalidClickable ? true : queue.ValidID === 1;
         treeNode.showAsInvalid = queue.ValidID !== 1;
 
@@ -260,10 +264,13 @@ export class QueueService extends KIXObjectService<Queue> {
         loadingOptions.query.push(['TicketStats.StateType', 'Open']);
         loadingOptions.query.push(['TicketStats.NoEscalatedCount', '1']);
 
-        queueIds = queueIds?.filter((qid) => qid !== -1);
-        const ticketStats = await KIXObjectService.loadObjects<TicketStats>(
-            KIXObjectType.QUEUE_TICKET_STATS, queueIds, loadingOptions
-        ).catch((): TicketStats[] => []);
+        let ticketStats: TicketStats[] = [];
+        queueIds = queueIds?.filter((qid) => Number(qid) > 0);
+        if (Array.isArray(queueIds) && queueIds?.length) {
+            ticketStats = await KIXObjectService.loadObjects<TicketStats>(
+                KIXObjectType.QUEUE_TICKET_STATS, queueIds, loadingOptions
+            ).catch((): TicketStats[] => []);
+        }
 
         return ticketStats;
     }
