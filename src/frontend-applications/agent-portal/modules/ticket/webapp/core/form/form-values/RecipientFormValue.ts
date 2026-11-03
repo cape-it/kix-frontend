@@ -24,13 +24,13 @@ import { SearchOperator } from '../../../../../search/model/SearchOperator';
 import { FilterDataType } from '../../../../../../model/FilterDataType';
 import { FilterType } from '../../../../../../model/FilterType';
 import { SystemAddress } from '../../../../../system-address/model/SystemAddress';
-import addrparser from 'address-rfc2822';
 import { FormFieldConfiguration } from '../../../../../../model/configuration/FormFieldConfiguration';
 import { FormContext } from '../../../../../../model/configuration/FormContext';
 import { ArticleProperty } from '../../../../model/ArticleProperty';
 import { KIXObjectProperty } from '../../../../../../model/kix/KIXObjectProperty';
 import { Channel } from '../../../../model/Channel';
 import { FormValueProperty } from '../../../../../object-forms/model/FormValueProperty';
+import { EmailRecipientUtil } from '../../../../../base-components/webapp/core/EmailRecipientUtil';
 
 export class RecipientFormValue extends SelectObjectFormValue<any> {
 
@@ -52,6 +52,23 @@ export class RecipientFormValue extends SelectObjectFormValue<any> {
 
     public async initFormValue(): Promise<void> {
         await super.initFormValue();
+        // no defaultValue: setDefaultValue => preparePlaceholders => getEmailValues not done,
+        // so maybe missing " on realnames
+        if (this.value && !this.defaultValue) {
+            if (Array.isArray(this.value)) {
+                const formattedEntries = this.value.map((entry) => {
+                    const parts = EmailRecipientUtil.getEmailParts(entry);
+                    if (parts?.name) {
+                        // make sure name is between "" (max muster <max@muster.com> => "max muster" <max@muster.com>)
+                        return `"${parts.name}" <${parts.email}>`;
+                    }
+                    return parts.email;
+                });
+                this.value = formattedEntries.filter((e) => e);
+            } else {
+                this.value = EmailRecipientUtil.parseAddressesAsStrings(this.value);
+            }
+        }
 
         if (!this.autoCompleteConfiguration?.noResultsObjectName) {
             const objectName = await LabelService.getInstance().getObjectName(KIXObjectType.CONTACT, true, false);
@@ -310,8 +327,9 @@ export class RecipientFormValue extends SelectObjectFormValue<any> {
                 ...emailValues[1]
             ];
 
-            emails = emails.map((e) => e.toLocaleLowerCase());
-            emails = emails.filter((e, index) => emails.indexOf(e) === index);
+            // keep original capitalization
+            const checkEmails = emails.map((e) => e.toLocaleLowerCase());
+            emails = emails.filter((e, index) => checkEmails.indexOf(e.toLocaleLowerCase()) === index);
 
             const systemAddresses = await KIXObjectService.loadObjects<SystemAddress>(
                 KIXObjectType.SYSTEM_ADDRESS
@@ -319,7 +337,7 @@ export class RecipientFormValue extends SelectObjectFormValue<any> {
 
             // remove system addresses (maybe prior From value by placeholder)
             value = emails.filter((email) => !systemAddresses.some(
-                (sa) => sa.Name.toLocaleLowerCase() === email)
+                (sa) => sa.Name.toLocaleLowerCase() === email.toLocaleLowerCase())
             );
         }
 
@@ -336,19 +354,20 @@ export class RecipientFormValue extends SelectObjectFormValue<any> {
         const placeholders: string[] = [];
         for (let value of contactValues) {
 
-            if (isNaN(value)) {
+            if (typeof value === 'string') {
                 value = value.replace(/^(.*?),$/, '$1');
             }
 
+            // a placeholder
             if (typeof value === 'string' && value.match(/(<|&lt;)KIX_/)) {
                 placeholders.push(value);
-            } else if (isNaN(value)) {
-                // make sure name is between "" (max muster <max@muster.com> => "max muster" <max@muster.com>)
-                if (value.match(/^[^"].+ <.+>/)) {
-                    value = value.replace(/(.+)( <.+>)/, '"$1"$2');
-                }
-                emailAddresses.push(...this.parseAddresses(value));
-            } else if (value !== null && value !== '') {
+            }
+            // an email address
+            else if (typeof value === 'string' && isNaN(Number(value))) {
+                emailAddresses.push(...EmailRecipientUtil.parseAddressesAsStrings(value));
+            }
+            // probably an id
+            else if (value !== null && value !== '') {
                 contactIds.push(Number(value));
             }
         }
@@ -359,23 +378,6 @@ export class RecipientFormValue extends SelectObjectFormValue<any> {
         }
 
         return [contacts, emailAddresses, placeholders];
-    }
-
-    private parseAddresses(value: string): string[] {
-        const emailAddresses = [];
-        try {
-            const parseResult = addrparser.parse(value);
-            for (const address of parseResult) {
-                if (address.phrase && address.phrase !== address.address) {
-                    emailAddresses.push(`"${address.phrase}" <${address.address}>`);
-                } else {
-                    emailAddresses.push(address.address);
-                }
-            }
-        } catch (error) {
-            // do nothing
-        }
-        return emailAddresses;
     }
 
 }
