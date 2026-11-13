@@ -77,14 +77,14 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 KIXObjectType.SYS_CONFIG_OPTION, [SysConfigKey.IMPRINT_LINK]
             );
 
-            if (imprintConfig && imprintConfig.length) {
+            if (imprintConfig?.length) {
                 const userLanguage = await TranslationService.getUserLanguage();
-                const data = imprintConfig[0].Value;
-                if (data[userLanguage]) {
-                    this.state.imprintLink = data[userLanguage];
+                const data = imprintConfig[0]?.Value;
+                if (data?.[userLanguage]) {
+                    this.state.imprintLink = data?.[userLanguage] || '';
                 } else {
                     const defaultLanguage = await TranslationService.getSystemDefaultLanguage();
-                    this.state.imprintLink = data[defaultLanguage];
+                    this.state.imprintLink = data?.[defaultLanguage] || '';
                 }
             }
         }

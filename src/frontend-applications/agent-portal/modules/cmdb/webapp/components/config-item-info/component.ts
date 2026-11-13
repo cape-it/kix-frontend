@@ -8,7 +8,6 @@
  */
 
 import { ComponentState } from './ComponentState';
-
 import { KIXModulesService } from '../../../../base-components/webapp/core/KIXModulesService';
 import { ContextService } from '../../../../base-components/webapp/core/ContextService';
 import { ConfigItemDetailsContext } from '../../core';
@@ -23,7 +22,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public onInput(input: any): void {
         super.onInput(input);
-        this.state.configItem = input.configItem;
+        this.state.configItem = input.configItem || input.object?.configItem;
     }
 
     public async onMount(): Promise<void> {

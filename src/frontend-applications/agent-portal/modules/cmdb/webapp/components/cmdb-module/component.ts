@@ -24,7 +24,7 @@ class Component extends AbstractMarkoComponent<ComponentState, CMDBContext> {
         await super.onMount();
         this.state.translations = await TranslationService.createTranslationObject([
             'Translatable#Search',
-            'Translatable#Help'
+            'Translatable#Search Assets'
         ]);
 
         this.state.placeholder = await TranslationService.translate('Translatable#Please enter a search term.');

@@ -11,15 +11,19 @@ export class TimeoutTimer {
 
     private timer = null;
 
-    public start(callback: () => void, timeout: number = 300): Promise<void> {
+    public start(callback: () => void | Promise<void>, timeout: number = 300): Promise<void> {
         if (this.timer) {
             clearTimeout(this.timer);
         }
-
         return new Promise<void>((resolve) => {
-            this.timer = setTimeout(() => {
-                callback();
-                clearTimeout(this.timer);
+            this.timer = setTimeout(async () => {
+                try {
+                    await callback();
+                } catch (e) {
+                    console.error('TimeoutTimer callback failed:', e);
+                } finally {
+                    clearTimeout(this.timer);
+                }
                 resolve();
             }, timeout);
         });

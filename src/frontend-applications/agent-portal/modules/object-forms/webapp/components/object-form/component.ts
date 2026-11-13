@@ -55,11 +55,13 @@ export class Component extends AbstractMarkoComponent<ComponentState> {
             EventService.getInstance().publish(ApplicationEvent.APP_LOADING, { loading: false });
         }
 
+        this.state.isButtonBarEnabled = this.formHandler?.isButtonBarEnabled;
+
         this.state.translations = await TranslationService.createTranslationObject([
             'Translatable#Danger'
         ]);
 
-
+        console.timeEnd('Object Form mounted');
     }
 
     private registerEventHandler(): void {

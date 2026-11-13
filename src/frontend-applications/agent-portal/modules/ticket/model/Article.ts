@@ -1,5 +1,5 @@
 /**
- * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
+ * Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
  * --
  * This software comes with ABSOLUTELY NO WARRANTY. For details, see
  * the enclosed file LICENSE for license information (GPL3). If you
@@ -14,11 +14,11 @@ import { ArticleFlag } from './ArticleFlag';
 import { SenderType } from './SenderType';
 import { ArticleReceiver } from './ArticleReceiver';
 import { ArticleProperty } from './ArticleProperty';
-import addrparser from 'address-rfc2822';
 import { Ticket } from './Ticket';
 import { User } from '../../user/model/User';
 import { Contact } from '../../customer/model/Contact';
 import { SortUtil } from '../../../model/SortUtil';
+import { EmailRecipientUtil } from '../../base-components/webapp/core/EmailRecipientUtil';
 
 export class Article extends KIXObject {
 
@@ -207,19 +207,10 @@ export class Article extends KIXObject {
 
     public prepareRecieverList(list: ArticleReceiver[], mailValue: string): void {
         if (mailValue && !Array.isArray(mailValue)) {
-            try {
-                addrparser.parse(mailValue).forEach((address) => {
-                    const realName = address.phrase !== '' ? address.phrase : address.address;
-                    list.push(new ArticleReceiver(address.address, realName));
-                });
-            } catch {
-                const mailList = mailValue.split(/\s*,\s*/);
-                mailList.forEach((mail) => {
-                    const realName = mail.replace(/(.+)\s*<.+/, '$1');
-                    const address = mail.replace(/.+\s*<(.+)>/, '$1');
-                    list.push(new ArticleReceiver(address ? address : mail, realName ? realName : mail));
-                });
-            }
+            const mailList = EmailRecipientUtil.parseAddresses(mailValue);
+            mailList.forEach((m) => {
+                list.push(new ArticleReceiver(m.email, m.name || m.email));
+            });
         }
     }
 

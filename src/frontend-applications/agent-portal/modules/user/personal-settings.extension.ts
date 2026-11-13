@@ -72,7 +72,7 @@ class Extension extends KIXExtension implements IPersonalSettingsExtension {
                                 new FilterCriteria(
                                     UserProperty.PREFERENCES + '.' + PersonalSettingsProperty.MY_QUEUES,
                                     SearchOperator.IN, FilterDataType.NUMERIC,
-                                    FilterType.AND, KIXObjectType.CURRENT_USER
+                                    FilterType.AND, [KIXObjectType.CURRENT_USER]
                                 ),
                                 new FilterCriteria(
                                     UserProperty.IS_AGENT,
@@ -120,6 +120,13 @@ class Extension extends KIXExtension implements IPersonalSettingsExtension {
                 'Translatable#Language',
                 'Translatable#Helptext_PersonalSettings_UserLanguage_Hint',
                 'language-input', true
+            ),
+            new PersonalSetting(
+                'Translatable#Theme',
+                PersonalSettingsProperty.HIGH_CONTRAST,
+                'Translatable#High Contrast',
+                'Translatable#Helptext_PersonalSettings_HighContrast_Hint',
+                'checkbox-input', false
             ),
             new PersonalSetting(
                 'Translatable#Favorites',

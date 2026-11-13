@@ -18,11 +18,13 @@ import { EventService } from './EventService';
 import { IEventSubscriber } from './IEventSubscriber';
 import { ContextService } from './ContextService';
 import { ContextMode } from '../../../../model/ContextMode';
+import { KIXObjectType } from '../../../../model/kix/KIXObjectType';
 
 export class ContextRefreshInterval {
 
     private notificationSubscriber: IEventSubscriber;
     private contextSubscriber: IEventSubscriber;
+    private languageSubscriber: IEventSubscriber;
 
     private _isBrowserTabActive: boolean = true;
     private _autoRefreshTime: number = 0;
@@ -99,6 +101,18 @@ export class ContextRefreshInterval {
             EventService.getInstance().subscribe(ContextEvents.CONTEXT_CREATED, this.contextSubscriber);
             EventService.getInstance().subscribe(ContextEvents.CONTEXT_CHANGED, this.contextSubscriber);
 
+            this.languageSubscriber = {
+                eventSubscriberId: this.eventSubscriberId,
+                eventPublished: function (data: any, eventId: string): void {
+                    if (
+                        eventId === ApplicationEvent.OBJECT_UPDATED
+                        && data?.objectType === KIXObjectType.CURRENT_USER
+                    ) {
+                        this.setPageLanguage();
+                    }
+                }.bind(this)
+            };
+            EventService.getInstance().subscribe(ApplicationEvent.OBJECT_UPDATED, this.languageSubscriber);
         }
 
         this.setAutoRefreshTime();
@@ -123,5 +137,14 @@ export class ContextRefreshInterval {
         ContextService.getInstance().getContextInstances(null, ContextMode.DASHBOARD).forEach(
             (c) => c.resetAutoRefresh()
         );
+    }
+
+    private async setPageLanguage(): Promise<void> {
+        const userLangPref = await AgentService.getInstance().getUserPreference(
+            PersonalSettingsProperty.USER_LANGUAGE
+        );
+        if (userLangPref?.Value) {
+            document.documentElement.lang = userLangPref.Value;
+        }
     }
 }

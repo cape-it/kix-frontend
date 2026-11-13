@@ -123,7 +123,7 @@ export class ContactTableFactory extends TableFactory {
             case ContactProperty.PRIMARY_ORGANISATION_ID:
                 config = new DefaultColumnConfiguration(null, null, null,
                     property, true, false, true, false, 150, true, true, false, DataType.STRING, true, null,
-                    'Translatable#Organisation'
+                    'Translatable#Organisation', false
                 );
                 break;
             case UserProperty.IS_AGENT:

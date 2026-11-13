@@ -8,6 +8,7 @@
  */
 
 import { BindableObject } from '../../../model/BindableObject';
+import { KIXObjectType } from '../../../model/kix/KIXObjectType';
 
 export class DynamicFieldValue extends BindableObject {
 
@@ -19,6 +20,7 @@ export class DynamicFieldValue extends BindableObject {
     public DisplayValue: string;
     public DisplayValueHTML: string;
     public DisplayValueShort: string;
+    public KIXObjectType: KIXObjectType = KIXObjectType.DYNAMIC_FIELD_VALUE;
 
     public constructor(value?: DynamicFieldValue) {
         super();

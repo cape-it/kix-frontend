@@ -22,7 +22,9 @@ export class ComponentState extends AbstractComponentState {
         public iconId: string = IdService.generateDateBasedId(),
         public tooltip: string = '',
         public srcPath: string = null,
-        public fallbackLoaded: boolean = false
+        public fallbackLoaded: boolean = false,
+        public iconInitials: string = null,
+        public showInitials: boolean = false
     ) {
         super();
     }

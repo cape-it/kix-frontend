@@ -102,7 +102,9 @@
                 "OBJECT_ICONS_PATH": "/home/dhein/KIXng/objecticons",
                 "APPLICATION": "agent-portal,SSP",
                 "CLUSTER_ENABLED": "false",
-                "CLUSTER_WORKER_COUNT": "4"
+                "CLUSTER_WORKER_COUNT": "4",
+                "TOKEN_SECRET": "f40e2f61f043aac8de17a2a2a3166e08244de17e1847093557c78961ffed4843",
+                "TOKEN_SALT": "b24a8c364c9f1585",
             },
             "name": "KIX Restart Server",
             "program": "${workspaceFolder}/src/server/index.ts",
@@ -120,7 +122,7 @@
             "type": "node",
             "request": "launch",
             "name": "KIX Tests",
-            "program": "${workspaceFolder}/node_modules/mocha/bin/_mocha",
+            "program": "${workspaceFolder}/node_modules/.bin/nyc",
             "args": [
                 "./node_modules/.bin/mocha",
                 "--no-timeouts",
@@ -130,8 +132,7 @@
                 " --full-trace",
                 "--no-experimental-strip-types",
                 "--exit",
-                "src/**/*.test.ts",
-                "tests/**/*.test.ts"
+                "src/**/*.test.ts"
             ],
             "env": {
                 "NODE_ENV": "test",
@@ -143,18 +144,6 @@
             "cwd": "${workspaceFolder}",
             "protocol": "inspector",
             "console": "integratedTerminal"
-        },
-        {
-            "type": "node",
-            "request": "launch",
-            "name": "Cucumber",
-            "program": "${workspaceFolder}/node_modules/cucumber/bin/cucumber-js",
-            "args": [
-                "dist/features/"
-            ],
-            "console": "integratedTerminal",
-            "internalConsoleOptions": "neverOpen",
-            "preLaunchTask": "npm: build-cucumber"
         }
     ]
 }

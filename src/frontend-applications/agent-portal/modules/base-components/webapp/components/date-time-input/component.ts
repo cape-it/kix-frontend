@@ -12,18 +12,13 @@ import { TranslationService } from '../../../../../modules/translation/webapp/co
 import { FormInputComponent } from '../../../../../modules/base-components/webapp/core/FormInputComponent';
 import { FormFieldOptions } from '../../../../../model/configuration/FormFieldOptions';
 import { DateTimeUtil } from '../../../../../modules/base-components/webapp/core/DateTimeUtil';
-import { ContextService } from '../../core/ContextService';
 import { InputFieldTypes } from '../../core/InputFieldTypes';
-import { TimeoutTimer } from '../../core/TimeoutTimer';
 
 class Component extends FormInputComponent<string | Date, ComponentState> {
-
-    private timoutTimer: TimeoutTimer;
 
     public onCreate(input: any): void {
         super.onCreate(input);
         this.state = new ComponentState();
-        this.timoutTimer = new TimeoutTimer();
     }
 
     public onInput(input: any): void {
@@ -86,7 +81,7 @@ class Component extends FormInputComponent<string | Date, ComponentState> {
     }
 
     public dateChanged(event: any): void {
-        this.timoutTimer.start(() => this.setDateValue(event), 750);
+        this.setDateValue(event);
     }
 
     private setDateValue(event: any): void {
@@ -106,6 +101,13 @@ class Component extends FormInputComponent<string | Date, ComponentState> {
     private setValue(): void {
         const dateValue = this.state.dateValue;
 
+        if (!dateValue && this.state.inputType !== InputFieldTypes.TIME) {
+            this.state.currentValue = null;
+            (this as any).emit('valueChanged', this.state.currentValue);
+            super.provideValue(this.state.currentValue);
+            return;
+        }
+
         const date = new Date(
             dateValue + (
                 this.state.timeValue && this.state.timeValue.match(/^\d\d:\d\d/) ?
@@ -113,7 +115,11 @@ class Component extends FormInputComponent<string | Date, ComponentState> {
             )
         );
 
-        if (date && this.state.inputType === InputFieldTypes.DATE) {
+        if (!date?.getTime()) {
+            return;
+        }
+
+        if (this.state.inputType === InputFieldTypes.DATE) {
             date.setHours(0, 0, 0, 0);
         }
 

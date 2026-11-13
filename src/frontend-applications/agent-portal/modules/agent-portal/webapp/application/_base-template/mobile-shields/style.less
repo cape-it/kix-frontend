@@ -20,7 +20,7 @@
     }
 
     >.app-shield {
-        background: fade(@secondary-4, 70%);
+        background:~"color-mix(in srgb, @{secondary-4} 70%, transparent)";
     }
 
     >.app-mobile-background {
@@ -45,6 +45,7 @@
             color: @secondary-0;
             transition: color .25s;
             cursor: pointer;
+            border-radius: @border-radius;
 
             &:hover {
                 color: @secondary-2;

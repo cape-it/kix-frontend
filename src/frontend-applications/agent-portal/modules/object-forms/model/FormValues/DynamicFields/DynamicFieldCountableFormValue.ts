@@ -100,9 +100,11 @@ export class DynamicFieldCountableFormValue extends ObjectFormValue implements I
     public async initFormValueByField(field: FormFieldConfiguration): Promise<void> {
         await super.initFormValueByField(field);
         this.formValuesVisible = this.visible;
+
         if (
             this.objectValueMapper.objectFormHandler.configurationMode &&
-            field.options?.find((option) => option.option === 'set hidden')?.value) {
+            field.options?.find((option) => option.option.startsWith('set hidden'))?.value
+        ) {
             this.visible = true;
         }
         this.field = field;
@@ -241,7 +243,6 @@ export class DynamicFieldCountableFormValue extends ObjectFormValue implements I
             fv.setInitialState();
 
             await this.setVisibility(this.formValuesVisible);
-
             fv.addPropertyBinding(FormValueProperty.VALUE, () => {
                 this.setDFValue();
             });
@@ -338,6 +339,7 @@ export class DynamicFieldCountableFormValue extends ObjectFormValue implements I
                 await fv.hide();
             }
         }
+
         this.setNewInitialState(FormValueProperty.VISIBLE, this.visible);
     }
 

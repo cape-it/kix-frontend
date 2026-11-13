@@ -238,7 +238,7 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
                         ]
                     }
                 ]
-            ), false, true, null, false
+            ), false, true, 'kix-icon-man-house', false
         );
         configurations.push(organisationInfoLane);
 
@@ -301,7 +301,8 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
         const newTicketsColumn = new DefaultColumnConfiguration(
             'organisation-details-assigned-contacts-new-tickets', 'New Tickets', ConfigurationType.TableColumn,
             ContactProperty.CREATE_NEW_TICKET, true, false, false, true, 150,
-            false, false, false, DataType.STRING, false, 'create-new-ticket-cell'
+            false, false, false, DataType.STRING,
+            false, 'create-new-ticket-cell'
         );
         configurations.push(newTicketsColumn);
 
@@ -371,8 +372,9 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
                                         ...ConfigItemTableFactory.getDefaultColumns(),
                                         new DefaultColumnConfiguration(
                                             'organisation-details-assigned-config-items-new-tickets', 'New Ticket', ConfigurationType.TableColumn,
-                                            ContactProperty.CREATE_NEW_TICKET, true, false, false, true, 150,
-                                            false, false, false, DataType.STRING, false, 'create-new-ticket-cell'
+                                            ContactProperty.CREATE_NEW_TICKET, true, false, false,
+                                            true, 150, false, false, false,
+                                            DataType.STRING, false, 'create-new-ticket-cell'
                                         )
                                     ], null, null, null, null, null, TableHeaderHeight.SMALL, TableRowHeight.SMALL
                                 ), null, false,

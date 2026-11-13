@@ -13,16 +13,41 @@ import { KIXObjectServiceRegistry } from '../../services/KIXObjectServiceRegistr
 import { LoggingService } from '../../../../../server/services/LoggingService';
 import { KIXObjectLoadingOptions } from '../../../model/KIXObjectLoadingOptions';
 import { KIXObjectSpecificLoadingOptions } from '../../../model/KIXObjectSpecificLoadingOptions';
-
 import { routeConfiguration } from '../../routes/FastifyAuthentication';
+import { commitObjectSchema, createObjectSchema, deleteObjectSchema, loadDisplayValueSchema, loadObjectsSchema, updateObjectSchema } from './ObjectSchema';
 
+// eslint-disable-next-line max-lines-per-function
 async function routes(fastify: FastifyInstance, options): Promise<void> {
-    fastify.get('/object/:objectType/:objectIds?', routeConfiguration(fastify), loadObjects);
-    fastify.post('/object/:objectType', routeConfiguration(fastify), createObject);
-    fastify.post('/object/:objectType/commit', routeConfiguration(fastify), commitObject);
-    fastify.patch('/object/:objectType/:objectId', routeConfiguration(fastify), updateObject);
-    fastify.delete('/object/:objectType/:objectId', routeConfiguration(fastify), deleteObject);
-    fastify.get('/object/:objectType/:objectId/displayvalue', routeConfiguration(fastify), loadDisplayValue);
+    fastify.get(
+        '/object/:objectType/:objectIds?',
+        routeConfiguration(fastify),
+        loadObjects
+    );
+    fastify.post(
+        '/object/:objectType',
+        routeConfiguration(fastify),
+        createObject
+    );
+    fastify.post(
+        '/object/:objectType/commit',
+        routeConfiguration(fastify),
+        commitObject
+    );
+    fastify.patch(
+        '/object/:objectType/:objectId',
+        routeConfiguration(fastify),
+        updateObject
+    );
+    fastify.delete(
+        '/object/:objectType/:objectId',
+        routeConfiguration(fastify),
+        deleteObject
+    );
+    fastify.get(
+        '/object/:objectType/:objectId/displayvalue',
+        routeConfiguration(fastify),
+        loadDisplayValue
+    );
 }
 
 // eslint-disable-next-line max-lines-per-function
@@ -56,7 +81,6 @@ async function loadObjects(req: FastifyRequest, reply: FastifyReply): Promise<vo
             }
             loadingOptions.query.push(['RelevantOrganisationID', relevantOrganisationId]);
         }
-
         const objectResponse = await service.loadObjects(
             token, profileRequestId, objectType, objectIds,
             loadingOptions, objectLoadingOptions
@@ -135,7 +159,7 @@ async function deleteObject(req: FastifyRequest, reply: FastifyReply): Promise<v
     const service = KIXObjectServiceRegistry.getServiceInstance(objectType);
     if (service) {
         const { token, profileRequestId } = APIUtil.getRequestData(req);
-        await service.deleteObject(token, profileRequestId, objectType, objectId, objectType)
+        await service.deleteObject(token, profileRequestId, objectType, objectId, objectType, undefined, req.query)
             .catch((e) => {
                 status = 400;
                 result = e;
@@ -162,7 +186,9 @@ async function loadDisplayValue(req: FastifyRequest, reply: FastifyReply): Promi
 }
 
 async function commitObject(req: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const { token, profileRequestId, relevantOrganisationId } = APIUtil.getRequestData(req);
+    const {
+        token, profileRequestId, relevantOrganisationId, application
+    } = APIUtil.getRequestData(req);
     const { objectType } = req.params as any;
     const { object } = req.body as any;
 
@@ -171,7 +197,9 @@ async function commitObject(req: FastifyRequest, reply: FastifyReply): Promise<v
 
     const service = KIXObjectServiceRegistry.getServiceInstance(objectType);
     if (service) {
-        const id = await service.commitObject(token, profileRequestId, object, relevantOrganisationId);
+        const id = await service.commitObject(
+            token, profileRequestId, object, relevantOrganisationId, application
+        );
         result = { id };
     } else {
         const errorMessage = 'No API service registered for object type ' + objectType;

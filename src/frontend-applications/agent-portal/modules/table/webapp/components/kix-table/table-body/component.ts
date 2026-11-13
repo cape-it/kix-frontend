@@ -9,9 +9,11 @@
 
 import { AbstractMarkoComponent } from '../../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { BrowserUtil } from '../../../../../base-components/webapp/core/BrowserUtil';
+import { TranslationService } from '../../../../../translation/webapp/core/TranslationService';
 import { Table } from '../../../../model/Table';
 import { TableEvent } from '../../../../model/TableEvent';
 import { TableEventData } from '../../../../model/TableEventData';
+import { TableFactoryService } from '../../../core/factory/TableFactoryService';
 import { ComponentState } from './ComponentState';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
@@ -21,6 +23,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     public toggleEnabled: boolean;
 
     private table: Table;
+    private updateTimeout: ReturnType<typeof setTimeout> | null;
 
     public onCreate(input: any): void {
         super.onCreate(input, 'kix-table/table-body');
@@ -35,17 +38,31 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             this.selectionEnabled = t.getTableConfiguration().enableSelection;
             this.toggleEnabled = t.getTableConfiguration().toggle;
         }
-        this.table = input.table;
+
+        if (input.table) {
+            const isChanged = this.table?.isDifferent(input.table);
+            if (!this.table || isChanged) {
+                this.table = input.table;
+                this.prepareTable();
+            }
+        }
     }
 
     public async onMount(): Promise<void> {
         await super.onMount();
 
+        this.state.translations = await TranslationService.createTranslationObject([
+            'Translatable#Load more'
+        ]);
+
         super.registerEventSubscriber(
             async function (data: TableEventData, eventId: string, subscriberId?: string): Promise<void> {
                 if (data.tableId === this.table?.getTableId()) {
-                    this.state.rows = this.table.getRows();
-                    this.prepareLoadMore();
+                    if (this.updateTimeout) {
+                        clearTimeout(this.updateTimeout);
+                    }
+
+                    this.updateTimeout = setTimeout(() => this.prepareTable(), 250);
                 }
             },
             [
@@ -53,14 +70,13 @@ class Component extends AbstractMarkoComponent<ComponentState> {
                 TableEvent.RERENDER_TABLE,
                 TableEvent.SORTED,
                 TableEvent.TABLE_FILTERED,
-                TableEvent.TABLE_INITIALIZED,
+                TableEvent.TABLE_READY,
                 TableEvent.RELOAD,
                 TableEvent.RELOADED
             ]
         );
 
-        this.state.rows = this.table.getRows();
-        this.prepareLoadMore();
+        this.prepareTable();
     }
 
     private prepareLoadMore(): void {
@@ -105,6 +121,20 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public onDestroy(): void {
         super.onDestroy();
+
+        if (this.updateTimeout) {
+            clearTimeout(this.updateTimeout);
+            this.updateTimeout = null;
+        }
+    }
+
+    private prepareTable(): void {
+        const table = TableFactoryService.getInstance().getTable(this.contextInstanceId, this.table?.getTableId());
+        if (table) {
+            this.table = table;
+        }
+        this.state.rows = this.table.getRows();
+        this.prepareLoadMore();
     }
 }
 

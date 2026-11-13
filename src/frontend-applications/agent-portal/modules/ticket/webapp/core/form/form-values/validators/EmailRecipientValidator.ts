@@ -61,9 +61,8 @@ export class EmailRecipientValidator implements ObjectFormValueValidator {
         return result;
     }
 
-    protected async checkEmail(
-        value: string[]): Promise<ValidationResult> {
-        if (value && !!value.length) {
+    protected async checkEmail(value: string[]): Promise<ValidationResult> {
+        if (value?.length) {
             const mailAddresses = Array.isArray(value) ? value : [value];
             for (const mail of mailAddresses) {
                 if (!FormValidationService.getInstance().isValidEmail(mail)) {

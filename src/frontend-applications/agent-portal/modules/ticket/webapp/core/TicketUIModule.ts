@@ -44,6 +44,8 @@ import { BccFormValueAction } from './form/form-values/actions/BccFormValueActio
 import { ReplyAllFormValueAction } from './form/form-values/actions/ReplyAllFormValueAction';
 import { CcFormValueAction } from './form/form-values/actions/CcFormValueAction';
 import { TicketObjectFormValueMapper } from './form/TicketObjectFormValueMapper';
+import { RoutingService } from '../../../base-components/webapp/core/RoutingService';
+import { TicketRoutingHandler } from './context/TicketRoutingHandler';
 import { TicketStateRepository } from './TicketStateRepository';
 
 export class UIModule implements IUIModule {
@@ -90,6 +92,8 @@ export class UIModule implements IUIModule {
         ObjectFormRegistry.getInstance().registerFormValueAction(
             TicketProperty.CONTACT_ID, CreateContactFormValueAction
         );
+
+        RoutingService.getInstance().registerRoutingHandler(new TicketRoutingHandler());
 
         TicketStateRepository.getInstance().init();
     }

@@ -82,7 +82,8 @@ export class FormFactory {
             field.translateLabel,
             field.valid,
             field.countSeparatorString,
-            field.description
+            field.description,
+            Array.isArray(field.fieldDependencies) ? [...field.fieldDependencies] : [],
         );
         clonedField.instanceId = field.instanceId || IdService.generateDateBasedId(prefixForNewInstanceId);
         clonedField.parent = field.parent;

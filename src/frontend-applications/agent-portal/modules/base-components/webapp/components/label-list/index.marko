@@ -12,8 +12,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <label-item
             label=label
             removeLabels=state.removeLabels
-            nonWrappedLabel=input.nonWrappedLabel
+            prepareHyperlinks=input.prepareHyperlinks
+            interactable=state.interactable
             on-removeLabel("removeLabel", label)
-            on-labelClicked("labelClicked", label)/>
+            on-labelClicked("labelClicked", label)
+        />
     </for>
 </div>

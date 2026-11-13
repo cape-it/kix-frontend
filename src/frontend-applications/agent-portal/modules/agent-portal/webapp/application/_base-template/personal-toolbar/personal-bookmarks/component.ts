@@ -8,14 +8,15 @@
  */
 
 import { Bookmark } from '../../../../../../../model/Bookmark';
-import { AbstractMarkoComponent } from '../../../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { ActionFactory } from '../../../../../../base-components/webapp/core/ActionFactory';
 import { SessionAPIClient } from '../../../../../../../api-client/session/Session';
 import { BookmarkService } from '../../../../../../base-components/webapp/core/BookmarkService';
 import { TranslationService } from '../../../../../../translation/webapp/core/TranslationService';
+import { ContextMenuStateComponent } from '../../../../../../base-components/webapp/core/ContextMenuStateComponent';
 import { ComponentState } from './ComponentState';
+import { IdService } from '../../../../../../../model/IdService';
 
-class Component extends AbstractMarkoComponent<ComponentState> {
+class Component extends ContextMenuStateComponent<ComponentState> {
 
     private bookmarks: Bookmark[] = [];
 
@@ -28,7 +29,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         await super.onMount();
         this.bookmarks = [];
         this.state.translations = await TranslationService.createTranslationObject([
-            'Translatable#Favorites'
+            'Translatable#Favorites', this.state.description
         ]);
 
         BookmarkService.getInstance().registerListener({
@@ -37,7 +38,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         });
 
         await this.bookmarksChanged();
-
+        super.initNavigation(false);
     }
 
     public onDestroy(): void {
@@ -50,6 +51,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         for (const b of bookmarks) {
             if (await SessionAPIClient.checkPermissions(b.permissions)) {
                 b.title = await TranslationService.translate(b.title);
+                b['id'] = IdService.generateDateBasedId('bookmark-');
                 availableBookmarks.push(b);
             }
         }
@@ -73,6 +75,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
     public async bookmarkClicked(bookmark: Bookmark): Promise<void> {
         if (bookmark) {
+            this.state.contextMenu = false;
             const actions = await ActionFactory.getInstance().generateActions(
                 [bookmark.actionId], bookmark.actionData
             );
@@ -85,6 +88,21 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         }
     }
 
+    public async bookmarkByKey(event: any): Promise<void> {
+        const menu: HTMLElement = (this as any).getEl(`${this.state.tagPrefix}-list`);
+        if (
+            event?.key === 'Enter'
+            && menu?.ariaActiveDescendantElement
+        ) {
+            const bookmarkId = menu.ariaActiveDescendantElement.id;
+            menu.setAttribute('aria-activedescendant', '');
+            const bookmark: Bookmark = this.bookmarks.find((b) => b['id'] === bookmarkId);
+            if (bookmark) {
+                await this.bookmarkClicked(bookmark);
+            }
+        }
+    }
+
     public getBookmarks(group: string): Bookmark[] {
         return this.bookmarks.filter((b) => b.group === group);
     }
@@ -92,6 +110,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     public onInput(input: any): void {
         super.onInput(input);
     }
+
 }
 
 module.exports = Component;

@@ -11,6 +11,7 @@ import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { APIUtil } from '../APIUtil';
 import { FileService } from '../../../modules/file/server/FileService';
 import multer from 'fastify-multer';
+import { uploadFileSchema } from './FileSchema';
 
 async function routes(fastify: FastifyInstance, options): Promise<void> {
     fastify.register(multer.contentParser);

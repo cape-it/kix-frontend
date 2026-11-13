@@ -32,9 +32,20 @@ export abstract class BulkManager extends AbstractDynamicFormManager {
 
     public validationIgnoreOperators: string[] = [PropertyOperator.CLEAR];
 
-    public init(): void {
+    public initialized: boolean = false;
+
+    public init(objects?: KIXObject[]): void {
         super.init();
-        this.reset(false, true);
+
+        if (!this.initialized) {
+            if (Array.isArray(objects)) {
+                this.objects = objects;
+            }
+            this.setDefaultValues();
+            const defaultValues = this.defaultValues.map((dv) => Object.assign({}, dv));
+            this.values = defaultValues;
+            this.initialized = true;
+        }
         this.bulkRun = false;
     }
 

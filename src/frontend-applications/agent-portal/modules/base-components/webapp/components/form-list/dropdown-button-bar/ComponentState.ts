@@ -11,7 +11,9 @@ import { AbstractComponentState } from '../../../../../../modules/base-component
 
 export class ComponentState extends AbstractComponentState {
 
-    public constructor() {
+    public constructor(
+        public listId: string = null
+    ) {
         super();
     }
 

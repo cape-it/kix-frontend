@@ -8,24 +8,26 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <div class="bulk-form">
-    <if(state.bulkManager)>
-        <h3 class="mt-3 fw-bold">
+    <if(state.prepared && state.bulkManager)>
+        <h3 class="mt-3 fw-bold" id=`${state.componentId}-properties`>
             <translation-string pattern="Translatable#Properties"/>
         </h3>
-        <if(state.prepared)>
+        <fieldset aria-labelledby=`${state.componentId}-properties`>
             <dynamic-form-field-container
                 manager=state.bulkManager
                 key=state.componentId
             />
-        </if>
+        </fieldset>
         <if(state.linkManager)>
-            <h3 class="mt-3 fw-bold">
+            <h3 class="mt-3 fw-bold" id=`${state.componentId}-links`>
                 <translation-string pattern="Translatable#Links"/>
             </h3>
-            <dynamic-form-field-container
-                manager=state.linkManager
-                key=state.componentId + "LinkManager"
-            />
+            <fieldset aria-labelledby=`${state.componentId}-links`>
+                <dynamic-form-field-container
+                    manager=state.linkManager
+                    key=state.componentId + "LinkManager"
+                />
+            </fieldset>
         </if>
         <div class="dialog-button-container">
             <button
@@ -61,8 +63,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                     type="button"
                     on-click("run")
                     title=(state.translations["Translatable#Execute now"])
-                    disabled=!state.canRun
-                    class="kix-button submit-button"
+                    class=[
+                        "kix-button submit-button",
+                        { disabled: !state.canRun },
+                    ]
+                    aria-disabled=state.canRun ? "false" : "true"
                 >
                     <span class="kix-icon-edit" aria-hidden="true"/>
                     <translation-string pattern="Translatable#Execute now"/>

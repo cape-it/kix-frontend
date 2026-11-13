@@ -56,7 +56,7 @@ export class ConfigItemClassDefinitionLabelProvider extends LabelProvider<Config
                 displayValue = value ? 'Translatable#(Current definition)' : '';
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue, translatable);
+                displayValue = await super.getDisplayText(ciClassDefinition, property, displayValue, translatable);
         }
 
         if (displayValue) {

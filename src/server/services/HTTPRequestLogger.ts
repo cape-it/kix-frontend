@@ -153,8 +153,7 @@ class RequestEntry {
         public clientId: string
     ) {
         this.id = `${Date.now()} - ${method} - ${resource}`;
-        this.parameter = this.parameter.replace(new RegExp('"Content":".*=?(\\n)?"'), '"Content":"..."');
-        this.parameter = this.parameter.replace(new RegExp('"Body":".*=?(\\n)?"'), '"Body":"..."');
+        this.parameter = this.parameter.replace(/"((?:\\"|[^"]){100})(?:\\"|[^"])*?"/sg, '"$1..."');
 
         if (resource === 'clientregistrations' && method === 'POST') {
             this.parameter = '';

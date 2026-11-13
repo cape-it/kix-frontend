@@ -95,10 +95,10 @@ export class BrowserCacheService {
                 for (const key of keys) {
                     this.delete(key, prefix, false);
                 }
-                this.keyIndex.delete(prefix);
-            }
 
-            LabelService.getInstance().clearDisplayValueCache(prefix);
+                LabelService.getInstance().clearDisplayValueCache(prefix);
+            }
+            EventService.getInstance().publish(ApplicationEvent.CACHE_KEYS_DELETED, prefixes);
         }
         EventService.getInstance().publish(ApplicationEvent.CACHE_KEYS_DELETED, prefixes);
         console.groupEnd();

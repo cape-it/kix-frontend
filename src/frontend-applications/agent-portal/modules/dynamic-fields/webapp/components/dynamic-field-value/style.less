@@ -13,3 +13,12 @@
     grid-column-gap: @margin-small;
     align-items: center;
 }
+
+pre {
+    &.df-textarea {
+        &:focus,
+        &:focus-visible {
+            outline-offset: 0 !important;
+        }
+    }
+}

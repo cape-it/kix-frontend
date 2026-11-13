@@ -98,8 +98,18 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             )
         );
 
-        this.state.currentValue = this.formValue?.value;
-        this.state.readonly = this.formValue?.readonly;
+        this.bindingIds.push(
+            this.formValue.addPropertyBinding(
+                FormValueProperty.VALID,
+                (formValue: ObjectFormValue) => {
+                    this.state.isInvalid = !formValue.valid;
+                }
+            )
+        );
+
+        this.state.currentValue = this.formValue.value;
+        this.state.readonly = this.formValue.readonly;
+        this.state.isInvalid = !this.formValue.valid;
     }
 
     public async onDestroy(): Promise<void> {

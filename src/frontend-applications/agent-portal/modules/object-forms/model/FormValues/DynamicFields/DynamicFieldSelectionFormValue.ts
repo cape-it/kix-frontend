@@ -10,6 +10,7 @@
 import { SessionAPIClient } from '../../../../../api-client/session/Session';
 import { FormFieldConfiguration } from '../../../../../model/configuration/FormFieldConfiguration';
 import { BrowserUtil } from '../../../../base-components/webapp/core/BrowserUtil';
+import { DynamicFieldFormUtil } from '../../../../base-components/webapp/core/DynamicFieldFormUtil';
 import { KIXObjectService } from '../../../../base-components/webapp/core/KIXObjectService';
 import { TreeNode } from '../../../../base-components/webapp/core/tree';
 import { DynamicFieldValue } from '../../../../dynamic-fields/model/DynamicFieldValue';
@@ -146,7 +147,7 @@ export class DynamicFieldSelectionFormValue extends SelectObjectFormValue<string
         const possibleValues = dynamicField?.Config?.PossibleValues;
         if (possibleValues) {
             let nodes: TreeNode[] = [];
-            for (const pv in possibleValues) {
+            for (const pv of DynamicFieldFormUtil.getInstance().getSelectionFieldValueOrder(dynamicField.Config)) {
                 if (possibleValues[pv]) {
                     if (this.isValidValue(pv)) {
                         const node = await this.createNode(pv, possibleValues[pv]);

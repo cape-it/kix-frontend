@@ -54,10 +54,22 @@ export class DynamicFieldDateTimeValidator implements IFormFieldValidator {
         return await this.checkDynamicField(dynamicField, value, dynamicField.Label);
     }
 
-    private async checkDynamicField(dynamicField: DynamicField, value: Date, label: string): Promise<ValidationResult> {
+    private async checkDynamicField(
+        dynamicField: DynamicField,
+        value: Date | string | Date[] | string[],
+        label: string
+    ): Promise<ValidationResult> {
         if (dynamicField && value) {
+            if (Array.isArray(value) && value.length) {
+                value = value[0];
+            }
+
             if (typeof value === 'string') {
                 value = new Date(value);
+            }
+
+            if (!(value instanceof Date) || Number.isNaN(value.getTime())) {
+                return new ValidationResult(ValidationSeverity.OK, '');
             }
 
             if (dynamicField.Config.DateRestriction) {

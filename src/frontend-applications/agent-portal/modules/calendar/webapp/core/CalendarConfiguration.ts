@@ -8,6 +8,7 @@
  */
 
 import { AbstractConfiguration } from '../../../../model/configuration/AbstractConfiguration';
+import { ConfigurationType } from '../../../../model/configuration/ConfigurationType';
 import { TicketProperty } from '../../../ticket/model/TicketProperty';
 
 export class CalendarConfiguration extends AbstractConfiguration {
@@ -24,7 +25,8 @@ export class CalendarConfiguration extends AbstractConfiguration {
             'DynamicFields.PlanBegin',
             'DynamicFields.PlanEnd',
         ],
-        public defaultView: string = 'month'
+        public defaultView: string = 'month',
+        public type: ConfigurationType | string = ConfigurationType.Calendar
     ) {
         super();
     }

@@ -20,7 +20,7 @@ class Component extends AbstractMarkoComponent {
 
     public state: ComponentState;
 
-    public async onCreate(input: any): Promise<void> {
+    public onCreate(input: any): void {
         super.onCreate(input);
         this.state = new ComponentState();
     }
@@ -33,8 +33,6 @@ class Component extends AbstractMarkoComponent {
     }
 
     private async update(input): Promise<void> {
-        await this.setCheckboxOptions(input);
-        this.prepareTitles();
         if (input.value && typeof input.value !== 'undefined' && input.value instanceof PermissionFormData) {
             this.state.checkboxOptions.forEach((co) => {
                 if (typeof input.value[co.id] === 'boolean') {
@@ -44,23 +42,15 @@ class Component extends AbstractMarkoComponent {
             this.state.comment = input.value.Comment;
             (this as any).setStateDirty('checkboxOptions');
         } else {
-            this.state.comment = '';
+            this.state.comment ??= '';
+            this.emitChanges();
         }
     }
 
     public async onMount(): Promise<void> {
         await super.onMount();
         this.state.commentPlaceholder = await TranslationService.translate('Translatable#Comment');
-    }
-
-    private async setCheckboxOptions(input: any): Promise<void> {
-        this.state.checkboxOptions = [
-            new CheckboxOption(PermissionProperty.CREATE),
-            new CheckboxOption(PermissionProperty.READ),
-            new CheckboxOption(PermissionProperty.UPDATE),
-            new CheckboxOption(PermissionProperty.DELETE),
-            new CheckboxOption(PermissionProperty.DENY),
-        ];
+        this.prepareTitles();
     }
 
     private async prepareTitles(): Promise<void> {

@@ -8,12 +8,17 @@
  */
 
 .article-grid {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    grid-gap: 1em;
-    overflow: hidden;
-
     .article-content-container {
+        overflow: hidden;
+    }
+}
+
+// NOT "mobile"
+@media only screen and (min-width: @mobile-breakpoint + 1) {
+    .article-grid {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        grid-gap: 1em;
         overflow: hidden;
     }
 }

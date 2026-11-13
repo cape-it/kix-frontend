@@ -9,6 +9,8 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
 <if(state.node.visible)>
     <li
+        id=state.nodeId
+        key=state.nodeId
         class=[
             "tree-node",
             {
@@ -18,13 +20,23 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 "not-clickable": !state.node.selectable,
             },
         ]
-        id=state.nodeId
-        key=state.nodeId
+        role="treeitem"
+        aria-label=state.node.label
+        aria-selected=state.node.selected ? "true" : "false"
+        aria-disabled=state.node.selectable ? "false" : "true"
+        aria-expanded=(
+            state.hasChildren ? (state.node.expanded ? "true" : "false") : null
+        )
+        aria-owns=state.hasChildren ? `sub-${state.nodeId}` : null
+        aria-description=(
+            state.node.modalDescriptor || state.node.overlay
+                ? state.translations[state.description]
+                : null
+        )
     >
         <span class="tree-icon">
-            <if(component.hasChildren())>
+            <if(state.hasChildren)>
                 <span
-                    id="tree-expand"
                     class=(
                         state.node.expanded
                             ? "kix-icon-minus"
@@ -34,52 +46,64 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                 />
             </if>
         </span>
-        <div
-            on-click("nodeClicked")
-            title=component.getToolTip()
-            class="node-value"
-        >
-            <icon icon=(state.node.icon) showUnknown/>
+        <div on-click("nodeClicked") class="node-value">
+            <icon icon=state.node.icon showUnknown/>
             <span class=["node-title", state.node.expanded ? "expanded" : ""]>
                 ${state.node.label}
-                <if(Array.isArray(state.node.properties) && state.node.properties.length)>
+                <if(
+                    Array.isArray(state.node.properties) &&
+                        state.node.properties.length,
+                )>
                     (
-                    <for|prop, index| of=(state.node.properties)>
-                        <if(index != 0)>
-                            |
-                        </if>
+                    <for|prop, index| of=state.node.properties>
+                        <if(index != 0)>|</if>
                         <span
                             title=prop.title
-                            class=(prop.cssClass ? prop.cssClass : "")
+                            class=prop.cssClass ? prop.cssClass : ""
                         >
                             ${prop.value}
                         </span>
                     </for>
-                     )
+                    )
                 </if>
             </span>
             <if(state.node.secondaryIcon)>
-                <icon icon=(state.node.secondaryIcon)/>
+                <icon icon=state.node.secondaryIcon/>
             </if>
-            <if(state.node.overlay)>
+            <if(state.node.modalDescriptor)>
+                <info-modal-tray modalDescriptor=state.node.modalDescriptor/>
+            </if>
+            <else-if(state.node.overlay)>
                 <overlay-icon
-                    title=(state.node.overlay.Title)
-                    icon=(state.node.overlay.Icon)
-                    content=(state.node.overlay.Content)
-                    isHint=(state.node.overlay.IsHint)
-                    isCustom=(state.node.overlay.IsCustom)
+                    title=state.node.overlay.Title
+                    icon=state.node.overlay.Icon
+                    content=state.node.overlay.Content
+                    isHint=state.node.overlay.IsHint
+                    isCustom=state.node.overlay.IsCustom
                     data={
                         object: state.node.overlay.Data,
                         properties: state.node.overlay.Data.Properties,
                     }
                 />
-            </if>
+            </else-if>
         </div>
-        <if(state.node.expanded)>
-            <ul class="form-list-tree">
-                <for|node| of=(state.node.children)>
-                    <form-list-tree-node node=node treeId=input.treeId/>
-                </for>
+        <if(state.hasChildren)>
+            <ul
+                class="form-list-tree sub-tree"
+                id=`sub-${state.nodeId}`
+                role="group"
+                tabindex="-1"
+            >
+                <if(state.node.expanded)>
+                    <for|node| of=state.node.children>
+                        <form-list-tree-node
+                            node=node
+                            treeId=input.treeId
+                            focusField=input.focusField
+                            treeHandler=input.treeHandler
+                        />
+                    </for>
+                </if>
             </ul>
         </if>
     </li>

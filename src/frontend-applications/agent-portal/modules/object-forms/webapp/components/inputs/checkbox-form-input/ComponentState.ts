@@ -7,13 +7,16 @@
  * --
  */
 
+import { IdService } from '../../../../../../model/IdService';
 import { AbstractComponentState } from '../../../../../base-components/webapp/core/AbstractComponentState';
 
 export class ComponentState extends AbstractComponentState {
 
     public constructor(
         public value: boolean = false,
-        public readonly: boolean = false
+        public readonly: boolean = false,
+        public isInvalid: boolean = false,
+        public Id: string = IdService.generateDateBasedId(),
     ) {
         super();
     }

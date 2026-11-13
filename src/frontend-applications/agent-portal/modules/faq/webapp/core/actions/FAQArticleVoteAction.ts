@@ -47,10 +47,12 @@ export class FAQArticleVoteAction extends AbstractAction {
         if (this.data && Array.isArray(this.data) && this.data.length) {
             const faqArticle = this.data[0];
 
+            const sourceElement = event.target.closest('button');
+
             OverlayService.getInstance().openOverlay(
                 OverlayType.CONTENT_OVERLAY,
                 'faq-vote-action-overlay',
-                new ComponentContent('faq-vote-selector', { faqArticle }),
+                new ComponentContent('faq-vote-selector', { faqArticle, sourceElement}),
                 'Translatable#FAQ rating',
                 null,
                 false,

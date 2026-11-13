@@ -314,4 +314,31 @@ export class OrganisationService extends KIXObjectService<Organisation> {
         return hasValidDescendants;
     }
 
+    public async prepareParameters(
+        objectType: KIXObjectType | string, object: Organisation, properties: string[]
+    ): Promise<Array<[string, any]>> {
+        const addInfo: Array<[string, any]> = [];
+
+        for (const property of properties) {
+            switch (property) {
+                case KIXObjectType.ORGANISATION:
+                    addInfo.push(
+                        [property, object]
+                    );
+                    break;
+                case 'OrganisationID':
+                    addInfo.push(
+                        [property, object.ID]
+                    );
+                    break;
+                default:
+                    if (object[property]) {
+                        addInfo.push(
+                            [property, object[property]]
+                        );
+                    }
+            }
+        }
+        return addInfo;
+    }
 }

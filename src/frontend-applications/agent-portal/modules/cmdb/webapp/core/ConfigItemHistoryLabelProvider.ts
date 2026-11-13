@@ -68,7 +68,7 @@ export class ConfigItemHistoryLabelProvider extends LabelProvider<ConfigItemHist
                     : '';
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue, translatable);
+                displayValue = await super.getDisplayText(historyEntry, property, displayValue, translatable);
         }
 
         if (displayValue) {

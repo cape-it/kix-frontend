@@ -40,7 +40,13 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         </li>
     </ul>
 
-    <div class="row p-2 border border-top-0">
+    <div
+        class="row p-2 border border-top-0"
+        aria-labelledby=input.labelId
+        aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
+        aria-details=`${input.labelId}-description`
+        aria-invalid=state.isInvalid ? "true" : "false"
+    >
         <div class="col-3 icon-preview d-flex align-items-center justify-content-center">
             <icon icon=state.value/>
         </div>

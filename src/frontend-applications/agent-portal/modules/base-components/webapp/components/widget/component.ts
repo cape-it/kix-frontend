@@ -16,6 +16,7 @@ import { ActionFactory } from '../../core/ActionFactory';
 import { BrowserUtil } from '../../core/BrowserUtil';
 import { ClientStorageService } from '../../core/ClientStorageService';
 import { IAction } from '../../core/IAction';
+import { PlaceholderService } from '../../core/PlaceholderService';
 import { TabContainerEvent } from '../../core/TabContainerEvent';
 import { TabContainerEventData } from '../../core/TabContainerEventData';
 import { ComponentState } from './ComponentState';
@@ -27,6 +28,7 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
     private canChangeMinimize: boolean;
     private startAsMinimized: boolean;
     private minimizeInstanceId: string;
+    private replaceTitlePlaceholders: boolean;
 
     public onCreate(input: any): void {
         super.onCreate(input, 'widget');
@@ -53,6 +55,11 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
 
         this.state.closable = typeof input.closable !== 'undefined' ? input.closable : false;
         this.state.contextType = input.contextType;
+
+        this.replaceTitlePlaceholders = typeof input.replaceTitlePlaceholders !== 'undefined'
+            ? input.replaceTitlePlaceholders
+            : true;
+
         if (input.title) {
             this.setTitle(input.title);
         }
@@ -61,7 +68,17 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
     }
 
     private async setTitle(title: string): Promise<void> {
-        this.state.title = await TranslationService.translate(title);
+        const hasPlaceholders = PlaceholderService.getInstance().extractPlaceholders(title);
+        if (this.replaceTitlePlaceholders && hasPlaceholders?.length) {
+            const object = await this.context?.getObject();
+            const translatedTitle = await TranslationService.translate(title);
+            const titleWithPlaceholder = await PlaceholderService.getInstance().replacePlaceholders(
+                translatedTitle, object
+            );
+            this.state.title = titleWithPlaceholder;
+        } else {
+            this.state.title = await TranslationService.translate(title);
+        }
     }
 
     public async onMount(): Promise<void> {
@@ -74,23 +91,18 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
             this.state.widgetType = WidgetService.getInstance().getWidgetType(this.state.instanceId, this.context);
         }
 
-        // set before config (prevent await delay)
-        if (this.state.widgetType === WidgetType.SIDEBAR) {
-            this.state.minimized = !this.context?.isSidebarWidgetOpen(this.state.instanceId);
-        }
-
         if (!this.state.widgetConfiguration) {
             const config = await this.context?.getWidgetConfiguration(this.state.instanceId);
             this.state.widgetConfiguration = config;
         }
 
-        if (this.state.widgetType !== WidgetType.SIDEBAR && this.state.widgetConfiguration) {
+        if (this.state.widgetConfiguration) {
             this.state.minimized = this.state.widgetConfiguration?.minimized;
         }
 
         const storedMinimized = ClientStorageService.getOption(this.minimizeInstanceId);
         if (typeof storedMinimized !== 'undefined' && storedMinimized !== null) {
-            this.state.minimized = storedMinimized === 'true';
+            this.state.minimized = BrowserUtil.isBooleanTrue(storedMinimized);
         }
         if (this.state.minimized) {
             (this as any).emit('minimizedChanged', this.state.minimized);
@@ -108,7 +120,7 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
             },
             [TabContainerEvent.CHANGE_TITLE]
         );
-        if (this.startAsMinimized) {
+        if (this.startAsMinimized && !this.state.minimized) {
             await this.minimizeWidget(true, null);
             this.setWidgetClasses(['minimized']);
         }
@@ -116,6 +128,7 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
         this.state.translations = await TranslationService.createTranslationObject([
             'Translatable#Expand widget', 'Translatable#Collapse widget', 'Translatable#Close widget'
         ]);
+        this.setHeadingLevel();
     }
 
     public onDestroy(): void {
@@ -161,23 +174,18 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
             ) {
                 this.state.minimized = !this.state.minimized;
                 (this as any).emit('minimizedChanged', this.state.minimized);
-                if (this.state.widgetType === WidgetType.SIDEBAR) {
-                    this.context?.toggleSidebarWidget(this.state.instanceId);
-                }
             }
 
-            if (this.state.minimized) {
-                ClientStorageService.setOption(this.minimizeInstanceId, this.state.minimized.toString());
-            } else {
+            if (!this.state.minimized) {
                 setTimeout(() => {
                     const element = (this as any).getEl('widget-content');
                     if (element) {
                         BrowserUtil.scrollIntoViewIfNeeded(element);
                     }
                 }, 100);
-
-                ClientStorageService.deleteState(this.minimizeInstanceId);
             }
+
+            ClientStorageService.setOption(this.minimizeInstanceId, this.state.minimized.toString());
         }
     }
 
@@ -253,8 +261,8 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
         return this.state.widgetType === WidgetType.LANE;
     }
 
-    public closeClicked(): void {
-        (this as any).emit('closeWidget');
+    public closeClicked(event: UIEvent): void {
+        (this as any).emit('closeWidget', event);
     }
 
     public headerMousedown(force: boolean = false, event: any): void {
@@ -283,10 +291,60 @@ class WidgetComponent extends AbstractMarkoComponent<ComponentState> {
         return this.state.widgetType === WidgetType.SIDEBAR;
     }
 
+    public keepHeaderFilterFocus(event: KeyboardEvent): void {
+        const target = event.target as HTMLElement;
+
+        if (
+            event.key !== 'Enter'
+            || target?.tagName !== 'INPUT'
+        ) {
+            return;
+        }
+
+        const widgetId =
+            'widget-' + this.state.instanceId + this.state.componentId;
+
+        const restoreFocus = (): void => {
+            const widget = document.getElementById(widgetId);
+            const input = widget?.querySelector(
+                '.widget-filter input'
+            ) as HTMLInputElement;
+
+            const activeElement = document.activeElement;
+
+            if (
+                input
+                && (
+                    activeElement === document.body
+                    || activeElement === document.documentElement
+                    || !activeElement?.isConnected
+                    || activeElement === input
+                )
+            ) {
+                input.focus();
+            }
+        };
+
+        [0, 100, 300, 600].forEach((delay) => {
+            window.setTimeout(restoreFocus, delay);
+        });
+    }
+
     private prepareActions(actions: IAction[] = []): void {
         this.state.actions = [...actions, ...this.additionalActions || []];
     }
 
+    private setHeadingLevel(): void {
+        const widget = document.getElementById('widget-' + this.state.instanceId + this.state.componentId);
+        const widgetContent = widget?.closest('.widget-content');
+        if (widgetContent) {
+            const parentWidget = widgetContent.parentElement.querySelector('h2, h3');
+            const headingLevel = parentWidget?.tagName;
+            if (headingLevel === 'H2') {
+                this.state.headingLevel = 'h3';
+            }
+        }
+    }
 }
 
 module.exports = WidgetComponent;

@@ -6,7 +6,12 @@ the enclosed file LICENSE for license information (GPL3). If you
 did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
-
-<span.header-icon.far.fa-caret-square-down
-    title=state.translations["Translatable#Open toolbar"]
-    on-click("showMobileToolbar")/>
+<div.header-icon
+    title=(state.translations["Translatable#Open toolbar"])
+    role="button"
+    tabindex="0"
+    on-click("showMobileToolbar")
+    on-keydown("showMobileToolbar")
+>
+    <span.far.fa-caret-square-down/>
+</div>

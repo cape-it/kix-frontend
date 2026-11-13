@@ -3,6 +3,7 @@
         "require ./components/asset-class-chooser",
         "require ./components/cmdb-admin-ci-classes",
         "require ./components/cmdb-module",
+        "require ./components/cmdb-ticket-new-selection-overlay",
         "require ./components/compare-config-item-version-dialog",
         "require ./components/config-item-chart-widget",
         "require ./components/config-item-class-definition",

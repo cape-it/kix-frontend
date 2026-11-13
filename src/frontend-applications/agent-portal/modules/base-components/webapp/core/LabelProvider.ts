@@ -25,6 +25,7 @@ import { Label } from './Label';
 import { OverlayIcon } from './OverlayIcon';
 import { KIXObject } from '../../../../model/kix/KIXObject';
 import { ObjectLoader } from './ObjectLoader';
+import { ModalDescriptor } from '../../../modal/model/ModalDescriptor';
 
 export class LabelProvider<T = any> implements ILabelProvider<T> {
 
@@ -110,6 +111,9 @@ export class LabelProvider<T = any> implements ILabelProvider<T> {
                 break;
             case KIXObjectProperty.LINKS:
                 displayValue = 'Translatable#Links';
+                break;
+            case KIXObjectProperty.OBJECT_ID:
+                displayValue = 'Translatable#ID';
                 break;
             default:
                 const dfName = KIXObjectService.getDynamicFieldName(property);
@@ -204,6 +208,12 @@ export class LabelProvider<T = any> implements ILabelProvider<T> {
                 }
             }
         } else {
+            if (
+                property === KIXObjectProperty.OBJECT_ID &&
+                object && typeof object.getIdPropertyName === 'function'
+            ) {
+                return object[object.getIdPropertyName()] || object.ObjectId || object.ID;
+            }
             return this.getPropertyValueDisplayText(property, object[property], translatable);
         }
 
@@ -490,7 +500,7 @@ export class LabelProvider<T = any> implements ILabelProvider<T> {
         return values;
     }
 
-    public async createLabelsFromDFValue(fieldValue: DynamicFieldValue): Promise<Label[]> {
+    public async createLabelsFromDFValue(fieldValue: DynamicFieldValue, ignoreDF?: boolean): Promise<Label[]> {
         return null;
     }
 
@@ -499,6 +509,12 @@ export class LabelProvider<T = any> implements ILabelProvider<T> {
     }
 
     public async getOverlayIcon(objectType: KIXObjectType | string, objectId: number | string): Promise<OverlayIcon> {
+        return null;
+    }
+
+    public async getModalDescriptor(
+        objectType: KIXObjectType | string, objectId: number | string, property?: string
+    ): Promise<ModalDescriptor> {
         return null;
     }
 }

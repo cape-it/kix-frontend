@@ -12,6 +12,8 @@
 @mobile-breakpoint: 1140px; // have to be px (used for calculations)
 @sidebar-left-breakpoint: 1300px; // have to be px (used for calculations)
 @sidebar-right-breakpoint: 1600px; // have to be px (used for calculations)
+@zoom-breakpoint: 640px; // BITV (200%, 1280px width)
+@zoom2-breakpoint: 400px; // BITV (400%, 1280px width)
 
 @border-radius: 3px;
 @shadow-color: @secondary-2;
@@ -44,7 +46,7 @@
 }
 
 .error {
-    color: red;
+    color: @tertiary-0;
 }
 
 .hidden {
@@ -92,6 +94,16 @@ input::-ms-input-placeholder {
     *font-size: 100%;
 }
 
+fieldset {
+    >legend {
+        width: 100%;
+        padding: 0;
+        margin-bottom: .5rem;
+        font-size: 1.5rem;
+        text-align: left;
+    }
+}
+
 .full-size() {
     position: absolute;
     left: 0;
@@ -103,6 +115,15 @@ input::-ms-input-placeholder {
 
 .rtl {
     direction: rtl;
+}
+
+.form-check-input[type="checkbox"]:focus {
+    border: none;
+    box-shadow: none;
+}
+
+.form-control:focus {
+    box-shadow: none;
 }
 
 @keyframes fadein {

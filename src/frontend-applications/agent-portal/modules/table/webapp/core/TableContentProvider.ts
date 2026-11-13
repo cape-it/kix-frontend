@@ -32,6 +32,7 @@ import { Table } from '../../model/Table';
 import { TableValue } from '../../model/TableValue';
 import { TableFactoryService } from './factory/TableFactoryService';
 import { CollectionManager } from '../../../../api-client/object/CollectionManager';
+import { IColumnConfiguration } from '../../../../model/configuration/IColumnConfiguration';
 
 export class TableContentProvider<T = any> implements ITableContentProvider<T> {
 
@@ -118,7 +119,7 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
 
     private objectChanged(id: number | string, object: KIXObject, objectType: KIXObjectType | string): void {
         if (objectType === this.getContextObjectType()) {
-            this.table.reload(true);
+            this.table.reload(true).then(() => null);
         }
 
     }
@@ -132,7 +133,7 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
                     this.table.setSort(sort[0], sort[1] ? SortOrder.DOWN : SortOrder.UP);
                 }
             }
-            this.table.reload(true);
+            this.table.reload(true).then(() => null);
         }
     }
 
@@ -167,12 +168,10 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
         if (this.objects) {
             objects = this.objects;
         } else if (this.table.getTableConfiguration().searchId) {
-            const hasDFColumn = this.hasDFColumnConfigured();
-            const includes = hasDFColumn ? [KIXObjectProperty.DYNAMIC_FIELDS] : [];
             const additionalFilter = this.filter ? JSON.parse(this.filter) : undefined;
             objects = await SearchService.getInstance().executeSearchCache(
                 this.table.getTableConfiguration().searchId, undefined, undefined, undefined, undefined,
-                includes, this.currentLoadLimit, this.loadingOptions?.searchLimit, this.sort, additionalFilter
+                undefined, this.currentLoadLimit, this.loadingOptions?.searchLimit, this.sort, additionalFilter
             ).catch(() => []);
             this.totalCount = CollectionManager.getInstance().getCollectionsCount(
                 this.table.getTableConfiguration().searchId
@@ -375,24 +374,40 @@ export class TableContentProvider<T = any> implements ITableContentProvider<T> {
             loadingOptions.query = preparedQuery;
         }
 
-        const hasDFInclude = loadingOptions?.includes?.some((i) => i === KIXObjectProperty.DYNAMIC_FIELDS);
+        this.setDFLoadingOptions(loadingOptions);
 
-        if (!hasDFInclude && this.hasDFColumnConfigured()) {
+        await TableFactoryService.getInstance().prepareTableLoadingOptions(loadingOptions, this.table);
+        return loadingOptions;
+    }
+
+    public setDFLoadingOptions(loadingOptions: KIXObjectLoadingOptions): void {
+        const hasDFInclude = loadingOptions?.includes?.some((i) => i === KIXObjectProperty.DYNAMIC_FIELDS);
+        if (!hasDFInclude && this.hasDFConfigured(loadingOptions)) {
             if (Array.isArray(loadingOptions.includes)) {
                 loadingOptions.includes.push(KIXObjectProperty.DYNAMIC_FIELDS);
             } else {
                 loadingOptions.includes = [KIXObjectProperty.DYNAMIC_FIELDS];
             }
         }
-
-        await TableFactoryService.getInstance().prepareTableLoadingOptions(loadingOptions, this.table);
-        return loadingOptions;
     }
 
-    private hasDFColumnConfigured(): boolean {
+    protected getDFColumnConfigured(): string[] {
         const tableColumns = this.table?.getTableConfiguration()?.tableColumns || [];
-        const hasDFColumn = tableColumns?.some((tc) => KIXObjectService.getDynamicFieldName(tc.property));
-        return hasDFColumn;
+        return tableColumns?.filter(
+            (tc) => !!KIXObjectService.getDynamicFieldName(tc.property)
+        )?.map((c) => KIXObjectService.getDynamicFieldName(c.property)) ?? [];
+    }
+
+    protected getDFFilterConfigured(loadingOptions: KIXObjectLoadingOptions): string[] {
+        return loadingOptions?.filter?.filter(
+            (fc) => !!KIXObjectService.getDynamicFieldName(fc.property)
+        )?.map((fc) => KIXObjectService.getDynamicFieldName(fc.property)) ?? [];
+    }
+
+    private hasDFConfigured(loadingOptions: KIXObjectLoadingOptions): boolean {
+        const colDFs = this.getDFColumnConfigured();
+        const filterDFs = this.getDFFilterConfigured(loadingOptions);
+        return (Array.isArray(colDFs) && colDFs.length > 0) || (Array.isArray(filterDFs) && filterDFs.length > 0);
     }
 
     public async setSort(property: string, direction: SortOrder, reload: boolean = true): Promise<void> {

@@ -19,30 +19,46 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
         <div key="search-criteria-container" class="criteria-container">
             <if(state.manager)>
                 <div class="search-criteria">
-                    <dynamic-form-field-container
-                        manager=state.manager
-                        key="search-criteria-dynamic-form"
-                    />
+                    <fieldset aria-label=(
+                        state.translations["Translatable#Search Criteria"]
+                    )>
+                        <dynamic-form-field-container
+                            manager=state.manager
+                            key="search-criteria-dynamic-form"
+                        />
+                    </fieldset>
                 </div>
                 <if(state.sortTreeId)>
                     <div class="search-sort">
-                        <span>
-                            <translation-string pattern="Translatable#Sort attribute:"/>
-                        </span>
-                        <form-list
-                            treeId=state.sortTreeId
-                            on-nodesChanged("sortAttributeChanged")
-                            class="input-style"
-                        />
-                        <span class="search-sort-descending">
-                            <translation-string pattern="Translatable#Descending:"/>
-                        </span>
-                        <input
-                            type="checkbox"
-                            checked=state.sortDescending
-                            on-input("sortDescendingChanged")
-                            class="input-style"
-                        >
+                        <fieldset aria-label=(
+                            state.translations["Translatable#Search Sort"]
+                        )>
+                            <span id=state.labelId>
+                                <translation-string pattern="Translatable#Sort attribute:"/>
+                            </span>
+                            <form-list
+                                treeId=state.sortTreeId
+                                on-nodesChanged("sortAttributeChanged")
+                                class="input-style"
+                                labelId=state.labelId
+                            />
+                            <span
+                                id=`${state.instanceId}-sortDescending-label`
+                                class="search-sort-descending"
+                            >
+                                <translation-string pattern="Translatable#Descending:"/>
+                            </span>
+                            <div class="form-check form-switch">
+                                <input
+                                    type="checkbox"
+                                    checked=state.sortDescending
+                                    on-keydown("preventDefault")
+                                    on-click("sortDescendingChanged")
+                                    class="form-check-input checkbox-input"
+                                    aria-labelledby=`${state.instanceId}-sortDescending-label`
+                                >
+                            </div>
+                        </fieldset>
                     </div>
                 </if>
                 <div class="search-button-container">

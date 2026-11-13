@@ -8,9 +8,17 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <if(state.show)>
-    <div on-click("downloadLog") title=state.title style={
-        cursor: "pointer"
-    }>
+    <div
+        role="button"
+        tabindex=0
+        on-click("downloadLog")
+        on-keydown("downloadLog")
+        title=state.title
+        aria-label=state.title
+        style={
+            cursor: "pointer",
+        }
+    >
         <span.kix-icon-download/>
     </div>
 </if>

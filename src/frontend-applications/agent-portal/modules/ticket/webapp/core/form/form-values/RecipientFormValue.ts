@@ -24,13 +24,17 @@ import { SearchOperator } from '../../../../../search/model/SearchOperator';
 import { FilterDataType } from '../../../../../../model/FilterDataType';
 import { FilterType } from '../../../../../../model/FilterType';
 import { SystemAddress } from '../../../../../system-address/model/SystemAddress';
-import addrparser from 'address-rfc2822';
 import { FormFieldConfiguration } from '../../../../../../model/configuration/FormFieldConfiguration';
 import { FormContext } from '../../../../../../model/configuration/FormContext';
 import { ArticleProperty } from '../../../../model/ArticleProperty';
 import { KIXObjectProperty } from '../../../../../../model/kix/KIXObjectProperty';
+import { Channel } from '../../../../model/Channel';
+import { FormValueProperty } from '../../../../../object-forms/model/FormValueProperty';
+import { EmailRecipientUtil } from '../../../../../base-components/webapp/core/EmailRecipientUtil';
 
 export class RecipientFormValue extends SelectObjectFormValue<any> {
+
+    objectBindingId: string;
 
     public constructor(public property: string,
         object: any,
@@ -48,6 +52,23 @@ export class RecipientFormValue extends SelectObjectFormValue<any> {
 
     public async initFormValue(): Promise<void> {
         await super.initFormValue();
+        // no defaultValue: setDefaultValue => preparePlaceholders => getEmailValues not done,
+        // so maybe missing " on realnames
+        if (this.value && !this.defaultValue) {
+            if (Array.isArray(this.value)) {
+                const formattedEntries = this.value.map((entry) => {
+                    const parts = EmailRecipientUtil.getEmailParts(entry);
+                    if (parts?.name) {
+                        // make sure name is between "" (max muster <max@muster.com> => "max muster" <max@muster.com>)
+                        return `"${parts.name}" <${parts.email}>`;
+                    }
+                    return parts.email;
+                });
+                this.value = formattedEntries.filter((e) => e);
+            } else {
+                this.value = EmailRecipientUtil.parseAddressesAsStrings(this.value);
+            }
+        }
 
         if (!this.autoCompleteConfiguration?.noResultsObjectName) {
             const objectName = await LabelService.getInstance().getObjectName(KIXObjectType.CONTACT, true, false);
@@ -59,6 +80,79 @@ export class RecipientFormValue extends SelectObjectFormValue<any> {
             && this.autoCompleteConfiguration?.limit !== 0
         ) {
             this.autoCompleteConfiguration.limit = 10;
+        }
+
+        const channelFV = this.objectValueMapper.findFormValue(ArticleProperty.CHANNEL_ID);
+        if (channelFV?.enabled) {
+            await this.handleEnable(channelFV.value, true);
+        }
+    }
+
+    public async postInitFormValue(): Promise<void> {
+        this.objectBindingId = this.object?.addBinding(ArticleProperty.CHANNEL_ID, async (value: number) => {
+            this.handleEnable(value);
+        });
+    }
+
+    public destroy(): void {
+        if (this.objectBindingId) {
+            this.objectValueMapper.object.removeBindings([this.objectBindingId]);
+        }
+        super.destroy();
+    }
+
+    private async handleEnable(channelId: number, byInit?: boolean): Promise<void> {
+        let channel;
+        if (channelId) {
+            const channels = await KIXObjectService.loadObjects<Channel>(KIXObjectType.CHANNEL, [channelId])
+                .catch((): Channel[] => []);
+            channel = Array.isArray(channels) && channels.length ? channels[0] : null;
+        }
+        if (channel?.Name === 'email' || this.objectValueMapper.objectFormHandler.configurationMode) {
+            const isEdit = this.objectValueMapper.formContext === FormContext.EDIT;
+
+            // use default if given
+            if (!this.value && this.defaultValue) {
+                await this.setFormValue(this.defaultValue);
+            }
+
+            if (this.property === ArticleProperty.TO && isEdit) {
+                this.visible = true;
+                this.setNewInitialState(FormValueProperty.VISIBLE, true);
+                this.setNewInitialState(FormValueProperty.ENABLED, true);
+            }
+
+            if (this.property === ArticleProperty.CC) {
+                const toValue = this.formValues.find((fv) => fv.property === ArticleProperty.TO);
+                const canShow = ((!toValue?.enabled || !toValue.visible) && !isEdit) || this.value ||
+                    this.objectValueMapper?.objectFormHandler?.configurationMode ||
+                    (byInit && this.visible);
+                this.visible = canShow;
+            }
+
+            if (this.property === ArticleProperty.BCC) {
+                const canShow = this.value ||
+                    this.objectValueMapper?.objectFormHandler?.configurationMode ||
+                    (byInit && this.visible);
+                this.visible = canShow;
+            }
+
+            if (!this.objectValueMapper?.objectFormHandler?.configurationMode) {
+                if (this.property === ArticleProperty.TO && isEdit && !this.required) {
+                    this.required = this.visible;
+                }
+            }
+
+            await this.enable();
+
+            if (this.fieldId) {
+                this.isConfigurable = true;
+            }
+        } else {
+            await this.disable(!byInit);
+            this.setNewInitialState(FormValueProperty.VISIBLE, false);
+            this.setNewInitialState(FormValueProperty.ENABLED, false);
+            this.isConfigurable = false;
         }
     }
 
@@ -79,10 +173,9 @@ export class RecipientFormValue extends SelectObjectFormValue<any> {
         this.treeHandler?.setTree(nodes, undefined, false, true);
     }
 
-
-    public async loadSelectedValues(): Promise<void> {
+    protected async doLoadSelectedValues(): Promise<void> {
         let selectedNodes: TreeNode[] = [];
-        const valueDefined = typeof this.value !== 'undefined' && this.value !== null;
+        const valueDefined = typeof this.value !== 'undefined' && this.value !== null && this.value.length;
 
         if (valueDefined && this.treeHandler) {
             const emailValues: [Contact[], string[], string[]] = await this.getEmailValues(this.value);
@@ -105,13 +198,12 @@ export class RecipientFormValue extends SelectObjectFormValue<any> {
                 return findIndex === index;
             });
 
-            this.value = selectedNodes.map((n) => n.id);
-            this.treeHandler.setSelection(selectedNodes, true, true);
+            this.treeHandler.setSelection(selectedNodes, true, true, undefined, true);
         } else {
             this.treeHandler?.selectNone(true);
         }
 
-        this.selectedNodes = selectedNodes;
+        this.selectedNodes = await this.prepareOverlayIcons(selectedNodes);
     }
 
     protected async searchObjects(): Promise<Contact[]> {
@@ -203,9 +295,13 @@ export class RecipientFormValue extends SelectObjectFormValue<any> {
     public async initFormValueByField(field: FormFieldConfiguration): Promise<void> {
         await super.initFormValueByField(field);
         const isEdit = this.objectValueMapper.formContext === FormContext.EDIT;
-        if ((!this.value || isEdit) && field.defaultValue?.value && !field.empty) {
-            const value = await this.handlePlaceholders(field.defaultValue?.value);
-            this.setFormValue(value);
+        if ((!this.value || isEdit) && !field.empty) {
+            if (this.defaultValue) {
+                this.setFormValue(this.defaultValue);
+            } else if (field.defaultValue?.value) {
+                const value = await this.handlePlaceholders(field.defaultValue?.value);
+                this.setFormValue(value);
+            }
         }
 
         if (field.empty) {
@@ -231,8 +327,9 @@ export class RecipientFormValue extends SelectObjectFormValue<any> {
                 ...emailValues[1]
             ];
 
-            emails = emails.map((e) => e.toLocaleLowerCase());
-            emails = emails.filter((e, index) => emails.indexOf(e) === index);
+            // keep original capitalization
+            const checkEmails = emails.map((e) => e.toLocaleLowerCase());
+            emails = emails.filter((e, index) => checkEmails.indexOf(e.toLocaleLowerCase()) === index);
 
             const systemAddresses = await KIXObjectService.loadObjects<SystemAddress>(
                 KIXObjectType.SYSTEM_ADDRESS
@@ -240,7 +337,7 @@ export class RecipientFormValue extends SelectObjectFormValue<any> {
 
             // remove system addresses (maybe prior From value by placeholder)
             value = emails.filter((email) => !systemAddresses.some(
-                (sa) => sa.Name.toLocaleLowerCase() === email)
+                (sa) => sa.Name.toLocaleLowerCase() === email.toLocaleLowerCase())
             );
         }
 
@@ -257,15 +354,20 @@ export class RecipientFormValue extends SelectObjectFormValue<any> {
         const placeholders: string[] = [];
         for (let value of contactValues) {
 
-            if (isNaN(value)) {
+            if (typeof value === 'string') {
                 value = value.replace(/^(.*?),$/, '$1');
             }
 
+            // a placeholder
             if (typeof value === 'string' && value.match(/(<|&lt;)KIX_/)) {
                 placeholders.push(value);
-            } else if (isNaN(value)) {
-                emailAddresses.push(...this.parseAddresses(value));
-            } else if (value !== null && value !== '') {
+            }
+            // an email address
+            else if (typeof value === 'string' && isNaN(Number(value))) {
+                emailAddresses.push(...EmailRecipientUtil.parseAddressesAsStrings(value));
+            }
+            // probably an id
+            else if (value !== null && value !== '') {
                 contactIds.push(Number(value));
             }
         }
@@ -276,23 +378,6 @@ export class RecipientFormValue extends SelectObjectFormValue<any> {
         }
 
         return [contacts, emailAddresses, placeholders];
-    }
-
-    private parseAddresses(value: string): string[] {
-        const emailAddresses = [];
-        try {
-            const parseResult = addrparser.parse(value);
-            for (const address of parseResult) {
-                if (address.phrase && address.phrase !== address.address) {
-                    emailAddresses.push(`"${address.phrase}" <${address.address}>`);
-                } else {
-                    emailAddresses.push(address.address);
-                }
-            }
-        } catch (error) {
-            // do nothing
-        }
-        return emailAddresses;
     }
 
 }

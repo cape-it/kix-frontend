@@ -431,7 +431,13 @@ export class DynamicFormFieldValue {
                 const selectValues = Array.isArray(this.value.value) ? this.value.value : [this.value.value];
                 currentValues = await this.manager.getTreeNodes(
                     // filter placeholder values
-                    this.value.property, selectValues.filter((v) => typeof v !== 'string' || !v.match(/<KIX_.+>/)), this.value.operator
+                    this.value.property, selectValues.filter(
+                        (v) => typeof v !== 'string'
+                            || !(
+                                v.match(/<KIX_.+>/)
+                                || v === 'CURRENT_USER'
+                            )
+                    ), this.value.operator
                 );
                 this.valueTreeHandler.setTree(currentValues);
                 if (this.isFreeText) {
@@ -493,6 +499,7 @@ export class DynamicFormFieldValue {
                     if (parts.length === 3) {
                         this.relativeTimeValue = parts[0];
                         this.relativeTimeUnit = parts[1];
+                        this.setValue([parts[0], parts[1]]);
                     }
                 }
                 const node = TreeUtil.findNode(this.relativeTimeUnitTreeHandler.getTree(), this.relativeTimeUnit);

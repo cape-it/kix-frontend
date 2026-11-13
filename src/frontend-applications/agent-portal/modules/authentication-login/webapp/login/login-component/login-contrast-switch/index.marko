@@ -1,0 +1,33 @@
+<!--
+Copyright (C) 2006-2024 KIX Service Software GmbH, https://www.kixdesk.com
+--
+This software comes with ABSOLUTELY NO WARRANTY. For details, see
+the enclosed file LICENSE for license information (GPL3). If you
+did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
+--
+-->
+
+<div
+    class="form-check form-switch d-flex mt-2 mx-3 justify-content-end align-items-center gap-2"
+    style="margin-right: 1.3rem; margin-left: 1.3rem;"
+>
+    <button
+        type="button"
+        role="switch"
+        class=[
+            "kix-button",
+            "button-without-text",
+            "px-2",
+            {
+                'active': state.checked
+            }
+        ]
+        on-click("onClick")
+        aria-checked=state.checked ? "true" : "false"
+        title=component.getString("High Contrast")
+        aria-label=component.getString("High Contrast")
+        id="high-contrast-switch"
+    >
+        <icon icon="fa fa-circle-half-stroke"/>
+    </button>
+</div>

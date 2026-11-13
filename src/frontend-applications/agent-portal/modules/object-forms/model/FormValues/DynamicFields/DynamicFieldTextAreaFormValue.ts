@@ -63,6 +63,11 @@ export class DynamicFieldTextAreaFormValue extends ObjectFormValue<string> {
         }
     }
 
+
+    public isSameValue(value: any): boolean {
+        return this.value?.trim() === value?.trim();
+    }
+
     public async initFormValueByField(field: FormFieldConfiguration): Promise<void> {
         this.isEmpty = field?.empty || false;
         const rowCountOption = field?.options?.find((o) => o.option === FormFieldOptions.ROWS);

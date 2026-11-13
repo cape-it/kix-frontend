@@ -18,6 +18,7 @@ import { ClientStorageService } from './ClientStorageService';
 import { KIXObject } from '../../../../model/kix/KIXObject';
 import { AgentService } from '../../../user/webapp/core/AgentService';
 import { PersonalSettingsProperty } from '../../../user/model/PersonalSettingsProperty';
+import { PlaceholderService } from './PlaceholderService';
 
 export class RoutingService {
 
@@ -67,7 +68,7 @@ export class RoutingService {
             if (Array.isArray(urlParams) && urlParams.length) {
                 const encodedParams = [];
                 for (const p of urlParams) {
-                    const value = await BrowserUtil.prepareUrlParameterValue(p[1]);
+                    const value = await RoutingService.prepareUrlParameterValue(p[1]);
                     encodedParams.push([p[0], value]);
                 }
                 urlSearchParams = new URLSearchParams(encodedParams);
@@ -150,8 +151,8 @@ export class RoutingService {
         path.splice(0, baseRoute?.length);
 
         if (path.length) {
-            contextUrl = path[0];
-            objectId = path[1];
+            contextUrl = decodeURIComponent(path[0]);
+            objectId = path[1] ? decodeURIComponent(path[1]) : undefined;
         }
 
         return { contextUrl, objectId, urlParams };
@@ -210,5 +211,27 @@ export class RoutingService {
             }
         }
         return objectId;
+    }
+
+    public static async prepareUrlParameter(params: Array<[string, any]>): Promise<string[]> {
+        const urlParams = [];
+        if (Array.isArray(params)) {
+            for (const param of params) {
+                const paramValue = await this.prepareUrlParameterValue(param[1]);
+                urlParams.push(`${param[0]}=${paramValue}`);
+            }
+        }
+        return urlParams;
+    }
+
+    public static async prepareUrlParameterValue(value: any): Promise<string> {
+        const context = ContextService.getInstance().getActiveContext();
+        const contextObject = await context.getObject();
+
+        let paramValue = JSON.stringify(value);
+        paramValue = await PlaceholderService.getInstance().replacePlaceholders(paramValue, contextObject);
+        paramValue = encodeURI(paramValue);
+
+        return paramValue;
     }
 }

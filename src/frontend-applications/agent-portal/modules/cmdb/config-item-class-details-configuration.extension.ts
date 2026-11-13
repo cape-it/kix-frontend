@@ -56,7 +56,7 @@ class Extension extends KIXExtension implements IConfigurationExtension {
 
         const tableConfig = new TableConfiguration(
             'ci-class-details-version-table-config', 'Table Config', ConfigurationType.Table,
-            KIXObjectType.CONFIG_ITEM_CLASS_DEFINITION, null, null, null, null, null, true,
+            KIXObjectType.CONFIG_ITEM_CLASS_DEFINITION, null, 0, null, null, null, true,
             new ToggleOptions('config-item-class-definition', 'definition', [], true), null,
             TableHeaderHeight.LARGE, TableRowHeight.LARGE
         );

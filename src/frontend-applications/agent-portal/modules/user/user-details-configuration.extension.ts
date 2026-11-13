@@ -90,13 +90,14 @@ class Extension extends KIXExtension implements IConfigurationExtension {
 
         const personalSettingsConfig = new WidgetConfiguration(
             'user-personal-settings-widget', 'User details personal settings widget', ConfigurationType.Widget,
-            'user-personal-settings-widget', 'Translatable#Preferences', [], null, null, true, true, WidgetSize.BOTH
+            'user-personal-settings-widget', 'Translatable#Preferences', [], null,
+            null, true, true, null
         );
         configurations.push(personalSettingsConfig);
 
         const assignedRolesConfig = new WidgetConfiguration(
             'user-assigned-roles-widget', 'User assigned roles', ConfigurationType.Widget,
-            'user-assigned-roles-widget', 'Translatable#Assigned Roles', [], null, null, false, true, WidgetSize.BOTH
+            'user-assigned-roles-widget', 'Translatable#Assigned Roles', [], null, null, false, true, null
         );
         configurations.push(assignedRolesConfig);
 

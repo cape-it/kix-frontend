@@ -20,6 +20,10 @@ export class UIModule implements IUIModule {
     public priority: number = 9999;
 
     public async register(): Promise<void> {
+        return;
+    }
+
+    public async registerExtensions(): Promise<void> {
         [
             KIXObjectType.DYNAMIC_FIELD_TYPE,
             KIXObjectType.TICKET,
@@ -33,10 +37,6 @@ export class UIModule implements IUIModule {
                 (labelProvider as LabelProvider).addExtendedLabelProvider(new ConfigItemReferenceLabelProvider());
             }
         });
-    }
-
-    public async registerExtensions(): Promise<void> {
-        return;
     }
 
 }

@@ -107,7 +107,6 @@
                display: grid;
                align-items: center;
                grid-template-columns: fit-content(1.5rem) auto;
-               column-gap: @margin-small;
                overflow: hidden;
 
                .icon {
@@ -126,6 +125,7 @@
             div {
 
                .component-value {
+                  overflow: hidden;
                   a {
                      // color: @secondary-7; // show links
                      text-decoration: none;
@@ -134,6 +134,12 @@
                      &:hover {
                         // color: @secondary-7; // show links
                         text-decoration: none;
+                     }
+                  }
+                  >div {
+                     &:focus,
+                     &:focus-visible {
+                           outline-offset: 0 !important;
                      }
                   }
                }

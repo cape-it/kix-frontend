@@ -165,7 +165,7 @@ export class ReportDefintionObjectCreator {
                     dsValue[dbmsValue.value] = formValue.value;
 
                     if (parameterField.property === 'SQL') {
-                        const value = Buffer.from(formValue.value, 'binary').toString('base64');
+                        const value = Buffer.from(formValue.value, 'utf8').toString('base64');
                         sqlParameter[dbmsValue.value] = `base64(${value})`;
                     }
                 }

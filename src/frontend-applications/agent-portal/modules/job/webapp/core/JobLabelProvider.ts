@@ -147,7 +147,7 @@ export class JobLabelProvider extends LabelProvider {
                     }
                     break;
                 default:
-                    displayValue = await this.getPropertyValueDisplayText(property, displayValue, translatable);
+                    displayValue = await super.getDisplayText(job, property, displayValue, translatable);
             }
         }
 

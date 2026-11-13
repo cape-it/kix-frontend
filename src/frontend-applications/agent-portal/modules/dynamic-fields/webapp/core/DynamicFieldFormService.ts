@@ -78,11 +78,13 @@ export class DynamicFieldFormService extends KIXObjectFormService {
                     if (dynamicField.FieldType === DynamicFieldTypes.SELECTION) {
                         const possibleValueArray = [];
                         if (value.PossibleValues) {
-                            Object.keys(value.PossibleValues).forEach((key) => {
-                                const newPossibleValues = {};
-                                newPossibleValues['Key'] = key;
-                                newPossibleValues['Value'] = value.PossibleValues[key];
-                                possibleValueArray.push(newPossibleValues);
+                            DynamicFieldFormUtil.getInstance().getSelectionFieldValueOrder(value).forEach((key) => {
+                                if (value.PossibleValues[key]) {
+                                    const newPossibleValues = {};
+                                    newPossibleValues['Key'] = key;
+                                    newPossibleValues['Value'] = value.PossibleValues[key];
+                                    possibleValueArray.push(newPossibleValues);
+                                }
                             });
                         }
                         value.PossibleValues = possibleValueArray;
@@ -136,10 +138,15 @@ export class DynamicFieldFormService extends KIXObjectFormService {
             if (fieldTypeParameter[1] === DynamicFieldTypes.SELECTION) {
                 configParameter[1].TranslatableValues = configParameter[1].TranslatableValues ? 1 : 0;
                 configParameter[1].AppendValues = configParameter[1].AppendValues ? 1 : 0;
-                const possibleValue = configParameter[1].PossibleValues ? configParameter[1].PossibleValues : [];
-                const possibleValueHash = {};
-                possibleValue.forEach((p) => possibleValueHash[p.Key] = p.Value);
-                configParameter[1].PossibleValues = possibleValueHash;
+                const possibleValues = configParameter[1].PossibleValues ? configParameter[1].PossibleValues : [];
+                const possibleValuesHash = {};
+                const possibleValuesOrder = [];
+                possibleValues.forEach((p) => {
+                    possibleValuesHash[p.Key] = p.Value;
+                    possibleValuesOrder.push(p.Key);
+                });
+                configParameter[1].PossibleValues = possibleValuesHash;
+                configParameter[1].PossibleValuesOrder = possibleValuesOrder;
             } else if (fieldTypeParameter[1] === DynamicFieldTypes.CHECK_LIST) {
                 const checklist = configParameter[1].DefaultValue;
                 DynamicFieldFormService.prepareChecklistConfig(checklist);

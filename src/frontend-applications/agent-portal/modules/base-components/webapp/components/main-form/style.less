@@ -38,6 +38,22 @@
             }
         }
 
+        // "zoom2" (400%, 1280px width)
+        @media only screen and (max-width: 400px) {
+            grid-template-columns: auto min-content;
+
+            // same as without but needed to overwrite medias above
+            &.additionalFieldControlsNeeded {
+                grid-template-columns: auto min-content;
+            }
+
+            &:not(.additionalFieldControlsNeeded) {
+                >.field-input {
+                    grid-column: 1 / span 2;
+                }
+            }
+        }
+
         >.field-label {
             white-space: nowrap;
             font-weight: bold;
@@ -45,7 +61,7 @@
             display: grid;
             grid-template-columns: auto max-content;
 
-            >span.label-text {
+            >.label-text {
                 .shorten-text;
                 text-align: right;
                 height: @default-input-height;

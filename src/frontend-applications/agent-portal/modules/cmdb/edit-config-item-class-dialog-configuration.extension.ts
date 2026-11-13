@@ -106,6 +106,14 @@ class Extension extends KIXExtension implements IConfigurationExtension {
         );
 
         configurations.push(
+            new FormFieldConfiguration(
+                'cmdb-ci-class-edit-form-field-permissions',
+                'Translatable#Assigned Roles', ConfigItemClassProperty.ASSIGNED_PERMISSIONS,
+                'base-permission-input', false, 'Translatable#Helptext_CMDB_ConfigItemClassCreate_Permissions'
+            )
+        );
+
+        configurations.push(
             new FormGroupConfiguration(
                 'cmdb-ci-class-edit-form-group-information', 'Translatable#CI Class Information',
                 [
@@ -113,7 +121,8 @@ class Extension extends KIXExtension implements IConfigurationExtension {
                     'cmdb-ci-class-edit-form-field-icon',
                     'cmdb-ci-class-edit-form-field-definition',
                     'cmdb-ci-class-edit-form-field-comment',
-                    'cmdb-ci-class-edit-form-field-valid'
+                    'cmdb-ci-class-edit-form-field-valid',
+                    'cmdb-ci-class-edit-form-field-permissions'
                 ]
             )
         );

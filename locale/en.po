@@ -3,8 +3,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2019-05-07 09:05+0000\n"
-"PO-Revision-Date: 2025-11-10 08:17+0000\n"
-"Last-Translator: rkaiser <Ricky.Kaiser@kixdesk.com>\n"
+"PO-Revision-Date: 2026-05-05 08:16+0000\n"
+"Last-Translator: khuesig <Katja.Huesig@kixdesk.com>\n"
 "Language-Team: English <http://weblate.vm.devel.cape-it.de/projects/kix18/"
 "frontend-app/en/>\n"
 "Language: en\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.6.2\n"
+"X-Generator: Weblate 5.16.2\n"
 
 msgid "', "
 msgstr ""
@@ -77,6 +77,9 @@ msgstr "Access Level"
 msgid "Access denied"
 msgstr "Access denied"
 
+msgid "Accessibility is currently not fully supported for the calendar."
+msgstr ""
+
 msgid "Account Information"
 msgstr "Account Information"
 
@@ -122,6 +125,9 @@ msgstr ""
 msgid "Add email account for incoming mails"
 msgstr ""
 
+msgid "Add field"
+msgstr ""
+
 msgid "Add initial table"
 msgstr ""
 
@@ -160,6 +166,8 @@ msgstr ""
 
 msgid "Admin_DynamicField_Config_CIRef_IncidentStates"
 msgstr ""
+"If specified, only assets in this incident status are available for "
+"selection."
 
 msgid "Admin_DynamicField_Config_CountDefault"
 msgstr "Defines how many instances of this field are initially displayed."
@@ -270,6 +278,22 @@ msgstr "All unlocked tickets"
 msgid "All open tabs will be closed. Continue?"
 msgstr ""
 
+msgid ""
+"All runs for this job will be deleted. Depending on the number of runs, this "
+"may take a while."
+msgstr ""
+
+msgid "All runs of the job have been deleted."
+msgstr ""
+
+msgid "All runs of the job that are older than {0} days have been deleted."
+msgstr ""
+
+msgid ""
+"All runs of the job that are older than {0} days will be deleted. Depending "
+"on the number of runs, this may take a while."
+msgstr ""
+
 msgid "All tickets"
 msgstr ""
 
@@ -290,6 +314,9 @@ msgid "An error occured during job execution. See system log for details."
 msgstr ""
 
 msgid "An error occured during report creation. See system log for details."
+msgstr ""
+
+msgid "An error occurred while deleting the search template."
 msgstr ""
 
 msgid "An error occurred."
@@ -484,9 +511,6 @@ msgstr "Asset Class Information"
 msgid "CI Classes"
 msgstr "Asset Classes"
 
-msgid "CMDB"
-msgstr "Assets"
-
 msgid "CMDB Explorer"
 msgstr "Asset Explorer"
 
@@ -592,6 +616,15 @@ msgstr ""
 msgid "Classes"
 msgstr ""
 
+msgid "Clean Up"
+msgstr ""
+
+msgid "Clean Up job runs"
+msgstr ""
+
+msgid "Clean Up job runs older than XX days (24h)"
+msgstr ""
+
 msgid "Clear"
 msgstr ""
 
@@ -629,6 +662,9 @@ msgid "Closed at"
 msgstr ""
 
 msgid "Code"
+msgstr ""
+
+msgid "Collapse"
 msgstr ""
 
 msgid "Collapse All"
@@ -751,6 +787,9 @@ msgstr ""
 msgid "Contact Information"
 msgstr ""
 
+msgid "Contact selection for new Ticket"
+msgstr ""
+
 msgid "Contacts"
 msgstr ""
 
@@ -818,6 +857,9 @@ msgid "Create Superuser Account"
 msgstr ""
 
 msgid "Create Type"
+msgstr ""
+
+msgid "Create new report with \"{0}\" format."
 msgstr ""
 
 msgid "Create new search template"
@@ -892,6 +934,9 @@ msgstr ""
 msgid "Dashboard Refresh Interval (Minutes)"
 msgstr ""
 
+msgid "Dashboard_Search_Hint"
+msgstr "Opens an overlay with additional information for the search."
+
 msgid "Data Source"
 msgstr ""
 
@@ -908,6 +953,9 @@ msgid "Date Restriction"
 msgstr ""
 
 msgid "Day(s)"
+msgstr ""
+
+msgid "Days"
 msgstr ""
 
 msgid "Default"
@@ -1230,6 +1278,9 @@ msgstr ""
 msgid "Email5"
 msgstr ""
 
+msgid "Empty"
+msgstr ""
+
 msgid "Empty Result Hint"
 msgstr ""
 
@@ -1255,6 +1306,9 @@ msgid "End time"
 msgstr "End Time"
 
 msgid "End value is not given"
+msgstr ""
+
+msgid "Enter filter value"
 msgstr ""
 
 msgid "Enter search value"
@@ -1330,6 +1384,9 @@ msgid "Existing Links ({0})"
 msgstr ""
 
 msgid "Exit KIX without asking"
+msgstr ""
+
+msgid "Expand"
 msgstr ""
 
 msgid "Expand All"
@@ -1456,6 +1513,9 @@ msgid "Filename"
 msgstr ""
 
 msgid "Filter"
+msgstr ""
+
+msgid "Filter Column"
 msgstr ""
 
 msgid "Filter Conditions"
@@ -1651,7 +1711,7 @@ msgstr ""
 "the application."
 
 msgid "Helptext_Admin_FAQCategoryCreate_Name"
-msgstr ""
+msgstr "Enter a name for this category."
 
 msgid "Helptext_Admin_FAQCategoryCreate_ParentCategory"
 msgstr ""
@@ -1687,6 +1747,8 @@ msgstr ""
 
 msgid "Helptext_Admin_JobCreateEdit_Asynchronous"
 msgstr ""
+"If set, the job will run asynchronously. This is relevant if it is a job "
+"triggered by an event."
 
 msgid "Helptext_Admin_JobCreateEdit_Comment"
 msgstr ""
@@ -1712,6 +1774,9 @@ msgstr "The job name needs to be unique."
 
 msgid "Helptext_Admin_JobCreateEdit_SortOrder"
 msgstr ""
+"Defines the order in which multiple found business objects (tickets, assets, "
+"contacts, etc.) are processed by this job. This setting is relevant for jobs "
+"that run periodically."
 
 msgid "Helptext_Admin_JobCreateEdit_Time"
 msgstr "Choose the time(s) the job is supposed to run. Multiselect possible."
@@ -1752,7 +1817,7 @@ msgstr ""
 "INBOX."
 
 msgid "Helptext_Admin_MailAccountCreate_OAuth2_Profile"
-msgstr ""
+msgstr "Specify the OAuth2 profile to use for login."
 
 msgid "Helptext_Admin_MailAccountCreate_Password"
 msgstr ""
@@ -1781,6 +1846,8 @@ msgstr "At least one filter condition is necessary for the filter to work."
 
 msgid "Helptext_Admin_MailFilterCreate_Name"
 msgstr ""
+"The name of the mail filter. When an email is received, all filters are "
+"processed in alphanumeric order."
 
 msgid "Helptext_Admin_MailFilterCreate_SetEmailHeaders"
 msgstr "At least one email header is necessary for the filter to work."
@@ -1858,7 +1925,7 @@ msgstr ""
 "\"Sendertype\" & \"Channel\" are obligatory."
 
 msgid "Helptext_Admin_NotificationCreate_MessageContentType"
-msgstr ""
+msgstr "Defines the content type of the notification."
 
 msgid "Helptext_Admin_NotificationCreate_MessageSubject"
 msgstr ""
@@ -1872,6 +1939,8 @@ msgstr ""
 
 msgid "Helptext_Admin_NotificationCreate_Name"
 msgstr ""
+"The name of the notification rule serves for identification and "
+"clarification of its content. Use a short and concise title."
 
 msgid "Helptext_Admin_NotificationCreate_PreferencesTooltip"
 msgstr ""
@@ -1948,7 +2017,7 @@ msgstr ""
 "\"Sendertype\" & \"Channel\" are obligatory."
 
 msgid "Helptext_Admin_NotificationEdit_MessageContentType"
-msgstr ""
+msgstr "Defines the content type of the notification."
 
 msgid "Helptext_Admin_NotificationEdit_MessageSubject"
 msgstr ""
@@ -1962,6 +2031,8 @@ msgstr ""
 
 msgid "Helptext_Admin_NotificationEdit_Name"
 msgstr ""
+"The name of the notification rule serves for identification and "
+"clarification of its content. Use a short and concise title."
 
 msgid "Helptext_Admin_NotificationEdit_PreferencesTooltip"
 msgstr ""
@@ -2367,6 +2438,9 @@ msgstr ""
 msgid "Helptext_CMDB_ConfigItemClassCreate_Name"
 msgstr "The name of an asset class needs to be unique."
 
+msgid "Helptext_CMDB_ConfigItemClassCreate_Permissions"
+msgstr ""
+
 msgid "Helptext_CMDB_ConfigItemClassCreate_Valid"
 msgstr "The asset class can only be used within the system if set “valid”."
 
@@ -2639,6 +2713,9 @@ msgstr ""
 
 msgid "Helptext_PersonalSettings_Dont_Ask_On_Exit"
 msgstr "Prevents confirm popup while logging out or closing KIX."
+
+msgid "Helptext_PersonalSettings_HighContrast_Hint"
+msgstr ""
 
 msgid "Helptext_PersonalSettings_InitialSiteURL_Hint"
 msgstr ""
@@ -2963,8 +3040,17 @@ msgstr ""
 msgid "Hide"
 msgstr ""
 
+msgid "High Contrast"
+msgstr ""
+
 msgid "Hint"
 msgstr ""
+
+msgid "Hint overlay for"
+msgstr ""
+
+msgid "Hint_Button_Description"
+msgstr "Opens an overlay with a hint text for this input field."
 
 msgid "History"
 msgstr ""
@@ -3085,6 +3171,9 @@ msgstr ""
 msgid "Input"
 msgstr ""
 
+msgid "Input for the value of:"
+msgstr ""
+
 msgid "Insert into article"
 msgstr ""
 
@@ -3178,13 +3267,13 @@ msgstr ""
 msgid "Layer"
 msgstr ""
 
+msgid "Left Sidebar"
+msgstr ""
+
 msgid "Legend"
 msgstr ""
 
 msgid "Let's go"
-msgstr ""
-
-msgid "Lets go"
 msgstr ""
 
 msgid "Library"
@@ -3347,6 +3436,16 @@ msgid "Multifactor Authentication"
 msgstr ""
 
 msgid "Multiple"
+msgstr ""
+
+msgid ""
+"Multiple contacts are assigned to the asset. Please select one contact for "
+"which the ticket will be created."
+msgstr ""
+
+msgid ""
+"Multiple organisations are assigned to the asset. Please select one "
+"organisation for which the ticket will be created."
 msgstr ""
 
 msgid "My Articles"
@@ -3533,6 +3632,12 @@ msgid "New Textmodule"
 msgstr ""
 
 msgid "New Ticket"
+msgstr ""
+
+msgid "New Ticket (Contact)"
+msgstr ""
+
+msgid "New Ticket (Organisation)"
 msgstr ""
 
 msgid "New Tickets"
@@ -3757,6 +3862,9 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
+msgid "Open Menu:"
+msgstr ""
+
 msgid "Open Sidebar"
 msgstr ""
 
@@ -3781,6 +3889,15 @@ msgstr ""
 msgid "Open toolbar"
 msgstr ""
 
+msgid "Open with Enter"
+msgstr ""
+
+msgid "Opens a hint overlay"
+msgstr ""
+
+msgid "Opens an overlay"
+msgstr ""
+
 msgid "Operator"
 msgstr ""
 
@@ -3797,6 +3914,9 @@ msgid "Organisation ID"
 msgstr ""
 
 msgid "Organisation Information"
+msgstr ""
+
+msgid "Organisation selection for new Ticket"
 msgstr ""
 
 msgid "Organisations"
@@ -3836,6 +3956,9 @@ msgid "Output Handler"
 msgstr ""
 
 msgid "Overall"
+msgstr ""
+
+msgid "Overlay section"
 msgstr ""
 
 msgid "Overview"
@@ -3988,7 +4111,7 @@ msgstr ""
 msgid "Plan: {0} - {1}"
 msgstr ""
 
-msgid "Please enter a search term for a organisation."
+msgid "Please enter a search term for an organisation."
 msgstr ""
 
 msgid "Please enter a search term."
@@ -4186,6 +4309,9 @@ msgstr ""
 msgid "References"
 msgstr ""
 
+msgid "Refresh"
+msgstr ""
+
 msgid "Refresh Application"
 msgstr ""
 
@@ -4277,6 +4403,9 @@ msgid "Remove Types"
 msgstr ""
 
 msgid "Remove dependency to organisation"
+msgstr ""
+
+msgid "Remove field"
 msgstr ""
 
 msgid "Remove from Affected Assets"
@@ -4408,6 +4537,9 @@ msgstr ""
 msgid "Richtext"
 msgstr ""
 
+msgid "Right Sidebar"
+msgstr ""
+
 msgid "Role"
 msgstr ""
 
@@ -4501,13 +4633,25 @@ msgstr ""
 msgid "Scroll tabs to the right"
 msgstr ""
 
+msgid "Scroll to article"
+msgstr ""
+
 msgid "Search"
+msgstr ""
+
+msgid "Search Assets"
+msgstr ""
+
+msgid "Search Criteria"
 msgstr ""
 
 msgid "Search Limit"
 msgstr ""
 
 msgid "Search Object"
+msgstr ""
+
+msgid "Search Organisations and Contacts"
 msgstr ""
 
 msgid "Search Results ({0})"
@@ -4528,13 +4672,22 @@ msgstr ""
 msgid "Search Results: Tickets"
 msgstr ""
 
+msgid "Search Sort"
+msgstr ""
+
 msgid "Search Templates"
+msgstr ""
+
+msgid "Search Tickets"
 msgstr ""
 
 msgid "Search Title"
 msgstr ""
 
 msgid "Search by tag"
+msgstr ""
+
+msgid "Search communication history"
 msgstr ""
 
 msgid "Search defaults for {0} reseted."
@@ -4585,6 +4738,9 @@ msgstr ""
 msgid "Select all"
 msgstr ""
 
+msgid "Select attribute"
+msgstr ""
+
 msgid "Select entry"
 msgstr ""
 
@@ -4592,6 +4748,12 @@ msgid "Select file"
 msgstr ""
 
 msgid "Select image file"
+msgstr ""
+
+msgid "Select operator"
+msgstr ""
+
+msgid "Select value"
 msgstr ""
 
 msgid "Selected Search Criteria"
@@ -4690,6 +4852,9 @@ msgstr "Available in Customer Portal"
 msgid "Show in agent preferences"
 msgstr ""
 
+msgid "Show password"
+msgstr ""
+
 msgid "Show title in form"
 msgstr ""
 
@@ -4709,6 +4874,9 @@ msgid "Skip"
 msgstr ""
 
 msgid "Skip & Continue"
+msgstr ""
+
+msgid "Skip to main content"
 msgstr ""
 
 msgid "Small Headers"
@@ -4900,6 +5068,9 @@ msgstr ""
 msgid "System: Sysconfig ({0})"
 msgstr ""
 
+msgid "Tab bar"
+msgstr ""
+
 msgid "Table"
 msgstr ""
 
@@ -4994,6 +5165,9 @@ msgstr ""
 msgid "The following {0} entries will be deleted. Are you sure?"
 msgstr ""
 
+msgid "The number of days given is not a whole number."
+msgstr ""
+
 msgid "The password is changed for Admin."
 msgstr ""
 
@@ -5019,12 +5193,33 @@ msgstr ""
 msgid "The year can be a maximum of {0} years in the past"
 msgstr ""
 
+msgid "Theme"
+msgstr ""
+
 msgid ""
 "There are open dialogs. Any data you may have entered will be lost. Continue?"
 msgstr ""
 
 msgid ""
+"This button has a submenu that can be opened or closed using the spacebar. "
+"You can navigate within the submenu using the arrow keys. Pressing Enter "
+"executes the selected item from the submenu."
+msgstr ""
+
+msgid ""
+"This button has a submenu that can be opened or closed using the spacebar. "
+"You can navigate within the submenu using the arrow keys. Pressing Enter "
+"executes the selected item from the submenu. If the submenu is not open, but "
+"you press Enter, the action linked to the button is executed immediately."
+msgstr ""
+
+msgid ""
 "This is the administration panel. Please select a module from the explorer."
+msgstr ""
+
+msgid ""
+"This list entry contains additional information that can be accessed by "
+"using the Tab key."
 msgstr ""
 
 msgid "Thursday"
@@ -5118,6 +5313,9 @@ msgid "Time Based"
 msgstr ""
 
 msgid "Time Based Execution"
+msgstr ""
+
+msgid "Time Input"
 msgstr ""
 
 msgid ""
@@ -5311,6 +5509,9 @@ msgstr ""
 msgid "View Log File"
 msgstr ""
 
+msgid "View Today"
+msgstr ""
+
 msgid "Viewable States"
 msgstr ""
 
@@ -5458,6 +5659,12 @@ msgstr "before/less than"
 msgid "between"
 msgstr ""
 
+msgid "change view to month"
+msgstr ""
+
+msgid "change view to week"
+msgstr ""
+
 msgid "checklist progress"
 msgstr ""
 
@@ -5476,6 +5683,9 @@ msgstr ""
 msgid "descending"
 msgstr ""
 
+msgid "disable calendar"
+msgstr ""
+
 msgid "download attachment"
 msgstr ""
 
@@ -5488,10 +5698,10 @@ msgstr ""
 msgid "edited at {0} by {1}"
 msgstr ""
 
-msgid "ends with"
+msgid "enable calendar"
 msgstr ""
 
-msgid "enter filter value"
+msgid "ends with"
 msgstr ""
 
 msgid "equals"
@@ -5538,6 +5748,9 @@ msgstr ""
 
 msgid "not modified"
 msgstr "********"
+
+msgid "out of 5 stars"
+msgstr ""
 
 msgid "owned by me"
 msgstr ""
@@ -5684,6 +5897,9 @@ msgstr ""
 
 msgid "{0}: just white spaces as value is not allowed."
 msgstr ""
+
+#~ msgid "CMDB"
+#~ msgstr "Assets"
 
 #~ msgid "Assigned Organisation"
 #~ msgstr "Assigned Organisation"

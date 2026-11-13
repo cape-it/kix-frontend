@@ -1,0 +1,31 @@
+/**
+ * Copyright (C) 2006-2026 KIX Service Software GmbH, https://www.kixdesk.com
+ * --
+ * This software comes with ABSOLUTELY NO WARRANTY. For details, see
+ * the enclosed file LICENSE for license information (GPL3). If you
+ * did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
+ * --
+ */
+
+@media only screen and (min-width: 1141px) {
+    .main-menu-container {
+
+        ul.user-menu,
+        ul.main-menu {
+            li:not(.active) {
+                >a {
+                    color: @secondary-0;
+                }
+
+                &:hover {
+                    background-color: @primary-1;
+                    color: @secondary-6;
+
+                    >a {
+                        color: @secondary-6;
+                    }
+                }
+            }
+        }
+    }
+}

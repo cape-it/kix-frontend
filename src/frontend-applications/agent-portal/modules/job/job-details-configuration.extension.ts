@@ -60,7 +60,7 @@ class Extension extends KIXExtension implements IConfigurationExtension {
         configurations.push(
             new WidgetConfiguration(
                 'job-details-run-history-widget', 'Run History Widget', ConfigurationType.Widget,
-                'job-run-history-widget', 'Translatable#History', [],
+                'job-run-history-widget', 'Translatable#History', ['job-run-cleanup-action'],
                 new ConfigurationDefinition('job-details-run-history-config', ConfigurationType.Table),
                 null, false, false, null, false
             )

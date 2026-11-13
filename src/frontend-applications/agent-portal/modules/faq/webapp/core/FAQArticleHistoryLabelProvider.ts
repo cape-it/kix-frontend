@@ -65,7 +65,7 @@ export class FAQArticleHistoryLabelProvider extends LabelProvider<FAQHistory> {
                 displayValue = await DateTimeUtil.getLocalDateTimeString(displayValue);
                 break;
             default:
-                displayValue = await this.getPropertyValueDisplayText(property, displayValue, translatable);
+                displayValue = await super.getDisplayText(history, property, displayValue, translatable);
         }
 
         if (displayValue) {

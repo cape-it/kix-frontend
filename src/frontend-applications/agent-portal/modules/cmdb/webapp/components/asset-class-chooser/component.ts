@@ -28,6 +28,7 @@ import { EventService } from '../../../../base-components/webapp/core/EventServi
 import { ContextEvent } from '../../../../base-components/webapp/core/ContextEvent';
 import { AbstractMarkoComponent } from '../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { NewConfigItemDialogContext } from '../../core/context/NewConfigItemDialogContext';
+import { SessionAPIClient } from '../../../../../api-client/session/Session';
 
 export class Component extends AbstractMarkoComponent<ComponentState, NewConfigItemDialogContext> {
 
@@ -49,6 +50,16 @@ export class Component extends AbstractMarkoComponent<ComponentState, NewConfigI
                 KIXObjectProperty.VALID_ID, SearchOperator.EQUALS, FilterDataType.NUMERIC, FilterType.AND, 1
             )
         ]);
+
+        loadingOptions.cacheType = `${KIXObjectType.CONFIG_ITEM_CLASS}_STATS`;
+        const user = await SessionAPIClient.getCurrentUser();
+        const requiredPermission = {
+            Object: KIXObjectType.USER,
+            ObjectID: user?.UserID,
+            Permission: 'WRITE'
+        };
+        loadingOptions.query.push(['requiredPermission', JSON.stringify(requiredPermission)]);
+
         const ciClasses = await KIXObjectService.loadObjects<ConfigItemClass>(
             KIXObjectType.CONFIG_ITEM_CLASS, null, loadingOptions, null, false
         ).catch((): ConfigItemClass[] => []);

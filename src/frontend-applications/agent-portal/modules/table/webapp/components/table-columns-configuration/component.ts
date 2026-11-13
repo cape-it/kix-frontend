@@ -79,10 +79,12 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
                     const dep = prop.substring(0, prop.indexOf('.'));
                     const dependency = dependencies.find((d) => d.ObjectId.toString() === dep);
-                    const text = await LabelService.getInstance().getObjectText(dependency);
-                    this.state.columnDependencyNames[c.property] = text;
+                    if (dependency) {
+                        const text = await LabelService.getInstance().getObjectText(dependency);
+                        this.state.columnDependencyNames[c.property] = text;
 
-                    dependencyIds.push(dependency.ObjectId);
+                        dependencyIds.push(dependency.ObjectId);
+                    }
                     prop = prop.substring(prop.indexOf('.') + 1, prop.length);
                 }
                 const name = await LabelService.getInstance().getPropertyText(

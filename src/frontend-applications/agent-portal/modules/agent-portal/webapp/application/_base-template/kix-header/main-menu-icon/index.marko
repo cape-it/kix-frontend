@@ -6,5 +6,12 @@ the enclosed file LICENSE for license information (GPL3). If you
 did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 --
 -->
-
-<span.header-icon.fas.fa-bars title=state.translations["Translatable#Open main menu"] on-click("showMobileMainMenu")/>
+<div.header-icon
+    title=(state.translations["Translatable#Open main menu"])
+    role="button"
+    tabindex="0"
+    on-click("showMobileMainMenu")
+    on-keydown("showMobileMainMenu")
+>
+    <span.fas.fa-bars/>
+</div>

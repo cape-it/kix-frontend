@@ -9,7 +9,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 
 <span
     title=state.title
-    aria-labal=state.title
-    role="cell"
+    aria-label=state.title
+    role="button"
+    tabindex=0
     on-click("importClicked")
-    class="import-icon kix-icon-import"/>
+    on-keydown("importClicked")
+    class="import-icon kix-icon-import"
+/>

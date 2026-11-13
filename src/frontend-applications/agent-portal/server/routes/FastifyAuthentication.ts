@@ -19,7 +19,7 @@ function routeConfiguration(fastify: FastifyInstance, opts: RouteShorthandOption
 }
 
 // eslint-disable-next-line max-lines-per-function
-function registerAuthenticationModule(fastify: FastifyInstance): void {
+async function registerAuthenticationModule(fastify: FastifyInstance): Promise<void> {
     fastify.register(require('@fastify/auth'));
 
     fastify.decorate('verifyToken', async (req: FastifyRequest, reply: FastifyReply) => {
@@ -53,6 +53,9 @@ function registerAuthenticationModule(fastify: FastifyInstance): void {
         }
     );
 
+    const agentPortalConfig = await ConfigurationService.loadPortalConfiguration();
+    const useStrictSameSiteCookie = Boolean(agentPortalConfig?.useStrictSameSiteCookie);
+
     const sessionName = 'agent-portal-session';
     fastify.register(require('@fastify/secure-session'), {
         sessionName,
@@ -60,7 +63,8 @@ function registerAuthenticationModule(fastify: FastifyInstance): void {
         salt: AuthenticationService.getInstance().tokenSalt,
         cookie: {
             path: '/',
-            httpOnly: true
+            httpOnly: true,
+            sameSite: useStrictSameSiteCookie ? 'Strict' : 'Lax'
         }
     });
 }

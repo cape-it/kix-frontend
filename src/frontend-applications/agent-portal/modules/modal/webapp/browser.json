@@ -1,0 +1,8 @@
+{
+    "dependencies": [
+        "require ./core/ModalUIModule",
+        "require ./core/ModalService",
+        "require ./components/info-modal-tray",
+        "require ./components/info-modal"
+    ]
+}

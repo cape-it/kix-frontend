@@ -8,11 +8,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
 -->
 
 <textarea
-   type="text"
    rows=state.rowCount
    value=state.value
    on-input("valueChanged")
    disabled=state.readonly
    readonly=state.readonly
    aria-labelledby=input.labelId
-   class="form-control">${state.value}</textarea>
+   aria-describedby=`${input.labelId}-error ${input.labelId}-field-description`
+   aria-details=`${input.labelId}-description`
+   aria-invalid=state.isInvalid ? "true" : "false"
+   class="form-control"
+>${state.value}</textarea>

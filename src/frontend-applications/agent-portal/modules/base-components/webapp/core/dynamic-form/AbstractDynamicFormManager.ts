@@ -45,7 +45,7 @@ export abstract class AbstractDynamicFormManager implements IDynamicFormManager 
     public additionalObjectTypes: Array<KIXObjectType | string> = [];
 
     protected values: ObjectPropertyValue[] = [];
-    private defaultValues: ObjectPropertyValue[] = [];
+    protected defaultValues: ObjectPropertyValue[] = [];
 
     protected listeners: Map<string, () => void> = new Map();
 
@@ -64,6 +64,8 @@ export abstract class AbstractDynamicFormManager implements IDynamicFormManager 
     public fieldInstanceId: string;
 
     public allowEmptyValues: boolean = true;
+
+    public allowProperties: Map<KIXObjectType | string, boolean> = new Map();
 
     public async getUseOwnSearch(property: string): Promise<boolean> {
         for (const extendedManager of this.extendedFormManager) {
@@ -273,7 +275,11 @@ export abstract class AbstractDynamicFormManager implements IDynamicFormManager 
 
         await this.checkProperties(newValue.property);
 
-        await this.validate();
+        const validationResult = await this.validate();
+        const context = ContextService.getInstance().getActiveContext();
+        context?.setAdditionalInformation(
+            `DynamicFormValidationResults-${this.fieldInstanceId}`, validationResult
+        );
 
         if (!silent) {
             this.notifyListeners();
@@ -401,11 +407,12 @@ export abstract class AbstractDynamicFormManager implements IDynamicFormManager 
                 field.FieldType === DynamicFieldTypes.SELECTION
                 && field.Config && field.Config.PossibleValues && field.Config.TranslatableValues
             ) {
-                for (const pv in field.Config.PossibleValues) {
+                for (const pv of DynamicFieldFormUtil.getInstance().getSelectionFieldValueOrder(field.Config)) {
                     if (field.Config.PossibleValues[pv]) {
                         const value = field.Config.PossibleValues[pv] &&
-                            BrowserUtil.isBooleanTrue(field.Config.TranslatableValues) ?
-                            await TranslationService.translate(field.Config.PossibleValues[pv]) : pv;
+                            BrowserUtil.isBooleanTrue(field.Config.TranslatableValues)
+                            ? await TranslationService.translate(field.Config.PossibleValues[pv])
+                            : field.Config.PossibleValues[pv];
                         const node = new TreeNode(pv, value);
                         nodes.push(node);
                     }
@@ -811,6 +818,14 @@ export abstract class AbstractDynamicFormManager implements IDynamicFormManager 
 
     public async prepareFilterCriteria(formValue: any): Promise<FilterCriteria | object> {
         return;
+    }
+
+    public setAllowProperties(objectType: KIXObjectType | string, allow: boolean = false): void {
+        this.allowProperties.set(objectType, allow);
+    }
+
+    public isAllowProperties(objectType: KIXObjectType | string): boolean {
+        return this.allowProperties.get(objectType);
     }
 
 }

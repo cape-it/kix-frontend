@@ -11,7 +11,6 @@ import { ComponentState } from './ComponentState';
 import { AbstractMarkoComponent } from '../../../../../../../base-components/webapp/core/AbstractMarkoComponent';
 import { KIXModulesService } from '../../../../../../../base-components/webapp/core/KIXModulesService';
 import { ServiceRegistry } from '../../../../../../../base-components/webapp/core/ServiceRegistry';
-import { Cell } from '../../../../../../model/Cell';
 import { Column } from '../../../../../../model/Column';
 import { TableEvent } from '../../../../../../model/TableEvent';
 import { ValueState } from '../../../../../../model/ValueState';
@@ -22,7 +21,6 @@ import { RoutingService } from '../../../../../../../base-components/webapp/core
 class Component extends AbstractMarkoComponent<ComponentState> {
 
     private column: Column;
-    private cell: Cell;
 
     public onCreate(input: any): void {
         super.onCreate(input, 'kix-table/table-body/table-row/table-cell');
@@ -32,15 +30,16 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     public onInput(input: any): void {
         super.onInput(input);
         this.column = input.column;
-        this.cell = input.cell;
+        this.state.cell = input.cell;
         this.initCellComponent();
     }
 
     public async onMount(): Promise<void> {
         await super.onMount();
 
-        if (this.cell) {
-            await this.cell.getValue().initDisplayValue(this.cell);
+        if (this.state.cell) {
+            await this.state.cell.getValue().initDisplayValue(this.state.cell);
+            this.state.value = this.state.cell.getDisplayValue();
         }
 
         this.initCellComponent();
@@ -48,7 +47,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         this.state.loading = false;
         super.registerEventSubscriber(
             function (data: string, eventId: string): void {
-                if (data === this.cell?.getValue().instanceId) {
+                if (data === this.state.cell?.getValue()?.instanceId) {
                     (this as any).setStateDirty();
                     setTimeout(() => this.state.loading = false, 5);
                 } else if (eventId === TableEvent.ROW_VALUE_STATE_CHANGED) {
@@ -66,13 +65,13 @@ class Component extends AbstractMarkoComponent<ComponentState> {
         if (this.column) {
             const componentId = this.column.getColumnConfiguration().componentId;
             this.state.showDefaultCell = !componentId || componentId === '';
-            this.state.noLink = this.column.getColumnConfiguration().noLink || false;
+            this.state.asLink = this.column.getColumnConfiguration().asLink || false;
         }
 
-        if (this.cell) {
-            const table = this.cell.getRow().getTable();
+        if (this.state.cell) {
+            const table = this.state.cell.getRow().getTable();
             const tableConfiguration = table.getTableConfiguration();
-            const object = this.cell.getRow().getRowObject().getObject();
+            const object = this.state.cell.getRow().getRowObject().getObject();
             if (tableConfiguration?.routingConfiguration) {
                 this.state.object = object;
                 this.state.routingConfiguration = tableConfiguration.routingConfiguration;
@@ -107,10 +106,17 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     private async setValueStateClass(): Promise<void> {
+        if (!this.state.cell) {
+            this.state.stateClasses = [];
+            return;
+        }
+
         let classes = [];
-        const state = this.cell.getValue()?.state && this.cell.getValue()?.state !== ValueState.NONE
-            ? this.cell.getValue().state
-            : this.cell.getRow().getRowObject().getValueState();
+        const cell = this.state.cell;
+        const value = cell.getValue();
+        const state = value?.state && value?.state !== ValueState.NONE
+            ? value.state
+            : cell.getRow().getRowObject().getValueState();
 
         if (state) {
             switch (state) {
@@ -142,20 +148,20 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             }
         }
 
-        const object = this.cell.getRow().getRowObject().getObject();
+        const object = cell.getRow().getRowObject().getObject();
         if (object) {
-            const objectType = this.cell.getRow().getTable().getObjectType();
+            const objectType = cell.getRow().getTable().getObjectType();
             const cssHandler = TableCSSHandlerRegistry.getObjectCSSHandler(objectType);
             if (cssHandler) {
                 for (const handler of cssHandler) {
-                    const valueClasses = await handler.getValueCSSClasses(object, this.cell.getValue());
+                    const valueClasses = await handler.getValueCSSClasses(object, value);
                     valueClasses.forEach((c) => classes.push(c));
                 }
             }
 
             const commonHandler = TableCSSHandlerRegistry.getCommonCSSHandler();
             for (const h of commonHandler) {
-                const valueClasses = await h.getValueCSSClasses(object, this.cell.getValue());
+                const valueClasses = await h.getValueCSSClasses(object, value);
                 classes = [...classes, ...valueClasses];
             }
         }

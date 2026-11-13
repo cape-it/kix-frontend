@@ -18,6 +18,7 @@ import { AbstractJobFormManager } from '../../core/AbstractJobFormManager';
 import { JobSortOrder } from '../../../model/JobSortOrder';
 import { SearchFormManager } from '../../../../base-components/webapp/core/SearchFormManager';
 import { JobFormService } from '../../core/JobFormService';
+import { TranslationService } from '../../../../translation/webapp/core/TranslationService';
 
 class Component extends FormInputComponent<any, ComponentState> {
 
@@ -34,6 +35,9 @@ class Component extends FormInputComponent<any, ComponentState> {
 
     public async onMount(): Promise<void> {
         await super.onMount();
+        this.state.translations = await TranslationService.createTranslationObject(
+            ['Translatable#Descending:']
+        );
     }
 
     protected async prepareMount(): Promise<void> {

@@ -12,7 +12,7 @@
 
 @mobile-header-icon-width: 5rem;
 @mobile-header-icon-gap: .5rem;
-@mobile-header-min-width: (4 * @mobile-header-icon-width + 4rem + 4 * @mobile-header-icon-gap);
+@mobile-header-min-width: (4 * @mobile-header-icon-width + 4 * @mobile-header-icon-gap);
 
 #kix-header {
     background: @primary-1;
@@ -45,6 +45,39 @@
     }
 }
 
+.skip-to-main {
+    position: absolute;
+    top: 0;
+    left: -9999px;
+    z-index: 1001;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    // - header border-bottom + outline offset
+    height: calc(@header-height - 6px + 2px);
+    box-sizing: border-box;
+    padding: 0 1rem;
+
+    background-color: @primary-1;
+    color: @default-light-font-color;
+    text-decoration: none;
+    white-space: nowrap;
+    font-size: 1.125rem;
+    opacity: 0;
+
+    &:focus {
+        left: 0;
+        opacity: 1;
+    }
+
+    &:hover,
+    &:visited {
+        color: @default-light-font-color;
+    }
+}
+
 // "mobile"
 @media only screen and (max-width: @mobile-breakpoint) {
     #kix-header {
@@ -56,17 +89,39 @@
         }
 
         .header-icon {
-            height: header-height;
+            height: 4rem;
             box-sizing: border-box;
             font-size: 4rem;
-            line-height: @header-height;
+            line-height: 4rem;
             color: @secondary-6;
             transition: color .25s;
+            border-radius: @border-radius;
 
             &:hover {
                 color: @primary-4;
             }
         }
+    }
+
+    .skip-to-main {
+        width: 100%;
+    }
+}
+
+// "zoom2"
+@media only screen and (max-width: @zoom2-breakpoint) {
+    #kix-header .mobile-refresh-icon {
+        background: rgb(var(--primary-1));
+        height: 2rem;
+        line-height: 2rem;
+        font-size: 2rem;
+        position: absolute;
+        right: 1rem;
+        top: 5.25rem;
+    }
+
+    .skip-to-main {
+        width: 100%;
     }
 }
 
@@ -83,5 +138,9 @@
             height: @header-inputs-height - .25rem;
             border-left: 2px solid @secondary-6;
         }
+    }
+
+    .skip-to-main {
+        min-width: 10rem;
     }
 }

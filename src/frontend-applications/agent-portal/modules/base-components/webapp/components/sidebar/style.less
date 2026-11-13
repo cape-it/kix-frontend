@@ -9,6 +9,10 @@
 
 @sidebar-toggled-width: 2rem + 2 * @margin-small;
 
+section {
+    height: 100%;
+}
+
 .sidebar-blocker {
     width: @margin-default + @sidebar-toggled-width;
 }
@@ -28,7 +32,7 @@
         min-height: 2.5rem;
         padding: 0.5rem;
         background-color: #ededed;
-        box-shadow: 0 1px 0 fade(#000, 8%);
+        box-shadow: 0 1px 0 ~"color-mix(in srgb, #000 8%, transparent)";
     }
 
     // hide scrollbar for webkit browser
@@ -65,6 +69,7 @@
     .sidebar {
         max-width: @sidebar-width;
         width: 100%;
+        min-width: 0;
 
         &.sidebar-left {
             >.sidebar-widgets-container {
@@ -126,7 +131,7 @@
             width: 100%;
 
             &:hover {
-                background-color: darken(@secondary-3, 5%);
+                background-color:~"color-mix(in srgb, @{secondary-3}, #000 5%)";
             }
         }
 
@@ -146,10 +151,10 @@
         margin-right: 0;
 
         &.sidebars-shown {
-            background-color: fade(@secondary-3, 90%);
+            background-color:~"color-mix(in srgb, @{secondary-3} 90%, transparent)";
 
             .sidebar-toggle:not(:hover) {
-                background-color: fade(@secondary-3, 90%);
+                background-color:~"color-mix(in srgb, @{secondary-3} 90%, transparent)";
             }
         }
 
@@ -178,11 +183,11 @@
         margin-left: 0;
 
         &.sidebars-shown {
-            background-color: fade(@secondary-3, 90%);
+            background-color:~"color-mix(in srgb, @{secondary-3} 90%, transparent)";
 
 
             .sidebar-toggle:not(:hover) {
-                background-color: fade(@secondary-3, 90%);
+                background-color:~"color-mix(in srgb, @{secondary-3} 90%, transparent)";
             }
         }
 

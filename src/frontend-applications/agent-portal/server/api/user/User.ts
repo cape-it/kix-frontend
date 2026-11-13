@@ -15,12 +15,25 @@ import { User } from '../../../modules/user/model/User';
 import { CacheService } from '../../services/cache/CacheService';
 import { PersonalSettingsProperty } from '../../../modules/user/model/PersonalSettingsProperty';
 import { routeConfiguration } from '../../routes/FastifyAuthentication';
+import { getPreferencesSchema, markObjectAsSeenSchema, setPreferencesSchema } from './UserSchema';
 
 async function routes(fastify: FastifyInstance, options): Promise<void> {
     // @deprecated route - will be solved with object forms in future version
-    fastify.get('/user/preferences', routeConfiguration(fastify), getPreferences);
-    fastify.patch('/user/preferences', routeConfiguration(fastify), setPreferences);
-    fastify.patch('/user/markObjectAsSeen', routeConfiguration(fastify), markObjectAsSeen);
+    fastify.get(
+        '/user/preferences',
+        routeConfiguration(fastify),
+        getPreferences
+    );
+    fastify.patch(
+        '/user/preferences',
+        routeConfiguration(fastify),
+        setPreferences
+    );
+    fastify.patch(
+        '/user/markObjectAsSeen',
+        routeConfiguration(fastify),
+        markObjectAsSeen
+    );
 }
 async function getPreferences(req: FastifyRequest, reply: FastifyReply): Promise<void> {
     let status = 200;

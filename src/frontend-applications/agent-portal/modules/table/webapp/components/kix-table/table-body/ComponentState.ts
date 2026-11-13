@@ -16,7 +16,6 @@ export class ComponentState extends AbstractComponentState {
     public constructor(
         public rows: Row[] = null,
         public loadMore: boolean = false,
-        public rowKey: string = IdService.generateDateBasedId(),
         public loadMoreButtonId: string = IdService.generateDateBasedId('load-more-button'),
         public canLoadMore: boolean = false
     ) {

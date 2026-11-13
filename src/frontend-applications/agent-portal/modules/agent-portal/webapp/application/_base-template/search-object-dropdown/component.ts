@@ -36,6 +36,10 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public async searchClicked(event: any): Promise<void> {
+        if (event?.key && event?.key !== 'Enter') {
+            return;
+        }
+
         event.stopPropagation();
         event.preventDefault();
         this.search();
@@ -47,7 +51,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
     }
 
     public keyDown(event: any): void {
-        if (event.keyCode === 13 || event.key === 'Enter') {
+        if (event?.key === 'Enter') {
             this.search();
         }
     }

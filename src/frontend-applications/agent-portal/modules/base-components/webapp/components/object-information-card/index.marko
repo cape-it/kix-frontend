@@ -11,6 +11,10 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
    <if(info.renderHTML)>
       <iframe-content html=info.preparedText/>
    </if>
+   <else-if(info.multiline)>
+      // !! prevent whitespaces / breaks in pre (else it will cause unnecessary space) !!
+      <pre>${info.preparedText}</pre>
+   </else-if>
    <else>${info.preparedText}</else>
 </macro>
 
@@ -38,14 +42,14 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
          <for|row, index| of=state.information>
             <if(component.rowHasValue(row))>
                <if(row.title)>
-                  <div class=[
-                     "info-row-title",
+                  <h4 class=[
+                     "info-row-title m-0",
                      {
                         separator: row.separator,
                      },
                   ]>
                      <translation-string pattern=row.title/>
-                  </div>
+                  </h4>
                </if>
                <div class=[
                   "info-row-content",
@@ -74,10 +78,11 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                  <div
                                     title=info.preparedText
                                     style=info.textStyle
+                                    class="ps-2"
                                  >
                                     ${info.preparedText}
                                  </div>
-                                 <div class="component-value">
+                                 <div class="component-value p-2">
                                     <link-target
                                        routingConfiguration=info.routingConfiguration
                                        objectId=info.routingObjectId
@@ -113,6 +118,7 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                     <icon icon=info.icon/>
                                  </div>
                                  <span
+                                    class="ps-2 me-2 text-truncate"
                                     style=info.textStyle
                                     title=info.preparedText
                                  >
@@ -135,9 +141,6 @@ did not receive this file, see https://www.gnu.org/licenses/gpl-3.0.txt.
                                        >
                                           <show-text info=info/>
                                        </a>
-                                    </else-if>
-                                    <else-if(info.multiline)>
-                                       <pre><show-text info=info/></pre>
                                     </else-if>
                                     <else>
                                        <show-text info=info/>

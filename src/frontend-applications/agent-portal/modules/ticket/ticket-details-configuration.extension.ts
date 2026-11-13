@@ -713,6 +713,7 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
                                 {
                                     icon: null,
                                     text: '<KIX_CONTACT_Firstname> <KIX_CONTACT_Lastname>',
+                                    detailViewWidthFactor: '2',
                                     linkSrc: null,
                                     roleIds: []
                                 },
@@ -721,6 +722,7 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
                                         null, 'Organisation', '<KIX_ORG_ID>', null, null, 'kix-icon-man-house'
                                     ),
                                     text: '<KIX_ORG_Name>',
+                                    detailViewWidthFactor: '2',
                                     linkSrc: null,
                                     roleIds: []
                                 }
@@ -735,11 +737,13 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
                                     icon: 'kix-icon-call',
                                     text: '<KIX_CONTACT_Phone>',
                                     linkSrc: 'tel:<KIX_CONTACT_Phone>',
+                                    detailViewWidthFactor: '2',
                                     roleIds: []
                                 },
                                 {
                                     icon: 'kix-icon-mail',
                                     text: '<KIX_CONTACT_Email>',
+                                    detailViewWidthFactor: '2',
                                     linkSrc: null,
                                     roleIds: []
                                 }
@@ -753,6 +757,7 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
                                 {
                                     icon: 'kix-icon-compass',
                                     text: '<KIX_CONTACT_Street>',
+                                    detailViewWidthFactor: '2',
                                     // tslint:disable-next-line: max-line-length
                                     linkSrc: 'https://www.google.de/maps/place/<KIX_CONTACT_Street>,+<KIX_CONTACT_Zip>+<KIX_CONTACT_City>',
                                     roleIds: []
@@ -760,6 +765,7 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
                                 {
                                     icon: null,
                                     text: '<KIX_CONTACT_Zip> <KIX_CONTACT_City>',
+                                    detailViewWidthFactor: '2',
                                     // tslint:disable-next-line: max-line-length
                                     linkSrc: 'https://www.google.de/maps/place/<KIX_CONTACT_Street>,+<KIX_CONTACT_Zip>+<KIX_CONTACT_City>',
                                     roleIds: []
@@ -767,6 +773,7 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
                                 {
                                     icon: null,
                                     text: '<KIX_CONTACT_Country>',
+                                    detailViewWidthFactor: '2',
                                     linkSrc: 'https://www.google.de/maps/place/<KIX_CONTACT_Street>,+<KIX_CONTACT_Zip>+<KIX_CONTACT_City>',
                                     roleIds: []
                                 }
@@ -879,7 +886,7 @@ export class Extension extends KIXExtension implements IConfigurationExtension {
                         new DefaultColumnConfiguration(
                             null, null, null, '', false, false, false, false, 30,
                             false, false, false, null, false, 'faq-article-html-preview-cell',
-                            undefined, undefined, undefined, undefined, undefined, undefined, true
+                            undefined, undefined, undefined, undefined, undefined, undefined
                         ),
                         new DefaultColumnConfiguration(
                             null, null, null, FAQArticleProperty.TITLE, true, false, true, false, 260, true, false

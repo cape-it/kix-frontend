@@ -21,6 +21,7 @@ import { SortUtil } from '../../../../../model/SortUtil';
 import { DataType } from '../../../../../model/DataType';
 import { ContextEvents } from '../../../../base-components/webapp/core/ContextEvents';
 import { AbstractMarkoComponent } from '../../../../base-components/webapp/core/AbstractMarkoComponent';
+import { SessionAPIClient } from '../../../../../api-client/session/Session';
 
 export class Component extends AbstractMarkoComponent<ComponentState, CMDBContext> {
 
@@ -38,6 +39,13 @@ export class Component extends AbstractMarkoComponent<ComponentState, CMDBContex
         const loadingOptions = new KIXObjectLoadingOptions();
         loadingOptions.includes = ['ConfigItemStats'];
         loadingOptions.cacheType = `${KIXObjectType.CONFIG_ITEM_CLASS}_STATS`;
+        const user = await SessionAPIClient.getCurrentUser();
+        const requiredPermission = {
+            Object: KIXObjectType.USER,
+            ObjectID: user?.UserID,
+            Permission: 'READ'
+        };
+        loadingOptions.query.push(['requiredPermission', JSON.stringify(requiredPermission)]);
 
         const ciClasses = await KIXObjectService.loadObjects<ConfigItemClass>(
             KIXObjectType.CONFIG_ITEM_CLASS, null, loadingOptions, null, false

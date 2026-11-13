@@ -44,6 +44,7 @@ import { Contact } from '../../../customer/model/Contact';
 import { QueueService } from '../../../ticket/webapp/core/admin';
 import { Organisation } from '../../../customer/model/Organisation';
 import { KIXObjectSpecificLoadingOptions } from '../../../../model/KIXObjectSpecificLoadingOptions';
+import { SessionAPIClient } from '../../../../api-client/session/Session';
 
 export class CMDBService extends KIXObjectService<ConfigItem | ConfigItemImage> {
 
@@ -168,6 +169,7 @@ export class CMDBService extends KIXObjectService<ConfigItem | ConfigItemImage> 
         return catalogItems;
     }
 
+    // eslint-disable-next-line max-lines-per-function
     public async getTreeNodes(
         property: string, showInvalid?: boolean, invalidClickable?: boolean, filterIds?: Array<string | number>,
         loadingOptions?: KIXObjectLoadingOptions, objectLoadingOptions?: KIXObjectSpecificLoadingOptions,
@@ -177,8 +179,17 @@ export class CMDBService extends KIXObjectService<ConfigItem | ConfigItemImage> 
 
         switch (property) {
             case ConfigItemProperty.CLASS_ID:
+                const classLoadingOptions = new KIXObjectLoadingOptions();
+                classLoadingOptions.cacheType = `${KIXObjectType.CONFIG_ITEM_CLASS}_DEFINITION`;
+                const user = await SessionAPIClient.getCurrentUser();
+                const requiredPermission = {
+                    Object: KIXObjectType.USER,
+                    ObjectID: user?.UserID,
+                    Permission: 'READ'
+                };
+                classLoadingOptions.query.push(['requiredPermission', JSON.stringify(requiredPermission)]);
                 let classes = await KIXObjectService.loadObjects<ConfigItemClass>(
-                    KIXObjectType.CONFIG_ITEM_CLASS
+                    KIXObjectType.CONFIG_ITEM_CLASS, null, classLoadingOptions
                 );
                 classes = showInvalid ? classes : classes.filter((c) => c.ValidID === 1);
                 nodes = [];
@@ -754,6 +765,21 @@ export class CMDBService extends KIXObjectService<ConfigItem | ConfigItemImage> 
 
     public async getObjectDependencyName(objectType: KIXObjectType | string): Promise<string> {
         return LabelService.getInstance().getPropertyText(ConfigItemProperty.CLASS, objectType);
+    }
+
+    public async prepareObjectTree(
+        objects: KIXObject[], showInvalid?: boolean, invalidClickable?: boolean, filterIds?: Array<string | number>,
+        translatable?: boolean, useTextAsId?: boolean
+    ): Promise<TreeNode[]> {
+        const nodes = await super.prepareObjectTree(
+            objects, showInvalid, invalidClickable, filterIds, translatable, useTextAsId
+        );
+
+        for (const n of nodes) {
+            n.modalDescriptor = await LabelService.getInstance().getModalDescriptor(objects[0].KIXObjectType, n.id);
+        }
+
+        return nodes;
     }
 
 }

@@ -19,11 +19,11 @@ import { KIXObjectSpecificLoadingOptions } from '../../../../model/KIXObjectSpec
 import { SortUtil } from '../../../../model/SortUtil';
 import { ObjectReferenceUtil } from '../../../base-components/webapp/components/object-reference-input/ObjectReferenceUtil';
 import { AdditionalContextInformation } from '../../../base-components/webapp/core/AdditionalContextInformation';
-import { ContextService } from '../../../base-components/webapp/core/ContextService';
 import { IKIXObjectService } from '../../../base-components/webapp/core/IKIXObjectService';
 import { KIXObjectService } from '../../../base-components/webapp/core/KIXObjectService';
 import { LabelService } from '../../../base-components/webapp/core/LabelService';
 import { ObjectReferenceOptions } from '../../../base-components/webapp/core/ObjectReferenceOptions';
+import { OverlayIcon } from '../../../base-components/webapp/core/OverlayIcon';
 import { ServiceRegistry } from '../../../base-components/webapp/core/ServiceRegistry';
 import { TreeHandler, TreeNode, TreeService, TreeUtil } from '../../../base-components/webapp/core/tree';
 import { SearchProperty } from '../../../search/model/SearchProperty';
@@ -62,9 +62,11 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
     protected initialized: boolean = false;
     protected selectedNodes: TreeNode[] = [];
 
-    private prepareSelectableController: AbortController;
+    protected prepareSelectableController: AbortController;
 
     protected loadObjectsSeparately: boolean;
+
+    protected loadSelectedValuesPromise: Promise<void> = null;
 
     public constructor(
         public property: string,
@@ -114,7 +116,6 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
         await super.reset(ignoreProperties, ignoreFormValueProperties, ignoreFormValueReset);
         if (this.enabled) {
             await this.loadSelectableValues();
-            await this.loadSelectedValues();
         }
     }
 
@@ -257,7 +258,7 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
                 (o) => o.option === ObjectReferenceOptions.LOADINGOPTIONS
             );
             if (configLoadingOptions?.value) {
-                this.loadingOptions = JSON.parse(JSON.stringify(configLoadingOptions.value));
+                this.loadingOptions = KIXObjectLoadingOptions.clone(configLoadingOptions.value);
             }
 
             const specificLoadingOptions = field?.options?.find(
@@ -349,8 +350,13 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
     }
 
     protected async initTreeHandler(): Promise<void> {
-        this.treeHandler = new TreeHandler([], null, null, this.multiselect);
-        TreeService.getInstance().registerTreeHandler(this.instanceId, this.treeHandler);
+        const treeHandler = TreeService.getInstance().getTreeHandler(this.instanceId);
+        if (treeHandler) {
+            this.treeHandler = treeHandler;
+        } else {
+            this.treeHandler = new TreeHandler([], null, null, this.multiselect);
+            TreeService.getInstance().registerTreeHandler(this.instanceId, this.treeHandler);
+        }
 
         this.treeHandler?.registerSelectionListener(this.instanceId + '-selection', async (nodes: TreeNode[]) => {
             if (this.initialized && !this.multiselect) {
@@ -468,7 +474,7 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
                 ? Array.isArray(this.value) ? this.value : [this.value]
                 : null;
 
-            nodes = await this.prepareOverlayIcon(nodes);
+            nodes = await this.prepareOverlayIcons(nodes);
             if (Array.isArray(value)) {
                 for (const v of value) {
                     const node = TreeUtil.findNode(nodes, v);
@@ -509,19 +515,7 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
             !this.searchValue.match(/<KIX/)
         ) {
             const service = ServiceRegistry.getServiceInstance<IKIXObjectService>(this.objectType);
-            let loadingOptions = new KIXObjectLoadingOptions();
-
-            await this.prepareFilter(loadingOptions, service);
-
-            loadingOptions.limit = this.autoCompleteConfiguration?.limit;
-            loadingOptions.searchLimit = this.autoCompleteConfiguration?.limit;
-
-            loadingOptions.includes = this.loadingOptions?.includes;
-            loadingOptions.expands = this.loadingOptions?.expands;
-            loadingOptions.query = this.loadingOptions?.query;
-            loadingOptions.sortOrder = this.loadingOptions?.sortOrder;
-
-            loadingOptions = await ObjectReferenceUtil.prepareLoadingOptions(loadingOptions, this.searchValue);
+            const loadingOptions = await this.cloneLoadingOptions();
 
             if (service) {
                 objects = await KIXObjectService.loadObjects<KIXObject>(
@@ -532,6 +526,25 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
         }
 
         return objects;
+    }
+
+    private async cloneLoadingOptions(): Promise<KIXObjectLoadingOptions> {
+        const service = ServiceRegistry.getServiceInstance<IKIXObjectService>(this.objectType);
+        let loadingOptions = new KIXObjectLoadingOptions();
+
+        await this.prepareFilter(loadingOptions, service);
+
+        loadingOptions.limit = this.autoCompleteConfiguration?.limit;
+        loadingOptions.searchLimit = this.autoCompleteConfiguration?.limit;
+
+        loadingOptions.includes = [...(this.loadingOptions?.includes || [])];
+        loadingOptions.expands = [...(this.loadingOptions?.expands || [])];
+        loadingOptions.query = [...(this.loadingOptions?.query || [])];
+        loadingOptions.sortOrder = this.loadingOptions?.sortOrder;
+
+        loadingOptions = await ObjectReferenceUtil.prepareLoadingOptions(loadingOptions, this.searchValue);
+
+        return loadingOptions;
     }
 
     public getSelectableTreeNodeValues(): TreeNode[] {
@@ -546,6 +559,17 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
     }
 
     public async loadSelectedValues(): Promise<void> {
+        if (this.loadSelectedValuesPromise) {
+            return this.loadSelectedValuesPromise;
+        }
+        this.loadSelectedValuesPromise = this.doLoadSelectedValues()
+            .finally(() => this.loadSelectedValuesPromise = null);
+
+        return this.loadSelectedValuesPromise;
+    }
+
+    // eslint-disable-next-line max-lines-per-function
+    protected async doLoadSelectedValues(): Promise<void> {
         const valueDefined = typeof this.value !== 'undefined' && this.value !== null;
         let selectedNodes: TreeNode[] = [];
 
@@ -593,19 +617,20 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
             this.treeHandler?.selectNone(true);
         }
 
-        selectedNodes = await this.prepareOverlayIcon(selectedNodes);
+        selectedNodes = await this.prepareOverlayIcons(selectedNodes);
         this.selectedNodes = selectedNodes.sort((a, b) => a.id - b.id);
     }
 
-    private async loadNodes(idsToLoad: T[], showInvalidNodes: boolean = this.showInvalidNodes): Promise<TreeNode[]> {
+    protected async loadNodes(idsToLoad: T[], showInvalidNodes: boolean = this.showInvalidNodes): Promise<TreeNode[]> {
         const selectedNodes: TreeNode[] = [];
         if (this.isAutoComplete) {
             let objects = [];
             if (this.loadObjectsSeparately) {
                 objects = await this.getObjectsSeparately(idsToLoad);
             } else {
+                const loadingOptions = await this.cloneLoadingOptions();
                 objects = await KIXObjectService.loadObjects(
-                    this.objectType, idsToLoad as any[], this.loadingOptions,
+                    this.objectType, idsToLoad as any[], loadingOptions,
                     this.specificLoadingOptions, true, null, true
                 ).catch(() => []);
             }
@@ -693,7 +718,7 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
         await this.loadSelectedValues();
     }
 
-    private async prepareOverlayIcon(nodes: TreeNode[]): Promise<TreeNode[]> {
+    protected async prepareOverlayIcons(nodes: TreeNode[]): Promise<TreeNode[]> {
         if (nodes && nodes.length) {
             const form = this.context?.getFormManager()?.getForm();
             if (form?.objectType === KIXObjectType.TICKET) {
@@ -702,7 +727,7 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
                         form.objectType, this.property, node.id
                     );
                     if (overlay) {
-                        node.overlay = overlay;
+                        node.overlay = overlay as OverlayIcon;
                     }
                 }
             }
@@ -721,7 +746,7 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
         await this.loadSelectableValues();
     }
 
-    private async prepareFilter(
+    protected async prepareFilter(
         loadingOptions: KIXObjectLoadingOptions, service: IKIXObjectService
     ): Promise<void> {
         let usedSearchValue = false;
@@ -766,7 +791,7 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
         if (this.context?.descriptor?.contextMode.toLowerCase().includes('admin')) {
             const isRestoredContext = this.context?.getAdditionalInformation(AdditionalContextInformation.IS_RESTORED);
             if (!isRestoredContext) {
-                this.defaultValue = field?.defaultValue?.value || [];
+                this.defaultValue = field?.defaultValue?.value;
             }
         } else {
             await super.setDefaultValue(field);
@@ -775,6 +800,10 @@ export class SelectObjectFormValue<T = Array<string | number>> extends ObjectFor
 
     public isInitialized(): boolean {
         return this.initialized;
+    }
+
+    public dependencyValueChanged(formValue: ObjectFormValue): void {
+        this.loadSelectableValues().then(() => this.loadSelectedValues());
     }
 
 }

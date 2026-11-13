@@ -35,6 +35,10 @@ export enum AdditionalContextInformation {
 
     FORM_ASK_ANSWERS = 'FORM_ASK_ANSWERS',
 
-    IS_RESTORED = 'IS_RESTORED'
+    IS_RESTORED = 'IS_RESTORED',
+
+    DYNAMIC_FIELD_FILTER = 'DynamicFieldFilter',
+
+    CONFIGURATION_MODE = 'CONFIGURATION_MODE'
 
 }

@@ -22,6 +22,7 @@ import { BrowserUtil } from '../../core/BrowserUtil';
 import { SysConfigService } from '../../../../sysconfig/webapp/core/SysConfigService';
 import { SearchService } from '../../../../search/webapp/core/SearchService';
 import { AbstractMarkoComponent } from '../../core/AbstractMarkoComponent';
+import { AdditionalContextInformation } from '../../core/AdditionalContextInformation';
 
 class Component extends AbstractMarkoComponent<ComponentState> {
 
@@ -103,6 +104,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
 
         this.originalWidgets = [...this.state.widgets.map((w) => this.copyWidget(w))];
 
+        this.context?.setAdditionalInformation(AdditionalContextInformation.CONFIGURATION_MODE, true);
         this.state.configurationMode = true;
     }
 
@@ -223,6 +225,7 @@ class Component extends AbstractMarkoComponent<ComponentState> {
             this.state.widgets = [...this.modifiedWidgets];
         }
 
+        this.context?.setAdditionalInformation(AdditionalContextInformation.CONFIGURATION_MODE, false);
         this.state.configurationMode = false;
     }
 

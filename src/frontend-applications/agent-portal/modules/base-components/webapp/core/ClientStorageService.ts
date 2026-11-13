@@ -77,7 +77,7 @@ export class ClientStorageService {
     }
 
     public static getFrontendSocketUrl(): string {
-        let socketUrl;
+        let socketUrl: string;
         if (typeof window !== 'undefined') {
             socketUrl = ClientStorageService.getCookie('frontendSocketUrl');
 
@@ -90,16 +90,21 @@ export class ClientStorageService {
     }
 
     public static getApplicationUrl(hostOnly?: boolean): string {
-        // use current location as socket URL
-        let applicationUrl = window.location.protocol + '//' + window.location.hostname;
+        let applicationUrl: string;
+        if (typeof window !== 'undefined') {
+            // use current location as socket URL
+            applicationUrl = window.location.protocol + '//' + window.location.hostname;
 
-        const port = window.location.port;
-        if (port) {
-            applicationUrl = applicationUrl + ':' + port;
+            const port = window.location.port;
+            if (port) {
+                applicationUrl = applicationUrl + ':' + port;
+            }
+
+            const baseRoute = hostOnly ? '' : ClientStorageService.getBaseRoute();
+            applicationUrl = `${applicationUrl}${baseRoute}`;
         }
 
-        const baseRoute = hostOnly ? '' : ClientStorageService.getBaseRoute();
-        return `${applicationUrl}${baseRoute}`;
+        return applicationUrl;
     }
 
     public static getCookie(name: string): string {
